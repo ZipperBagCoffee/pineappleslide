@@ -10,13 +10,13 @@ from typing import Any
 
 from .. import __version__, config
 from ..question.llm import LlmClient, RecordingClient
-from ..render.export import RECORD_DIR, ExportResult
+from ..render.export import ExportResult
 from ..specs import SpecError
 from .analysis import Findings, analyse, check_again
 from .ask import GaveUp, Model, claude_client
 from .brief import Brief, read_sources, settle_titles
 from .evidence import fill, known_numbers
-from .output import ANALYSIS_DIR, READ_AS, SUMMARY_NAME, Report, keep_given, move_in, place_for, write_analysis, write_report
+from .output import ANALYSIS_DIR, READ_AS, SUMMARY_NAME, Report, keep_given, move_in, place_for, summary_of, write_analysis, write_report
 from .review import Review
 from .writing import write_story
 
@@ -42,11 +42,14 @@ def make_report(question: str, data: list[Path], out_dir: Path, *, language: str
         error.set_aside()                                   # from the record these answers would end the next run too
         raise
     tell("5/5 writing and checking the files")
-    result = write_report(report, out_dir, verify=verify, checks={"analysis": check_again(findings.code, findings.evidence, brief.tables())},
-                          settle=lambda: write_analysis(findings.code, move_in(place, out_dir) / ANALYSIS_DIR))
     calls = claude.calls if claude else []
-    minutes, cost = (time.monotonic() - started) / 60, sum(call["cost_usd"] or 0 for call in calls)
-    (out_dir / RECORD_DIR / SUMMARY_NAME).write_text(_summary(report, findings, result, model, calls, minutes, cost), encoding="utf-8")
+    cost = sum(call["cost_usd"] or 0 for call in calls)
+
+    def add(record: Path, result: ExportResult) -> None:
+        write_analysis(findings.code, record / ANALYSIS_DIR)
+        (record / SUMMARY_NAME).write_text(summary_of(report, result, _told(findings, report, model, calls, (time.monotonic() - started) / 60, cost)), encoding="utf-8")
+    result = write_report(report, out_dir, verify=verify, checks={"analysis": check_again(findings.code, findings.evidence, brief.tables())}, add=add,
+                          settle=lambda swap: move_in(place, out_dir, swap))
     tell(f"done: {len(calls)} calls to the model" + (f", about ${cost:.2f}" if cost else ""))
     return result
 
@@ -78,29 +81,18 @@ def _made(model: Model, brief: Brief, place: Path, tell: Callable[[str], None]) 
     return review.findings, review.report
 
 
-def _summary(report: Report, findings: Findings, result: ExportResult, model: Model, calls: list[dict], minutes: float, cost: float) -> str:
-    """What the report rests on and how it was made, for whoever wants to check it."""
-    evidence = report.evidence
-    assumed = [f"- {fact.text}: {fact.means}" for fact in evidence.facts.values() if fact.basis == "assumed"]
-    worked = [f"- {picture.name}: {'; '.join(picture.unbacked)}" for picture in report.pictures.values() if picture.unbacked]
+def _told(findings: Findings, report: Report, model: Model, calls: list[dict], minutes: float, cost: float) -> dict[str, list[str]]:
+    """What the summary says that the report itself does not hold: what its author thought of the answer, and how it was made."""
     asked = []
     for task, count in Counter(model.asked).items():
         own = [call for call in calls if call["task"] == task]
         spent = f" ({sum(call['seconds'] for call in own) / 60:.1f} min, ${sum(call['cost_usd'] or 0 for call in own):.2f})" if own else ""
         asked.append(f"{task} {count}{spent}")
-    parts = {
-        "Answer": [fill(report.story.answer, evidence).text],
-        "What the answer hangs on": [f"- {fill(line, evidence).text}" for line in findings.conditions] or ["Not named."],
-        "Data": [f"- {source['file']}: {source['rows']:,} rows, sha256 {source['sha256']}" for source in report.sources],
-        "Assumed, not measured": assumed or ["Nothing."],
-        "Where a number comes from": [f"- Sheet Facts of deck_data.xlsx lists the numbers with the slides whose words or pictures use them and those that hold them only in their notes; {ANALYSIS_DIR}/analysis.py works them out again from the data.",
-                                      "- What a picture or a table on a slide is made from is in the sheets that sheet Index names beside it; make_charts.py holds the code of each picture."],
-        "Numbers worked out while drawing": worked or ["None."],
+    return {
+        "What the answer hangs on": [f"- {fill(line, report.evidence).text}" for line in findings.conditions] or ["Not named."],
         "What could be wrong": [f"- {line}" for line in findings.thought("doubts")] or ["Not named."],
-        "To look at": [f"- {item.line()}" for item in result.needs_attention] or ["Nothing."],
         "How it was made": [f"- slideengine {__version__}, {minutes:.0f} minutes, the numbers are from run {findings.runs} of the analysis, "
                             f"{sum(picture.drawings for picture in report.pictures.values())} drawings of {len(report.pictures)} pictures",
                             *([f"- {len(calls)} calls to {', '.join(sorted({call['model'] for call in calls if call['model']}))}, about ${cost:.2f}"] if calls else []),
                             f"- questions to the model, with the time and cost of the answers: {', '.join(asked)}"],
     }
-    return f"# {report.question}\n\n" + "\n".join(f"## {name}\n\n" + "\n".join(lines) + "\n" for name, lines in parts.items())

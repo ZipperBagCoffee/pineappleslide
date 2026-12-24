@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.2.2 (2026-12-24)
+
+### Changed
+
+- `export` writes nothing when the numbers of a report made with `run` cannot be confirmed from the data in its record. It says what differs and ends with an error. `--no-verify` writes the files without that check. Before, such a report took the place of a good one.
+- `export` writes `record/summary.md` anew, so its answer is the one on the slides, and keeps for whom the report was made.
+- The sheet `Facts` has a new column: slides whose picture or table shows the same number from a table.
+
+### Fixed in `run` and `export`
+
+- The files of a report change places all together. When one of them is open elsewhere or the program is ended, the report that stood there is put back, at the latest by the next run. A copy that lacks the data of its report no longer takes the data of the one in the folder away.
+- A folder named `unfinished_files` that the engine did not make is left alone.
+- A false statement that was put right and comes back on another page, in the notes or under a new page name is asked about again, and told in the summary when nobody ruled on it.
+- When the cover would go out in one version and a page in another, the reviewer sees both together and is asked once more. What stays mixed is told in the summary.
+- A table or a big number whose heading names another unit than its values, a rate per another time, a unit in brackets, before the number or on the next line, and knots beside another speed are noticed.
+- Data files with a short line, a remark or a line of units around the titles, or with month numbers as titles, are no longer read wrongly without a word.
+- Pages that were right are no longer lost when shortening them fails, and a wish for the layout no longer ends a run.
+- Words that answered an objection and are gone after shortening are asked for. A page number or a number of rows given as `true` and a cover of blanks are sent back.
+
+### Fixed in `quick`
+
+- The sum of several overruns has the unit of the amounts. It was shown in percent when the title was a percentage.
+- A part of the analysis that was left out is told in words. Its internal key stood on the slide and was reported as a number without a source.
+
 ## 0.2.1 (2026-12-24)
 
 ### Changed

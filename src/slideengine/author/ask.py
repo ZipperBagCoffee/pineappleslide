@@ -89,7 +89,7 @@ class Model:
             return self._asked(task, words, read, images, tries)
 
     def _asked(self, task: str, words: str, read: Callable[[dict[str, Any]], T], images: Images, tries: int | None) -> T:
-        tries, said, problem, doubted = tries or int(settings()["rounds"]["answer"]), None, "", False
+        tries, said, problem, doubted = tries or int(settings()["rounds"]["answer"]), None, "", []
         for left in range(tries - 1, -1, -1):
             again = "" if not problem else (
                 f"\n\nYour last answer could not be used.\n{problem}\n"
@@ -106,11 +106,13 @@ class Model:
             except Doubtful as doubt:
                 if doubted or not left:
                     return doubt.value
-                problem, doubted = str(doubt), True
+                problem, doubted = str(doubt), [doubt.value]
             except Unusable as error:
                 problem = str(error)
             except (TypeError, KeyError, AttributeError) as error:                    # a field of another kind than was asked for
                 problem = f"It does not have the form that was asked for ({type(error).__name__}: {error})."
+        if doubted:                                         # it could be used, and nothing better came
+            return doubted[0]
         raise GaveUp(f"the model gave no usable answer to {task!r} in {tries} tries. Last problem:\n{problem}")
 
     def _answer(self, task: str, words: str, images: Images) -> dict[str, Any]:
@@ -136,11 +138,12 @@ def lines(answer: dict[str, Any], key: str) -> list[str]:
 
 
 def need(answer: dict[str, Any], key: str, kind: type | tuple[type, ...], *, optional: bool = False) -> Any:
-    """One field of an answer, of the right kind."""
+    """One field of an answer, of the right kind. To Python `true` is a number; to whoever asked for one it is none."""
     value = answer.get(key)
     if value is None and optional:
         return None
-    if not isinstance(value, kind):
-        wanted = kind.__name__ if isinstance(kind, type) else " or ".join(k.__name__ for k in kind)
+    kinds = (kind,) if isinstance(kind, type) else kind
+    if not isinstance(value, kinds) or isinstance(value, bool) and bool not in kinds:
+        wanted = " or ".join(k.__name__ for k in kinds)
         raise Unusable(f"the field {key!r} must be a {wanted}, got {type(value).__name__}")
     return value

@@ -30,9 +30,9 @@ from .evidence import describe_facts, describe_tables, fill, known_numbers
 from .figures import draw_all, lacking
 from .output import Report, look_at
 from .pages import build_deck
-from .sheets import COVER_NAME, Claim, changed_pages, in_words, sheets, taken_off
-from .story import Kept, Story, says, story_problems, told_on, without_lost, words_for
-from .writing import as_json, explained, merged, settle, shortened_again, story_task
+from .sheets import COVER_NAME, Claim, changed_pages, in_words, new_names, sheets, taken_off
+from .story import Kept, Story, says, told_on, without_lost, words_for
+from .writing import as_json, explained, faults_in, merged, settle, shortened_again, story_task
 
 # What a problem weighs, the worst first. The reader: could not follow, got it with effort, dislikes the look. The expert: false, not shown,
 # not said. What only slows the reader is answered once: a reader who is asked finds it on every page, 17 to 34 times in each of
@@ -155,7 +155,8 @@ class Review:
         def told(claim: Claim) -> str:
             place = self._place(claim)
             return ((f"slide {place}" if place else "a slide that is gone") + f", {claim.problem['weight']}: {claim.problem['what']}"
-                    + (f" The editor's answer: {claim.answer}" if claim.answer else "") + (f" The expert who read it last: {claim.why}" if claim.why else ""))
+                    + (f" The editor's answer: {claim.answer}" if claim.answer else "") + (f" The expert who read it last: {claim.why}" if claim.why else "")
+                    + " An expert had settled it; its page has changed since, and nobody has ruled on it again." * claim.again)
         overall = [f"the report as a whole, {item['weight']}: {item['what']}" for item in whole if item["weight"] in GRAVE]
         return list(dict.fromkeys([*overall, *(told(claim) for claim in [*self.claims, *self.last] if not claim.settled), *self.told]))
 
@@ -170,7 +171,7 @@ class Review:
     def _numbered(self, claims: list[Claim]) -> str:
         """Objections as somebody reads them who has to rule on each."""
         return "\n".join(f"{number}. [{f'page {place}' if (place := self._place(claim)) else 'a page that is gone'}, {claim.problem['weight']}] {claim.problem['what']}\n"
-                         f"   The editor: {claim.answer or '(did not answer)'}" + "\n   It was settled; its page has changed since." * claim.settled
+                         f"   The editor: {claim.answer or '(did not answer)'}" + "\n   It was settled; its page has changed since." * claim.again
                          for number, claim in enumerate(claims, start=1)) or "(nothing)"
 
     # -- somebody reads or counts
@@ -196,8 +197,8 @@ class Review:
         return self.model.ask("expert", words, lambda answer: _read_expert(answer, len(story.pages) + 1, len(asked)), _named(pages))
 
     def _to_rule_on(self) -> list[Claim]:
-        """What is open, and what was settled on a page that has changed since: it may be back."""
-        return [claim for claim in self.claims if not claim.settled or claim.page in self.changed]
+        """What is open. What was settled is open again when its page has changed since: it may be back."""
+        return [claim for claim in self.claims if not claim.settled]
 
     def _read(self, pages: list[Path], number: int) -> Reading | None:
         """Both readings at the same time: neither knows of the other, and one goes on without it. None when neither gave a usable answer."""
@@ -241,9 +242,10 @@ class Review:
             return None
         if changed:
             self.gone, self.changed = "\n".join(taken_off(before[0], self.report)) or "(nothing)", changed_pages(before[0], self.report)
-            old, new = sheets(before[0]), sheets(self.report)       # a page with another name is no other page
-            renamed = {name: next((other for other, sheet in new.items() if sheet.same(old[name])), name) for name in old if name not in new}
-            self.claims, self.last = ([replace(claim, page=renamed.get(claim.page, claim.page)) for claim in claims] for claims in (self.claims, self.last))
+            was, now = ({page.id: page.notes for page in told.story.pages} for told in (before[0], self.report))        # no reader finds them on the page, but the speaker says them
+            renamed = new_names(before[0], self.report)
+            touched = {*self.changed, *(renamed.get(name, name) for name, notes in was.items() if now.get(renamed.get(name, name), notes) != notes)}
+            self.claims, self.last = ([claim.after(renamed, touched) for claim in claims] for claims in (self.claims, self.last))
         return changed
 
     def _edit(self, folder: Path, reading: Reading, pages: list[Path] | None) -> bool:
@@ -385,8 +387,12 @@ class Review:
         self.claims, self.last = [*(claim for claim in self.claims if claim not in asked), *_ruled(asked, said, list(new))], []
         self.model.say(f"  the last changes are read: {', '.join(f'{ways.count(way)} {way}' for way in WAYS if way in ways)}, {sum(not claim.settled for claim in self.claims) + len(open_)} still open")
         self.told += [f"slide {item['page']}, {item['weight']}: {item['what']}" for item in open_]
-        self.told += [f"The picture {name} was drawn anew after the last look, because its page was corrected" for name, picture in self.report.pictures.items()
-                      if picture.code != chosen.pictures[name].code]
+        back = {way: [str(item["page"]) for item in said["pages"] if (item["goes_out"] == "before") is way] for way in (True, False)}
+        if all(back.values()):
+            self.told.append(f"slide {', '.join(back[True])} goes out as it was before the last change, and slide {', '.join(back[False])} as changed: look whether they say the same")
+        for name, picture in self.report.pictures.items():
+            if (other := picture.code != chosen.pictures[name].code) or picture.size != chosen.pictures[name].size:
+                self.told.append(f"The picture {name} was drawn {'anew' if other else 'at another size'} after the last look, because its page was corrected")
 
     def _chosen(self, answer: dict[str, Any], before: Report, changed: dict[str, int], asked: int) -> tuple[Report, Story, dict[str, Any]]:
         """The report with the pages that go back, and the story with what the expert corrected on top of that."""
@@ -408,11 +414,15 @@ class Review:
             raise Unusable("The pages that go out \"corrected\", and only these, stand complete and changed under 'corrected'; the cover as 'title' and 'answer'")
         if moved := [page.id for page, one in zip(story.pages, after.pages) if page.pictures() != one.pictures()]:
             raise Unusable(f"{', '.join(moved)}: pictures stay as they are; of each only its \"kind\" and \"name\" is given. Correct the words, let the page go back, or name it under `open`")
-        evidence = self.findings.evidence
-        problems = story_problems(after, evidence, now.known) or [f"page {page}: {line}" for page, told in build_deck(after, evidence, self.brief.language)[2].items() for line in told]
-        if problems:
+        if problems := faults_in(after, self.brief, self.findings.evidence, now.known):
             raise Unusable("The pages you chose cannot go out so:\n" + "\n".join(f"- {line}" for line in problems))
-        return replace(now, story=story, pictures=pictures), after, answer
+        chosen = replace(now, story=story, pictures=pictures), after, answer
+        if back and len(back) < len(ways):                  # the one was changed because of the other, and now only one of them goes back
+            told = told_on(after, self.findings.evidence)
+            listed = "\n".join(f"- page {number}, {ways[name]}: {' / '.join(told[name])}" for name, number in changed.items())
+            raise Doubtful(f"Some of the changed pages go back and others do not. So they would go out together:\n{listed}\nWhere two of them disagree, or one of them and another page, choose "
+                           "again. Where they agree, give the same answer once more", chosen)
+        return chosen
 
 
 def _named(pages: list[Path] | None) -> list[tuple[str, Path]]:
@@ -464,7 +474,7 @@ def _read_expert(answer: dict[str, Any], count: int, asked: int) -> tuple[dict[s
 def _check_rulings(answer: dict[str, Any], asked: int, count: int) -> None:
     """Whether the expert rules on every one of the objections that were made before."""
     def ruled(item: Any) -> bool:
-        return isinstance(item, dict) and (item.get("settled") is True or item.get("settled") is False and isinstance(item.get("page"), int) and 1 <= item["page"] <= count
+        return isinstance(item, dict) and (item.get("settled") is True or item.get("settled") is False and _is_page(item.get("page"), count)
                                            and isinstance(item.get("why"), str) and bool(item["why"].strip()))
     said = need(answer, "earlier", list) if asked else []
     if not all(map(ruled, said)) or sorted(_number(item.get("claim")) for item in said) != list(range(1, asked + 1)):
@@ -475,13 +485,20 @@ def _check_rulings(answer: dict[str, Any], asked: int, count: int) -> None:
 def _ruled(claims: list[Claim], answer: dict[str, Any], names: list[str]) -> list[Claim]:
     """The claims with what the expert says of each now. Where no expert answered they stay as they were."""
     said = {_number(item["claim"]): item for item in answer.get("earlier") or []} if claims else {}
-    return [replace(claim, settled=said[number]["settled"], why=str(said[number].get("why") or ""), page=claim.page if said[number]["settled"] else names[said[number]["page"] - 1])
-            if number in said else claim for number, claim in enumerate(claims, start=1)]
+
+    def now(claim: Claim, item: dict[str, Any]) -> Claim:
+        return claim.ruled(item["settled"], str(item.get("why") or ""), names[item["page"] - 1] if _is_page(item.get("page"), len(names)) else claim.page)
+    return [now(claim, said[number]) if number in said else claim for number, claim in enumerate(claims, start=1)]
+
+
+def _is_page(value: Any, count: int) -> bool:
+    """Whether this is the number of a page. To Python `true` is 1."""
+    return isinstance(value, int) and not isinstance(value, bool) and 1 <= value <= count
 
 
 def _problems(items: list[Any], weights: tuple[str, ...], count: int) -> list[dict[str, Any]]:
     weighed = _weighed(items, weights)
-    if not all(isinstance(item.get("page"), int) and 1 <= item["page"] <= count for item in items):
+    if not all(_is_page(item.get("page"), count) for item in items):
         raise Unusable(f"every problem of a page needs its number, 1 to {count}")
     return [{"page": item["page"], **problem} for item, problem in zip(items, weighed)]
 

@@ -35,6 +35,7 @@ class Picture:
     unbacked: list[str] = field(default_factory=list)       # texts with a number worked out in the code of the picture
     used: dict[str, list[str]] = field(default_factory=dict)        # facts, tables and icons the code drew from
     words: str = ""                     # all it shows in words and numbers
+    labels: list[str] = field(default_factory=list)         # the same without what stands at the ticks of an axis: a tick at 50 is not about the 50 of a table
     drawings: int = 1
 
     @property
@@ -78,7 +79,7 @@ def measured(name: str, code: str, idea: str, size: tuple[int, int], evidence: E
         picture.error = done["error"]
         return picture
     found, texts = done["result"], [item["text"] for item in done["result"]["texts"] if not item["tick"]]
-    picture.used, picture.words = found["used"], found["words"]
+    picture.used, picture.words, picture.labels = found["used"], found["words"], texts
     for words, items in (("These words touch each other", [" / ".join(pair) for pair in found["overlap"]]), ("These words leave the picture", found["outside"]),
                          ("These words are smaller than 12 pt", found["small"]), ("No font has these signs; write them another way", found["missing"])):
         if items:

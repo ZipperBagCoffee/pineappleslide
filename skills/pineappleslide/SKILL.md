@@ -26,7 +26,7 @@ few words; details are in the speaker notes, the workbook and the record.
 | It writes | What it is for |
 | --- | --- |
 | `deck.html`, `deck.pdf`, `deck.pptx` | The same pages in three formats |
-| `deck_data.xlsx` | The table behind every picture, and the sheet `Facts` with every number, what it means, which slides use it by name, and whether it was read from the data, worked out from it or assumed |
+| `deck_data.xlsx` | The table behind every picture, and the sheet `Facts` with every number, what it means, which slides use it by name, which show the same number from a table, and whether it was read from the data, worked out from it or assumed |
 | `make_charts.py` | Draws every picture again from `deck_data.xlsx` |
 | `record/summary.md` | What the report rests on: the answer and what it hangs on, assumptions, doubts, checks, time and cost. Read this first |
 | `record/author/tests.py`, `tests.txt` | How an expert tested the answer on the raw data, and what came out |
@@ -133,6 +133,10 @@ To write the files again from the record, without the model:
 ```bash
 pineappleslide export --bundle reports/turbines/record/bundle --out reports/turbines_again
 ```
+
+It works the numbers out once more from the data in the record. If they come out
+otherwise, or a data file is missing there, it writes nothing, says what differs
+and ends with an error. `--no-verify` writes the files without that check.
 
 ## What the engine makes sure of
 

@@ -342,6 +342,17 @@ def _first_row(first: list, body: list[list]) -> str:
     return "words" if not sizes else "up" if steps and (min(steps) > 0 or yearly and max(steps) < 0) else "data"
 
 
+def _periods(row: list, body: list[list]) -> bool:
+    """Whether the numbers of a row can be those of months above amounts, 1, 2, 3 or 12, 11 or 12, 1: behind a word, one after the other, over numbers mostly
+    larger than the twelve there are."""
+    cells = [str(cell).strip() for cell in row]
+    behind = [cell for cell in cells[1:] if cell]
+    if not cells[0] or _NUMBER.match(cells[0]) or len(behind) < 2 or not all(cell.isdecimal() and 1 <= int(cell) <= 12 for cell in behind):
+        return False
+    below = sorted(abs(float(str(cell).replace(",", ""))) for line in body[:SNIFFED_LINES] for cell in line[1:] if _NUMBER.match(str(cell)))
+    return {(int(b) - int(a)) % 12 for a, b in zip(behind, behind[1:])} in ({1}, {11}) and bool(below) and below[len(below) // 2] > 12
+
+
 def _short_above(rows: list[list], widths: list[int], start: int, usual: int) -> int | None:
     """The row of words above the first full one that has one cell fewer. R writes the header so, without a title for the names of the
     rows, and so it is where nobody gave the remarks beside a table a title. Rows of data that end in a blank may stand between."""
@@ -434,8 +445,13 @@ def _from_rows(rows: list[list], name: str, file: str, sheet: str | None = None,
         guessed.append(f"If the line above the header, {lines[above]}, holds the titles, as R writes them, the row taken as the header is the first row of data: {other}.")
     elif holds in ("up", "year") and not short and not bare:
         guessed.append(f"If the numbers in the row taken as the header are measurements, the file has no header and that is its first row of data: {other}.")
-    if above is None and not (bare or by_r) and len(body) > 1 and _first_row(body[0], body[1:]) in ("titles", "years", "year"):
-        guessed.append(f"If the row taken as the header is only a remark above the table, the line below it holds the titles: {' | '.join(str(cell).strip() for cell in body[0])}.")
+    if not (short or bare or by_r) and (above is None or holds in ("titles", "words")):       # a division may stand over a caption over the titles
+        told = [" | ".join(str(cell).strip() for cell in row) for row in body[:2]]
+        if len(body) > 1 and (_first_row(body[0], body[1:]) in ("titles", "years", "year") or _periods(body[0], body[1:])):
+            guessed.append(f"If the row taken as the header is only a remark above the table, the line below it holds the titles: {told[0]}.")
+        elif len(body) > 2 and _first_row(body[1], body[2:]) == "titles":            # units, and the titles over them
+            guessed.append(f"Words stand over numbers in the second line below the row taken as the header: {told[1]}. If they are units, the records begin below them, and the "
+                           f"line above them may hold the titles: {told[0]}.")
     layout = Layout(None, start) if bare else Layout(start, start + 1, first)
     return Source(name, file, _table(rows, layout), [*lines[:start], *guessed], sheet, guessed=guessed, unsettled=Unsettled(rows, layout, guessed) if guessed else None)
 

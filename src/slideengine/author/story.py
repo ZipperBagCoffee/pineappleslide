@@ -10,17 +10,26 @@ import re
 from collections.abc import Iterable, Iterator
 from typing import Annotated, Any, Literal, Union
 
-from pydantic import BeforeValidator, Field, ValidationError
+from pydantic import BeforeValidator, Field, StringConstraints, ValidationError
 
 from ..specs import Spec
 from .ask import Unusable, settings
-from .evidence import Evidence, Known, fill
+from .evidence import Evidence, Known, fill, unit_of_another
 
 Part = Literal["answer", "background", "mechanism", "evidence", "comparison", "trust", "limits", "next", "method"]
 NEEDED: tuple[str, ...] = ("evidence", "trust", "limits", "method")        # the answer stands on the cover
 NAME = r"^[a-z][a-z0-9_]{1,39}$"        # of a page or a picture
 _LABEL = re.compile(r"\"([^\"]+)\"|“([^”]+)”|‘([^’]+)’|「([^」]+)」|«([^»]+)»|(?<!\w)'((?:[^']|(?<=\w)'(?=\w))+)'(?!\w)")        # in quotation marks; an apostrophe is none
 GRID = 12
+Said = Annotated[str, StringConstraints(strip_whitespace=True)]         # blanks are no words, however many there are
+def _no_yes(value: Any) -> Any:
+    """To Python `true` is 1: a table with `"rows": true` would lose all but its first row."""
+    if isinstance(value, bool):
+        raise ValueError("a number is wanted, not true or false")
+    return value
+
+
+Count = Annotated[int, BeforeValidator(_no_yes)]
 Share = Annotated[float, BeforeValidator(lambda share: 1 if share == 0 else share), Field(gt=0, le=10)]       # writers put 0 where nothing is to be shared
 
 
@@ -66,14 +75,14 @@ class TableColumn(Spec):
     column: str
     title: str
     unit: str = ""
-    digits: int | None = Field(default=None, ge=0, le=6)
+    digits: Annotated[Count | None, Field(ge=0, le=6)] = None
 
 
 class TableBlock(Spec):
     kind: Literal["table"]
     table: str
     columns: list[TableColumn] = Field(min_length=2, max_length=7)
-    rows: int = Field(default=8, ge=1, le=12)
+    rows: Annotated[Count, Field(ge=1, le=12)] = 8
     strong: str | None = None                   # rows whose first shown column holds this value are set bold
     heading: str | None = None
 
@@ -110,8 +119,8 @@ class Page(Spec):
     id: str = Field(pattern=NAME)
     asks: str = Field(min_length=5)             # the reader's question this page settles
     part: list[Part] = Field(min_length=1)
-    kicker: str = Field(min_length=2, max_length=48)
-    title: str = Field(min_length=10)
+    kicker: Said = Field(min_length=2, max_length=48)
+    title: Said = Field(min_length=10)
     bands: list[Band] = Field(min_length=1, max_length=4)
     source: str = ""                            # where it comes from, and what is a general principle or an assumption
     notes: str = ""                             # what to say while showing the page
@@ -153,8 +162,8 @@ FORMER = ("subtitle", "question", "numbers")    # stood on the cover once, too m
 
 
 class Story(Spec):
-    title: str = Field(min_length=5)            # the question in a few words; with the answer it makes the cover
-    answer: str = Field(min_length=20)
+    title: Said = Field(min_length=5)           # the question in a few words; with the answer it makes the cover
+    answer: Said = Field(min_length=20)
     look: list[Entity] = Field(default_factory=list, max_length=8)      # the same thing has the same color and shape everywhere
     terms: list[Term] = Field(default_factory=list)                     # ... and a word has the same meaning on every page and in every picture
     keeps: list[Kept] = Field(default_factory=list)                     # of the cover
@@ -299,4 +308,24 @@ def story_problems(story: Story, evidence: Evidence, known: Known | None = None,
                           if column.column not in evidence.tables[block.table].frame.columns]
         if not page.pictures() and not set(page.part) & {"trust", "limits", "next", "method"}:
             wrong.append(f"{where}: it has no picture; only a page about trust, limits, next steps or the method may do without one")
-    return list(dict.fromkeys(wrong))
+    return list(dict.fromkeys(wrong + unit_problems(story, evidence) * whole))
+
+
+def unit_problems(story: Story, evidence: Evidence) -> list[str]:
+    """Tables and big numbers of the pages that say another unit than the one their values are in: 547 kW stood on a slide as 547 MW."""
+    wrong = []
+    for page in story.pages:
+        for block in page.blocks():
+            fact = evidence.facts.get(block.value.strip()[1:-1].removesuffix(":number")) if isinstance(block, NumberBlock) else None
+            if fact and (unit := unit_of_another([block.label], [fact.unit])):
+                wrong.append(f"page {page.id}: the label {block.label!r} says {unit!r} of a number in {fact.unit!r}: nobody converts it. Write the unit it is in, or none")
+            elif fact and block.value.strip().endswith(":number}") and not re.match(r"[A-Z]\b", block.label):         # the label goes on where the number ends; "A year earlier" does not
+                wrong += [f"page {page.id}: {line}" for line in fill(f"{block.value.strip()} {block.label}", evidence).wrong]
+            if not isinstance(block, TableBlock) or block.table not in evidence.tables:
+                continue
+            about = {column.column: evidence.tables[block.table].columns.get(column.column, "") for column in block.columns}
+            found = [(column.column, unit) for column in block.columns if (unit := unit_of_another([column.title], [about[column.column]], column.unit))]
+            found += [("heading", unit)] * bool(unit := unit_of_another([block.heading or ""], list(about.values())))
+            wrong += [f"page {page.id}: the table {block.table} says {unit!r} of its {name!r}, whose values are {about.get(name) or '; '.join(filter(None, about.values()))!r}: nobody "
+                      "converts them. Write the unit the values are in, or none" for name, unit in found]
+    return wrong

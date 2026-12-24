@@ -29,7 +29,7 @@ from xml.etree import ElementTree
 import pandas as pd
 import xlsxwriter
 
-from .. import config
+from .. import __version__, config
 from ..draw import kit
 from ..question.llm import RECORD_SUBDIR
 from ..render import html, pdf, pptx, script, textfit, xlsx
@@ -39,12 +39,12 @@ from ..verify import parity, rerun, shots
 from . import sandbox
 from .analysis import check_again
 from .ask import Unusable, settings
-from .evidence import BASES, Evidence, Known, Table, differences, fill, read_evidence
+from .evidence import BASES, Evidence, Known, Table, differences, fill, read_evidence, told_by_tables
 from .figures import Picture, measured, picture_style
 from .pages import build_deck
 from .standalone import (analysed, chosen_digits, fact_text, kinds_of, number_text, plain, printed, read_facts, read_given, read_table, said_of, shaped, usual_digits,
                          with_unit, written)
-from .story import NAME, PictureBlock, Story, TableBlock, read_story, story_problems
+from .story import NAME, PictureBlock, Story, TableBlock, read_story, story_problems, unit_problems
 
 BUNDLE_FILE = "authored.json"
 ANALYSIS_NAME = "analysis.py"
@@ -52,6 +52,9 @@ ANALYSIS_DIR = "analysis"                   # inside the record: the code that w
 SUMMARY_NAME = "summary.md"                 # inside the record: the answer, what it rests on and what to check
 ASKED_NAME = "asked.json"                   # inside the record: what was asked, and from which data
 BESIDE = "unfinished_files"                 # where the files of a report lie until all of them are written and checked
+MOVES, MOVED = "slideengine_moves.txt", "slideengine_moved.txt"     # inside that: what has changed places so far, and the same when all of it has. Whose folder it is one sees by them
+SUMMARY = ("Answer", "What the answer hangs on", "Data", "Assumed, not measured", "Where a number comes from", "Numbers worked out while drawing", "What could be wrong", "To look at",
+           "How it was made")               # the parts of the summary, in their order
 BUNDLE_VERSION = 1
 READ_AS = "how it was read"                 # of a source, where the file itself does not tell which way is right
 _DESCRIPTION = ".//{http://purl.org/dc/elements/1.1/}description"        # of an svg file: the words of the picture
@@ -267,11 +270,17 @@ def write_workbook(report: Report, path: Path) -> None:
     """Index, Tables, Facts and Sources tell what is there; then one sheet per table, starting at A1 as make_charts.py reads it."""
     evidence, slides = report.evidence, {page.id: f"S{number:02d}" for number, page in enumerate(report.story.pages, start=2)}
     used: dict[str, list[str]] = {}
+    drawn_from: dict[str, list[str]] = {}                   # the picture or the table on the slide takes the number from a table, not from the fact
     noted: dict[str, list[str]] = {}                        # who only sees the slides does not find these
+    shown = {slides[page.id]: [block.table for block in page.blocks() if isinstance(block, TableBlock)] for page in report.story.pages}
     for slide in report.deck().slides:
-        here = [name for element in slide.elements for name in (report.pictures[element.figure_id].used["facts"] if isinstance(element, FigureElement) else getattr(element, "fact_ids", []))]
-        for name in dict.fromkeys([*here, *slide.fact_ids]):
-            (used if name in here else noted).setdefault(name, []).append(slide.id)
+        pictures = [report.pictures[element.figure_id] for element in slide.elements if isinstance(element, FigureElement)]
+        here = {name for picture in pictures for name in picture.used["facts"]} | {name for element in slide.elements for name in getattr(element, "fact_ids", [])}
+        cells = [element.text for element in slide.elements if getattr(element, "role", "") == "table_cell"]
+        there = {name for texts, tables in [(cells, shown.get(slide.id, [])), *((picture.labels, picture.used["tables"]) for picture in pictures)]
+                 for name in told_by_tables(texts, tables, evidence)}
+        for name in sorted({*here, *there, *slide.fact_ids}):
+            (used if name in here else drawn_from if name in there else noted).setdefault(name, []).append(slide.id)
     drawn = []
     for page in report.story.pages:
         where = {"slide": slides[page.id], "slide title": fill(page.title, evidence).text}
@@ -287,7 +296,8 @@ def write_workbook(report: Report, path: Path) -> None:
     meanings = pd.DataFrame([{"sheet": table.name, "column": column, "holds": table.columns.get(column, ""), "sheet means": table.means if first == 0 else ""}
                              for table in evidence.tables.values() for first, column in enumerate(table.frame.columns)], columns=["sheet", "column", "holds", "sheet means"])
     facts = pd.DataFrame([{"name": fact.name, "value": fact.value, "unit": fact.unit, "written": fact.text, "number": fact.number, "means": fact.means,
-                           "basis": BASES.get(fact.basis, fact.basis), "used on": ", ".join(used.get(fact.name, [])), "only in the notes of": ", ".join(noted.get(fact.name, []))}
+                           "basis": BASES.get(fact.basis, fact.basis), "used on": ", ".join(used.get(fact.name, [])),
+                           "same number from a table on": ", ".join(drawn_from.get(fact.name, [])), "only in the notes of": ", ".join(noted.get(fact.name, []))}
                           for fact in evidence.facts.values()])
     book = xlsxwriter.Workbook(str(path), {"default_format_properties": {"font_name": xlsx.FONT, "font_size": 10}, "strings_to_formulas": False,
                                            "strings_to_numbers": False, "strings_to_urls": False})
@@ -382,6 +392,7 @@ def write_analysis(code: str, folder: Path) -> None:
     header = _header(packages, ["Works out every number and table of this report from the data in data/.", f"Run:  python {ANALYSIS_NAME}"])
     helpers = "\n\n".join(_indented(inspect.getsource(part).rstrip()) for part in (
         shaped, read_given, analysed, plain, said_of, written, number_text, printed, with_unit, fact_text, chosen_digits, usual_digits))
+    folder.mkdir(parents=True, exist_ok=True)
     (folder / ANALYSIS_NAME).write_text(header + code.strip("\n") + _ANALYSIS_MAIN.format(helpers=helpers), encoding="utf-8")
 
 
@@ -404,54 +415,196 @@ def look_at(report: Report, folder: Path, width: int = 1280) -> list[Path]:
 
 def write_again(bundle: Path, out_dir: Path, *, verify: bool = True) -> ExportResult:
     """A report written anew from its record. Its numbers are worked out once more from the data that lies beside it there: whoever
-    changed one in the record may not have changed what it comes from. The record of another report in this folder is set aside, and so is
+    changed one in the record may not have changed what it comes from. Where that gives others, nothing is written, for in the place of a good
+    report they would pass for its numbers; without `verify` nobody asks. The record of another report in this folder is set aside, and so is
     that of this one made from other data. That of an earlier export of this one loses its summary, its data and its script, also where this
     record lacks some: left beside the new numbers they would pass for what these come from."""
+    mend(Path(out_dir).resolve())
     report, record, there = load_bundle(bundle), Path(bundle).resolve().parent, Path(out_dir).resolve() / RECORD_DIR
     data, target, files = record / ANALYSIS_DIR / "data", there / ANALYSIS_DIR, []
     checks: dict[str, Any] = {"analysis": {"failures": [], "skipped": [f"the numbers, because the data they come from is not in {data.as_posix()}"]}}
     if (data / "tables.json").is_file():
-        files = ["tables.json", *(Path(about["file"]).name for about in json.loads((data / "tables.json").read_text(encoding="utf-8")).values())]
+        files = ["tables.json", *_named_in(data / "tables.json")]
     missing = [name for name in files if not (data / name).is_file()]
     if missing:
         checks["analysis"] = {"failures": [f"the numbers cannot be worked out again: {', '.join(missing)} is missing in {data.as_posix()}"]}
     elif files:
-        checks["analysis"] = check_again(report.analysis, report.evidence, read_given(data)) if verify else {"failures": []}
+        try:
+            checks["analysis"] = check_again(report.analysis, report.evidence, read_given(data)) if verify else {"failures": []}
+        except (ValueError, KeyError, TypeError, AttributeError, OverflowError) as error:
+            raise SpecError(f"{data.as_posix()} cannot be read ({type(error).__name__}: {error}), so nothing was written") from None
+    if verify and (failures := checks["analysis"]["failures"]):
+        raise SpecError(f"The numbers of this report could not be confirmed from its data, so nothing was written and {Path(out_dir).as_posix()} stays as it is: {'; '.join(failures)}. Put the "
+                        "data or the numbers right; --no-verify writes the report as it is, without this check.")
+    own = there.exists() and record.samefile(there)
 
-    def settle() -> None:
-        own = there.exists() and record.samefile(there)
-        if there.exists() and not own and not _one_report(record, there):
-            make_room(there)
+    def add(new: Path, result: ExportResult) -> None:
+        if verify and (failures := result.checks.get("workbook", {}).get("failures")):
+            raise SpecError(f"The workbook does not hold the numbers of this report, so {Path(out_dir).as_posix()} stays as it is: {'; '.join(failures)}")
         if not own:
-            for old in [there / SUMMARY_NAME, target / ANALYSIS_NAME, target / "data" / "tables.json", *(target / "data").glob("table_*.csv"), *(target / "data" / name for name in files)]:
-                old.unlink(missing_ok=True)
             for name in [name for name in files if name not in missing]:
-                (target / "data").mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(data / name, target / "data" / name)
+                (new / ANALYSIS_DIR / "data").mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(data / name, new / ANALYSIS_DIR / "data" / name)
+            if (record / ASKED_NAME).is_file():             # for whom it was made: without that nobody can tell it from the same report for others
+                shutil.copyfile(record / ASKED_NAME, new / ASKED_NAME)
         if files and not missing:
-            write_analysis(report.analysis, target)
-    return write_report(report, out_dir, verify=verify, checks=checks if verify else None, settle=settle)
+            write_analysis(report.analysis, new / ANALYSIS_DIR)
+        told = _told_by_the_run(record / SUMMARY_NAME)
+        told.setdefault(SUMMARY[-1], []).append(f"- written again from its record by slideengine {__version__}" + ", without a check of its numbers" * (not verify) + ". What the answer hangs on and what could be wrong is as the run left it" * bool(told))
+        script = any((folder / ANALYSIS_DIR / ANALYSIS_NAME).is_file() for folder in (new, *[there] * own))
+        (new / SUMMARY_NAME).write_text(summary_of(report, result, told, script=script), encoding="utf-8")
+
+    def settle(swap: Swap) -> None:
+        if there.exists() and not own and not _one_report(record, there):
+            make_room(there, swap)
+        if not own:
+            for old in [there / SUMMARY_NAME, target / ANALYSIS_NAME, target / "data" / "tables.json", *(target / "data").glob("table_*.csv")]:
+                swap.away(old)
+    return write_report(report, out_dir, verify=verify, checks=checks if verify else None, add=add, settle=settle)
 
 
-def write_report(report: Report, out_dir: Path, *, verify: bool = True, checks: dict[str, Any] | None = None, settle: Callable[[], Any] = lambda: None) -> ExportResult:
-    """The five files, the drawings and what the record says of them. All of it is written and checked in a folder beside, and takes its place when
-    nothing is left that could fail: until then the report that stood here is whole. `settle` puts the record in order for it."""
-    out_dir = Path(out_dir).resolve()
-    files, beside = _files(out_dir), out_dir / BESIDE
-    free_to_write(files.values())                           # said at once, and not after some minutes
-    shutil.rmtree(beside, ignore_errors=True)               # what a run left that was ended here
+def _named_in(path: Path) -> list[str]:
+    """The files of the data that a record names."""
     try:
-        result = _write_all(report, beside, verify=verify, checks=checks)
-        places = {path: out_dir / path.relative_to(beside) for path in beside.rglob("*") if path.is_file()}
+        return [Path(about["file"]).name for about in json.loads(path.read_text(encoding="utf-8")).values()]
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+        raise SpecError(f"{path.as_posix()} cannot be read ({type(error).__name__}: {error}), so nothing was written") from None
+
+
+def write_report(report: Report, out_dir: Path, *, verify: bool = True, checks: dict[str, Any] | None = None,
+                 add: Callable[[Path, ExportResult], Any] = lambda record, result: None, settle: Callable[[Swap], Any] = lambda swap: None) -> ExportResult:
+    """The five files, the drawings and the record. All of it is written and checked in a folder beside, and takes its place when nothing is left to do but
+    that: until then the report that stood here is whole, and when a move fails it is put back. `add` writes what else belongs into the new record,
+    `settle` moves away what must not stay in the old one."""
+    out_dir = Path(out_dir).resolve()
+    mend(out_dir)
+    files = _files(out_dir)
+    free_to_write(files.values())                           # said at once, and not after some minutes
+    beside = next(place for number in count(1) if not (place := out_dir / (BESIDE if number == 1 else f"{BESIDE}_{number}")).exists())
+    swap, new = Swap(out_dir, beside), beside / "new"
+    try:
+        result = _write_all(report, new, verify=verify, checks=checks)
+        add(new / RECORD_DIR, result)
+        places = {path: out_dir / path.relative_to(new) for path in new.rglob("*") if path.is_file()}
         free_to_write(places.values())
-        settle()
-        _remove_drawn(out_dir / RECORD_DIR, keep=set(report.pictures))     # they would show old numbers beside the new ones
+        settle(swap)
+        for path in _drawn_by(out_dir / RECORD_DIR, keep=set(report.pictures)):         # they would show old numbers beside the new ones
+            swap.away(path)
         for path, place in places.items():
-            place.parent.mkdir(parents=True, exist_ok=True)
-            _moved(path, place, f"{place.as_posix()} cannot be written")
-    finally:
+            swap.put(path, place)
+        swap.done()
+    except BaseException:
+        swap.back()                                         # where that fails too, the folder beside stays, and the next run does it (`mend`)
         shutil.rmtree(beside, ignore_errors=True)
+        raise
+    shutil.rmtree(beside, ignore_errors=True)
     return replace(result, out_dir=out_dir, files=files)
+
+
+class Swap:
+    """Files and folders of a report that change places all together or not at all. What gives way is kept in the folder beside until the last one is in its
+    place. Every move is noted there before it is made, so that somebody else can take it back when this process is killed."""
+
+    def __init__(self, out_dir: Path, beside: Path) -> None:
+        self.out_dir, self.beside, self.kept = out_dir, beside, count(1)
+        (beside / "old").mkdir(parents=True, exist_ok=True)
+        (beside / MOVES).touch()
+
+    def put(self, path: Path, place: Path) -> None:
+        """A new file takes its place, and what stood there goes."""
+        self.away(place)
+        place.parent.mkdir(parents=True, exist_ok=True)
+        self.move(path, place, f"{place.as_posix()} cannot be written")
+
+    def away(self, path: Path) -> None:
+        if path.exists():
+            self.move(path, self.beside / "old" / f"{next(self.kept)}_{path.name}", f"{path.as_posix()} cannot be written")
+
+    def move(self, path: Path, to: Path, problem: str) -> None:
+        self._note([place.relative_to(self.out_dir).as_posix() for place in (path, to)])
+        _moved(path, to, problem)
+
+    def _note(self, move: list[str]) -> None:
+        """One more line in the notes. An empty one says that the last move that still held has been taken back."""
+        with (self.beside / MOVES).open("a", encoding="utf-8") as notes:
+            notes.write("\n" + json.dumps(move))           # on a line of its own, also behind one that was cut off
+
+    def _made(self) -> list[tuple[Path, Path]]:
+        """The moves that still hold, by the notes."""
+        made: list[tuple[Path, Path]] = []
+        for line in (self.beside / MOVES).read_text(encoding="utf-8").splitlines():
+            try:
+                move = [self.out_dir / name for name in json.loads(line)]
+            except ValueError:                              # empty, or killed while it was being noted
+                continue
+            if move:
+                made.append((move[0], move[1]))
+            elif made:
+                made.pop()
+        return made
+
+    def done(self) -> None:
+        """From here on nothing is taken back, and only what lies in the folder beside may still go."""
+        _moved(self.beside / MOVES, self.beside / MOVED, f"{(self.beside / MOVES).as_posix()} cannot be closed")
+
+    def back(self) -> None:
+        """Everything where it was, and no folder left that only new files had needed: an old one may have to go there. A move that was noted and not made is
+        none. Once all is back the notes are closed, for followed a second time, with the new files gone, they would take the old ones away."""
+        if not (self.beside / MOVES).is_file():
+            return
+        for path, to in reversed(self._made()):
+            if to.exists():
+                problem = f"The report that stood in {self.out_dir.as_posix()} is not whole: {path.as_posix()} cannot be put back from {to.as_posix()}"
+                if path.exists():
+                    raise SpecError(f"{problem}, for something else stands there now. Move that away and run the same command again; nothing is lost.")
+                path.parent.mkdir(parents=True, exist_ok=True)
+                _moved(to, path, problem)
+            for folder in to.parents:                       # also where the folder was made and the move then failed
+                if folder == self.out_dir or folder.exists() and any(folder.iterdir()):
+                    break
+                if folder.exists():
+                    folder.rmdir()
+            self._note([])                                  # so that a way back that was stopped goes on from here
+        self.done()
+
+
+def mend(out_dir: Path) -> None:
+    """Puts back what a run had moved that was killed on the way, and clears away what it left. A folder of that name without the engine's notes in it is the
+    person's own."""
+    for beside in sorted(out_dir.glob(f"{BESIDE}*")):
+        if (beside / MOVES).is_file():
+            Swap(out_dir, beside).back()
+        if (beside / MOVED).is_file():
+            shutil.rmtree(beside, ignore_errors=True)
+
+
+def summary_of(report: Report, result: ExportResult, told: dict[str, list[str]], *, script: bool = True) -> str:
+    """What the report rests on and how it was made, for whoever wants to check it. `told` is what only the run knows that made it, `script` whether the record
+    holds the calculation."""
+    evidence = report.evidence
+    assumed = [f"- {fact.text}: {fact.means}" for fact in evidence.facts.values() if fact.basis == "assumed"]
+    worked = [f"- {picture.name}: {'; '.join(picture.unbacked)}" for picture in report.pictures.values() if picture.unbacked]
+    parts = {
+        "Answer": [fill(report.story.answer, evidence).text],
+        "Data": [f"- {source['file']}: {source['rows']:,} rows, sha256 {source.get('sha256', 'not noted')}" for source in report.sources] or ["Not named."],
+        "Assumed, not measured": assumed or ["Nothing."],
+        "Where a number comes from": ["- Sheet Facts of deck_data.xlsx lists the numbers with the slides whose words or pictures use them, those that show the same number from a table, and those "
+                                      "that hold it only in their notes" + f"; {ANALYSIS_DIR}/{ANALYSIS_NAME} works them out again from the data" * script + ".",
+                                      "- What a picture or a table on a slide is made from is in the sheets that sheet Index names beside it; make_charts.py holds the code of each picture."],
+        "Numbers worked out while drawing": worked or ["None."],
+        "To look at": [f"- {item.line()}" for item in result.needs_attention] or ["Nothing."],
+        **told}
+    return f"# {report.question}\n\n" + "\n".join(f"## {name}\n\n" + "\n".join(parts[name]) + "\n" for name in SUMMARY if name in parts)
+
+
+def _told_by_the_run(path: Path) -> dict[str, list[str]]:
+    """The parts of an earlier summary that its report itself does not tell."""
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, ValueError):
+        return {}
+    _title, *parts = re.split(rf"(?m)^## ({'|'.join(map(re.escape, SUMMARY))})\n", text)
+    return {name: said.strip("\n").splitlines() for name, said in zip(parts[::2], parts[1::2]) if name in ("What the answer hangs on", "What could be wrong", "How it was made")}
 
 
 def _write_all(report: Report, folder: Path, *, verify: bool, checks: dict[str, Any] | None) -> ExportResult:
@@ -486,6 +639,7 @@ def _write_all(report: Report, folder: Path, *, verify: bool, checks: dict[str, 
         attention += [Attention("note", name, note) for note in result.get("notes", [])]
     attention += [Attention("note", source["file"], f"check that it was read as it is meant. {source[READ_AS]}") for source in report.sources if source.get(READ_AS)]
     attention += [Attention("note", f"picture {picture.name}", fault) for picture in report.pictures.values() for fault in picture.faults]
+    attention += [Attention("note", "unit", line) for line in unit_problems(report.story, report.evidence)]         # a new report has none, an older record may
     attention += [Attention("note", "reading", line) for line in report.left]
     (record / "needs_attention.json").write_text(json.dumps([asdict(item) for item in attention], ensure_ascii=False, indent=2), encoding="utf-8")
     return ExportResult(out_dir=folder, language=report.language, files=files, slide_count=len(fitted.slides), chart_count=len(report.pictures),
@@ -498,31 +652,31 @@ def place_for(out_dir: Path, asked: dict[str, Any]) -> Path:
     """The record in which a report is made. Started again, it goes on where it stopped. Where another report stands in the folder, or this one
     finished, it is made beside that and takes its place when it is finished too: a run can stop at any question, and nobody shall then
     have lost what they had."""
+    mend(out_dir)
     record, place = out_dir / RECORD_DIR, out_dir / f"{RECORD_DIR}_unfinished_{hashlib.sha256(json.dumps(asked, sort_keys=True).encode()).hexdigest()[:8]}"
     if not place.exists():
         known = _asked_in(record) == asked
         if not record.exists() or known and not report_in(record):
             place = record
-        elif known:                                         # asked again, it comes out the same
+        elif known and (record / RECORD_SUBDIR[1]).is_dir():        # asked again, it comes out the same; an exported record holds no answers
             shutil.copytree(record / RECORD_SUBDIR[1], place / RECORD_SUBDIR[1], dirs_exist_ok=True)
     place.mkdir(parents=True, exist_ok=True)
     (place / ASKED_NAME).write_text(json.dumps(asked, ensure_ascii=False, indent=1), encoding="utf-8")
     return place
 
 
-def move_in(place: Path, out_dir: Path) -> Path:
+def move_in(place: Path, out_dir: Path, swap: Swap) -> None:
     """The record of a finished report in its place. What stood there goes aside whole, unless it is this report, made from the same answers."""
     record = out_dir / RECORD_DIR
     if place == record:
-        return record
+        return
     ours, theirs = ({path.name for path in (folder / RECORD_SUBDIR[1]).glob("*.json")} for folder in (place, record))
     if _asked_in(record) == _asked_in(place) and ours <= theirs:
-        shutil.rmtree(place, ignore_errors=True)
-        return record
+        swap.away(place)
+        return
     if record.exists():
-        make_room(record)
-    _moved(place, record, f"The new report is finished, but its record cannot be moved to {record.as_posix()}")
-    return record
+        make_room(record, swap)
+    swap.move(place, record, f"The new report is finished, but its record cannot be moved to {record.as_posix()}")
 
 
 def _files(folder: Path) -> dict[str, Path]:
@@ -532,6 +686,8 @@ def _files(folder: Path) -> dict[str, Path]:
 def free_to_write(paths: Iterable[Path]) -> None:
     """A deck that is open in PowerPoint cannot be written, and the other files would be new beside it."""
     for path in paths:
+        if path.is_dir():
+            raise SpecError(f"{path.as_posix()} is a folder, and a file of that name is to be written. Move it away or give it another name.")
         if path.exists():
             _moved(path, path, f"{path.as_posix()} cannot be written")
 
@@ -566,31 +722,30 @@ def _json_in(path: Path) -> dict[str, Any]:
 
 
 def _one_report(one: Path, other: Path) -> bool:
-    """Whether two records belong to one report: the same question, language, code and data, and the same words added to the question where both
-    say which. Its pages may have been changed by hand."""
+    """Whether two records belong to one report: the same question, language, code and data, and the same words added to the question. Where only one says
+    which, nobody knows, and what was tested for others would stay with it. Nor may `one` lack data that the other holds: that would be gone. Its pages may
+    have been changed by hand."""
     def told(record: Path) -> tuple:
         report = report_in(record)
         return report.get("question"), report.get("language"), report.get("analysis"), [source.get("sha256") for source in report.get("sources") or []]
     mine, theirs = ({path.name: path.read_bytes() for path in (record / ANALYSIS_DIR / "data").glob("*") if path.is_file()} for record in (one, other))
-    asked, asked_there = _asked_in(one), _asked_in(other)
-    return told(one) == told(other) and (asked == asked_there or not (asked and asked_there)) and all(mine[name] == theirs[name] for name in set(mine) & set(theirs))
+    return told(one) == told(other) and _asked_in(one) == _asked_in(other) and all(mine.get(name) == content for name, content in theirs.items())
 
 
-def make_room(record: Path) -> None:
+def make_room(record: Path, swap: Swap) -> None:
     """Another report stood in this folder. Its record stays whole under another name: in its place its tests, its answers and its data would
     pass for what the new numbers come from. Its drawings go, or old numbers would lie beside the new ones."""
     aside = next(place for number in count(1) if not (place := record.with_name(f"{record.name}_before_{number}")).exists())
-    _moved(record, aside, f"{record.parent.as_posix()} holds another report, and its record cannot be set aside")
-    _remove_drawn(aside, keep=set())
+    for path in _drawn_by(record, keep=set()):
+        swap.away(path)
+    swap.move(record, aside, f"{record.parent.as_posix()} holds another report, and its record cannot be set aside")
 
 
-def _remove_drawn(record: Path, keep: set[str]) -> None:
+def _drawn_by(record: Path, keep: set[str]) -> list[Path]:
     """The drawings of the report that stood in this folder before. Whatever else lies there is not the engine's to remove."""
     pictures = report_in(record).get("pictures")
     names = {item.get("name") for item in pictures if isinstance(item, dict)} if isinstance(pictures, list) else set()
-    for name in [name for name in names - keep if isinstance(name, str) and re.match(NAME, name)]:
-        for suffix in (".png", ".svg"):
-            (record.parent / script.FIGURES_DIR / (name + suffix)).unlink(missing_ok=True)
+    return [record.parent / script.FIGURES_DIR / (name + suffix) for name in sorted(name for name in names - keep if isinstance(name, str) and re.match(NAME, name)) for suffix in (".png", ".svg")]
 
 
 def run_closed(path: Path) -> None:

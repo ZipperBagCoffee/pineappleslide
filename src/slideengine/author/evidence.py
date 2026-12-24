@@ -10,6 +10,7 @@ from __future__ import annotations
 import ast
 import math
 import re
+from collections.abc import Collection
 from dataclasses import dataclass, field, replace
 from typing import Any
 
@@ -280,8 +281,8 @@ _REST_OF_FORMULA = re.compile(r"=|\s[×÷*/^+]\s|\s[-−–]\s?[{\d(]")
 # No list holds the words for what is counted ("room nights"), so those are never judged.
 _POINTS, _PERCENT = r"(?:pp|p)\b|\s?points?\b|\s?포인트", r"%|per ?cent(?:age)?|퍼센트"
 _TIMES = {"s": r"s|sec|seconds?|초", "min": r"min|minutes?|분", "h": r"h|hrs?|hours?|hourly|시간|시속", "day": r"d|days?|daily|일|하루", "week": r"weeks?|weekly|주",
-          "month": r"months?|monthly|개월|월|달", "year": r"yr|years?|yearly|annual(?:ly)?|년|연|해"}
-_SYMBOL = (r"[nµμmck]?m(?:\^?[23]|[²³])?|[nµμm]?s(?:\^?2|²)?|min|h|yr|[µμmk]?g|t|ha|[mdc]?[lL]|[µμmkMGT]?(?:Wh?|VA?|A|J|eV|N|Pa|Hz)|[kKMGTP]i?[Bb]|B|K|mol|bar|dB|mph|"
+          "month": r"months?|monthly|개월|월|달", "year": r"yr|years?|yearly|annual(?:ly)?|annum|년|연|해"}
+_SYMBOL = (r"[nµμmck]?m(?:\^?[23]|[²³])?|[nµμm]?s(?:\^?2|²)?|min|h|yr|[µμmk]?g|t|ha|[mdc]?[lL]|[µμmkMGT]?(?:Wh?|VA?|A|J|eV|N|Pa|Hz)|[kKMGTP]i?[Bb]|B|K|mol|bar|dB|mph|kn|"
            r"(?:ft|mi|yd)(?:\^?[23]|[²³])?|lb|oz|gal|hp")
 _TIME_WORD = r"seconds?|minutes?|hours?|days?|weeks?|months?|years?"
 _ENDS = r"(?![A-Za-z0-9_]|-[A-Za-z])"
@@ -294,7 +295,7 @@ _NAMES = {"m": r"met(?:re|er)s?|미터", "g": r"gram(?:me)?s?|그램", "kg": r"k
           "Wh": r"watt[- ]?hours?|와트시", "W": r"watts?|와트", "VA": r"volt[- ]?amp(?:ere)?s?", "V": r"volts?|볼트", "A": r"amp(?:ere)?s?|암페어", "J": r"joules?|(?<=[로가])줄",
           "eV": r"electron[- ]?volts?|전자볼트", "N": r"newtons?|뉴턴", "Pa": r"pascals?|파스칼", "Hz": r"hertz|헤르츠", "B": r"bytes?|바이트", "b": r"bits?|비트", "mol": r"moles?",
           "dB": r"decibels?|데시벨", "cal": r"calories?|칼로리", "hp": r"horsepower|마력", "ha": r"hectares?|헥타르", "ac": r"acres?|에이커", "ft": r"foot|feet|피트",
-          "in": r"inch(?:es)?|인치", "yd": r"yards?|야드", "mi": r"miles?|마일", "mi/h": r"mph", "lb": r"pounds?|파운드", "oz": r"ounces?|온스", "gal": r"gallons?|갤런",
+          "in": r"inch(?:es)?|인치", "yd": r"yards?|야드", "mi": r"miles?|마일", "mi/h": r"mph", "kn": r"knots?|노트(?!북)", "lb": r"pounds?|파운드", "oz": r"ounces?|온스", "gal": r"gallons?|갤런",
           "°C": r"(?:degrees?\s)?(?:celsius|centigrade)|degrees?\sc", "°F": r"(?:degrees?\s)?fahrenheit|degrees?\sf", "K": r"(?:degrees?\s)?kelvins?|켈빈", "°": r"degrees?"}
 
 
@@ -311,6 +312,11 @@ _MEASURE = (rf"(?:(?i:(?:{_PERCENT})(?:{_POINTS})?|pp\b|points?\b|포인트)|‰
 _PER = rf"\s?/\s?(?:{_MEASURE}|{'|'.join(_TIMES.values())}|[^\W\d_]+){_ENDS}"
 _PER_ONE = rf"/\s?(?!(?:hrs|{_TIME_WORD.replace('?', '')})\b)(?:{_MEASURE}|{'|'.join(_TIMES.values())}){_ENDS}"         # "12 / year"; "energy / hours" is a division
 _UNIT_ON = re.compile(rf"[ -]?({_MEASURE}(?:{_PER})*|[^\W\d_]+/(?:{_SYMBOL}|{'|'.join(_TIMES.values())}){_ENDS}|{_PER_ONE})")
+_UNIT_TYPED = rf"(?:{_MEASURE})(?:{_PER}|\sper\s{_MEASURE})*"
+_IN_BRACKETS = re.compile(rf"\s?[(\[]\s?({_UNIT_TYPED})\s?[)\]]")                   # "547 (MW)"
+_NEXT_LINE = re.compile(rf"[^\S\n]*\n\s*(?={_UNIT_TYPED}\s*(?:[.,;:!?]|\n|\Z))")      # the unit stands there alone; "MW class turbines" on the next line is none
+_UNIT_AHEAD = re.compile(rf"(?:\bin\s|[(\[]\s?)({_UNIT_TYPED})\s?[)\]]?\s*(?:(?:it|this|that|they|these)\s)?(?:is|are|was|were|:|=)?\s*\Z")       # "output in MW is 547"
+_UNIT_OF_TITLE = re.compile(r"[(\[]([^()\[\]]+)[)\]]|,\s*([^,()\[\]]+)$|\s/\s*([^,()\[\]\s]+)$|\bin\s+([^,()\[\]]+)$")      # "Output (MW)", "Output, MW", "Output / MW", "Output in megawatts"
 _UNIT_IN = re.compile(rf"(?<![A-Za-z0-9_/.-])({_MEASURE}(?:{_PER}|\sper\s{_MEASURE})*)")
 _MEASURED = re.compile(rf"(?>(?![{_MONEY}])({_MEASURE}))\s(?!(?:{_SYMBOL}){_ENDS})")           # the measure of "tonnes of CO2", but "N m" is one
 _SAID_OF = {"°": ("°C", "°F"), "lb": ("£",)}                                # "15 degrees" and "42 pounds" may mean these
@@ -418,6 +424,39 @@ def _in_scale(power: int, fact: Fact) -> tuple[int, Fact]:
     return own, replace(fact, unit=unit)
 
 
+def _a_name(unit: str, own: Collection[str]) -> bool:
+    """Whether what could be a unit is rather the name of something, as the capital in "turbine (B)". Beside kW a W is no name."""
+    return bool(re.fullmatch("[A-Z]", unit)) and not any(each.split("/")[0].endswith(unit) for each in own)
+
+
+def _next_to(after: str, own: Collection[str]) -> str:
+    """What stands behind a number that is said to be in `own`, with a unit in brackets or alone on the next line as if it stood beside it."""
+    after = " " + after[line.end():] if (line := _NEXT_LINE.match(after)) else after
+    held = _IN_BRACKETS.match(after)
+    return f" {held[1]}{after[held.end():]}" if held and not _a_name(held[1], own) else after
+
+
+def _unit_ahead(before: str, own: Collection[str]) -> str:
+    """The unit that is named before a number: "output in MW is", "lead (MW):"."""
+    found = _UNIT_AHEAD.search(before)
+    return found[1] if found and not _a_name(found[1], own) else ""
+
+
+def unit_of_another(titles: list[str], about: list[str], unit: str = "") -> str:
+    """The first unit that is written over or beside numbers, as their unit, as a title or at the end of one, and is not the one they are said to be in. Nothing
+    where that is not told, or where one of them is in it."""
+    held = set().union(*map(_units_in, about))
+
+    def ends(text: str) -> list[str]:                       # "Energy / year" says what the energy is counted per
+        found = [(part.strip(), slash) for groups in _UNIT_OF_TITLE.findall(text) for slash, part in zip((False, False, True, False), groups) if part]
+        return [name for part, slash in found for name in ([f"{own}/{part}" for own in sorted(held) if "/" not in own] if slash and _meant(part) in _TIMES else [part])]
+    named = [unit.strip(), *ends(unit), *(name.strip() for title in titles for name in (title, *ends(title)) if not _a_name(name.strip(), held))]
+
+    def another(typed: str) -> bool:                        # "USD/MWh" and "starts/day" count no measure
+        return bool(_UNIT_ON.fullmatch(f" {typed.split('/')[0]}")) and _another_measure(typed, held)
+    return next((unit for unit in named if unit and (found := _UNIT_ON.fullmatch(f" {unit}")) and another(_meant(found[1]))), "")
+
+
 def _unit_beside(before: str, after: str, fact: Fact, bare: bool) -> list[str]:
     """The currency and the unit typed around a number that are not those of the fact. `bare`: only the number is written, so its own unit
     may follow, or what it is counted in with the rest of it further on: "12 MWh in a year"."""
@@ -426,8 +465,10 @@ def _unit_beside(before: str, after: str, fact: Fact, bare: bool) -> list[str]:
         marks.append(money[1])
     if not bare and not after[:1].isspace() and (fact.unit or after[:1] != "/") and (longer := _UNIT_ON.match(fact.unit + after)) and longer.end() > len(fact.unit):
         return [*marks, after[:longer.end() - len(fact.unit)]]                      # "42%" and "p", "3 MW" and "h" or "/year"
+    after = _next_to(after, {own} if bare else ())          # behind a whole fact, "547 kW (W)", a capital names something
     if (typed := _UNIT_ON.match(after)) is None:
-        return marks
+        ahead = _unit_ahead(before, {own}) if bare else ""
+        return marks + [ahead] * _another_measure(_meant(ahead), {own})
     unit, rest = _measured_in(_meant(typed[1]), own), after[typed.end():]
     signs = typed[1][0] in "‰°" + _MONEY or unit.startswith("%") or unit == "points" and bool(re.search(_PERCENT, typed[1].lower()))
     itself = re.match(rf"[ -]?{re.escape(fact.unit)}{_ENDS}", after)                 # "40 N m", "30 degree days"
@@ -609,6 +650,20 @@ def unbacked(texts: list[str], evidence: Evidence, tables: list[str], known: Kno
     return list(dict.fromkeys(found))
 
 
+def told_by_tables(texts: list[str], tables: list[str], evidence: Evidence) -> list[str]:
+    """The facts whose value stands in a cell of these tables, in no other unit, and is written in these texts. Who draws from a table shows such a number
+    without reading the fact."""
+    held = [(abs(cells), _units_in(table.columns.get(column, ""))) for name in tables if (table := evidence.tables.get(name)) for column, cells in _numbers(table.frame)]
+    there = [fact for fact in evidence.facts.values() if fact.value is not None and any(
+        np.isclose(cells, abs(fact.value), rtol=1e-9, atol=0).any() and not _another_measure(_meant(fact.unit), units) for cells, units in held)]
+
+    def told(line: str, match: re.Match, fact: Fact) -> bool:       # a share says that it is one, unless it stands alone in its cell: "4 of 4 flights" are no 4%
+        typed = _UNIT_ON.match(line, match.end())
+        return _is(line, match, fact) and (_meant(fact.unit) != "%" or line.strip() == match.group() or bool(typed) and _meant(typed[1]) == "%")
+    lines = list(map(as_read, texts))
+    return [fact.name for fact in there if any(told(line, match, fact) for line in lines for match in _NUMBER.finditer(line))]
+
+
 def as_read(text: str) -> str:
     """A text as one line with single spaces, as a reader takes it in wherever its lines are broken: "0.5 MW", "42%"."""
     return _OPEN_PERCENT.sub("%", _GAP.sub(" ", " ".join(text.split())).strip())
@@ -630,7 +685,7 @@ def _is(text: str, match: re.Match, fact: Fact) -> bool:
     if power:                                               # "1.2 million €" may be 1,234,567 € and 1.2 million €
         own, fact = _in_scale(power, fact)
         after, lift = after[len(word):], 10.0 ** (own - power)
-    typed = _UNIT_ON.match(after)
+    typed = _UNIT_ON.match(_next_to(after, {_meant(fact.unit)}))
     if not _unit_beside(before, after, fact, True):         # its own unit, a word that is none, or nothing: then a share may stand as a part of one
         scales = [1, 0.01] if not typed and _meant(fact.unit) == "%" and _digits_of(number) > 1 else [1]
     else:
@@ -644,8 +699,9 @@ def _is_cell(text: str, match: re.Match, columns: list[tuple[np.ndarray, set[str
     547 kW are no 547 MW."""
     (signed, number), after = _signed(text, match), text[match.end():]
     power, word = _scale_on(text[:match.start()], after)
-    typed = _UNIT_ON.match(after[len(word):])
-    unit = _meant(typed[1]) if typed else ""
+    named = set().union(*(units for _held, units in columns))
+    typed = _UNIT_ON.match(_next_to(after[len(word):], named))
+    unit = _meant(typed[1] if typed else _unit_ahead(text[:match.start()], named))
     for held, units in columns:
         scales = {factor for own in units if (factor := _factor(own, unit))} | ({1, 100} if unit == "%" else set())
         if power or not _another_measure(unit, units):
@@ -656,8 +712,10 @@ def _is_cell(text: str, match: re.Match, columns: list[tuple[np.ndarray, set[str
 
 
 def _another_measure(unit: str, units: set[str]) -> bool:
-    """Whether a unit is of another kind than all that a column is said to be in. A share, points and what something is counted per do not tell: the
-    words of a column seldom say them."""
+    """Whether a unit is of another kind than all that a column is said to be in. A share and points do not tell, nor does what something is counted per
+    unless the column says it too: "m/h" is not "m/s"."""
+    if "/" in unit and (rates := {own for own in units if "/" in own and own.split("/")[0] == unit.split("/")[0]}):
+        return unit not in rates
     open_ = {"", "%", "points"}
     held = {own for own in units if own.split("/")[0] not in open_}
     return unit.split("/")[0] not in open_ and bool(held) and all(_measured_in(unit, own).split("/")[0] != own.split("/")[0] for own in held)

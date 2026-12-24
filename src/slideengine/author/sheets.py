@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Collection
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from .evidence import Evidence, fill
@@ -62,14 +62,39 @@ def changed_pages(before: Report, after: Report) -> list[str]:
 @dataclass(frozen=True)
 class Claim:
     """Something that was objected to. It is open until an expert who has the pages before them says that it is settled, and again when its page changes
-    after that: whoever changes a page has answered it, and may have answered it badly. In D024 a claim was forgotten with any change of its page, and
-    of 75 that were answered by an edit 70 had their page changed."""
+    after that, or one on which it stood in between: whoever changes a page has answered it, and may have answered it badly. In D024 a claim was
+    forgotten with any change of its page, and of 75 that were answered by an edit 70 had their page changed."""
 
     page: str                                   # its name: the cover's, or the id of a page
     problem: dict[str, Any]                     # page, weight, what
     answer: str = ""                            # what an editor did about it, or why nothing
     settled: bool = False
     why: str = ""                               # what the last expert said who ruled on it
+    moved: tuple[str, ...] = ()                 # the pages it has stood on, and the one on which it was put right
+    again: bool = False                         # it was settled, one of these has changed since, and nobody has ruled on it after that
+
+    def ruled(self, settled: bool, why: str, page: str) -> Claim:
+        """The claim after somebody ruled on it who names this page."""
+        return replace(self, page=self.page if settled else page, settled=settled, why=why, moved=tuple(dict.fromkeys([*self.moved, self.page, page])), again=False)
+
+    def after(self, renamed: dict[str, str], touched: Collection[str]) -> Claim:
+        """The claim after an edit: under the new names of its pages, and open again when one of them was touched."""
+        here, there = renamed.get(self.page, self.page), tuple(renamed.get(name, name) for name in self.moved)
+        back = self.settled and not {here, *there}.isdisjoint(touched)
+        return replace(self, page=here, moved=there, settled=self.settled and not back, again=self.again or back)
+
+
+def new_names(before: Report, after: Report) -> dict[str, str]:
+    """The pages that have another name now, by their old one. Such a page reads the same; or it is a new one under the old title or with most of the old words, for an
+    edit changes a page together with its name."""
+    old, new, names = sheets(before), sheets(after), {}
+    for name in [name for name in old if name not in new]:
+        words = set(old[name].texts)
+        fresh = {other: len(words & set(sheet.texts)) + len(words) * (sheet.texts[0] == old[name].texts[0]) for other, sheet in new.items() if other not in old}
+        same = next((other for other, sheet in new.items() if sheet.same(old[name])), max(fresh, key=fresh.get, default=None))
+        if same is not None and (same not in fresh or 2 * fresh[same] >= len(words)):
+            names[name] = same
+    return names
 
 
 def taken_off(before: Report, after: Report) -> list[str]:

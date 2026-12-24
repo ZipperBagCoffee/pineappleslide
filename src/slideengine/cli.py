@@ -141,7 +141,7 @@ def build_parser() -> argparse.ArgumentParser:
         description=(
             "Write deck.html, deck.pdf, deck.pptx, deck_data.xlsx and make_charts.py again from what the record of a report "
             "holds in record/bundle, then compare the three formats. The numbers of a report made with `run` are worked out once "
-            "more from the data in its record."
+            "more from the data in its record. If they come out otherwise, nothing is written."
         ),
     )
     export.add_argument("--bundle", required=True, type=Path, help="the folder record/bundle of a report")
@@ -151,7 +151,8 @@ def build_parser() -> argparse.ArgumentParser:
                         help="for a report made with `quick` or `compose`: shown in a meeting or read alone (default: what it was "
                              "made for, else present; text to present is never shrunk below the presenting minimum size)")
     export.add_argument("--no-verify", action="store_true",
-                        help="skip the three-format comparison and the script re-run")
+                        help="skip the three-format comparison and the script re-run, and write a report made with `run` without "
+                             "working out its numbers again")
 
     inspect = commands.add_parser(
         "inspect",
@@ -324,6 +325,7 @@ def export_from_args(args: argparse.Namespace) -> int:
     """`export`: write a deck bundle's outputs and say where they are and what needs a look."""
     from .author import output          # imported here so `--help` does not load the renderers
     from .render import export
+    output.mend(args.out.resolve())     # an export that was killed may have moved aside the very record that is to be read
     if (args.bundle / output.BUNDLE_FILE).is_file():
         if args.lang or args.purpose:
             raise SpecError("--lang and --purpose do not apply to this report: its pages were written in one language, to be read alone")

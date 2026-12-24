@@ -104,6 +104,8 @@ def _checks(question, profile, ledger, language, report, answer=None, blanks=())
         details.extend(blanks)
     assumptions = _method_assumptions(ledger, language, answer)
     assumptions.extend(fixed("assumption_choice") if language == "ko" else
+                       # A standard part has a key of the engine's own ("W1.2"). A reader needs to know what is missing and why.
+                       f"A standard part of the analysis was {a.chosen.replace('_', ' ')}" if a.slot.startswith("sub_questions.") else
                        f"{a.slot.replace('_', ' ').replace('.', ' ')} = {a.chosen.replace('_', ' ')}"
                        for a in question.assumption_log)
     removed = ledger.get("@rows_removed")
@@ -1239,7 +1241,7 @@ def _pair_share(total, question, ledger):
     it), or None. The last two are facts of the ledger."""
     if total is None or not (pair := leading_pair(total, question, ledger)):
         return None
-    first, second, whole = pair
+    first, second, whole = pair                     # the parts are amounts, also when the total is told in percent of the plan
     share = 100 * (first.value.number + second.value.number) / whole
     key = f"{total.id}.leading_pair"
     known = next((f for f in ledger.facts if f.id == key), None)
@@ -1249,12 +1251,12 @@ def _pair_share(total, question, ledger):
                      value=FactValue(number=share, unit="%", display_decimals=1), code_ref="slideengine.story.deck:_pair_share")
         ledger.facts.append(known)
     base = next((f for f in ledger.facts if "gap_side" in f.params and (f.measure, f.breakdown) == (total.measure, first.breakdown)
-                 and f.value.unit == total.value.unit and math.isclose(f.value.number, whole)), None)
+                 and f.value.unit == first.value.unit and math.isclose(f.value.number, whole)), None)
     if base is None:
         base = Fact(id=f"{key}.base", type="F17", measure=total.measure, breakdown=first.breakdown, aggregation="sum",
                     definition=f"Sum of all gaps by {first.breakdown} on the side of the total, before the other side offsets it",
                     params={"gap_side": "above" if whole > 0 else "below"},
-                    value=FactValue(number=whole, unit=total.value.unit, display_decimals=total.value.display_decimals),
+                    value=FactValue(number=whole, unit=first.value.unit, display_decimals=first.value.display_decimals),
                     code_ref="slideengine.story.deck:_pair_share")
         ledger.facts.append(base)
     return first, second, known, base
