@@ -1,0 +1,4 @@
+audience: expert
+column_roles: {gauge_mm: normality, probe_mm: paired_measurement}
+targets:
+  - {measure: gauge_mm, kind: agreement_limit, value: 0.45}

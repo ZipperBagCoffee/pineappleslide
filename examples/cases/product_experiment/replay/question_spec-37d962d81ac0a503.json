@@ -1,0 +1,46 @@
+{
+  "task": "question_spec",
+  "prompt_sha256": "37d962d81ac0a50378cb26ccb18f34e3086ccfcbf4eddcb99c6d03d8a8514216",
+  "response": {
+    "question_type": "W3",
+    "intent": "DEVIATION",
+    "read_mode": "summary",
+    "task_chain": [
+      "COMPUTE_DERIVED_VALUE"
+    ],
+    "measures": [
+      {
+        "field": "converted",
+        "aggregation": "rate",
+        "match_type": "implicit",
+        "evidence_span": "conversion",
+        "alternatives": []
+      }
+    ],
+    "breakdowns": [
+      {
+        "field": "variant",
+        "match_type": "implicit",
+        "evidence_span": "the new checkout page"
+      }
+    ],
+    "filters": [],
+    "time": null,
+    "comparison": {
+      "basis": "control",
+      "cardinality": "1:1"
+    },
+    "focus": [
+      {
+        "field": "variant",
+        "value": "treatment"
+      }
+    ],
+    "requested_chart": null,
+    "interpretations": [],
+    "chosen_interpretation_reason": null,
+    "assumption_log": [],
+    "diagnostic_charts": []
+  },
+  "origin": "Synthetic replay fixture from the example specification, T12 process fixture and fact templates. No live model."
+}

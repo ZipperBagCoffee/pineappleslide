@@ -1,0 +1,13 @@
+raw: What share of destinations falls inside the longest drive time band?
+question_type: W1
+intent: SPATIAL
+task_chain: [COMPUTE_DERIVED_VALUE]
+measures:
+  - {field: drive_minutes, aggregation: mean, evidence_span: drive_minutes}
+sub_questions:
+  - id: SQ1
+    text: What share of destinations falls inside the longest drive time band?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Which destinations may need an alternative dispatch point.

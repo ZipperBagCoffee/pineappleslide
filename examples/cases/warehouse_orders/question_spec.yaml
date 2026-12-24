@@ -1,0 +1,14 @@
+raw: Which warehouse and category combinations handle the largest orders?
+question_type: W1
+intent: MAGNITUDE
+read_mode: summary
+measures:
+  - {field: orders, aggregation: max}
+task_chain: [COMPUTE_DERIVED_VALUE]
+sub_questions:
+  - id: SQ1
+    text: Which warehouse and category combinations handle the largest orders?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Which orders observations deserve closer review.

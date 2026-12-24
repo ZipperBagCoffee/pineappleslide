@@ -1,0 +1,14 @@
+audience: expert
+row_meaning: One simulated receiver voltage sample after filtering, starting at a symbol boundary.
+domain_design: d6_sig_eye
+column_roles:
+  seconds: visit
+  voltage: outcome
+domain_params:
+  symbol_period: 0.125
+  numerator:
+  - 900
+  denominator:
+  - 1
+  - 42.5
+  - 900

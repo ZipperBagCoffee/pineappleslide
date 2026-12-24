@@ -1,0 +1,6 @@
+row_meaning: One synthetic observation per warehouse orders record
+column_roles: {orders: outcome}
+table_roles:
+  x: warehouse
+  y: category
+  size: orders

@@ -1,0 +1,9 @@
+audience: expert
+row_meaning: One account eligible for the program.
+randomized: false
+causal_design: aipw
+column_roles:
+  visits: covariate
+  tenure: covariate
+  enrolled: treatment
+  revenue: outcome

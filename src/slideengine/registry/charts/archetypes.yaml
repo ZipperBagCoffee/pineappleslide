@@ -1,0 +1,2368 @@
+# Drawing input convention (after the named transform or analysis).
+# A field maps a role to a sheet column. For multiple columns use value, value2,
+# value3 in order (similarly y, lower, upper, level, ...). A list in the first
+# role is accepted by the direct Python API. Use the numbered form in chart specs.
+# Composite children (parts and base) are chart specs, not column lists.
+# A reference entry is a number, {value: number, label: text}, or the exact
+# column name. Each distinct non-null cell gives one line, in sheet order.
+# Supply BOTH bounds in one column for an interval. The x variant also accepts
+# date positions on dated axes. Scatter reserves diagonal for the identity line.
+# Display text uses explicit labels first, then display_names where available,
+# otherwise readable sheet headers. words overrides built-in explanatory strings.
+# Registry options describe the form. Result columns and run-specific settings
+# (such as interval labels and precomputed fits) come from the chart spec.
+# Drawing archetypes: the contract between the chart registry and the drawing functions.
+#
+# One entry per archetype. An archetype is one drawing function; the registry items that share it
+# differ only in options. Every draw_function of registry/charts/items/*.yaml is an entry here and
+# every key of an item's draw_options is an option of its archetype or one of common_options.
+#
+#   kind      chart = draws marks from a table; composite = arranges or decorates other charts and
+#             takes its fields from the chart spec.
+#   table     data = the fields are columns of the chart's sheet as drawn (after the item's transform,
+#             if it names one); analysis_result = the registry items name the raw inputs of an analysis
+#             method, and the drawing function receives that method's result table, whose columns are
+#             fixed when the method is implemented.
+#   sections  sections of research doc 14 whose items use the archetype (2.1 magnitude, 2.2 ranking,
+#             2.3 time, 2.4 part-whole, 2.5 deviation, 2.6 distribution, 2.7 correlation, 2.8 flow,
+#             2.9 spatial, 2.10 hierarchy, 2.11 network, 2.12 table and number, 4 composite forms).
+#   domains   specialist fields of research doc 15 whose items use it.
+#   fields    what the drawing function reads: name, accepted types (N nominal, O ordinal, Q quantity,
+#             T time), required = every item that uses the archetype fills it, multiple = may take
+#             several columns (wide form) up to max_count (99 = no stated limit). An item's roles carry
+#             these names; a role that only the item's transform reads is not listed.
+#   options   name, accepted values (or type), default, meaning. Defaults are the builder's proposal
+#             unless the drawing code already fixes them (bar, line, scatter).
+#   items     registry ids that use the archetype; item_count = how many per tier.
+#
+# Built from the registry items at the integration step of D001_T004. Option names, values, defaults
+# and field names are the integrator's proposal; the research gives the forms (doc 14 section 7.1,
+# doc 15 section 6 item 5), not this vocabulary.
+
+common_options:
+  - {name: words, type: mapping, default: {}, meaning: localized strings keyed by the drawing function's word names}
+  - {name: display_names, type: mapping, default: {}, meaning: display labels keyed by column or reference name}
+  - {name: emphasis, type: list, default: [], meaning: 'labels of the marks drawn in the accent colour, the rest in context gray; set by the chart spec, not by a registry item'}
+  - {name: highlight, values: [none, one_item, one_series, latest, top, flagged], default: none, meaning: 'rule that picks the accented marks when the chart spec gives no emphasis list: one item or series, the latest series, the top highlight_count, or the rows the flag field marks'}
+  - {name: value_labels, type: bool, default: true, meaning: print the value next to each mark}
+  - {name: value_decimals, type: number, default: null, meaning: optional decimal places; whole values omit fractions by default}
+  - {name: value_unit, type: string, default: '', meaning: unit printed after values; '%' is attached without a space}
+  - {name: x_label, type: string, default: '', meaning: x axis title; empty uses the column name where the archetype shows one}
+  - {name: y_label, type: string, default: '', meaning: y axis title; empty uses the column name where the archetype shows one}
+  - {name: value_axis_label, type: string, default: '', meaning: title of the value axis of a bar-type chart}
+  - {name: direct_labels, type: bool, default: false, meaning: 'name series, slices or lines next to the marks instead of in a legend'}
+  - {name: reference_lines, type: list, default: [], meaning: 'levels on the value (y) axis drawn as labelled lines: numbers, labelled values or sheet columns (target, overall, base, threshold, diagonal = the x = y line)'}
+  - {name: x_reference_lines, type: list, default: [], meaning: 'positions on the x or category axis drawn as labelled lines (cutoff, treatment, chosen threshold): numbers, dates, labelled positions or sheet columns'}
+  - {name: shaded_spans, type: bool, default: false, meaning: 'shade named ranges of the x axis behind the marks (periods, events); the ranges come with the chart spec'}
+  - {name: mark_points, type: list, default: [], meaning: 'named points to mark and label (maximum, base, current, ...); the chart spec resolves each name to a row'}
+  - {name: dual_axis, type: bool, default: false, meaning: second value scale in the same panel; a hard rule removes it except for combo_bar_line when that exception is switched on}
+  - {name: three_d, type: bool, default: false, meaning: '3-D effect or depth axis; a hard rule removes any chart asked for with three_d: true'}
+  - {name: transform, values_from: transforms, default: none, meaning: named data step that runs before drawing; see the transforms list}
+
+# Data steps that run before drawing (doc 14 section 7.1 item 4: a different transformation is a step, not an option).
+# takes = item roles the step reads; gives = archetype fields it fills; consumes = roles it uses up, which are
+# therefore inputs of the step and not fields of the picture.
+transforms:
+  - {name: top_n_other, takes: [category, value], gives: [category, value], consumes: [], meaning: keep the N largest categories and fold the rest into one 'Others' row}
+  - {name: top_n, takes: [category, value], gives: [category, value], consumes: [], meaning: keep the N largest rows}
+  - {name: absolute_value, takes: [value], gives: [value], consumes: [], meaning: replace the value by its absolute value; the sign stays available for colour}
+  - {name: rank, takes: [value], gives: [value], consumes: [], meaning: replace the value by its rank within each time point}
+  - {name: index_base_100, takes: [y], gives: [y], consumes: [], meaning: divide each series by its value at the base point and multiply by 100}
+  - {name: cumulative, takes: [y], gives: [y], consumes: [], meaning: 'running total along x, per series'}
+  - {name: rolling_mean, takes: [y], gives: [y, context], consumes: [], meaning: y becomes the rolling mean; the raw values move to the context field}
+  - {name: difference_to_reference, takes: [value, reference], gives: [value], consumes: [reference], meaning: value minus reference}
+  - {name: percent_difference_to_reference, takes: [value, reference], gives: [value], consumes: [reference], meaning: (value - reference) / reference in percent}
+  - {name: aggregate_by_period, takes: [x, y], gives: [x, y], consumes: [], meaning: aggregate to a coarser time period}
+  - {name: collapse_to_three_levels, takes: [series, value], gives: [series, value], consumes: [], meaning: 'collapse ordinal responses to positive, neutral and negative'}
+  - {name: sample, takes: [], gives: [], consumes: [], meaning: 'a random sample of the rows, drawn with a fixed seed'}
+  - {name: correlation, takes: [value], gives: [row, column, value], consumes: [value], meaning: correlation coefficient of every pair of the value columns}
+  - {name: bin_2d, takes: [x, y], gives: [row, column, value], consumes: [x, y], meaning: count of rows in each cell of an x-by-y grid}
+  - {name: crosstab_count, takes: [row, column, series, category], gives: [value], consumes: [], meaning: count of rows for each combination of the two category fields}
+  - {name: missing_flags, takes: [value], gives: [row, column, value], consumes: [value], meaning: 'one cell per row and column: is the value missing'}
+  - {name: recurrence_matrix, takes: [signal, time], gives: [row, column, value], consumes: [signal, time], meaning: which pairs of time points have close states}
+  - {name: abc_xyz_classes, takes: [item, value_share, coefficient_of_variation], gives: [row, column, value, annotation], consumes: [item, value_share, coefficient_of_variation], meaning: 'class each item A/B/C by value share and X/Y/Z by variability, then count items and sum value share per cell'}
+  - {name: lisa_clusters, takes: [region, value], gives: [value], consumes: [], meaning: 'local spatial-autocorrelation class of each region (HH, LL, HL, LH, not significant)'}
+  - {name: nps_groups, takes: [score], gives: [series, value], consumes: [score], meaning: 'share of detractors (0-6), passives (7-8) and promoters (9-10) among the 0 to 10 scores'}
+  - {name: log_odds_ratio, takes: [value, series], gives: [value], consumes: [series], meaning: log-odds ratio of each term's frequency between the two groups}
+  - {name: quantiles, takes: [value], gives: [value], consumes: [], meaning: reduce a sample or distribution to N evenly spaced quantiles}
+  - {name: bin_means, takes: [x, y], gives: [x, y], consumes: [], meaning: mean of y within each quantile bin of x}
+  - {name: lag, takes: [value, order], gives: [x, y], consumes: [value, order], meaning: pair each value (y) with the value one step earlier (x)}
+  - {name: mean_difference, takes: [measure_a, measure_b], gives: [x, y], consumes: [measure_a, measure_b], meaning: 'mean of the two measurements (x) and their difference (y), with the mean difference and limits of agreement as reference lines'}
+  - {name: sqrt_abs_standardized_residual, takes: [y], gives: [y], consumes: [], meaning: square root of the absolute standardized residual}
+  - {name: neg_log10_p, takes: [y], gives: [y], consumes: [], meaning: minus log10 of the p-value}
+  - {name: mds, takes: [label, value], gives: [x, y], consumes: [value], meaning: two-dimensional coordinates that keep the pairwise distances of the value columns}
+  - {name: ppcc_profile, takes: [value], gives: [x, y], consumes: [value], meaning: probability-plot correlation coefficient (y) for each shape parameter (x)}
+  - {name: boxcox_profile, takes: [value], gives: [x, y], consumes: [value], meaning: normality measure (y) for each Box-Cox exponent (x)}
+  - {name: cumulative_return, takes: [y], gives: [y], consumes: [], meaning: compound the period returns into a value index}
+  - {name: drawdown, takes: [y], gives: [y], consumes: [], meaning: percentage below the running maximum of the cumulative return}
+  - {name: rolling_metric, takes: [y], gives: [y], consumes: [], meaning: statistic of the returns in a rolling window}
+  - {name: moving_average_band, takes: [y], gives: [y, lower, upper], consumes: [], meaning: moving average with a band of k standard deviations around it}
+  - {name: summarise_folds, takes: [y, fold], gives: [y, lower, upper], consumes: [fold], meaning: mean and spread of the score across folds}
+  - {name: calibration_bins, takes: [predicted, observed], gives: [predicted, observed], consumes: [], meaning: mean predicted probability and observed rate per bin of the prediction}
+  - {name: log_minus_log_survival, takes: [duration, event, group], gives: [x, y, series], consumes: [duration, event, group], meaning: 'log(-log(survival)) against time, per group'}
+  - {name: mean_cumulative_function, takes: [system, event_time, end_of_observation], gives: [x, y, lower, upper], consumes: [system, event_time, end_of_observation], meaning: 'mean cumulative number of events per system over time, with its interval'}
+
+archetypes:
+
+  - name: bar
+    description: One bar per category, length = value; optional target marker, error bars and indented hierarchy levels.
+    kind: chart
+    table: data
+    sections: ['2.1', '2.10']
+    domains: [ml-model, quality-process, survival-clinical, text-survey]
+    fields:
+      - {name: category, types: [N, O, T], required: true, multiple: true, max_count: 3}
+      - {name: value, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: target, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: color, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: n, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: lower, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: upper, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: share, types: [Q], required: false, multiple: false, max_count: 1}     # percent of the whole, printed after the value
+      - {name: amount, types: [Q], required: false, multiple: false, max_count: 1}    # count behind a share, printed after it
+    options:
+      - {name: orientation, values: [h, v], default: h, meaning: 'h = categories down the side with horizontal marks, v = categories along the bottom with vertical marks'}
+      - {name: sort, values: [none, asc, desc, auto], default: none, meaning: 'order of the categories by sort_by: none keeps the given order (time, ordinal or document order); auto = desc unless the category field is time or ordinal'}
+      - {name: sort_by, type: string, default: value, meaning: 'what sort orders by when it is not the value field: a field name or a derived key the archetype names (range, median, estimate, share_positive, first_segment, value_a, difference)'}
+      - {name: zero_baseline, type: bool, default: true, meaning: the value axis starts at zero}
+      - {name: log_scale, type: bool, default: false, meaning: logarithmic value axis; a hard rule removes it on bar and area archetypes}
+      - {name: value_axis, values: [units, percent], default: units, meaning: value axis in the data's units or as a share of the whole}
+      - {name: level, values: [all, top_only], default: all, meaning: which level of a hierarchy the bars show}
+      - {name: stack, values: [none, stacked, percent, diverging, centered], default: none, meaning: 'how series share a bar or band: stacked = summed, percent = each bar or time point scaled to 100 %, diverging = centred on a neutral point, centered = stream around a middle line'}
+      - {name: indent_levels, type: bool, default: false, meaning: 'indent the category labels by hierarchy level, parents before children'}
+    items: [CH-0001, CH-0002, CH-0003, CH-0012, CH-0108, CH-1113, CH-1159, CH-1160, CH-1176, CH-2022, CH-2132]
+    item_count: {core: 5, extended: 0, specialist: 6, discouraged: 0}
+
+  - name: grouped_bar
+    description: Bars of several series side by side (or overlapped) within each category.
+    kind: chart
+    table: data
+    sections: ['2.1']
+    domains: [experiment-causal]
+    fields:
+      - {name: category, types: [N, O, T], required: true, multiple: false, max_count: 1}
+      - {name: value, types: [Q], required: true, multiple: true, max_count: 2}
+      - {name: series, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: reference, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: difference, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: n, types: [Q], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: orientation, values: [h, v], default: v, meaning: 'h = categories down the side with horizontal marks, v = categories along the bottom with vertical marks'}
+      - {name: zero_baseline, type: bool, default: true, meaning: the value axis starts at zero}
+      - {name: log_scale, type: bool, default: false, meaning: logarithmic value axis; a hard rule removes it on bar and area archetypes}
+      - {name: arrangement, values: [side_by_side, overlapped], default: side_by_side, meaning: 'bars of one category next to each other, or the reference bar behind the actual bar'}
+      - {name: scenario_styles, type: bool, default: false, meaning: 'fill style tells the scenario (actual solid, plan outlined, forecast hatched) instead of colour'}
+    items: [CH-0004, CH-0005, CH-1097]
+    item_count: {core: 2, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: small_multiples
+    description: The same chart repeated in a grid, in tiers or as a matrix, one panel per group or measure.
+    kind: composite
+    table: chart_spec
+    sections: ['2.1', '2.3', '2.7', '4']
+    domains: [engineering-signal, omics-lab, text-survey, timeseries-forecast, uncertainty]
+    fields:
+      - {name: color, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: x, types: [N, O, Q, T], required: false, multiple: false, max_count: 1}
+      - {name: panel, types: [N, O, T], required: false, multiple: false, max_count: 1}
+      - {name: category, types: [N, O, T], required: false, multiple: false, max_count: 1}
+      - {name: grid_row, types: [N, Q], required: false, multiple: false, max_count: 1}
+      - {name: grid_column, types: [N, Q], required: false, multiple: false, max_count: 1}
+      - {name: y, types: [Q], required: false, multiple: true, max_count: 99}
+      - {name: time, types: [T], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: orientation, values: [h, v], default: h, meaning: 'h = categories down the side with horizontal marks, v = categories along the bottom with vertical marks'}
+      - {name: layout, values: [grid, matrix, tiers, rows, geo_grid], default: grid, meaning: arrangement of the marks or panels}
+      - {name: panel, values: [any, bar, line, scatter, violin], default: any, meaning: archetype drawn in every panel}
+      - {name: by, type: string, default: '', meaning: 'what makes a panel when it is not a field: position_in_cycle'}
+      - {name: share_category_axis, type: bool, default: false, meaning: panels share the category or time axis}
+      - {name: panel_measure, values: [same, different], default: same, meaning: 'all panels show the same measure, or each its own'}
+      - {name: value_axes, values: [shared, independent], default: shared, meaning: panels share one value scale or each has its own; a hard rule removes independent scales for the same measure}
+      - {name: max_panels, type: number, default: 25, meaning: most panels on one slide}
+      - {name: mean_line, type: bool, default: false, meaning: mean line in each panel}
+      - {name: diagonal, values: [none, histogram, density], default: none, meaning: what the diagonal panels of a matrix show}
+    items: [CH-0006, CH-0039, CH-0083, CH-0122, CH-0127, CH-0133, CH-1048, CH-1060, CH-1139, CH-2068, CH-2136]
+    item_count: {core: 3, extended: 3, specialist: 5, discouraged: 0}
+
+  - name: lollipop
+    description: A stem with a dot at the value for each category.
+    kind: chart
+    table: data
+    sections: ['2.1', '2.5']
+    domains: [statistics-diagnostics]
+    fields:
+      - {name: favourable, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: category, types: [N, O, T], required: true, multiple: false, max_count: 1}
+      - {name: value, types: [Q], required: true, multiple: false, max_count: 1}
+    options:
+      - {name: orientation, values: [h, v], default: h, meaning: 'h = categories down the side with horizontal marks, v = categories along the bottom with vertical marks'}
+      - {name: sort, values: [none, asc, desc, auto], default: none, meaning: 'order of the categories by sort_by: none keeps the given order (time, ordinal or document order); auto = desc unless the category field is time or ordinal'}
+      - {name: color_by, values: [none, favourable], default: none, meaning: 'what colour tells: the sign of the value, good against bad, the series or category, a third quantity, statistical significance, the cluster, or the speed of a field'}
+    items: [CH-0007, CH-0061, CH-1012]
+    item_count: {core: 1, extended: 1, specialist: 1, discouraged: 0}
+
+  - name: dot_plot
+    description: Dots on a common scale, one row per category, up to four values per row; optional size and colour.
+    kind: chart
+    table: data
+    sections: ['2.1']
+    domains: [omics-lab]
+    fields:
+      - {name: category, types: [N, O], required: true, multiple: false, max_count: 1}
+      - {name: value, types: [Q], required: true, multiple: true, max_count: 4}
+      - {name: color, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: size, types: [Q], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: reverse_color, type: bool, default: false, meaning: use darker ink for lower values}
+      - {name: sort, values: [none, asc, desc, auto], default: none, meaning: 'order of the categories by sort_by: none keeps the given order (time, ordinal or document order); auto = desc unless the category field is time or ordinal'}
+      - {name: zero_baseline, type: bool, default: false, meaning: the value axis starts at zero}
+      - {name: log_scale, type: bool, default: false, meaning: logarithmic value axis; a hard rule removes it on bar and area archetypes}
+    items: [CH-0008, CH-1140]
+    item_count: {core: 1, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: dumbbell
+    description: Two dots per category joined by a line or an arrow.
+    kind: chart
+    table: data
+    sections: ['2.1']
+    domains: [experiment-causal]
+    fields:
+      - {name: category, types: [N, O], required: true, multiple: false, max_count: 1}
+      - {name: value_a, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: value_b, types: [Q], required: true, multiple: false, max_count: 1}
+    options:
+      - {name: sort, values: [none, asc, desc, auto], default: none, meaning: 'order of the categories by sort_by: none keeps the given order (time, ordinal or document order); auto = desc unless the category field is time or ordinal'}
+      - {name: sort_by, values: [value_a, value_b, difference], default: value_a, meaning: 'what sort orders by when it is not the value field: a field name or a derived key the archetype names (range, median, estimate, share_positive, first_segment, value_a, difference)'}
+      - {name: arrow, type: bool, default: false, meaning: draw the link as an arrow from value_a to value_b}
+      - {name: connect, type: bool, default: true, meaning: join the points with a line}
+    items: [CH-0009, CH-0010, CH-1094]
+    item_count: {core: 1, extended: 1, specialist: 1, discouraged: 0}
+
+  - name: bullet
+    description: A bar against a target marker, with optional qualitative ranges; progress bar as a mode.
+    kind: chart
+    table: data
+    sections: ['2.1', '2.12']
+    domains: []
+    fields:
+      - {name: value, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: category, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: target, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: band_limit, types: [Q], required: false, multiple: true, max_count: 3}
+    options:
+      - {name: zero_baseline, type: bool, default: true, meaning: bar lengths require a zero baseline under HR-01}
+      - {name: log_scale, type: bool, default: false, meaning: HR-02 rules out logarithmic bar lengths}
+      - {name: bands, type: bool, default: true, meaning: draw the qualitative ranges behind the bar}
+      - {name: mode, values: [bullet, progress], default: bullet, meaning: which variant of the form to draw}
+    items: [CH-0011, CH-0119]
+    item_count: {core: 1, extended: 1, specialist: 0, discouraged: 0}
+
+  - name: waffle
+    description: 'A grid of equal units coloured by category: 10 x 10 share grid, icon array or rows of icons.'
+    kind: chart
+    table: data
+    sections: ['2.1', '2.4']
+    domains: []
+    fields:
+      - {name: value, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: category, types: [N, O], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: layout, values: [grid, unit_rows], default: grid, meaning: arrangement of the marks or panels}
+      - {name: mark, values: [square, icon], default: square, meaning: shape of the mark}
+      - {name: grid_total, type: number, default: 100, meaning: number of cells in the grid (100 or 1000)}
+    items: [CH-0013, CH-0053]
+    item_count: {core: 2, extended: 0, specialist: 0, discouraged: 0}
+
+  - name: packed_circles
+    description: Circles whose area is the value, in a row or packed, optionally nested by level.
+    kind: chart
+    table: data
+    sections: ['2.1', '2.10']
+    domains: []
+    fields:
+      - {name: category, types: [N], required: true, multiple: true, max_count: 3}
+      - {name: value, types: [Q], required: true, multiple: false, max_count: 1}
+    options:
+      - {name: sort, values: [none, asc, desc, auto], default: none, meaning: 'order of the categories by sort_by: none keeps the given order (time, ordinal or document order); auto = desc unless the category field is time or ordinal'}
+      - {name: layout, values: [row, packed], default: packed, meaning: arrangement of the marks or panels}
+      - {name: nested, type: bool, default: false, meaning: circles of a lower level sit inside their parent}
+    items: [CH-0014, CH-0104]
+    item_count: {core: 1, extended: 0, specialist: 0, discouraged: 1}
+
+  - name: radar
+    description: Values of several measures on axes that radiate from a centre, one polygon per series.
+    kind: chart
+    table: data
+    sections: ['2.1']
+    domains: [highdim-relational]
+    fields:
+      - {name: series, types: [N], required: true, multiple: false, max_count: 1}
+      - {name: value, types: [Q], required: true, multiple: true, max_count: 9}
+    options:
+      - {name: fill, type: bool, default: true, meaning: fill the polygon}
+      - {name: small_multiples, type: bool, default: false, meaning: one small picture per series instead of overlaid polygons}
+    items: [CH-0015, CH-2126]
+    item_count: {core: 0, extended: 1, specialist: 1, discouraged: 0}
+
+  - name: polar_bar
+    description: Bars or sectors around a circle.
+    kind: chart
+    table: data
+    sections: ['2.1']
+    domains: []
+    fields:
+      - {name: category, types: [N, O, T], required: true, multiple: false, max_count: 1}
+      - {name: value, types: [Q], required: true, multiple: false, max_count: 1}
+    options:
+      - {name: zero_baseline, type: bool, default: true, meaning: bar lengths require a zero baseline under HR-01}
+      - {name: log_scale, type: bool, default: false, meaning: HR-02 rules out logarithmic bar lengths}
+      - {name: encoding, values: [area, length], default: area, meaning: the value is the sector's area or the bar's length along the radius}
+    items: [CH-0016, CH-0017]
+    item_count: {core: 0, extended: 1, specialist: 0, discouraged: 1}
+
+  - name: parallel_coordinates
+    description: One vertical axis per measure and one line per item across them.
+    kind: chart
+    table: data
+    sections: ['2.1']
+    domains: [ml-model]
+    fields:
+      - {name: label, types: [N], required: true, multiple: false, max_count: 1}
+      - {name: value, types: [N, O, Q], required: true, multiple: true, max_count: 20}
+      - {name: color, types: [N, Q], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: y_scale, values: [linear, log], default: linear, meaning: scale of the value axes; log for parameters searched on a log grid}
+    items: [CH-0018, CH-1181]
+    item_count: {core: 0, extended: 1, specialist: 1, discouraged: 0}
+
+  - name: word_cloud
+    description: Words sized by frequency.
+    kind: chart
+    table: data
+    sections: ['2.1']
+    domains: []
+    fields:
+      - {name: word, types: [N], required: true, multiple: false, max_count: 1}
+      - {name: frequency, types: [Q], required: true, multiple: false, max_count: 1}
+    options:
+      - {name: fixed_seed, type: bool, default: true, meaning: fixed random seed so the layout is the same on every run}
+    items: [CH-0019]
+    item_count: {core: 0, extended: 0, specialist: 0, discouraged: 1}
+
+  - name: mekko
+    description: Bars whose width is a second quantity; with series, each column is a 100 % stack (Marimekko, mosaic).
+    kind: chart
+    table: data
+    sections: ['2.1', '2.4']
+    domains: [statistics-diagnostics]
+    fields:
+      - {name: category, types: [N, O], required: true, multiple: false, max_count: 1}
+      - {name: value, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: width, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: series, types: [N], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: sort, values: [none, asc, desc, auto], default: none, meaning: 'order of the categories by sort_by: none keeps the given order (time, ordinal or document order); auto = desc unless the category field is time or ordinal'}
+      - {name: sort_by, values: [value, width], default: value, meaning: 'what sort orders by when it is not the value field: a field name or a derived key the archetype names (range, median, estimate, share_positive, first_segment, value_a, difference)'}
+      - {name: zero_baseline, type: bool, default: true, meaning: the value axis starts at zero}
+      - {name: log_scale, type: bool, default: false, meaning: logarithmic value axis; a hard rule removes it on bar and area archetypes}
+      - {name: value_axis, values: [units, percent], default: units, meaning: value axis in the data's units or as a share of the whole}
+      - {name: cumulative_width_axis, type: bool, default: false, meaning: the width axis shows cumulative width (cost curve)}
+      - {name: allow_negative, type: bool, default: false, meaning: bars may go below zero}
+      - {name: shading, values: [series, residual], default: series, meaning: 'tile colour: the series, or the residual from an independence model (mosaic plot)'}
+    items: [CH-0020, CH-0021, CH-0054, CH-1032]
+    item_count: {core: 0, extended: 3, specialist: 1, discouraged: 0}
+
+  - name: slope
+    description: Lines between two (at most three) positions, labelled at both ends; one line per category or unit.
+    kind: chart
+    table: data
+    sections: ['2.2']
+    domains: [statistics-diagnostics]
+    fields:
+      - {name: category, types: [N], required: true, multiple: false, max_count: 1}
+      - {name: value, types: [Q], required: true, multiple: true, max_count: 2}
+      - {name: time, types: [O, T], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: summary, values: [none, difference_with_ci], default: none, meaning: summary drawn beside the individual marks}
+    items: [CH-0022, CH-1035]
+    item_count: {core: 1, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: bump
+    description: Rank of each category over time as lines or ribbons.
+    kind: chart
+    table: data
+    sections: ['2.2']
+    domains: []
+    fields:
+      - {name: category, types: [N], required: true, multiple: false, max_count: 1}
+      - {name: time, types: [O, T], required: true, multiple: false, max_count: 1}
+      - {name: value, types: [Q], required: true, multiple: false, max_count: 1}
+    options:
+      - {name: mark, values: [line, ribbon], default: line, meaning: shape of the mark}
+    items: [CH-0023, CH-0024]
+    item_count: {core: 0, extended: 2, specialist: 0, discouraged: 0}
+
+  - name: line
+    description: Lines over an ordered x axis, one per series; context column, reference series and spaghetti style are options.
+    kind: chart
+    table: data
+    sections: ['2.3']
+    domains: [engineering-signal, experiment-causal, finance-risk, ml-model, operations-supplychain, quality-process, statistics-diagnostics, survival-clinical, text-survey, timeseries-forecast, uncertainty]
+    fields:
+      - {name: span_label, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: span_end, types: [Q, T], required: false, multiple: false, max_count: 1}
+      - {name: span_start, types: [Q, T], required: false, multiple: false, max_count: 1}
+      - {name: x, types: [O, Q, T], required: true, multiple: false, max_count: 1}
+      - {name: y, types: [Q], required: true, multiple: true, max_count: 2}
+      - {name: series, types: [N, O, Q, T], required: false, multiple: false, max_count: 1}
+      - {name: context, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: flag, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: count, types: [Q], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: gap_label, type: string, default: No data, meaning: caption at missing values}
+      - {name: spans, type: list, default: [], meaning: labelled start and end positions}
+      - {name: center_label, type: string, default: Mean, meaning: caption of the central path}
+      - {name: connect, type: bool, default: true, meaning: join the points with a line}
+      - {name: markers, type: bool, default: false, meaning: draw a marker at each data point}
+      - {name: connect_gaps, type: bool, default: false, meaning: join the line across missing points; a hard rule removes it}
+      - {name: break_at_gaps, type: bool, default: true, meaning: break the line where points are missing}
+      - {name: annotate_gaps, type: bool, default: false, meaning: write a note at each gap}
+      - {name: end_values, type: bool, default: false, meaning: print the last value at the end of each line}
+      - {name: y_from_zero, type: bool, default: false, meaning: the y axis starts at zero}
+      - {name: x_scale, values: [linear, log], default: linear, meaning: scale of the x axis}
+      - {name: y_scale, values: [linear, log], default: linear, meaning: scale of the y axis}
+      - {name: fill_between, values: [none, by_sign], default: none, meaning: 'fill the gap between two lines, coloured by which one is on top'}
+      - {name: style, values: [lines, spaghetti], default: lines, meaning: 'spaghetti = many thin muted lines, one per unit'}
+      - {name: center_line, type: bool, default: false, meaning: draw the mean or median line over the individual lines}
+      - {name: context_style, values: [faint, dashed], default: faint, meaning: how the context column is drawn behind the main line}
+      - {name: reference_series, type: list, default: [], meaning: 'names of series drawn as dashed reference lines (benchmark, naive forecast, perfect and random model)'}
+      - {name: index_base, type: number, default: 100, meaning: value of the index at its base point}
+      - {name: count_panel, type: bool, default: false, meaning: small panel below with the count behind each point}
+      - {name: highlight_count, type: number, default: 1, meaning: 'how many series highlight: top accents'}
+      - {name: forecast_style, values: [solid, dashed], default: dashed, meaning: line style of the forecast part}
+    items: [CH-0025, CH-0026, CH-0033, CH-0034, CH-0036, CH-0037, CH-0038, CH-1005, CH-1006, CH-1020, CH-1049, CH-1069, CH-1076, CH-1081, CH-1083, CH-1115, CH-1121, CH-1123, CH-1153, CH-1156, CH-1171, CH-1180, CH-1183, CH-2042, CH-2067, CH-2073, CH-2077, CH-2080, CH-2081, CH-2082, CH-2083, CH-2090, CH-2098, CH-2103, CH-2135, CH-2137]
+    item_count: {core: 7, extended: 0, specialist: 29, discouraged: 0}
+
+  - name: step_line
+    description: A line that holds its value until the next change.
+    kind: chart
+    table: data
+    sections: ['2.3']
+    domains: [quality-process, survival-clinical]
+    fields:
+      - {name: span_label, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: span_end, types: [Q, T], required: false, multiple: false, max_count: 1}
+      - {name: span_start, types: [Q, T], required: false, multiple: false, max_count: 1}
+      - {name: x, types: [O, Q, T], required: true, multiple: false, max_count: 1}
+      - {name: y, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: series, types: [N, O], required: false, multiple: false, max_count: 1}
+      - {name: lower, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: upper, types: [Q], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: spans, type: list, default: [], meaning: labelled start and end positions}
+      - {name: gap_label, type: string, default: No data, meaning: caption at gaps}
+      - {name: markers, type: bool, default: null, meaning: mark step changes by default for one line without bands}
+      - {name: connect_gaps, type: bool, default: false, meaning: join the line across missing points; a hard rule removes it}
+      - {name: break_at_gaps, type: bool, default: true, meaning: break the line where points are missing}
+      - {name: annotate_gaps, type: bool, default: false, meaning: write a note at each gap}
+      - {name: y_from_zero, type: bool, default: false, meaning: the y axis starts at zero}
+      - {name: x_scale, values: [linear, log], default: linear, meaning: scale of the x axis}
+      - {name: band, values: [none, confidence], default: none, meaning: 'what the shaded band is: confidence or prediction interval, forecast quantiles, spread across folds or runs, or an envelope around a moving average; several lower/upper pairs are drawn as graded bands'}
+    items: [CH-0027, CH-1105, CH-1107, CH-2037]
+    item_count: {core: 1, extended: 0, specialist: 3, discouraged: 0}
+
+  - name: area
+    description: The region between a line and the zero baseline.
+    kind: chart
+    table: data
+    sections: ['2.3']
+    domains: [finance-risk]
+    fields:
+      - {name: span_label, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: span_end, types: [Q, T], required: false, multiple: false, max_count: 1}
+      - {name: span_start, types: [Q, T], required: false, multiple: false, max_count: 1}
+      - {name: x, types: [O, T], required: true, multiple: false, max_count: 1}
+      - {name: y, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: series, types: [N], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: spans, type: list, default: [], meaning: labelled start and end positions}
+      - {name: zero_baseline, type: bool, default: true, meaning: the value axis starts at zero}
+      - {name: log_scale, type: bool, default: false, meaning: logarithmic value axis; a hard rule removes it on bar and area archetypes}
+      - {name: connect_gaps, type: bool, default: false, meaning: join the line across missing points; a hard rule removes it}
+      - {name: break_at_gaps, type: bool, default: true, meaning: break the line where points are missing}
+      - {name: annotate_gaps, type: bool, default: false, meaning: write a note at each gap}
+    items: [CH-0028, CH-2074]
+    item_count: {core: 1, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: stacked_area
+    description: 'Series stacked as bands over time: summed, scaled to 100 % or centred (streamgraph).'
+    kind: chart
+    table: data
+    sections: ['2.3']
+    domains: [operations-supplychain]
+    fields:
+      - {name: span_label, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: span_end, types: [Q, T], required: false, multiple: false, max_count: 1}
+      - {name: span_start, types: [Q, T], required: false, multiple: false, max_count: 1}
+      - {name: x, types: [O, T], required: true, multiple: false, max_count: 1}
+      - {name: series, types: [N, O], required: true, multiple: false, max_count: 1}
+      - {name: y, types: [Q], required: true, multiple: false, max_count: 1}
+    options:
+      - {name: spans, type: list, default: [], meaning: labelled start and end positions}
+      - {name: zero_baseline, type: bool, default: true, meaning: the value axis starts at zero}
+      - {name: log_scale, type: bool, default: false, meaning: logarithmic value axis; a hard rule removes it on bar and area archetypes}
+      - {name: stack, values: [stacked, percent, centered], default: stacked, meaning: 'how series share a bar or band: stacked = summed, percent = each bar or time point scaled to 100 %, diverging = centred on a neutral point, centered = stream around a middle line'}
+      - {name: connect_gaps, type: bool, default: false, meaning: join the line across missing points; a hard rule removes it}
+    items: [CH-0029, CH-0030, CH-0031, CH-2102]
+    item_count: {core: 2, extended: 1, specialist: 1, discouraged: 0}
+
+  - name: combo_bar_line
+    description: Bars for one measure and a line for another on a shared category axis.
+    kind: chart
+    table: data
+    sections: ['2.3', '4']
+    domains: [finance-risk]
+    fields:
+      - {name: flag, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: category, types: [N, O, T], required: true, multiple: false, max_count: 1}
+      - {name: bar_value, types: [Q], required: true, multiple: true, max_count: 2}
+      - {name: line_value, types: [Q], required: true, multiple: false, max_count: 1}
+    options:
+      - {name: line_decimals, type: number, default: null, meaning: line scale precision}
+      - {name: line_unit, type: string, default: null, meaning: line scale unit}
+      - {name: split_panels, type: bool, default: false, meaning: separate panels sharing category positions}
+      - {name: zero_baseline, type: bool, default: true, meaning: the value axis starts at zero}
+      - {name: log_scale, type: bool, default: false, meaning: logarithmic value axis; a hard rule removes it on bar and area archetypes}
+    items: [CH-0032, CH-0126, CH-2087, CH-2094]
+    item_count: {core: 2, extended: 0, specialist: 2, discouraged: 0}
+
+  - name: line_band
+    description: 'A line with a band or boundary lines around it: interval, forecast fan, spread or envelope.'
+    kind: chart
+    table: data
+    sections: ['2.3']
+    domains: [experiment-causal, finance-risk, ml-model, quality-process, statistics-diagnostics, survival-clinical, timeseries-forecast, uncertainty]
+    fields:
+      - {name: observed, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: context, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: span_label, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: span_end, types: [Q, T], required: false, multiple: false, max_count: 1}
+      - {name: span_start, types: [Q, T], required: false, multiple: false, max_count: 1}
+      - {name: x, types: [N, O, Q, T], required: true, multiple: false, max_count: 1}
+      - {name: y, types: [Q], required: true, multiple: true, max_count: 2}
+      - {name: lower, types: [Q], required: false, multiple: true, max_count: 3}
+      - {name: upper, types: [Q], required: false, multiple: true, max_count: 3}
+      - {name: series, types: [N], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: spans, type: list, default: [], meaning: labelled start and end positions}
+      - {name: band_labels, type: list, default: [], meaning: interval descriptions in column order}
+      - {name: connect_gaps, type: bool, default: false, meaning: join the line across missing points; a hard rule removes it}
+      - {name: forecast_style, values: [solid, dashed], default: dashed, meaning: line style of the forecast part}
+      - {name: forecast_divider, type: bool, default: false, meaning: vertical line where actuals end and the forecast starts}
+      - {name: band, values: [none, confidence, prediction, quantile, spread, envelope], default: confidence, meaning: 'what the shaded band is: confidence or prediction interval, forecast quantiles, spread across folds or runs, or an envelope around a moving average; several lower/upper pairs are drawn as graded bands'}
+      - {name: band_style, values: [fill, lines], default: fill, meaning: draw the bounds as a filled band or as two boundary lines}
+      - {name: flag_points, type: bool, default: false, meaning: mark the points outside the band}
+      - {name: rug, type: bool, default: false, meaning: tick marks on the axis showing where the data are}
+    items: [CH-0035, CH-1015, CH-1041, CH-1066, CH-1073, CH-1074, CH-1075, CH-1078, CH-1079, CH-1082, CH-1098, CH-1118, CH-1154, CH-1155, CH-2034, CH-2078, CH-2092]
+    item_count: {core: 1, extended: 0, specialist: 16, discouraged: 0}
+
+  - name: calendar_heatmap
+    description: One cell per day laid out by week and month, coloured by value.
+    kind: chart
+    table: data
+    sections: ['2.3']
+    domains: []
+    fields:
+      - {name: date, types: [T], required: true, multiple: false, max_count: 1}
+      - {name: value, types: [Q], required: true, multiple: false, max_count: 1}
+    options:
+      - {name: weekday_labels, type: list, default: [], meaning: seven names starting on Monday}
+    items: [CH-0040]
+    item_count: {core: 1, extended: 0, specialist: 0, discouraged: 0}
+
+  - name: horizon
+    description: A time series folded into coloured bands to save height, one row per series.
+    kind: chart
+    table: data
+    sections: ['2.3']
+    domains: []
+    fields:
+      - {name: time, types: [O, T], required: true, multiple: false, max_count: 1}
+      - {name: series, types: [N], required: true, multiple: false, max_count: 1}
+      - {name: value, types: [Q], required: true, multiple: false, max_count: 1}
+    options: []
+    items: [CH-0041]
+    item_count: {core: 0, extended: 1, specialist: 0, discouraged: 0}
+
+  - name: scatter
+    description: Points at two quantities; fitted line, band, quadrants, labels, marginal distributions and funnel limits are options.
+    kind: chart
+    table: data
+    sections: ['2.3', '2.7', '4']
+    domains: [engineering-signal, experiment-causal, finance-risk, highdim-relational, ml-model, omics-lab, operations-supplychain, quality-process, statistics-diagnostics, survival-clinical, text-survey, timeseries-forecast, uncertainty]
+    fields:
+      - {name: fit_label, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: slope, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: fit, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: selected, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: frontier, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: quadrant, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: band_label, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: smooth, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: upper, types: [Q], required: false, multiple: true, max_count: 99}
+      - {name: lower, types: [Q], required: false, multiple: true, max_count: 99}
+      - {name: y_split, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: x_split, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: x, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: y, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: order, types: [O, T], required: false, multiple: false, max_count: 1}
+      - {name: group, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: label, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: shape, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: color, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: flag, types: [N], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: band_label, type: string, default: null, meaning: description of the fitted interval}
+      - {name: funnel_axis, type: string, default: x, meaning: y for inverted standard errors with horizontal limits}
+      - {name: color_by, values: [none, category, third_measure], default: none, meaning: 'what colour tells: the sign of the value, good against bad, the series or category, a third quantity, statistical significance, the cluster, or the speed of a field'}
+      - {name: connect, type: bool, default: false, meaning: join the points with a line}
+      - {name: x_scale, values: [linear, log], default: linear, meaning: scale of the x axis}
+      - {name: y_scale, values: [linear, log], default: linear, meaning: scale of the y axis}
+      - {name: band, values: [none, confidence, prediction], default: none, meaning: 'what the shaded band is: confidence or prediction interval, forecast quantiles, spread across folds or runs, or an envelope around a moving average; several lower/upper pairs are drawn as graded bands'}
+      - {name: rug, type: bool, default: false, meaning: tick marks on the axis showing where the data are}
+      - {name: opacity, values: [full, reduced], default: full, meaning: see-through points against overplotting}
+      - {name: fit, values: [none, linear, smooth, logistic4], default: none, meaning: curve fitted through the points}
+      - {name: smoother, type: bool, default: false, meaning: smooth trend line over the points}
+      - {name: direction_arrows, type: bool, default: false, meaning: arrows along the connecting line}
+      - {name: quadrant_lines, type: bool, default: false, meaning: two split lines that make four named quadrants}
+      - {name: label_points, values: [none, all, selected, outliers], default: none, meaning: which points get a text label}
+      - {name: marginals, values: [none, histogram, density], default: none, meaning: distribution of each variable drawn on the top and right margins}
+      - {name: ellipse, type: bool, default: false, meaning: confidence ellipse per group}
+      - {name: jitter, type: bool, default: false, meaning: small random shift against overplotting}
+      - {name: zero_line, type: bool, default: false, meaning: 'a line at y = 0, the level residuals are read against'}
+      - {name: equal_axes, type: bool, default: false, meaning: same scale and range on both axes}
+      - {name: axis_ticks, type: bool, default: true, meaning: false hides tick values when the axes carry no meaning}
+      - {name: axis_label_suffix, values: [none, explained_variance], default: none, meaning: text added to the axis titles}
+      - {name: rasterize_points, type: bool, default: false, meaning: draw the point layer as a raster image so large point counts do not bloat the file}
+      - {name: median_lines, type: bool, default: false, meaning: median line on each axis}
+      - {name: group_means, type: bool, default: false, meaning: mark the mean of each group}
+      - {name: frontier_line, type: bool, default: false, meaning: line through the non-dominated points}
+      - {name: funnel_limits, type: bool, default: false, meaning: funnel-shaped control limits around the central value}
+      - {name: limit_levels, type: list, default: [95], meaning: confidence levels of the funnel limits in percent}
+      - {name: facet_by_group, type: bool, default: false, meaning: one panel per group}
+      - {name: split_fit_at_reference, type: bool, default: false, meaning: fit separately on each side of the first x reference line}
+    items: [CH-0042, CH-0076, CH-0077, CH-0079, CH-0130, CH-1008, CH-1009, CH-1013, CH-1014, CH-1021, CH-1054, CH-1061, CH-1087, CH-1089, CH-1106, CH-1110, CH-1111, CH-1112, CH-1126, CH-1128, CH-1129, CH-1133, CH-1135, CH-1136, CH-1137, CH-1157, CH-1164, CH-2019, CH-2030, CH-2036, CH-2039, CH-2044, CH-2059, CH-2079, CH-2101, CH-2127, CH-2140]
+    item_count: {core: 3, extended: 2, specialist: 32, discouraged: 0}
+
+  - name: candlestick
+    description: Open, high, low and close per period as a body with wicks.
+    kind: chart
+    table: data
+    sections: ['2.3']
+    domains: []
+    fields:
+      - {name: moving_average, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: time, types: [T], required: true, multiple: false, max_count: 1}
+      - {name: high, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: low, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: close, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: open, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: volume, types: [Q], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: rise_color, type: string, default: positive, meaning: theme sign for rising days}
+      - {name: down_label, type: string, default: Down, meaning: falling days}
+      - {name: up_label, type: string, default: Up, meaning: rising days}
+      - {name: volume_panel, type: bool, default: false, meaning: volume bars in a panel below}
+      - {name: moving_average, type: bool, default: false, meaning: moving-average line over the candles}
+    items: [CH-0043]
+    item_count: {core: 1, extended: 0, specialist: 0, discouraged: 0}
+
+  - name: timeline
+    description: Events placed along a time axis.
+    kind: chart
+    table: data
+    sections: ['2.3']
+    domains: []
+    fields:
+      - {name: time, types: [T], required: true, multiple: false, max_count: 1}
+      - {name: event, types: [N], required: true, multiple: false, max_count: 1}
+    options: []
+    items: [CH-0044]
+    item_count: {core: 1, extended: 0, specialist: 0, discouraged: 0}
+
+  - name: gantt
+    description: One row per task or unit with a bar from start to end; optional markers along the bar.
+    kind: chart
+    table: data
+    sections: ['2.3']
+    domains: [survival-clinical, timeseries-forecast]
+    fields:
+      - {name: span_label, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: span_end, types: [Q, T], required: false, multiple: false, max_count: 1}
+      - {name: span_start, types: [Q, T], required: false, multiple: false, max_count: 1}
+      - {name: row, types: [N, O], required: true, multiple: false, max_count: 1}
+      - {name: end, types: [Q, T], required: true, multiple: false, max_count: 1}
+      - {name: start, types: [Q, T], required: false, multiple: false, max_count: 1}
+      - {name: color, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: marker_at, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: marker_kind, types: [N], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: spans, type: list, default: [], meaning: labelled start and end positions}
+      - {name: bar_style, values: [bar, line], default: bar, meaning: draw each span as a bar or as a thin line}
+    items: [CH-0045, CH-1070, CH-1114, CH-1116]
+    item_count: {core: 1, extended: 0, specialist: 3, discouraged: 0}
+
+  - name: bubble
+    description: Points whose area is a third quantity, on numeric or category axes.
+    kind: chart
+    table: data
+    sections: ['2.3', '2.7']
+    domains: [omics-lab, statistics-diagnostics]
+    fields:
+      - {name: x, types: [N, O, Q, T], required: true, multiple: false, max_count: 1}
+      - {name: y, types: [N, O, Q], required: true, multiple: false, max_count: 1}
+      - {name: size, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: group, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: label, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: color, types: [Q], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: opacity, values: [full, reduced], default: full, meaning: see-through points against overplotting}
+      - {name: label_points, values: [none, all, selected, outliers], default: none, meaning: which points get a text label}
+    items: [CH-0046, CH-0078, CH-0084, CH-1011, CH-1138]
+    item_count: {core: 1, extended: 2, specialist: 2, discouraged: 0}
+
+  - name: pie
+    description: Slices of a circle; ring, half ring and centre figure are options.
+    kind: chart
+    table: data
+    sections: ['2.4']
+    domains: []
+    fields:
+      - {name: category, types: [N], required: true, multiple: false, max_count: 1}
+      - {name: value, types: [Q], required: true, multiple: false, max_count: 1}
+    options:
+      - {name: sort, values: [none, asc, desc, auto], default: none, meaning: 'order of the categories by sort_by: none keeps the given order (time, ordinal or document order); auto = desc unless the category field is time or ordinal'}
+      - {name: hole, type: bool, default: false, meaning: ring instead of a full disc (donut)}
+      - {name: half, type: bool, default: false, meaning: half circle}
+      - {name: center_value, type: bool, default: false, meaning: print the total or the key figure in the hole}
+      - {name: start, values: [twelve_oclock], default: twelve_oclock, meaning: where the first mark starts}
+    items: [CH-0047, CH-0048, CH-0049]
+    item_count: {core: 1, extended: 2, specialist: 0, discouraged: 0}
+
+  - name: stacked_bar
+    description: 'Bars split into series segments: summed, scaled to 100 % or centred on a neutral point.'
+    kind: chart
+    table: data
+    sections: ['2.4', '2.5']
+    domains: [text-survey]
+    fields:
+      - {name: summary, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: n, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: total, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: series, types: [N, O], required: true, multiple: false, max_count: 1}
+      - {name: value, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: category, types: [N, O, T], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: orientation, values: [h, v], default: v, meaning: 'h = categories down the side with horizontal marks, v = categories along the bottom with vertical marks'}
+      - {name: sort, values: [none, asc, desc, auto], default: none, meaning: 'order of the categories by sort_by: none keeps the given order (time, ordinal or document order); auto = desc unless the category field is time or ordinal'}
+      - {name: sort_by, values: [value, first_segment, share_positive], default: value, meaning: 'what sort orders by when it is not the value field: a field name or a derived key the archetype names (range, median, estimate, share_positive, first_segment, value_a, difference)'}
+      - {name: zero_baseline, type: bool, default: true, meaning: the value axis starts at zero}
+      - {name: log_scale, type: bool, default: false, meaning: logarithmic value axis; a hard rule removes it on bar and area archetypes}
+      - {name: value_axis, values: [units, percent], default: units, meaning: value axis in the data's units or as a share of the whole}
+      - {name: stack, values: [stacked, percent, diverging], default: stacked, meaning: 'how series share a bar or band: stacked = summed, percent = each bar or time point scaled to 100 %, diverging = centred on a neutral point, centered = stream around a middle line'}
+      - {name: single_bar, type: bool, default: false, meaning: one bar that shows the whole}
+      - {name: summary_label, values: [none, net_positive, nps], default: none, meaning: one summary number printed per bar}
+    items: [CH-0050, CH-0051, CH-0052, CH-0058, CH-2130, CH-2131]
+    item_count: {core: 4, extended: 0, specialist: 2, discouraged: 0}
+
+  - name: venn
+    description: Overlapping circles for two or three sets.
+    kind: chart
+    table: data
+    sections: ['2.4']
+    domains: []
+    fields:
+      - {name: set, types: [N], required: true, multiple: false, max_count: 1}
+      - {name: count, types: [Q], required: true, multiple: false, max_count: 1}
+    options:
+      - {name: sized, type: bool, default: true, meaning: circle and overlap areas follow the counts (area-proportional drawing)}
+    items: [CH-0055]
+    item_count: {core: 1, extended: 0, specialist: 0, discouraged: 0}
+
+  - name: upset
+    description: Intersection matrix with a bar for each combination of sets and for each set.
+    kind: chart
+    table: data
+    sections: ['2.4']
+    domains: []
+    fields:
+      - {name: set, types: [N], required: true, multiple: false, max_count: 1}
+      - {name: count, types: [Q], required: true, multiple: false, max_count: 1}
+    options: []
+    items: [CH-0056]
+    item_count: {core: 0, extended: 1, specialist: 0, discouraged: 0}
+
+  - name: diverging_bar
+    description: 'Bars that run to both sides of a baseline: signed values, two back-to-back groups, or a low-high range around a reference.'
+    kind: chart
+    table: data
+    sections: ['2.5', '2.6']
+    domains: [finance-risk, text-survey]
+    fields:
+      - {name: favourable, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: category, types: [N, O, T], required: true, multiple: false, max_count: 1}
+      - {name: value, types: [Q], required: true, multiple: true, max_count: 2}
+      - {name: series, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: reference, types: [Q], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: orientation, values: [h, v], default: h, meaning: 'h = categories down the side with horizontal marks, v = categories along the bottom with vertical marks'}
+      - {name: sort, values: [none, asc, desc, auto], default: none, meaning: 'order of the categories by sort_by: none keeps the given order (time, ordinal or document order); auto = desc unless the category field is time or ordinal'}
+      - {name: sort_by, values: [value, range], default: value, meaning: 'what sort orders by when it is not the value field: a field name or a derived key the archetype names (range, median, estimate, share_positive, first_segment, value_a, difference)'}
+      - {name: zero_baseline, type: bool, default: true, meaning: the value axis starts at zero}
+      - {name: log_scale, type: bool, default: false, meaning: logarithmic value axis; a hard rule removes it on bar and area archetypes}
+      - {name: color_by, values: [sign, favourable, series], default: sign, meaning: 'what colour tells: the sign of the value, good against bad, the series or category, a third quantity, statistical significance, the cluster, or the speed of a field'}
+      - {name: layout, values: [signed, back_to_back], default: signed, meaning: arrangement of the marks or panels}
+      - {name: baseline, values: [zero, reference], default: zero, meaning: 'where diverging bars start: at zero or at the row''s reference value'}
+    items: [CH-0057, CH-0059, CH-0060, CH-0071, CH-2089, CH-2134]
+    item_count: {core: 4, extended: 0, specialist: 2, discouraged: 0}
+
+  - name: interval_plot
+    description: A point with an interval, or a range bar, per row; text columns, overall row and pooled diamond make it a forest plot.
+    kind: chart
+    table: data
+    sections: ['2.5', '2.6']
+    domains: [experiment-causal, ml-model, statistics-diagnostics, survival-clinical, uncertainty]
+    fields:
+      - {name: overall, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: interval_label, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: category, types: [N, O, Q, T], required: true, multiple: false, max_count: 1}
+      - {name: lower, types: [Q], required: true, multiple: true, max_count: 3}
+      - {name: upper, types: [Q], required: true, multiple: true, max_count: 3}
+      - {name: estimate, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: text, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: section, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: n, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: weight, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: series, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: events, types: [Q], required: false, multiple: false, max_count: 1}     # count behind a percentage, printed as events/n
+    options:
+      - {name: orientation, values: [h, v], default: h, meaning: 'h = categories down the side with horizontal marks, v = categories along the bottom with vertical marks'}
+      - {name: sort, values: [none, asc, desc, auto], default: none, meaning: 'order of the categories by sort_by: none keeps the given order (time, ordinal or document order); auto = desc unless the category field is time or ordinal'}
+      - {name: sort_by, values: [estimate, category], default: estimate, meaning: 'what sort orders by when it is not the value field: a field name or a derived key the archetype names (range, median, estimate, share_positive, first_segment, value_a, difference)'}
+      - {name: color_by, values: [none, significance, series], default: none, meaning: 'what colour tells: the sign of the value, good against bad, the series or category, a third quantity, statistical significance, the cluster, or the speed of a field'}
+      - {name: connect, type: bool, default: false, meaning: join the points with a line}
+      - {name: mark, values: [point, bar], default: point, meaning: shape of the mark}
+      - {name: graded, type: bool, default: false, meaning: 'several nested intervals per row, thicker for the narrower level'}
+      - {name: text_columns, type: bool, default: false, meaning: print the numbers of each row in columns beside the plot}
+      - {name: overall_row, type: bool, default: false, meaning: a row for the overall estimate}
+      - {name: pooled_diamond, type: bool, default: false, meaning: diamond for the pooled estimate}
+      - {name: log_axis_for_ratios, type: bool, default: false, meaning: log value axis with the reference at 1 when the estimates are ratios}
+      - {name: category_labels, type: bool, default: true, meaning: print the category labels}
+    items: [CH-0062, CH-0075, CH-1016, CH-1017, CH-1019, CH-1040, CH-1051, CH-1077, CH-1080, CH-1086, CH-1100, CH-1108, CH-1109, CH-1127, CH-1177]
+    item_count: {core: 1, extended: 1, specialist: 13, discouraged: 0}
+
+  - name: histogram
+    description: Bars of counts per bin of one quantity; overlaid or mirrored groups, fitted curve and reference lines are options.
+    kind: chart
+    table: data
+    sections: ['2.6']
+    domains: [experiment-causal, finance-risk, ml-model, quality-process, statistics-diagnostics, survival-clinical]
+    fields:
+      - {name: note, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: value, types: [N, Q, T], required: true, multiple: false, max_count: 1}
+      - {name: group, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: count, types: [Q], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: bandwidth, type: number, default: null, meaning: kernel bandwidth}
+      - {name: zero_baseline, type: bool, default: true, meaning: the value axis starts at zero}
+      - {name: log_scale, type: bool, default: false, meaning: logarithmic value axis; a hard rule removes it on bar and area archetypes}
+      - {name: stack, values: [none, stacked], default: none, meaning: stack the groups in each bin; the decision table forbids it for comparing distributions}
+      - {name: mark, values: [bar, polygon], default: bar, meaning: shape of the mark}
+      - {name: overlay_groups, type: bool, default: false, meaning: draw the groups over each other on one axis}
+      - {name: mirrored, type: bool, default: false, meaning: two groups back to back on a shared axis}
+      - {name: density, type: bool, default: false, meaning: 'bar height is density, not count'}
+      - {name: bin_width, type: number, default: null, meaning: width of a bin; empty lets the engine choose}
+      - {name: overlay_curve, values: [none, normal, fitted], default: none, meaning: distribution curve drawn over the bars}
+      - {name: stats_box, type: bool, default: false, meaning: text box with the statistics that go with the picture (capability indices)}
+      - {name: density_fit, values: [none, each_side], default: none, meaning: density estimate fitted separately on each side of the reference line}
+    items: [CH-0063, CH-1028, CH-1034, CH-1084, CH-1088, CH-1095, CH-1117, CH-1172, CH-1184, CH-2013, CH-2075, CH-2086, CH-2093]
+    item_count: {core: 1, extended: 0, specialist: 12, discouraged: 0}
+
+  - name: density
+    description: Smooth density curve of one quantity, one curve per group.
+    kind: chart
+    table: data
+    sections: ['2.6']
+    domains: [quality-process, uncertainty]
+    fields:
+      - {name: value, types: [Q], required: true, multiple: true, max_count: 2}
+      - {name: group, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: draw, types: [N], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: rug, type: bool, default: false, meaning: show sample locations}
+      - {name: bandwidth, type: number, default: null, meaning: kernel bandwidth}
+      - {name: overlay_groups, type: bool, default: false, meaning: draw the groups over each other on one axis}
+      - {name: bundle, values: [none, predictive_draws], default: none, meaning: one faint curve per draw behind the main curve}
+      - {name: shade_overlap, type: bool, default: false, meaning: shade the region where two curves overlap}
+    items: [CH-0064, CH-1052, CH-1053, CH-2038]
+    item_count: {core: 1, extended: 0, specialist: 3, discouraged: 0}
+
+  - name: box
+    description: Median, quartiles and whiskers per group; letter-value boxes as a kind.
+    kind: chart
+    table: data
+    sections: ['2.6']
+    domains: [ml-model, statistics-diagnostics]
+    fields:
+      - {name: group, types: [N, O], required: true, multiple: false, max_count: 1}
+      - {name: value, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: unit, types: [O], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: orientation, values: [h, v], default: v, meaning: 'h = categories down the side with horizontal marks, v = categories along the bottom with vertical marks'}
+      - {name: sort, values: [none, asc, desc, auto], default: none, meaning: 'order of the categories by sort_by: none keeps the given order (time, ordinal or document order); auto = desc unless the category field is time or ordinal'}
+      - {name: sort_by, values: [median], default: median, meaning: 'what sort orders by when it is not the value field: a field name or a derived key the archetype names (range, median, estimate, share_positive, first_segment, value_a, difference)'}
+      - {name: kind, values: [box, letter_value], default: box, meaning: which member of the family to draw}
+      - {name: overlay_points, type: bool, default: false, meaning: draw the individual points over the summary}
+    items: [CH-0065, CH-1027, CH-1158]
+    item_count: {core: 1, extended: 0, specialist: 2, discouraged: 0}
+
+  - name: violin
+    description: Mirrored density per group, with an optional box, interval or the points (raincloud, eye plot).
+    kind: chart
+    table: data
+    sections: ['2.6']
+    domains: [statistics-diagnostics, uncertainty]
+    fields:
+      - {name: value, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: group, types: [N, O], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: orientation, values: [h, v], default: h, meaning: 'h = categories down the side with horizontal marks, v = categories along the bottom with vertical marks'}
+      - {name: split, type: bool, default: false, meaning: 'two groups share one violin, one half each'}
+      - {name: side, values: [both, half], default: both, meaning: full violin or one half}
+      - {name: inner, values: [none, box, interval, quartiles], default: none, meaning: summary drawn inside or beside the density}
+      - {name: points, type: bool, default: false, meaning: draw the individual points beside the density}
+    items: [CH-0066, CH-1022, CH-1044, CH-1045]
+    item_count: {core: 0, extended: 1, specialist: 3, discouraged: 0}
+
+  - name: strip
+    description: 'One dot or tick per observation along a value axis: jittered, swarmed or stacked.'
+    kind: chart
+    table: data
+    sections: ['2.6']
+    domains: [ml-model, statistics-diagnostics, uncertainty]
+    fields:
+      - {name: value, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: group, types: [N, O], required: false, multiple: false, max_count: 1}
+      - {name: color, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: unit, types: [N], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: orientation, values: [h, v], default: h, meaning: 'h = categories down the side with horizontal marks, v = categories along the bottom with vertical marks'}
+      - {name: bin_origin, type: number, default: null, meaning: anchor the dot stacks on this bin edge}
+      - {name: bin_width, type: number, default: null, meaning: stack dots in bins of this width in value units}
+      - {name: layout, values: [strip, jitter, swarm, stacked, density_jitter], default: strip, meaning: arrangement of the marks or panels}
+      - {name: mark, values: [dot, tick], default: dot, meaning: shape of the mark}
+      - {name: summary, values: [none, mean_with_interval, median, mean], default: none, meaning: 'summary drawn with the individual marks: mean and spread beside them, or a line at the median or mean of each group'}
+      - {name: sort, values: [none, auto, asc, desc], default: none, meaning: order of the groups by the median or mean that is marked}
+      - {name: opacity, values: [full, reduced], default: full, meaning: see-through points against overplotting}
+      - {name: paired_lines, type: bool, default: false, meaning: join the points that belong to the same unit}
+    items: [CH-0067, CH-0068, CH-0069, CH-0070, CH-1024, CH-1043, CH-1161, CH-1185]
+    item_count: {core: 2, extended: 2, specialist: 4, discouraged: 0}
+
+  - name: ecdf
+    description: 'Cumulative curve of one quantity: share at or below a value, share above it, or the Lorenz form.'
+    kind: chart
+    table: data
+    sections: ['2.6']
+    domains: [finance-risk, operations-supplychain, uncertainty]
+    fields:
+      - {name: value, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: group, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: label, types: [N, T], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: x_scale, values: [linear, log], default: linear, meaning: scale of the x axis}
+      - {name: y_scale, values: [linear, log], default: linear, meaning: scale of the y axis}
+      - {name: curve, values: [ecdf, ccdf, lorenz], default: ecdf, meaning: 'cumulative share at or below the value, share above it, or cumulative share of the total against cumulative share of the items'}
+      - {name: swap_axes, type: bool, default: false, meaning: value on the y axis and share on the x axis}
+      - {name: mark_max_gap, type: bool, default: false, meaning: mark the largest vertical gap between two curves}
+      - {name: sort, values: [asc, desc], default: asc, meaning: order items by value for the Lorenz curve}
+    items: [CH-0072, CH-1047, CH-2084, CH-2095, CH-2096, CH-2100]
+    item_count: {core: 0, extended: 1, specialist: 5, discouraged: 0}
+
+  - name: pareto
+    description: Bars in the given or descending order with a cumulative-share line.
+    kind: chart
+    table: data
+    sections: ['2.6']
+    domains: [omics-lab]
+    fields:
+      - {name: category, types: [N, O], required: true, multiple: false, max_count: 1}
+      - {name: value, types: [Q], required: true, multiple: false, max_count: 1}
+    options:
+      - {name: other_label, type: string, default: Other, meaning: remainder group}
+      - {name: sort, values: [none, asc, desc, auto], default: desc, meaning: 'order of the categories by sort_by: none keeps the given order (time, ordinal or document order); auto = desc unless the category field is time or ordinal'}
+      - {name: zero_baseline, type: bool, default: true, meaning: the value axis starts at zero}
+      - {name: log_scale, type: bool, default: false, meaning: logarithmic value axis; a hard rule removes it on bar and area archetypes}
+      - {name: cumulative_line, type: bool, default: true, meaning: cumulative-share line on a second 0 to 100 % axis}
+      - {name: other_last, type: bool, default: false, meaning: an 'Other' category goes last whatever its size}
+    items: [CH-0073, CH-1134]
+    item_count: {core: 1, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: ridgeline
+    description: One density per group, offset vertically on a shared value axis.
+    kind: chart
+    table: data
+    sections: ['2.6']
+    domains: []
+    fields:
+      - {name: group, types: [N, O, T], required: true, multiple: false, max_count: 1}
+      - {name: value, types: [Q], required: true, multiple: false, max_count: 1}
+    options: []
+    items: [CH-0074]
+    item_count: {core: 0, extended: 1, specialist: 0, discouraged: 0}
+
+  - name: heatmap
+    description: A grid of cells coloured by value; ordering, annotation and cluster trees are options.
+    kind: chart
+    table: data
+    sections: ['2.7', '2.11']
+    domains: [engineering-signal, finance-risk, highdim-relational, ml-model, omics-lab, operations-supplychain, quality-process, statistics-diagnostics, text-survey]
+    fields:
+      - {name: top, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: total, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: column_total, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: net, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: row, types: [N, O, Q, T], required: true, multiple: false, max_count: 1}
+      - {name: column, types: [N, O, Q, T], required: true, multiple: false, max_count: 1}
+      - {name: value, types: [N, Q], required: false, multiple: false, max_count: 1}
+      - {name: column_group, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: annotation, types: [N, Q], required: false, multiple: false, max_count: 1}
+      - {name: n, types: [Q], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: show_count_and_share, type: bool, default: false, meaning: label each cell with the SKU count and its share of value}
+      - {name: min_n, type: number or name, default: min_n, meaning: minimum cell count or column holding it}
+      - {name: class_order, type: list, default: [], meaning: class names from light to dark}
+      - {name: palette, values: [sequential, diverging, binary, categorical], default: sequential, meaning: colour scale of the cells}
+      - {name: center, type: number or name, default: null, meaning: 'value at the middle of a diverging palette: a number or a name (overall_mean)'}
+      - {name: annotate, type: bool, default: false, meaning: print the value in each cell}
+      - {name: triangle, values: [full, lower, upper], default: full, meaning: which half of a symmetric matrix to show}
+      - {name: square, type: bool, default: false, meaning: square cells}
+      - {name: same_order, type: bool, default: false, meaning: rows and columns in the same order}
+      - {name: order, values: [given, cluster, geographic], default: given, meaning: order of rows and columns}
+      - {name: dendrograms, type: bool, default: false, meaning: cluster trees along the top and side}
+      - {name: color_bins, values: [none, significance_levels], default: none, meaning: colour by class instead of a continuous scale}
+      - {name: top_line, type: bool, default: false, meaning: line above the matrix with one value per column}
+      - {name: highlight_diagonal, type: bool, default: false, meaning: outline the diagonal cells}
+      - {name: color_scale, values: [all, off_diagonal], default: all, meaning: 'cells the colour scale spans; off_diagonal keeps a dominant diagonal neutral so that small moves stay visible'}
+      - {name: diagonal_fill, values: [neutral, scale], default: neutral, meaning: 'colour of a diagonal that is outside the colour scale; scale = the end colour of the scale, for a title about the diagonal'}
+      - {name: total_column, type: bool, default: false, meaning: extra column with the row total}
+      - {name: flow_totals, type: bool, default: false, meaning: 'the rows send to the columns: what each place sent, what it received and the net stand beside and below the grid'}
+      - {name: mask_small_n, type: bool, default: false, meaning: blank the cells whose n is below the reporting minimum}
+    items: [CH-0080, CH-0081, CH-0082, CH-0111, CH-1037, CH-1132, CH-1144, CH-1150, CH-1166, CH-1174, CH-2041, CH-2043, CH-2071, CH-2076, CH-2088, CH-2099, CH-2110, CH-2128, CH-2139]
+    item_count: {core: 1, extended: 3, specialist: 15, discouraged: 0}
+
+  - name: sankey
+    description: Bands whose width is a flow between nodes or between the stages of an alluvial diagram.
+    kind: chart
+    table: data
+    sections: ['2.8']
+    domains: []
+    fields:
+      - {name: value, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: source, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: target, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: stage, types: [N, O], required: false, multiple: true, max_count: 4}
+      - {name: direction, types: [N], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: mode, values: [sankey, alluvial, parallel_sets], default: sankey, meaning: which variant of the form to draw}
+      - {name: stage_order, type: list, default: [], meaning: 'order of the categories at every stage; empty = order of appearance'}
+    items: [CH-0085, CH-0086, CH-0090]
+    item_count: {core: 0, extended: 3, specialist: 0, discouraged: 0}
+
+  - name: waterfall
+    description: Start value, signed steps and end value as floating bars.
+    kind: chart
+    table: data
+    sections: ['2.8']
+    domains: [ml-model]
+    fields:
+      - {name: total, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: category, types: [N], required: true, multiple: false, max_count: 1}
+      - {name: value, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: annotation, types: [N, Q], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: orientation, values: [h, v], default: v, meaning: 'h = categories down the side with horizontal marks, v = categories along the bottom with vertical marks'}
+      - {name: zero_baseline, type: bool, default: true, meaning: the value axis starts at zero}
+      - {name: log_scale, type: bool, default: false, meaning: logarithmic value axis; a hard rule removes it on bar and area archetypes}
+      - {name: start, values: [zero, base_value], default: zero, meaning: where the first mark starts}
+    items: [CH-0087, CH-1162]
+    item_count: {core: 1, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: funnel
+    description: Bars of ordered stages that shrink from one stage to the next.
+    kind: chart
+    table: data
+    sections: ['2.8']
+    domains: []
+    fields:
+      - {name: rate, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: stage, types: [N, O], required: true, multiple: false, max_count: 1}
+      - {name: value, types: [Q], required: true, multiple: false, max_count: 1}
+    options: []
+    items: [CH-0088]
+    item_count: {core: 0, extended: 1, specialist: 0, discouraged: 0}
+
+  - name: chord
+    description: Arcs around a circle joined by bands whose width is the flow between them.
+    kind: chart
+    table: data
+    sections: ['2.8']
+    domains: []
+    fields:
+      - {name: source, types: [N], required: true, multiple: false, max_count: 1}
+      - {name: target, types: [N], required: true, multiple: false, max_count: 1}
+      - {name: value, types: [Q], required: true, multiple: false, max_count: 1}
+    options: []
+    items: [CH-0089]
+    item_count: {core: 0, extended: 1, specialist: 0, discouraged: 0}
+
+  - name: choropleth
+    description: Regions coloured by value on their true shapes or on a tile grid.
+    kind: chart
+    table: data
+    sections: ['2.9']
+    domains: [operations-supplychain]
+    fields:
+      - {name: tile_y, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: tile_x, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: region, types: [N], required: true, multiple: false, max_count: 1}
+      - {name: value, types: [Q], required: true, multiple: false, max_count: 1}
+    options:
+      - {name: center, type: number, default: 0, meaning: diverging midpoint}
+      - {name: palette, values: [sequential, diverging, binary, categorical], default: sequential, meaning: colour scale of the cells}
+      - {name: lisa_colors, type: bool, default: false, meaning: use cluster and outlier colours for local spatial association}
+      - {name: geometry, values: [boundary, tile_grid], default: boundary, meaning: 'true region shapes, or one equal tile per region'}
+      - {name: boundary, type: list, default: [], meaning: polygon corners by region and part}
+    items: [CH-0091, CH-0096, CH-2112]
+    item_count: {core: 1, extended: 1, specialist: 1, discouraged: 0}
+
+  - name: symbol_map
+    description: 'Symbols at locations on a map: sized circles, dots, or small charts.'
+    kind: chart
+    table: data
+    sections: ['2.9']
+    domains: []
+    fields:
+      - {name: location, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: value, types: [Q], required: false, multiple: true, max_count: 4}
+      - {name: latitude, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: longitude, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: group, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: label, types: [N], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: boundary, type: list, default: [], meaning: polygon corners by region and part}
+      - {name: dot_unit, type: number, default: null, meaning: amount represented by one dot}
+      - {name: symbol, values: [circle, dot_density, mini_chart], default: circle, meaning: what is drawn at each location}
+      - {name: sized, type: bool, default: true, meaning: symbol area follows the value}
+    items: [CH-0092, CH-0093, CH-0094, CH-0100]
+    item_count: {core: 3, extended: 1, specialist: 0, discouraged: 0}
+
+  - name: flow_map
+    description: Lines between origins and destinations on a map, width = volume.
+    kind: chart
+    table: data
+    sections: ['2.9']
+    domains: []
+    fields:
+      - {name: origin, types: [N], required: true, multiple: false, max_count: 1}
+      - {name: destination, types: [N], required: true, multiple: false, max_count: 1}
+      - {name: value, types: [Q], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: boundary, type: list, default: [], meaning: polygon corners by region and part}
+    items: [CH-0095]
+    item_count: {core: 1, extended: 0, specialist: 0, discouraged: 0}
+
+  - name: cartogram
+    description: Regions resized by value.
+    kind: chart
+    table: data
+    sections: ['2.9']
+    domains: []
+    fields:
+      - {name: region, types: [N], required: true, multiple: false, max_count: 1}
+      - {name: value, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: color_value, types: [Q], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: boundary, type: list, default: [], meaning: "Polygon vertices by region and part in original map coordinates"}
+    items: [CH-0097]
+    item_count: {core: 0, extended: 1, specialist: 0, discouraged: 0}
+
+  - name: surface_map
+    description: 'A continuous surface on a map: point density or contours of gridded values.'
+    kind: chart
+    table: data
+    sections: ['2.9']
+    domains: []
+    fields:
+      - {name: latitude, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: longitude, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: value, types: [Q], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: boundary, type: list, default: [], meaning: polygon corners by region and part}
+      - {name: cell_size, type: number, default: null, meaning: grid spacing}
+      - {name: mark, values: [fill, contour, hexbin], default: fill, meaning: shape of the mark}
+      - {name: source, values: [point_density, gridded_values], default: point_density, meaning: the surface is the density of points or a grid of given values}
+    items: [CH-0098, CH-0099]
+    item_count: {core: 1, extended: 1, specialist: 0, discouraged: 0}
+
+  - name: treemap
+    description: Nested rectangles whose area is the value.
+    kind: chart
+    table: data
+    sections: ['2.10']
+    domains: []
+    fields:
+      - {name: level, types: [N], required: true, multiple: true, max_count: 3}
+      - {name: value, types: [Q], required: true, multiple: false, max_count: 1}
+    options: []
+    items: [CH-0101]
+    item_count: {core: 1, extended: 0, specialist: 0, discouraged: 0}
+
+  - name: sunburst
+    description: Hierarchy levels as rings, or as stacked rows (icicle).
+    kind: chart
+    table: data
+    sections: ['2.10']
+    domains: []
+    fields:
+      - {name: level, types: [N], required: true, multiple: true, max_count: 3}
+      - {name: value, types: [Q], required: true, multiple: false, max_count: 1}
+    options:
+      - {name: coordinates, values: [polar, cartesian], default: polar, meaning: rings (sunburst) or stacked rows (icicle)}
+    items: [CH-0102, CH-0103]
+    item_count: {core: 1, extended: 1, specialist: 0, discouraged: 0}
+
+  - name: tree
+    description: 'Nodes joined to their parents: tree diagram, organisation chart, decomposition tree, decision tree.'
+    kind: chart
+    table: data
+    sections: ['2.10']
+    domains: [ml-model]
+    fields:
+      - {name: operator, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: child, types: [N], required: true, multiple: false, max_count: 1}
+      - {name: parent, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: attribute, types: [N, Q], required: false, multiple: true, max_count: 3}
+      - {name: value, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: reference, types: [Q], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: node, values: [point, box, metric_box], default: point, meaning: how a node is drawn}
+      - {name: links, values: [straight, orthogonal], default: straight, meaning: shape of the connecting lines}
+      - {name: direction, values: [top_down, left_to_right, radial], default: top_down, meaning: direction the tree grows}
+      - {name: operators, type: bool, default: false, meaning: print the arithmetic operator between sibling nodes}
+    items: [CH-0105, CH-0106, CH-0107, CH-1179]
+    item_count: {core: 3, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: network
+    description: 'Nodes and the links between them: force layout, arc diagram or circle.'
+    kind: chart
+    table: data
+    sections: ['2.11']
+    domains: [text-survey]
+    fields:
+      - {name: source, types: [N], required: true, multiple: false, max_count: 1}
+      - {name: target, types: [N], required: true, multiple: false, max_count: 1}
+      - {name: weight, types: [Q], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: color_by, values: [none, cluster], default: none, meaning: 'what colour tells: the sign of the value, good against bad, the series or category, a third quantity, statistical significance, the cluster, or the speed of a field'}
+      - {name: layout, values: [force, arc, circular], default: force, meaning: arrangement of the marks or panels}
+      - {name: label_points, values: [none, all, selected, outliers], default: none, meaning: which points get a text label}
+      - {name: node_size, values: [fixed, degree, centrality], default: fixed, meaning: what node size tells}
+    items: [CH-0109, CH-0110, CH-2138]
+    item_count: {core: 0, extended: 2, specialist: 1, discouraged: 0}
+
+  - name: table
+    description: A plain table; cells may be shaded or replaced by status icons or Harvey balls.
+    kind: chart
+    table: data
+    sections: ['2.12']
+    domains: []
+    fields:
+      - {name: row, types: [N, O, T], required: true, multiple: false, max_count: 1}
+      - {name: value, types: [N, O, Q, T], required: true, multiple: true, max_count: 6}
+      - {name: column, types: [N, O], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: total_rows, type: list, default: [], meaning: labels of total rows}
+      - {name: cell_shading, type: bool, default: false, meaning: shade each cell by its value}
+      - {name: cell_icons, values: [none, status, harvey_ball], default: none, meaning: icon drawn in each cell in place of the number}
+    items: [CH-0112, CH-0113, CH-0120, CH-0121]
+    item_count: {core: 3, extended: 1, specialist: 0, discouraged: 0}
+
+  - name: sparkline_table
+    description: A table whose cells hold small bars or small lines.
+    kind: chart
+    table: data
+    sections: ['2.12', '4']
+    domains: []
+    fields:
+      - {name: relative_variance, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: reference, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: sparkline, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: actual, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: absolute_variance, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: row, types: [N], required: true, multiple: false, max_count: 1}
+      - {name: value, types: [Q], required: true, multiple: true, max_count: 3}
+      - {name: text, types: [N, O, Q, T], required: false, multiple: true, max_count: 4}
+      - {name: time, types: [O, T], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: total_rows, type: list, default: [], meaning: labels of total rows}
+      - {name: cell_mark, values: [bar, line], default: bar, meaning: small mark drawn in a table cell}
+      - {name: columns, type: list, default: [], meaning: the columns of the table in order}
+    items: [CH-0114, CH-0115, CH-0129]
+    item_count: {core: 3, extended: 0, specialist: 0, discouraged: 0}
+
+  - name: kpi_tiles
+    description: One or a few big numbers, each with an optional change and trend.
+    kind: chart
+    table: data
+    sections: ['2.12']
+    domains: []
+    fields:
+      - {name: value, types: [Q], required: true, multiple: true, max_count: 2}
+      - {name: comparison, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: trend, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: events, types: [Q], required: false, multiple: false, max_count: 1}     # count behind a percentage, printed as events/n
+      - {name: n, types: [Q], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: tiles, type: number, default: 1, meaning: number of tiles}
+      - {name: delta, type: bool, default: false, meaning: show the change against the comparison value}
+    items: [CH-0116, CH-0117]
+    item_count: {core: 2, extended: 0, specialist: 0, discouraged: 0}
+
+  - name: gauge
+    description: A dial with a needle or fill for one value between a minimum and a maximum.
+    kind: chart
+    table: data
+    sections: ['2.12']
+    domains: []
+    fields:
+      - {name: value, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: minimum, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: maximum, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: target, types: [Q], required: false, multiple: false, max_count: 1}
+    options: []
+    items: [CH-0118]
+    item_count: {core: 0, extended: 0, specialist: 0, discouraged: 1}
+
+  - name: composite_layout
+    description: Places two or more charts of the deck in named slots of one slide area.
+    kind: composite
+    table: chart_spec
+    sections: ['4']
+    domains: []
+    fields:
+      - {name: parts, types: [N], required: false, multiple: true, max_count: 99}
+      - {name: part, types: [N], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: shares, type: list, default: [], meaning: relative panel sizes}
+      - {name: parts, type: list, default: [], meaning: child chart specifications}
+      - {name: direction, type: string, default: null, meaning: row or column arrangement}
+      - {name: slots, type: list, default: [], meaning: the parts of the layout in order; each is filled by a chart of the deck}
+      - {name: share_value_axis, type: bool, default: false, meaning: the parts share one value axis}
+      - {name: relation, values: [none, stated], default: none, meaning: how the charts relate is written on the slide}
+    items: [CH-0123, CH-0125, CH-0128, CH-0132, CH-0135, CH-0136, CH-0137]
+    item_count: {core: 7, extended: 0, specialist: 0, discouraged: 0}
+
+  - name: annotation_overlay
+    description: A layer of shaded periods, summary or threshold lines, or difference arrows on top of a base chart.
+    kind: composite
+    table: chart_spec
+    sections: ['4']
+    domains: []
+    fields:
+      - {name: span_label, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: span_start, types: [Q, T], required: false, multiple: false, max_count: 1}
+      - {name: note_x, types: [N, O, Q, T], required: false, multiple: false, max_count: 1}
+      - {name: base, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: arrow_label, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: level, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: level_label, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: note_text, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: arrow_to, types: [N, O, Q, T], required: false, multiple: false, max_count: 1}
+      - {name: span_end, types: [Q, T], required: false, multiple: false, max_count: 1}
+      - {name: arrow_from, types: [N, O, Q, T], required: false, multiple: false, max_count: 1}
+      - {name: note_y, types: [Q], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: value_axis, type: string, default: null, meaning: value axis of the base chart}
+      - {name: beyond, type: string, default: above, meaning: side of the limit to shade}
+      - {name: base, type: mapping, default: null, meaning: base chart specification}
+      - {name: kind, values: [period_shading_and_event_labels, summary_or_threshold_line, difference_or_growth_arrow], default: summary_or_threshold_line, meaning: which member of the family to draw}
+    items: [CH-0124, CH-0131, CH-0134]
+    item_count: {core: 3, extended: 0, specialist: 0, discouraged: 0}
+
+  - name: qq_plot
+    description: Sample quantiles against a theoretical distribution or a second sample, with a reference line (Q-Q, P-P, probability and Weibull plots).
+    kind: chart
+    table: analysis_result
+    sections: []
+    domains: [omics-lab, quality-process, statistics-diagnostics]
+    fields:
+      - {name: value, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: group, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: censored, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: label, types: [N], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: mode, values: [one_sample, two_sample], default: one_sample, meaning: which variant of the form to draw}
+      - {name: x_scale, values: [linear, log], default: linear, meaning: scale of the x axis}
+      - {name: band, values: [none, confidence], default: none, meaning: 'what the shaded band is: confidence or prediction interval, forecast quantiles, spread across folds or runs, or an envelope around a moving average; several lower/upper pairs are drawn as graded bands'}
+      - {name: label_points, values: [none, all, selected, outliers], default: none, meaning: which points get a text label}
+      - {name: distribution, values: [normal, half_normal, uniform, lognormal, exponential, weibull, extreme_value, chosen], default: normal, meaning: theoretical distribution; chosen = the one the analysis selected}
+      - {name: scale, values: [quantile, probability, neg_log10, cumulative_hazard], default: quantile, meaning: 'what both axes show: quantiles (Q-Q), probabilities (P-P), -log10 p, or cumulative hazard'}
+      - {name: probability_axis, type: bool, default: false, meaning: probability-scaled axis with percent labels}
+    items: [CH-1001, CH-1002, CH-1003, CH-1004, CH-1131, CH-2023, CH-2024, CH-2031, CH-2032]
+    item_count: {core: 0, extended: 0, specialist: 9, discouraged: 0}
+
+  - name: diagnostic_panels
+    description: A fixed set of diagnostic panels for a fitted model or a measurement series.
+    kind: chart
+    table: analysis_result
+    sections: []
+    domains: [statistics-diagnostics, timeseries-forecast]
+    fields:
+      - {name: x, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: y, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: fitted, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: residual, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: value, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: order, types: [O, T], required: false, multiple: false, max_count: 1}
+      - {name: time, types: [T], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: layout, values: [six_plot, four_plot, ts_residual], default: six_plot, meaning: arrangement of the marks or panels}
+    items: [CH-1010, CH-1033, CH-1068]
+    item_count: {core: 0, extended: 0, specialist: 3, discouraged: 0}
+
+  - name: estimation_plot
+    description: Estimation plot (Gardner-Altman, Cumming plot) (a form of its own; one registry item).
+    kind: chart
+    table: analysis_result
+    sections: []
+    domains: [statistics-diagnostics]
+    fields:
+      - {name: value, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: group, types: [N], required: true, multiple: false, max_count: 1}
+      - {name: unit, types: [N], required: false, multiple: false, max_count: 1}
+    options: []
+    items: [CH-1018]
+    item_count: {core: 0, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: critical_difference
+    description: Critical difference diagram (a form of its own; one registry item).
+    kind: chart
+    table: analysis_result
+    sections: []
+    domains: [statistics-diagnostics]
+    fields:
+      - {name: treatment, types: [N], required: true, multiple: false, max_count: 1}
+      - {name: block, types: [N], required: true, multiple: false, max_count: 1}
+      - {name: value, types: [Q], required: true, multiple: false, max_count: 1}
+    options: []
+    items: [CH-1036]
+    item_count: {core: 0, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: rootogram
+    description: Rootogram (hanging rootogram) (a form of its own; one registry item).
+    kind: chart
+    table: data
+    sections: []
+    domains: [statistics-diagnostics]
+    fields:
+      - {name: count, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: observed, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: expected, types: [Q], required: true, multiple: false, max_count: 1}
+    options: []
+    items: [CH-1038]
+    item_count: {core: 0, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: gradient_interval
+    description: Gradient interval (gradient plot) (a form of its own; one registry item).
+    kind: chart
+    table: analysis_result
+    sections: []
+    domains: [uncertainty]
+    fields:
+      - {name: value, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: label, types: [N], required: false, multiple: false, max_count: 1}
+    options: []
+    items: [CH-1046]
+    item_count: {core: 0, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: functional_boxplot
+    description: Functional boxplot (curve boxplot, HDR boxplot) (a form of its own; one registry item).
+    kind: chart
+    table: analysis_result
+    sections: []
+    domains: [uncertainty]
+    fields:
+      - {name: x, types: [Q, T], required: true, multiple: false, max_count: 1}
+      - {name: y, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: curve, types: [N], required: true, multiple: false, max_count: 1}
+    options: []
+    items: [CH-1050]
+    item_count: {core: 0, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: decomposition_panels
+    description: Stacked panels of a time series and its trend, seasonal and remainder parts.
+    kind: chart
+    table: analysis_result
+    sections: []
+    domains: [timeseries-forecast]
+    fields:
+      - {name: time, types: [T], required: true, multiple: false, max_count: 1}
+      - {name: value, types: [Q], required: true, multiple: false, max_count: 1}
+    options:
+      - {name: seasonal_components, values: [single, multiple], default: single, meaning: one seasonal panel or one per seasonal period}
+    items: [CH-1056, CH-1057]
+    item_count: {core: 0, extended: 0, specialist: 2, discouraged: 0}
+
+  - name: acf_bar
+    description: Correlation at each lag as bars with a significance band.
+    kind: chart
+    table: analysis_result
+    sections: []
+    domains: [timeseries-forecast]
+    fields:
+      - {name: time, types: [T], required: true, multiple: false, max_count: 1}
+      - {name: value, types: [Q], required: true, multiple: true, max_count: 2}
+    options:
+      - {name: zero_baseline, type: bool, default: true, meaning: bar lengths require a zero baseline under HR-01}
+      - {name: log_scale, type: bool, default: false, meaning: HR-02 rules out logarithmic bar lengths}
+      - {name: kind, values: [acf, pacf, ccf], default: acf, meaning: which member of the family to draw}
+    items: [CH-1062, CH-1063, CH-1064]
+    item_count: {core: 0, extended: 0, specialist: 3, discouraged: 0}
+
+  - name: segmented_line
+    description: A time series cut at break or intervention points, with a mean or fitted line per segment and an optional counterfactual.
+    kind: chart
+    table: data
+    sections: []
+    domains: [experiment-causal, timeseries-forecast]
+    fields:
+      - {name: x, types: [T], required: true, multiple: false, max_count: 1}
+      - {name: y, types: [Q], required: true, multiple: true, max_count: 2}
+      - {name: series, types: [N], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: style, values: [lines, spaghetti], default: lines, meaning: 'spaghetti = many thin muted lines, one per unit'}
+      - {name: segment_line, values: [none, mean, fit], default: none, meaning: line drawn within each segment}
+      - {name: counterfactual, values: [none, dashed], default: none, meaning: continue the pre-intervention fit as a dashed line}
+    items: [CH-1065, CH-1085, CH-1090, CH-1091, CH-1093]
+    item_count: {core: 0, extended: 0, specialist: 5, discouraged: 0}
+
+  - name: forecast_vs_actual
+    description: Forecast vs actual plot with error panel (a form of its own; one registry item).
+    kind: chart
+    table: data
+    sections: []
+    domains: [timeseries-forecast]
+    fields:
+      - {name: time, types: [T], required: true, multiple: false, max_count: 1}
+      - {name: actual, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: forecast, types: [Q], required: true, multiple: false, max_count: 1}
+    options: []
+    items: [CH-1067]
+    item_count: {core: 0, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: calibration_curve
+    description: Observed against predicted values with the diagonal of perfect calibration.
+    kind: chart
+    table: data
+    sections: []
+    domains: [ml-model, survival-clinical, timeseries-forecast]
+    fields:
+      - {name: predicted, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: observed, types: [N, Q], required: true, multiple: false, max_count: 1}
+    options:
+      - {name: kind, values: [probability, interval_coverage, survival], default: probability, meaning: which member of the family to draw}
+      - {name: histogram, type: bool, default: false, meaning: histogram of the predicted values below the curve}
+    items: [CH-1071, CH-1122, CH-1149]
+    item_count: {core: 0, extended: 0, specialist: 3, discouraged: 0}
+
+  - name: causal_impact_panels
+    description: 'Counterfactual three-panel plot (CausalImpact: series, pointwise effect, cumulative effect) (a form of its own; one registry item).'
+    kind: chart
+    table: analysis_result
+    sections: []
+    domains: [experiment-causal]
+    fields:
+      - {name: time, types: [T], required: true, multiple: false, max_count: 1}
+      - {name: observed, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: counterfactual, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: lower, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: upper, types: [Q], required: true, multiple: false, max_count: 1}
+    options: []
+    items: [CH-1092]
+    item_count: {core: 0, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: cumulative_gain_curve
+    description: 'Cumulative share captured against the share of cases taken in score order, with baseline curves: gains, lift, CAP, uplift.'
+    kind: chart
+    table: analysis_result
+    sections: []
+    domains: [experiment-causal, finance-risk, ml-model]
+    fields:
+      - {name: score, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: label, types: [N, Q], required: true, multiple: false, max_count: 1}
+      - {name: treatment, types: [N], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: kind, values: [gain, lift, cap, uplift], default: gain, meaning: which member of the family to draw}
+      - {name: reference_series, type: list, default: [], meaning: 'names of series drawn as dashed reference lines (benchmark, naive forecast, perfect and random model)'}
+    items: [CH-1096, CH-1151, CH-1152, CH-2085]
+    item_count: {core: 0, extended: 0, specialist: 4, discouraged: 0}
+
+  - name: specification_curve
+    description: Specification curve (a form of its own; one registry item).
+    kind: chart
+    table: data
+    sections: []
+    domains: [experiment-causal]
+    fields:
+      - {name: specification, types: [N], required: true, multiple: false, max_count: 1}
+      - {name: estimate, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: lower, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: upper, types: [Q], required: true, multiple: false, max_count: 1}
+    options: []
+    items: [CH-1099]
+    item_count: {core: 0, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: km_curve
+    description: Step curve of survival, cumulative incidence or cumulative hazard over time, with an optional number-at-risk table.
+    kind: chart
+    table: analysis_result
+    sections: []
+    domains: [survival-clinical]
+    fields:
+      - {name: duration, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: event, types: [N], required: true, multiple: false, max_count: 1}
+      - {name: group, types: [N], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: band, values: [none, confidence], default: none, meaning: 'what the shaded band is: confidence or prediction interval, forecast quantiles, spread across folds or runs, or an envelope around a moving average; several lower/upper pairs are drawn as graded bands'}
+      - {name: function, values: [survival, cumulative_incidence, cumulative_hazard], default: survival, meaning: which function of time the step curve shows}
+      - {name: estimator, values: [kaplan_meier, one_minus_km, aalen_johansen, nelson_aalen], default: kaplan_meier, meaning: estimator behind the curve}
+      - {name: risk_table, type: bool, default: false, meaning: table of the number at risk below the time axis}
+      - {name: censor_marks, type: bool, default: false, meaning: tick on the curve at each censored time}
+      - {name: shade_area_to, type: string, default: '', meaning: shade the area under the curve up to this named time (tau)}
+    items: [CH-1101, CH-1102, CH-1103, CH-1104, CH-1124]
+    item_count: {core: 0, extended: 0, specialist: 5, discouraged: 0}
+
+  - name: consort_flow
+    description: CONSORT flow diagram (participant flow / attrition) (a form of its own; one registry item).
+    kind: chart
+    table: data
+    sections: []
+    domains: [survival-clinical]
+    fields:
+      - {name: stage, types: [O], required: true, multiple: false, max_count: 1}
+      - {name: group, types: [N], required: true, multiple: false, max_count: 1}
+      - {name: count, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: reason, types: [N], required: false, multiple: false, max_count: 1}
+    options: []
+    items: [CH-1119]
+    item_count: {core: 0, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: nomogram
+    description: Nomogram (points chart for a regression model) (a form of its own; one registry item).
+    kind: chart
+    table: analysis_result
+    sections: []
+    domains: [survival-clinical]
+    fields:
+      - {name: variable, types: [N], required: true, multiple: false, max_count: 1}
+      - {name: value, types: [N, O, Q], required: true, multiple: false, max_count: 1}
+      - {name: points, types: [Q], required: true, multiple: false, max_count: 1}
+    options: []
+    items: [CH-1120]
+    item_count: {core: 0, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: ae_dot_forest
+    description: Adverse event dot plot with risk-difference forest (a form of its own; one registry item).
+    kind: chart
+    table: data
+    sections: []
+    domains: [survival-clinical]
+    fields:
+      - {name: event, types: [N], required: true, multiple: false, max_count: 1}
+      - {name: rate_a, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: rate_b, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: risk_difference, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: lower, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: upper, types: [Q], required: true, multiple: false, max_count: 1}
+    options: []
+    items: [CH-1125]
+    item_count: {core: 0, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: manhattan
+    description: Manhattan plot (a form of its own; one registry item).
+    kind: chart
+    table: data
+    sections: []
+    domains: [omics-lab]
+    fields:
+      - {name: chromosome, types: [N, O], required: true, multiple: false, max_count: 1}
+      - {name: position, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: p_value, types: [Q], required: true, multiple: false, max_count: 1}
+    options:
+      - {name: rasterize_points, type: bool, default: false, meaning: draw the point layer as a raster image so large point counts do not bloat the file}
+    items: [CH-1130]
+    item_count: {core: 0, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: gsea_running_score
+    description: GSEA running enrichment score plot (a form of its own; one registry item).
+    kind: chart
+    table: data
+    sections: []
+    domains: [omics-lab]
+    fields:
+      - {name: rank, types: [O, Q], required: true, multiple: false, max_count: 1}
+      - {name: running_score, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: in_set, types: [N], required: true, multiple: false, max_count: 1}
+      - {name: rank_metric, types: [Q], required: true, multiple: false, max_count: 1}
+    options: []
+    items: [CH-1141]
+    item_count: {core: 0, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: oncoprint
+    description: Oncoprint (alteration matrix) (a form of its own; one registry item).
+    kind: chart
+    table: data
+    sections: []
+    domains: [omics-lab]
+    fields:
+      - {name: gene, types: [N], required: true, multiple: false, max_count: 1}
+      - {name: sample, types: [N], required: true, multiple: false, max_count: 1}
+      - {name: alteration, types: [N], required: true, multiple: false, max_count: 1}
+    options: []
+    items: [CH-1142]
+    item_count: {core: 0, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: sequence_logo
+    description: Sequence logo (a form of its own; one registry item).
+    kind: chart
+    table: data
+    sections: []
+    domains: [omics-lab]
+    fields:
+      - {name: position, types: [O], required: true, multiple: false, max_count: 1}
+      - {name: symbol, types: [N], required: true, multiple: false, max_count: 1}
+      - {name: information, types: [Q], required: true, multiple: false, max_count: 1}
+    options: []
+    items: [CH-1143]
+    item_count: {core: 0, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: circos
+    description: Circular genome plot (Circos-style) (a form of its own; one registry item).
+    kind: chart
+    table: data
+    sections: []
+    domains: [omics-lab]
+    fields:
+      - {name: chromosome, types: [N], required: true, multiple: false, max_count: 1}
+      - {name: start, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: end, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: target_chromosome, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: value, types: [Q], required: false, multiple: false, max_count: 1}
+    options: []
+    items: [CH-1145]
+    item_count: {core: 0, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: classifier_curve
+    description: 'Trade-off curve of a score against a label over all thresholds: ROC, DET or precision-recall.'
+    kind: chart
+    table: analysis_result
+    sections: []
+    domains: [ml-model]
+    fields:
+      - {name: score, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: label, types: [N], required: true, multiple: false, max_count: 1}
+    options:
+      - {name: kind, values: [roc, det, pr], default: roc, meaning: which member of the family to draw}
+    items: [CH-1146, CH-1147, CH-1148]
+    item_count: {core: 0, extended: 0, specialist: 3, discouraged: 0}
+
+  - name: shap_force
+    description: SHAP force plot (static version) (a form of its own; one registry item).
+    kind: chart
+    table: data
+    sections: []
+    domains: [ml-model]
+    fields:
+      - {name: feature, types: [N], required: true, multiple: false, max_count: 1}
+      - {name: shap_value, types: [Q], required: true, multiple: false, max_count: 1}
+    options: []
+    items: [CH-1163]
+    item_count: {core: 0, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: shap_decision
+    description: SHAP decision plot (a form of its own; one registry item).
+    kind: chart
+    table: data
+    sections: []
+    domains: [ml-model]
+    fields:
+      - {name: observation, types: [N], required: true, multiple: false, max_count: 1}
+      - {name: feature, types: [N], required: true, multiple: false, max_count: 1}
+      - {name: shap_value, types: [Q], required: true, multiple: false, max_count: 1}
+    options: []
+    items: [CH-1165]
+    item_count: {core: 0, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: partial_dependence
+    description: 'Model prediction as one feature varies: average line, individual lines or accumulated local effects.'
+    kind: chart
+    table: data
+    sections: []
+    domains: [ml-model]
+    fields:
+      - {name: x, types: [N, O, Q], required: true, multiple: false, max_count: 1}
+      - {name: y, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: series, types: [N], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: kind, values: [average, individual, both, ale], default: average, meaning: which member of the family to draw}
+      - {name: rug, type: bool, default: false, meaning: tick marks on the axis showing where the data are}
+      - {name: centered, type: bool, default: false, meaning: centre the effect at zero}
+    items: [CH-1167, CH-1169, CH-1170]
+    item_count: {core: 0, extended: 0, specialist: 3, discouraged: 0}
+
+  - name: contour_plot
+    description: Level lines or filled bands of a quantity over two axes; several responses can be overlaid.
+    kind: chart
+    table: data
+    sections: []
+    domains: [engineering-signal, ml-model, quality-process]
+    fields:
+      - {name: x, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: y, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: z, types: [Q], required: true, multiple: true, max_count: 3}
+    options:
+      - {name: overlay_points, type: bool, default: false, meaning: draw the individual points over the summary}
+      - {name: filled, type: bool, default: false, meaning: filled contour bands}
+      - {name: contour_labels, type: bool, default: false, meaning: print the level on each contour line}
+      - {name: design_points, type: bool, default: false, meaning: mark the points where the response was measured}
+      - {name: shade_feasible_region, type: bool, default: false, meaning: shade the region where every response meets its limits}
+    items: [CH-1168, CH-2025, CH-2027, CH-2065]
+    item_count: {core: 0, extended: 0, specialist: 4, discouraged: 0}
+
+  - name: attribution_map
+    description: Attribution map (token highlighting, saliency) (a form of its own; one registry item).
+    kind: chart
+    table: data
+    sections: []
+    domains: [ml-model]
+    fields:
+      - {name: unit, types: [N, O], required: true, multiple: false, max_count: 1}
+      - {name: attribution, types: [Q], required: true, multiple: false, max_count: 1}
+    options: []
+    items: [CH-1175]
+    item_count: {core: 0, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: decision_boundary
+    description: Decision boundary plot (a form of its own; one registry item).
+    kind: chart
+    table: analysis_result
+    sections: []
+    domains: [ml-model]
+    fields:
+      - {name: feature_a, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: feature_b, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: label, types: [N], required: true, multiple: false, max_count: 1}
+    options: []
+    items: [CH-1178]
+    item_count: {core: 0, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: silhouette
+    description: Silhouette plot (a form of its own; one registry item).
+    kind: chart
+    table: data
+    sections: []
+    domains: [ml-model]
+    fields:
+      - {name: observation, types: [N], required: true, multiple: false, max_count: 1}
+      - {name: silhouette, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: cluster, types: [N], required: true, multiple: false, max_count: 1}
+    options: []
+    items: [CH-1182]
+    item_count: {core: 0, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: control_chart
+    description: Points in time order with a centre line and control limits; one or two stacked panels.
+    kind: chart
+    table: analysis_result
+    sections: []
+    domains: [quality-process]
+    fields:
+      - {name: subgroup, types: [N, O, T], required: true, multiple: false, max_count: 1}
+      - {name: value, types: [Q], required: false, multiple: true, max_count: 99}
+      - {name: size, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: count, types: [Q], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: kind, values: [xbar_r, xbar_s, i_mr, p, np, c, u, laney, ewma, cusum, hotelling_t2, run], default: i_mr, meaning: which member of the family to draw}
+      - {name: center, values: [mean, median], default: mean, meaning: 'centre line of the chart: mean or median'}
+      - {name: panels, type: list, default: [], meaning: the panels in order}
+      - {name: stepped_limits, type: bool, default: false, meaning: control limits change with the subgroup size}
+      - {name: time_varying_limits, type: bool, default: false, meaning: control limits widen over the first points}
+      - {name: limits, values: [both, upper_only, none], default: both, meaning: which control limits are drawn}
+    items: [CH-2001, CH-2002, CH-2003, CH-2004, CH-2005, CH-2006, CH-2007, CH-2008, CH-2009, CH-2010, CH-2011, CH-2012]
+    item_count: {core: 0, extended: 0, specialist: 12, discouraged: 0}
+
+  - name: capability_sixpack
+    description: Capability sixpack (a form of its own; one registry item).
+    kind: chart
+    table: analysis_result
+    sections: []
+    domains: [quality-process]
+    fields:
+      - {name: value, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: subgroup, types: [N, O, T], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: panels, type: list, default: [], meaning: the panels in order}
+    items: [CH-2014]
+    item_count: {core: 0, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: multi_vari_chart
+    description: Multi-vari chart (a form of its own; one registry item).
+    kind: chart
+    table: analysis_result
+    sections: []
+    domains: [quality-process]
+    fields:
+      - {name: value, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: factor, types: [N, O], required: true, multiple: true, max_count: 4}
+    options: []
+    items: [CH-2016]
+    item_count: {core: 0, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: gage_rr_panels
+    description: Gage R&R panel set (variance components, R chart, Xbar chart, by part, by operator) (a form of its own; one registry item).
+    kind: chart
+    table: analysis_result
+    sections: []
+    domains: [quality-process]
+    fields:
+      - {name: measurement, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: part, types: [N, O], required: true, multiple: false, max_count: 1}
+      - {name: operator, types: [N], required: true, multiple: false, max_count: 1}
+      - {name: replicate, types: [N, O], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: panels, type: list, default: [], meaning: the panels in order}
+    items: [CH-2017]
+    item_count: {core: 0, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: interaction_plot
+    description: Mean response per level of one factor, one line per level of another.
+    kind: chart
+    table: analysis_result
+    sections: []
+    domains: [quality-process]
+    fields:
+      - {name: response, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: factor, types: [N, O], required: true, multiple: true, max_count: 99}
+    options:
+      - {name: show_replicates, type: bool, default: false, meaning: draw the individual replicates behind the means}
+      - {name: matrix, type: bool, default: false, meaning: one panel per pair of factors}
+    items: [CH-2018, CH-2021]
+    item_count: {core: 0, extended: 0, specialist: 2, discouraged: 0}
+
+  - name: main_effects_plot
+    description: Mean response per level of each factor, one panel per factor.
+    kind: chart
+    table: analysis_result
+    sections: []
+    domains: [quality-process]
+    fields:
+      - {name: response, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: factor, types: [N, O], required: true, multiple: true, max_count: 99}
+    options:
+      - {name: share_y, type: bool, default: true, meaning: panels share the response axis}
+    items: [CH-2020]
+    item_count: {core: 0, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: surface_3d
+    description: A 3-D surface of a quantity over two axes, shown with a 2-D companion.
+    kind: chart
+    table: data
+    sections: []
+    domains: [engineering-signal, quality-process]
+    fields:
+      - {name: x, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: y, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: z, types: [Q], required: true, multiple: false, max_count: 1}
+    options:
+      - {name: contour_companion, type: bool, default: true, meaning: a 2-D contour of the same surface goes with the 3-D picture}
+    items: [CH-2026, CH-2064]
+    item_count: {core: 0, extended: 0, specialist: 2, discouraged: 0}
+
+  - name: cube_plot
+    description: Cube plot (a form of its own; one registry item).
+    kind: chart
+    table: analysis_result
+    sections: []
+    domains: [quality-process]
+    fields:
+      - {name: response, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: factor, types: [N, O], required: true, multiple: true, max_count: 3}
+    options: []
+    items: [CH-2028]
+    item_count: {core: 0, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: block_plot
+    description: Block plot (a form of its own; one registry item).
+    kind: chart
+    table: analysis_result
+    sections: []
+    domains: [quality-process]
+    fields:
+      - {name: response, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: primary_factor, types: [N], required: true, multiple: false, max_count: 1}
+      - {name: block, types: [N], required: true, multiple: true, max_count: 99}
+    options: []
+    items: [CH-2029]
+    item_count: {core: 0, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: bathtub_curve
+    description: Bathtub curve (a form of its own; one registry item).
+    kind: chart
+    table: data
+    sections: []
+    domains: [quality-process]
+    fields:
+      - {name: time, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: hazard_rate, types: [Q], required: false, multiple: false, max_count: 1}
+    options: []
+    items: [CH-2033]
+    item_count: {core: 0, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: life_stress_plot
+    description: Accelerated life plot (Arrhenius / life-stress) (a form of its own; one registry item).
+    kind: chart
+    table: analysis_result
+    sections: []
+    domains: [quality-process]
+    fields:
+      - {name: stress, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: life, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: event, types: [N], required: false, multiple: false, max_count: 1}
+    options: []
+    items: [CH-2035]
+    item_count: {core: 0, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: wafer_map
+    description: Wafer map (bin map) (a form of its own; one registry item).
+    kind: chart
+    table: data
+    sections: []
+    domains: [quality-process]
+    fields:
+      - {name: die_x, types: [O, Q], required: true, multiple: false, max_count: 1}
+      - {name: die_y, types: [O, Q], required: true, multiple: false, max_count: 1}
+      - {name: bin, types: [N], required: false, multiple: false, max_count: 1}
+      - {name: value, types: [Q], required: false, multiple: false, max_count: 1}
+    options: []
+    items: [CH-2040]
+    item_count: {core: 0, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: spectrum_plot
+    description: Power, envelope or coherence against frequency.
+    kind: chart
+    table: analysis_result
+    sections: []
+    domains: [engineering-signal]
+    fields:
+      - {name: signal, types: [Q], required: true, multiple: true, max_count: 2}
+      - {name: time, types: [Q, T], required: true, multiple: false, max_count: 1}
+    options:
+      - {name: kind, values: [psd, envelope, coherence], default: psd, meaning: which member of the family to draw}
+      - {name: y_range, type: list, default: [], meaning: 'fixed limits of the y axis [low, high]'}
+    items: [CH-2045, CH-2046, CH-2049]
+    item_count: {core: 0, extended: 0, specialist: 3, discouraged: 0}
+
+  - name: spectrogram
+    description: Signal power by time and frequency as an image.
+    kind: chart
+    table: analysis_result
+    sections: []
+    domains: [engineering-signal]
+    fields:
+      - {name: signal, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: time, types: [Q, T], required: true, multiple: false, max_count: 1}
+    options:
+      - {name: kind, values: [stft, scalogram], default: stft, meaning: which member of the family to draw}
+      - {name: y_scale, values: [linear, log], default: linear, meaning: scale of the y axis}
+      - {name: cone_of_influence, type: bool, default: false, meaning: shade the region where edge effects make the transform unreliable}
+    items: [CH-2047, CH-2048]
+    item_count: {core: 0, extended: 0, specialist: 2, discouraged: 0}
+
+  - name: bode_plot
+    description: Magnitude and phase against frequency in two stacked panels.
+    kind: chart
+    table: analysis_result
+    sections: []
+    domains: [engineering-signal]
+    fields:
+      - {name: frequency, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: magnitude, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: phase, types: [Q], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: panels, type: list, default: [], meaning: the panels in order}
+      - {name: show_margins, type: bool, default: false, meaning: mark the gain and phase margins}
+    items: [CH-2050, CH-2069]
+    item_count: {core: 0, extended: 0, specialist: 2, discouraged: 0}
+
+  - name: nyquist_plot
+    description: Nyquist plot (a form of its own; one registry item).
+    kind: chart
+    table: analysis_result
+    sections: []
+    domains: [engineering-signal]
+    fields:
+      - {name: real, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: imaginary, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: frequency, types: [Q], required: false, multiple: false, max_count: 1}
+    options: []
+    items: [CH-2051]
+    item_count: {core: 0, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: nichols_plot
+    description: Nichols plot (a form of its own; one registry item).
+    kind: chart
+    table: analysis_result
+    sections: []
+    domains: [engineering-signal]
+    fields:
+      - {name: phase, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: gain, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: frequency, types: [Q], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: grid, type: bool, default: false, meaning: draw the chart's reference grid (Nichols grid)}
+    items: [CH-2052]
+    item_count: {core: 0, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: root_locus_plot
+    description: Root locus (a form of its own; one registry item).
+    kind: chart
+    table: analysis_result
+    sections: []
+    domains: [engineering-signal]
+    fields:
+      - {name: real, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: imaginary, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: gain, types: [Q], required: false, multiple: false, max_count: 1}
+    options: []
+    items: [CH-2053]
+    item_count: {core: 0, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: pole_zero_map
+    description: Pole-zero map (a form of its own; one registry item).
+    kind: chart
+    table: analysis_result
+    sections: []
+    domains: [engineering-signal]
+    fields:
+      - {name: real, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: imaginary, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: kind, types: [N], required: false, multiple: false, max_count: 1}
+    options: []
+    items: [CH-2054]
+    item_count: {core: 0, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: time_response
+    description: Response of a system over time to a step or an impulse.
+    kind: chart
+    table: analysis_result
+    sections: []
+    domains: [engineering-signal]
+    fields:
+      - {name: time, types: [Q], required: false, multiple: false, max_count: 1}
+      - {name: response, types: [Q], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: kind, values: [step, impulse], default: step, meaning: which member of the family to draw}
+      - {name: annotate_metrics, type: list, default: [], meaning: response measures to mark on the curve}
+    items: [CH-2055, CH-2056]
+    item_count: {core: 0, extended: 0, specialist: 2, discouraged: 0}
+
+  - name: phase_portrait
+    description: Phase portrait (phase plane) (a form of its own; one registry item).
+    kind: chart
+    table: analysis_result
+    sections: []
+    domains: [engineering-signal]
+    fields:
+      - {name: state_x, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: state_y, types: [Q], required: true, multiple: false, max_count: 1}
+    options: []
+    items: [CH-2057]
+    item_count: {core: 0, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: eye_diagram
+    description: Eye diagram (eye pattern) (a form of its own; one registry item).
+    kind: chart
+    table: analysis_result
+    sections: []
+    domains: [engineering-signal]
+    fields:
+      - {name: waveform, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: time, types: [Q, T], required: true, multiple: false, max_count: 1}
+    options: []
+    items: [CH-2058]
+    item_count: {core: 0, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: polar_plot
+    description: A line or stacked bars over an angle axis.
+    kind: chart
+    table: data
+    sections: []
+    domains: [engineering-signal]
+    fields:
+      - {name: angle, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: value, types: [Q], required: true, multiple: false, max_count: 1}
+    options:
+      - {name: stack, values: [none, stacked], default: none, meaning: stack the classes of the second quantity within each direction sector}
+      - {name: mark, values: [line, bar], default: line, meaning: shape of the mark}
+      - {name: zero_direction, values: [north, east], default: east, meaning: direction of angle zero}
+    items: [CH-2060, CH-2070]
+    item_count: {core: 0, extended: 0, specialist: 2, discouraged: 0}
+
+  - name: smith_chart
+    description: Smith chart (a form of its own; one registry item).
+    kind: chart
+    table: data
+    sections: []
+    domains: [engineering-signal]
+    fields:
+      - {name: frequency, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: reflection_real, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: reflection_imag, types: [Q], required: true, multiple: false, max_count: 1}
+    options: []
+    items: [CH-2061]
+    item_count: {core: 0, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: vector_field
+    description: Arrows or streamlines of a two-component field.
+    kind: chart
+    table: data
+    sections: []
+    domains: [engineering-signal]
+    fields:
+      - {name: x, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: y, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: u, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: v, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: scalar, types: [Q], required: false, multiple: false, max_count: 1}
+    options:
+      - {name: color_by, values: [none, speed], default: none, meaning: 'what colour tells: the sign of the value, good against bad, the series or category, a third quantity, statistical significance, the cluster, or the speed of a field'}
+      - {name: kind, values: [quiver, streamline], default: quiver, meaning: which member of the family to draw}
+    items: [CH-2062, CH-2063]
+    item_count: {core: 0, extended: 0, specialist: 2, discouraged: 0}
+
+  - name: waterfall_3d
+    description: 3-D waterfall (cascade) plot (a form of its own; one registry item).
+    kind: chart
+    table: data
+    sections: []
+    domains: [engineering-signal]
+    fields:
+      - {name: condition, types: [O, Q], required: true, multiple: false, max_count: 1}
+      - {name: frequency, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: amplitude, types: [Q], required: true, multiple: false, max_count: 1}
+    options: []
+    items: [CH-2066]
+    item_count: {core: 0, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: inventory_sawtooth
+    description: Inventory sawtooth profile (a form of its own; one registry item).
+    kind: chart
+    table: data
+    sections: []
+    domains: [operations-supplychain]
+    fields:
+      - {name: time, types: [T], required: true, multiple: false, max_count: 1}
+      - {name: inventory_level, types: [Q], required: true, multiple: false, max_count: 1}
+    options: []
+    items: [CH-2097]
+    item_count: {core: 0, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: isochrone_map
+    description: Isochrone map (a form of its own; one registry item).
+    kind: chart
+    table: analysis_result
+    sections: []
+    domains: [operations-supplychain]
+    fields:
+      - {name: latitude, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: longitude, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: travel_time, types: [Q], required: false, multiple: false, max_count: 1}
+    options: []
+    items: [CH-2108]
+    item_count: {core: 0, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: voronoi_map
+    description: Voronoi territory map (a form of its own; one registry item).
+    kind: chart
+    table: analysis_result
+    sections: []
+    domains: [operations-supplychain]
+    fields:
+      - {name: site, types: [N], required: true, multiple: false, max_count: 1}
+      - {name: latitude, types: [Q], required: true, multiple: false, max_count: 1}
+      - {name: longitude, types: [Q], required: true, multiple: false, max_count: 1}
+    options: []
+    items: [CH-2111]
+    item_count: {core: 0, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: pca_biplot
+    description: Biplot (scores + loading vectors) (a form of its own; one registry item).
+    kind: chart
+    table: analysis_result
+    sections: []
+    domains: [highdim-relational]
+    fields:
+      - {name: variable, types: [Q], required: true, multiple: true, max_count: 15}
+      - {name: label, types: [N], required: false, multiple: false, max_count: 1}
+    options: []
+    items: [CH-2115]
+    item_count: {core: 0, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: dendrogram
+    description: Dendrogram (a form of its own; one registry item).
+    kind: chart
+    table: analysis_result
+    sections: []
+    domains: [highdim-relational]
+    fields:
+      - {name: label, types: [N], required: true, multiple: false, max_count: 1}
+      - {name: variable, types: [Q], required: false, multiple: true, max_count: 99}
+    options: []
+    items: [CH-2116]
+    item_count: {core: 0, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: andrews_curves
+    description: Andrews curves (a form of its own; one registry item).
+    kind: chart
+    table: analysis_result
+    sections: []
+    domains: [highdim-relational]
+    fields:
+      - {name: variable, types: [Q], required: true, multiple: true, max_count: 99}
+      - {name: group, types: [N], required: true, multiple: false, max_count: 1}
+    options: []
+    items: [CH-2124]
+    item_count: {core: 0, extended: 0, specialist: 1, discouraged: 0}
+
+  - name: radviz
+    description: RadViz (a form of its own; one registry item).
+    kind: chart
+    table: analysis_result
+    sections: []
+    domains: [highdim-relational]
+    fields:
+      - {name: variable, types: [Q], required: true, multiple: true, max_count: 8}
+      - {name: group, types: [N], required: true, multiple: false, max_count: 1}
+    options: []
+    items: [CH-2125]
+    item_count: {core: 0, extended: 0, specialist: 1, discouraged: 0}

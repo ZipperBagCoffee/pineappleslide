@@ -1,0 +1,8 @@
+audience: expert
+row_meaning: One simulated patient with best target lesion size change from baseline in percent, held-out predicted toxicity risk, observed toxicity and paired ALT levels in U/L.
+domain_design: oncology
+column_roles: {patient: unit_id, best_change: outcome, risk: score, toxicity: event, baseline_alt: reference, followup_alt: post}
+domain_params:
+  uln: 40
+  unit: U/L
+  thresholds: [0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50]

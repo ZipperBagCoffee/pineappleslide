@@ -1,0 +1,7 @@
+row_meaning: Trips between two stops listed in synthetic route order.
+column_roles:
+  trips: outcome
+table_roles:
+  source: boarding
+  target: exit
+  weight: trips

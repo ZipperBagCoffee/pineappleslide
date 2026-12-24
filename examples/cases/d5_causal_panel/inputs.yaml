@@ -1,0 +1,5 @@
+audience: expert
+row_meaning: One simulated week of throughput in the pilot depot and four unchanged depots, with a rollout indicator.
+domain_design: d5_causal_panel
+column_roles: {time: time, outcome: outcome, East: feature, West: feature, North: feature, South: feature, post: post}
+domain_params: {}

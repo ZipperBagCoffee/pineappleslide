@@ -1,0 +1,18 @@
+raw: How does energy vary with load and temperature?
+question_type: W2
+intent: CORRELATION
+task_chain:
+- CORRELATE
+measures:
+- field: energy
+  aggregation: mean
+  evidence_span: energy
+sub_questions:
+- id: SQ1
+  text: How does energy vary with load and temperature?
+  question_type: W2
+  task_chain:
+  - CORRELATE
+  allowed_fact_types:
+  - F15
+  decides: Which input to monitor.

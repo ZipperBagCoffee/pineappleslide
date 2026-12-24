@@ -1,0 +1,15 @@
+raw: How many parcels move in each direction between hubs?
+question_type: W1
+intent: FLOW
+read_mode: summary
+measures:
+  - {field: parcels, aggregation: sum}
+breakdowns: [{field: origin}]
+task_chain: [COMPUTE_DERIVED_VALUE]
+sub_questions:
+  - id: SQ1
+    text: How many parcels move in each direction between hubs?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01, F04]
+    decides: Which lanes need return loads.

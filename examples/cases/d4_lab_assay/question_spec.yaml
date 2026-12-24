@@ -1,0 +1,13 @@
+raw: At what concentration does fluorescence reach half its fitted response range?
+question_type: W1
+intent: CORRELATION
+task_chain: [COMPUTE_DERIVED_VALUE]
+measures:
+  - {field: fluorescence, aggregation: mean, evidence_span: fluorescence}
+sub_questions:
+  - id: SQ1
+    text: At what concentration does fluorescence reach half its fitted response range?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Whether to repeat the assay near the fitted midpoint after inspecting calibration and plate controls.

@@ -1,0 +1,12 @@
+audience: expert
+row_meaning: One loan-month. Buckets progress from current (0) to late (1) to default (2).
+domain_design: credit
+domain_params: {cutoff: 660}
+column_roles:
+  loan: unit_id
+  vintage: group
+  month: time
+  origination_score: score
+  defaulted: outcome
+  opening: state_from
+  closing: state_to

@@ -1,0 +1,6 @@
+row_meaning: One synthetic observation per channel visits record
+column_roles: {visits: outcome}
+table_roles:
+  x: month
+  series: channel
+  y: visits

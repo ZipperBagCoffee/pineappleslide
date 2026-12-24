@@ -1,0 +1,13 @@
+raw: How do support themes and sentiment vary by channel and week?
+question_type: W1
+intent: TREND
+task_chain: [COMPUTE_DERIVED_VALUE]
+measures:
+  - {field: sentiment, aggregation: mean, evidence_span: sentiment}
+sub_questions:
+  - id: SQ1
+    text: How do support themes and sentiment vary by channel and week?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Which messages to read before revising support guidance.

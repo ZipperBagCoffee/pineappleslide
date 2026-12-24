@@ -1,0 +1,10 @@
+audience: expert
+row_meaning: One randomly assigned visitor.
+randomized: true
+causal_design: bayesian_ab
+prior_alpha: 1
+prior_beta: 1
+column_roles:
+  visitor: unit_id
+  offer: treatment
+  converted: outcome

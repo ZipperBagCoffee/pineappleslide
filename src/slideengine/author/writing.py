@@ -1,0 +1,237 @@
+"""Has the pages written, made anew with only what their reader needs on them, and sent back until every number is a fact, every table
+exists and everything fits its page."""
+
+from __future__ import annotations
+
+import json
+import re
+from collections.abc import Sequence
+from typing import Any
+
+from .analysis import Findings
+from .ask import Doubtful, GaveUp, Model, Unusable, need, prompt, settings
+from .brief import Brief, describe
+from .evidence import Evidence, describe_facts, describe_tables, fill, known_numbers
+from .pages import build_deck
+from .story import COVER, Page, Story, alike, lost_words, read_story, says, seen_texts, story_problems, told_on
+
+TITLE_LENGTH = {"ko": 70}          # characters that fit two title lines; letters of other scripts are narrower
+TITLE_LENGTH_DEFAULT = 130
+
+
+def write_story(model: Model, brief: Brief, findings: Findings) -> Story:
+    task = story_task(brief, findings)
+    story = model.ask("story", task, _first_draft)
+    try:
+        story = shortened(model, story, brief, findings.evidence)
+    except GaveUp:                                          # right as it is, only longer than it need be
+        model.told.append("The pages are as they were first written and may say more than they need: no usable answer came when they were to be shortened")
+    return settle(model, story, brief, findings, task, wishes=alike(story))
+
+
+def _first_draft(answer: dict[str, Any]) -> Story:
+    """The pages as they are written first. The engine makes the cover of `title` and `answer`; who lists it among the pages as well has
+    written it twice, and the reader would find the first page again on the second."""
+    if isinstance(pages := answer.get("pages"), list):
+        answer = {**answer, "pages": [page for page in pages if not (isinstance(page, dict) and page.get("id") == "cover")]}
+    return read_story(answer)
+
+
+def shortened(model: Model, story: Story, brief: Brief, evidence: Evidence) -> Story:
+    """The story with every page made anew from its title and its picture: of the rest only that comes back without which a reader would
+    not understand them. Who writes the pages knows the subject too well to see what that is. Whether anything is missing then shows
+    when a newcomer reads the finished pages."""
+    return model.ask("shorten", _shorten_words(story, brief, evidence, ""), lambda answer: _shorter(story, answer, ["cover", *(page.id for page in story.pages)]))
+
+
+def shortened_again(model: Model, before: Story, story: Story, brief: Brief, evidence: Evidence, reasons: Sequence[str]) -> tuple[Story, list[str]]:
+    """The same for what an editor changed: who answers objections adds, and does not see either what a reader can do without.
+    Everything else stays, only the cover may always be said shorter. Also says what was taken out, so that it does not come back with the
+    next edit."""
+    changed, cover = [page.id for page in story.pages if page not in before.pages], story.cover() != before.cover()
+    if not changed and not cover:
+        return story, []
+    earlier = ([before.cover()] if cover else []) + [page.model_dump(exclude_none=True) for page in before.pages if page.id in changed]
+    edited = prompt("shorten_edited", ids=", ".join(changed) or "none", reasons="\n".join(f"- {line}" for line in reasons),
+                    earlier=json.dumps(earlier, ensure_ascii=False) if earlier else "(they are new)")
+
+    ours = [*(["cover"] if cover else []), *changed]
+
+    def read(answer: dict[str, Any]) -> tuple[Story, list[str]]:
+        after = _shorter(story, answer, ours)
+        if not cover:
+            after = _with_less_on_the_cover(story, after, brief, evidence, answer["judged"])
+        if back := _turned_back(before, story, after):
+            raise Unusable(f"{', '.join(back)}: this is again what stood there before the edit, and with it what was objected to. Say in fewer words what the "
+                           "edit says, or leave it as the edit has it")
+        told = [*ours, *(["cover"] if after.cover() != story.cover() else [])]
+        done = after, [f"{item['page']}: {item['goes']}" for item in answer["judged"] if item["page"] in told and item.get("goes")]
+        if lost := lost_words(after, evidence):
+            listed = "\n".join(f"- {name}: {kept.words!r}. The objection: {kept.because}" for name, kepts in lost.items() for kept in kepts)
+            raise Doubtful(f"These words answered an objection, and their page does not say them any more:\n{listed}\nWhere the statement they belong to still stands, it is "
+                           "false without them: put them back, as short as you can, in a text or as a label in quotes. Where it has gone too, or other words say the same, leave "
+                           "it so", done)
+        return done
+    try:
+        return model.ask("shorten", _shorten_words(story, brief, evidence, edited), read)
+    except GaveUp:                                          # the edit is good as it is
+        return story, []
+
+
+def _turned_back(before: Story, edited: Story, after: Story) -> list[str]:
+    """What an edit changed and shortening made again what it was, whatever the notes say now."""
+    def seen(page: Page) -> str:
+        return page.model_dump_json(exclude={"notes", "keeps"})
+    old, new = ({page.id: seen(page) for page in story.pages} for story in (before, edited))
+    cover = any(getattr(after, key) == getattr(before, key) != getattr(edited, key) for key in COVER)
+    return ["cover"] * cover + [page.id for page in after.pages if seen(page) == old.get(page.id) != new[page.id]]
+
+
+def _shorter(story: Story, answer: dict[str, Any], ours: list[str]) -> Story:
+    """The story after shortening: every page of `ours` was looked at, nothing else changed but a cover that says less, nothing new came in, the
+    argument keeps its order, and of what went is told why."""
+    names, judged = [page.id for page in story.pages], need(answer, "judged", list)
+    if not all(isinstance(item, dict) and isinstance(item.get("page"), str) for item in judged):
+        raise Unusable("every entry of 'judged' needs its 'page'")
+    if missing := [name for name in ours if name not in [item["page"] for item in judged]]:
+        raise Unusable(f"'judged' needs an entry for {', '.join(missing)} too")
+    if unknown := [str(page.get("id")) for page in answer.get("pages") or [] if isinstance(page, dict) and page.get("id") not in names]:
+        raise Unusable(f"there is no page {', '.join(unknown)}; the pages are: {', '.join(names)}")
+    after = merged(story, {key: answer.get(key) for key in ("pages", "order", "keeps", *COVER)})
+    kept = {page.id: page for page in after.pages}
+    if list(kept) != [name for name in names if name in kept]:
+        raise Unusable("'order' must keep the pages in their order; it only leaves out one that says the same as another")
+    if others := [page.id for page in story.pages if page.id not in ours and kept.get(page.id) != page]:     # what was to move there would be lost
+        raise Unusable(f"Only {', '.join(ours)} may change{'' if 'cover' in ours else ', and the cover where it says less'}. You changed or left out {', '.join(others)} "
+                       "too: nothing can move there, and a page of yours goes only if what it says stands on another one already")
+    reasons, drawn = {item["page"]: str(item.get("goes") or "").strip() for item in judged}, {picture.name for _, picture in after.pictures()}
+    if silent := [page.id for page in story.pages if not reasons.get(page.id) and (page.id not in kept or any(picture.name not in drawn for picture in page.pictures()))]:
+        raise Unusable(f"{', '.join(silent)}: the page or a picture of it is gone, and its 'goes' is empty. Say there what goes and which page says or shows it "
+                       "already; what stands nowhere else stays")
+    if silent := [page.id for page in story.pages if not reasons.get(page.id) and _sentences(kept[page.id]) < _sentences(page)]:
+        raise Unusable(f"{', '.join(silent)}: a sentence left the page, and its 'goes' is empty. Say there what went, and why its reader does not need it")
+    return after
+
+
+def _with_less_on_the_cover(story: Story, after: Story, brief: Brief, evidence: Evidence, judged: list[dict[str, Any]]) -> Story:
+    """The story with the cover it goes on with, where no editor had touched that. It was not to change then, and in five of seventeen reports a shorter
+    one was refused: the first page stayed heavier than it need be (D024, D025). It may say less, and it takes nothing up: the last expert chooses
+    between two versions page by page, and with the cover from before that would be gone from the report. A shorter cover is a gain and no need. One
+    that came without a reason, with a wrong number or without words that answered an objection is left out and the old one stays, so that it never
+    costs the edit."""
+    if after.cover() == story.cover():
+        return after.model_copy(update={"keeps": story.keeps})
+    known = known_numbers(brief.question, brief.context, brief.sources, evidence)
+    before, new = ([fill(text, evidence, known) for text in (told.title, told.answer)] for told in (story, after))
+    was, now, there = [text.text for text in before], [text.text for text in new], told_on(after, evidence)
+    kept_there = [(page.id, fill(kept.words, evidence).text) for page in story.pages for kept in page.keeps]
+    moved = [words for page, words in kept_there if says(now, words) and not says([*was, *there.get(page, [])], words)]
+    shorter = len("".join(was)) - len("".join(now))
+    if moved or shorter < 0 or len(now[1]) > len(was[1]):
+        raise Unusable("The cover may only say less than it does, and so may its answer alone. Nothing can move there: what a page says stays on that page"
+                       f"{': ' + ', '.join(map(repr, moved)) if moved else ''}")
+    reason = any(item["page"] == "cover" and isinstance(item.get("goes"), str) and item["goes"].strip() for item in judged)
+    answered = [fill(kept.words, evidence).text for kept in story.keeps]
+    good = shorter and reason and not any(text.wrong for text in new) and all(says(now, words) for words in answered if says(was, words))
+    return after.model_copy(update={"keeps": story.keeps, **({} if good else story.cover())})
+
+
+def _sentences(page: Page) -> int:
+    return sum(len(re.findall(r"[^.!?]+(?:[.!?]+(?=\s|$)|$)", text.strip())) for text in seen_texts(page) if text.strip())
+
+
+def _shorten_words(story: Story, brief: Brief, evidence: Evidence, edited: str) -> str:
+    words = as_json(story)
+    named = [name for name in evidence.facts if re.search(rf"\{{{name}[:}}]", words)]
+    tables = "\n".join(f'"{table.name}": {table.means}' for table in evidence.tables.values()) or "(none)"
+    return prompt("shorten", facts=describe_facts(evidence, named), tables=tables, story=words, edited=edited, **brief.words())
+
+
+def story_task(brief: Brief, findings: Findings) -> str:
+    """Everything the writer of the pages has to know. The editor of the finished pages gets the same."""
+    limits, evidence = settings()["pages"], findings.evidence
+    return prompt("story", sources=describe(brief.sources), findings=findings.in_words(), facts=describe_facts(evidence),
+                  tables=describe_tables(evidence), least=limits["least"], most=limits["most"],
+                  title_length=TITLE_LENGTH.get(brief.language, TITLE_LENGTH_DEFAULT), **brief.words())
+
+
+def settle(model: Model, story: Story, brief: Brief, findings: Findings, task: str, wishes: Sequence[str] = ()) -> Story:
+    """The story once nothing in it stops the engine. Only pages with a fault are written again. `wishes` are told once and stop nothing."""
+    with model.step():
+        return _settled(model, story, brief, findings, task, wishes)
+
+
+def _settled(model: Model, story: Story, brief: Brief, findings: Findings, task: str, wishes: Sequence[str]) -> Story:
+    evidence, known = findings.evidence, known_numbers(brief.question, brief.context, brief.sources, findings.evidence)
+    for left in range(settings()["rounds"]["story"], -1, -1):
+        problems = story_problems(story, evidence, known)
+        if not problems:                                    # only pages without a wrong name can be laid out
+            problems = [f"page {page}: {line}" for page, lines in build_deck(story, evidence, brief.language)[2].items() for line in lines]
+        if not problems and not (wishes and left):
+            return story
+        if not left:
+            break
+        told = [*problems, *wishes]
+        model.say(f"  {len(told)} faults in the pages go back to the writer")
+        story, wishes = model.ask("story", prompt("story_fix", before=task, story=as_json(story), problems="\n".join(f"- {line}" for line in told)),
+                                  lambda answer: explained(story, merged(story, answer), answer)), ()
+    raise GaveUp("the pages still cannot be used:\n" + "\n".join(problems))
+
+
+def as_json(story: Story) -> str:
+    whole = story.model_dump(exclude_none=True)
+    for part in (whole, *whole["pages"]):
+        if not part["keeps"]:
+            del part["keeps"]
+    return json.dumps(whole, ensure_ascii=False)
+
+
+def explained(before: Story, after: Story, answer: dict[str, Any]) -> Story:
+    """`after`, when the answer says of every page and picture that is no longer there why it goes. Who writes a page anew easily leaves out what
+    nobody spoke of, and with it goes what made the answer true. A page that only has another name is still there."""
+    there, drawn = {page.seen() for page in after.pages}, {picture.name for _, picture in after.pictures()}
+    gone = [page.id for page in before.pages if page.id not in [other.id for other in after.pages] and page.seen() not in there]
+    gone += [picture.name for _, picture in before.pictures() if picture.name not in drawn]
+    told = " ".join(str(item.get("what")) for item in answer.get("goes") or [] if isinstance(item, dict) and str(item.get("why") or "").strip())
+    if silent := [name for name in gone if not re.search(rf"(?<!\w){re.escape(name)}(?!\w)", told)]:
+        raise Unusable(f"{', '.join(silent)}: no longer there, and nothing says why. Give it back, or name it under 'goes' with the reason why the answer does not need it or the "
+                       "page that says or shows it now")
+    return after
+
+
+def merged(story: Story, answer: dict[str, Any]) -> Story:
+    """The story with the parts of an answer put in. A page replaces the page with its id; a new id goes after the page before it
+    in the answer; `order` puts the pages in a new order and leaves out the ones it does not name. Of a picture that the story
+    holds, only the name and what changes has to be given, and what a page `keeps` holds until the answer gives it anew."""
+    whole = story.model_dump(exclude_none=True)
+    answer = _with_pictures(answer, {picture.name: picture.model_dump(exclude_none=True) for _, picture in story.pictures()})
+    whole.update({key: answer[key] for key in (*COVER, "look", "terms", "keeps") if answer.get(key) is not None})     # [] clears it
+    pages, place = {page["id"]: page for page in whole["pages"]}, [page["id"] for page in whole["pages"]]
+    given = answer.get("pages") or []
+    if not isinstance(given, list) or not all(isinstance(page, dict) and isinstance(page.get("id"), str) for page in given):
+        raise Unusable("'pages' must be a list of complete pages, each with its id")
+    if any(page["id"] == "cover" for page in given):
+        raise Unusable("the cover is none of 'pages': what changes on it stands beside them, as 'title' and 'answer'")
+    if len({page["id"] for page in given}) != len(given):
+        raise Unusable("'pages' holds a page twice; every page is given once, complete")
+    before = None
+    for page in given:
+        if page["id"] not in pages:
+            place.insert(place.index(before) + 1 if before in place else len(place), page["id"])
+        pages[page["id"]] = page if page.get("keeps") is not None else {**page, "keeps": pages.get(page["id"], {}).get("keeps", [])}
+        before = page["id"]
+    if order := answer.get("order"):
+        if not isinstance(order, list) or not all(isinstance(name, str) for name in order) or not set(order) <= set(pages) or len(set(order)) != len(order):
+            raise Unusable(f"'order' must name every page to keep once, out of: {', '.join(pages)}")
+        place = order
+    return read_story({**whole, "pages": [pages[name] for name in place]})
+
+
+def _with_pictures(part: Any, known: dict[str, dict[str, Any]]) -> Any:
+    if isinstance(part, list):
+        return [_with_pictures(item, known) for item in part]
+    if not isinstance(part, dict):
+        return part
+    if part.get("kind") == "picture":
+        return {**known.get(str(part.get("name")), {}), **part}
+    return {key: _with_pictures(value, known) for key, value in part.items()}

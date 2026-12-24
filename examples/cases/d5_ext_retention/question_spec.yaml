@@ -1,0 +1,15 @@
+raw: How did shippers change plans through the spring?
+question_type: W1
+intent: FLOW
+read_mode: summary
+measures:
+  - {field: shippers, aggregation: sum}
+breakdowns: [{field: march}]
+task_chain: [COMPUTE_DERIVED_VALUE]
+sub_questions:
+  - id: SQ1
+    text: How did shippers change plans through the spring?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01, F04]
+    decides: Which transitions account for upgrades.

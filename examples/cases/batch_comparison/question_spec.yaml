@@ -1,0 +1,16 @@
+raw: "Which lines differ in average width_mm?"
+question_type: W3
+intent: DEVIATION
+task_chain: [COMPUTE_DERIVED_VALUE]
+measures:
+  - {field: width_mm, aggregation: mean, evidence_span: width_mm}
+breakdowns:
+  - {field: line, evidence_span: line}
+comparison: {basis: peer, cardinality: "n:m"}
+sub_questions:
+  - id: SQ1
+    text: "Which lines differ in average width_mm?"
+    question_type: W3
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F02]
+    decides: "Which production lines to recalibrate."

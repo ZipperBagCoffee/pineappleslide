@@ -1,0 +1,13 @@
+raw: How does the mean number of repairs per pump change with service hours?
+question_type: W1
+intent: TREND
+task_chain: [COMPUTE_DERIVED_VALUE]
+measures:
+  - {field: repair_hours, aggregation: count, match_type: implicit, evidence_span: mean number of repairs per pump}
+sub_questions:
+  - id: SQ1
+    text: How does the mean number of repairs per pump change with service hours?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01, F08]
+    decides: How much maintenance capacity to reserve as the pumps age.

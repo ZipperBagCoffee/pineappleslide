@@ -1,0 +1,334 @@
+"""Places the pages of a story on the canvas.
+
+Words are measured first and take the height they need; the pictures of a page share what is left. So a page fits by
+construction, its edges line up, and the size of every picture is known before it is drawn.
+"""
+
+from __future__ import annotations
+
+import math
+import re
+from dataclasses import dataclass, field
+from typing import Any
+
+import pandas as pd
+
+from .. import config
+from ..render.textfit import fit_text, line_breaks, text_width_px, two_lines
+from ..specs import Box, DeckSpec, FigureElement, ShapeElement, Slide, TextElement
+from ..specs.deck import NumberSpan
+from .ask import settings
+from .evidence import Evidence, Filled, fill
+from .standalone import number_text, usual_digits, with_unit
+from .story import GRID, BulletsBlock, Column, Entity, NumberBlock, Page, PictureBlock, Story, TableBlock, TextBlock
+
+LEFT, WIDTH, TOP, BOTTOM = 48, 1184, 146, 634           # the body of a page, in slide pixels
+SOURCE = Box(x=LEFT, y=660, width=1040, height=40)       # two lines of the smallest text
+COLUMN_GAP, BAND_GAP, BLOCK_GAP, HEADING_GAP = 28, 20, 16, 4
+PANEL_PAD = 20
+COVER, COVER_TOP = 1000, 72              # width of the words on the cover, and the least room above and below them
+KEY_BAR, KEY_INDENT = 5, 20
+ROW_HEIGHT, CELL_PAD = 34, 28
+SIZES = {"plain": 18, "key": 20, "small": 14, "heading": 18, "bullets": 18, "value": 42, "label": 16, "head_cell": 14, "cell": 15,
+         "kicker": 16, "title": 25, "source": 11, "page_number": 11,     # 25 pt: two lines of a title fit their place
+         "cover_title": 40, "cover_answer": 24}
+VALUE_LEAST = 26                        # a large number is no larger than its place allows, and no smaller than this
+GROWTH, GROWS = (1.2, 1.1, 1.0), ("plain", "key", "small", "heading", "bullets")      # type of a page without a picture, still below its title
+KIND_OF_PART = {"answer": "conclusion", "trust": "checks", "limits": "limits", "next": "next_steps", "method": "appendix"}
+
+
+@dataclass
+class PlacedPage:
+    elements: list[Any]
+    pictures: dict[str, tuple[int, int]]            # name -> width and height it must be drawn at
+    wrong: list[str] = field(default_factory=list)
+
+
+@dataclass
+class _Piece:
+    """One block with the height its words need, or a picture that takes what is left."""
+
+    block: Any
+    height: int = 0
+    texts: list[tuple[TextElement, int]] = field(default_factory=list)      # element, distance from the top of the block
+    shapes: list[tuple[ShapeElement, int, int]] = field(default_factory=list)      # element, distance from the top, height
+
+
+class _Placer:
+    def __init__(self, page: Page, evidence: Evidence, language: str, look: list[Entity], growth: float = 1.0) -> None:
+        self.page, self.evidence, self.language = page, evidence, language
+        self.sizes = {**SIZES, **{name: round(SIZES[name] * growth, 1) for name in GROWS}}
+        self.colors = {entity.name: settings()["colors"][entity.color] for entity in look if entity.color in settings()["colors"]}
+        units = sorted({fact.unit for fact in evidence.facts.values() if fact.unit}, key=len, reverse=True)
+        self.before_unit = re.compile(rf"(?<=\d) (?=(?:{'|'.join(map(re.escape, units))})(?![\w²³]))") if units else None
+        self.fonts, self.breaks = tuple(config.fonts_for(language)), line_breaks(language)
+        self.elements: list[Any] = []
+        self.pictures: dict[str, tuple[int, int]] = {}
+        self.wrong: list[str] = []
+        self.count = 0
+
+    # -- words
+
+    def text(self, role: str, words: str, x: float, width: float, size: float, color: str, *, bold: bool = False,
+             bullet: bool = False, align: str = "left", height: float = 600, name: str = "", literal: bool = False) -> tuple[TextElement, int]:
+        """A text element at x with the height its words need. `height` is the most it may take. `literal` words come from the data:
+        braces in them name no fact. `color` is a name of the theme or a hex value."""
+        filled = Filled(words) if literal else fill(words, self.evidence)
+        filled.text = self.together(filled.text)
+        self.count += 1
+        element = TextElement(
+            id=name or f"t{self.count}", role=role, box=Box(x=x, y=0, width=width, height=height), text=filled.text, font_size_pt=size,
+            bold=bold, bullet=bullet, color=color if color.startswith("#") else config.color(color), align=align, fact_ids=list(dict.fromkeys(name for _, _, name in filled.spans)),
+            spans=[NumberSpan(start=start, end=end, fact_id=name) for start, end, name in filled.spans])
+        fit = fit_text(element, self.fonts, "default", self.page.id, **self.breaks)
+        element.font_size_pt = fit.font_size_pt
+        if fit.problems:
+            self.wrong.append(f"{role} {filled.text[:60]!r} does not fit: {'; '.join(fit.problems)}")
+        return element, math.ceil(fit.text_height_px)
+
+    def tall(self, role: str, size: float, words: str = "0", bold: bool = False) -> int:
+        """The height of these words in a wide place."""
+        return self.text(role, words, 0, WIDTH, size, "text_primary", bold=bold, literal=True)[1]
+
+    def line(self) -> int:
+        """From one line of body text to the next."""
+        return self.tall("annotation", SIZES["plain"], "0\n0") - self.tall("annotation", SIZES["plain"])
+
+    def together(self, words: str) -> str:
+        """No line ends between a number and its unit: the space between them becomes one that does not break."""
+        return self.before_unit.sub("\u00a0", words) if self.before_unit else words
+
+    def in_lines(self, words: str, width: float, size: float) -> str:
+        """A title on one line or two, broken where its reader pauses."""
+        return two_lines(self.together(words), width, lambda part: text_width_px(fill(part, self.evidence).text, self.fonts, size, True))
+
+    def number_size(self, places: list[tuple[str, float]], usual: float, least: float) -> float:
+        """One size for the large numbers of a page: the usual one, or the largest at which each number fits the width it has."""
+        return max(least, min([usual, *(math.floor(usual * width / text_width_px(fill(words, self.evidence).text, self.fonts, usual, True)) for words, width in places)]))
+
+    # -- blocks
+
+    def piece(self, block: Any, x: float, width: float) -> _Piece:
+        piece = _Piece(block)
+        if isinstance(block, PictureBlock):
+            return piece
+        if heading := getattr(block, "heading", None):
+            element, height = self.text("label", heading, x, width, self.sizes["heading"], "text_primary", bold=True)
+            piece.texts.append((element, 0))
+            piece.height = height + HEADING_GAP
+        if isinstance(block, TextBlock):
+            key, small = block.tone == "key", block.tone == "small"
+            indent = KEY_INDENT if key else 0
+            element, height = self.text("body" if key else "annotation", block.text, x + indent, width - indent, self.sizes[block.tone],
+                                        "text_secondary" if small else "text_primary", bold=key)
+            piece.texts.append((element, piece.height))
+            if key:
+                self.count += 1
+                piece.shapes.append((ShapeElement(id=f"bar{self.count}", box=Box(x=x, y=0, width=KEY_BAR, height=1), fill=config.color("accent")),
+                                     piece.height, height))
+            piece.height += height
+        elif isinstance(block, BulletsBlock):
+            element, height = self.text("bullets", "\n".join(block.items), x, width, self.sizes["bullets"], "text_primary", bullet=True)
+            piece.texts.append((element, piece.height))
+            piece.height += height
+        elif isinstance(block, NumberBlock):
+            value, height = self.text("kpi_value", block.value, x, width, self.sizes["value"], self.colors.get(block.of, "text_primary"), bold=True)
+            label, label_height = self.text("kpi_label", block.label, x, width, SIZES["label"], "text_secondary")
+            piece.texts += [(value, piece.height), (label, piece.height + height + 2)]
+            piece.height += height + 2 + label_height
+        elif isinstance(block, TableBlock):
+            self.table(block, piece, x, width)
+        return piece
+
+    def table(self, block: TableBlock, piece: _Piece, x: float, width: float) -> None:
+        frame = self.evidence.tables[block.table].frame.head(block.rows)
+        cells = [[_cell(value, column) for value in frame[column.column].tolist()] for column in block.columns]
+        right = [pd.api.types.is_numeric_dtype(frame[column.column]) for column in block.columns]
+        needs = [max(text_width_px(text, self.fonts, size, bold) for text, size, bold in
+                     [(column.title, SIZES["head_cell"], True), *((cell, SIZES["cell"], True) for cell in texts)]) + CELL_PAD
+                 for column, texts in zip(block.columns, cells)]
+        at, top = x, piece.height
+        piece.height += ROW_HEIGHT * (len(frame) + 1) + 2
+        if sum(needs) > width:                              # it goes back, and its last columns could lie outside the page
+            self.wrong.append(f"table {block.table} needs {sum(needs):.0f} px of width but has {width:.0f}: fewer or shorter columns, or a wider place")
+            return
+        extra = (width - sum(needs)) / len(needs)
+        for number, (column, texts, need, to_right) in enumerate(zip(block.columns, cells, needs, right)):
+            wide, align = need + extra, "right" if to_right else "left"
+            head, _ = self.text("table_header", column.title, at, max(1, wide - CELL_PAD), SIZES["head_cell"], "text_secondary", bold=True, align=align)
+            piece.texts.append((head, top + 6))
+            for row, text in enumerate(texts):
+                strong = block.strong is not None and cells[0][row] == block.strong
+                cell, _ = self.text("table_cell", text, at, max(1, wide - CELL_PAD), SIZES["cell"], "accent" if strong else "text_primary",
+                                    bold=strong, align=align, literal=True)
+                piece.texts.append((cell, top + ROW_HEIGHT * (row + 1) + 7))
+            at += wide
+        for row in range(len(frame) + 1):
+            self.count += 1
+            piece.shapes.append((ShapeElement(id=f"row{self.count}", shape="line", line=config.color("axis" if row == 0 else "border"),
+                                              box=Box(x=x, y=0, width=width, height=1)), top + ROW_HEIGHT * (row + 1), 1))
+
+    # -- bands
+
+    def place(self) -> PlacedPage:
+        columns: list[list[tuple[Column, float, float, list[_Piece]]]] = []
+        unit = (WIDTH + COLUMN_GAP) / GRID
+        large = [(block.value, column.width * unit - COLUMN_GAP - (2 * PANEL_PAD if column.panel else 0))
+                 for band in self.page.bands for column in band.columns for block in column.blocks if isinstance(block, NumberBlock)]
+        self.sizes = {**self.sizes, "value": self.number_size(large, self.sizes["value"], VALUE_LEAST)}
+        for band in self.page.bands:
+            row, start = [], 0
+            for column in band.columns:
+                x, width = LEFT + start * unit, column.width * unit - COLUMN_GAP
+                pad = PANEL_PAD if column.panel else 0
+                row.append((column, x, width, [self.piece(block, x + pad, width - 2 * pad) for block in column.blocks]))
+                start += column.width
+            columns.append(row)
+        needs = [max(self.words_height(column, pieces) for column, _, _, pieces in row) for row in columns]
+        flexible = [any(isinstance(piece.block, PictureBlock) for _, _, _, pieces in row for piece in pieces) for row in columns]
+        room = BOTTOM - TOP - BAND_GAP * (len(columns) - 1)
+        left = room - sum(need for need, flex in zip(needs, flexible) if not flex)
+        shares = sum(band.share for band, flex in zip(self.page.bands, flexible) if flex)
+        y = TOP
+        if not any(flexible):
+            if sum(needs) > room:
+                self.wrong.append(f"the words need {sum(needs):.0f} px of height but the page has {room}: about {self.lines(sum(needs) - room)} lines too many")
+            y += min(BAND_GAP, max(0.0, room - sum(needs)))     # words alone begin at one place on every page, however few they are
+        for band, row, need, flex in zip(self.page.bands, columns, needs, flexible):
+            height = left * band.share / shares if flex else need
+            if flex and height < need - 0.5:
+                self.wrong.append(f"a band with a picture gets {height:.0f} px of height, but its fullest column needs {need:.0f} px, about "
+                                  f"{self.lines(need - height)} lines too many: shorten the words, give them a wider column or move them to another page")
+                height = max(height, 1)
+            self.band(row, y, height, flex)
+            y += height + BAND_GAP
+        return PlacedPage(self.elements, self.pictures, self.wrong)
+
+    def lines(self, pixels: float) -> int:
+        return math.ceil(pixels / self.line())
+
+    def words_height(self, column: Column, pieces: list[_Piece]) -> float:
+        """Height of the column's words and gaps, with the smallest height for its pictures."""
+        least = settings()["pages"]["picture_least"]["height"]
+        return (sum(least if isinstance(piece.block, PictureBlock) else piece.height for piece in pieces)
+                + BLOCK_GAP * (len(pieces) - 1) + (2 * PANEL_PAD if column.panel else 0))
+
+    def band(self, row: list, y: float, height: float, flex: bool) -> None:
+        least = settings()["pages"]["picture_least"]
+        for column, x, width, pieces in row:
+            pad = PANEL_PAD if column.panel else 0
+            if column.panel:
+                self.count += 1
+                top = min(719, round(y))                    # what is too full goes back to the writer; until then it ends at the edge
+                self.elements.append(ShapeElement(id=f"panel{self.count}", box=Box(x=x, y=top, width=width, height=min(round(height), 720 - top)), fill=config.color("panel")))
+            drawn = [piece for piece in pieces if isinstance(piece.block, PictureBlock)]
+            words = sum(piece.height for piece in pieces if piece not in drawn) + BLOCK_GAP * (len(pieces) - 1)
+            free, shares = height - 2 * pad - words, sum(piece.block.share for piece in drawn)
+            at = y + pad + (max(0.0, free) / 2 if column.middle and not drawn else 0)
+            for piece in pieces:
+                if piece in drawn:
+                    size = (round(width - 2 * pad), max(1, math.floor(free * piece.block.share / shares)))
+                    self.pictures[piece.block.name] = size
+                    if size[0] < least["width"] or size[1] < least["height"]:
+                        self.wrong.append(f"picture {piece.block.name} would be {size[0]}x{size[1]} px; it needs at least {least['width']}x{least['height']}: "
+                                          "give it more columns, fewer words beside it or a page of its own")
+                    top = round(at)
+                    if top + size[1] <= 720:
+                        self.elements.append(FigureElement(id=f"f_{piece.block.name}", figure_id=piece.block.name, alt_text=fill(piece.block.shows, self.evidence).text,
+                                                           box=Box(x=round(x + pad), y=top, width=size[0], height=size[1])))
+                    at += size[1] + BLOCK_GAP
+                    continue
+                for shape, offset, tall in piece.shapes:
+                    top = min(719, round(at + offset))
+                    shape.box = Box(x=shape.box.x, y=top, width=shape.box.width, height=min(tall, 720 - top))
+                    self.elements.append(shape)
+                for element, offset in piece.texts:
+                    top = min(700, round(at + offset))
+                    fit = fit_text(element, self.fonts, "default", self.page.id, **self.breaks)
+                    element.box = Box(x=element.box.x, y=top, width=element.box.width, height=max(1, min(math.ceil(fit.text_height_px), 720 - top)))
+                    self.elements.append(element)
+                at += piece.height + BLOCK_GAP
+
+
+def _cell(value: Any, column: Any) -> str:
+    if value is None or (isinstance(value, float) and math.isnan(value)) or value is pd.NaT:
+        return "–"
+    if isinstance(value, bool):
+        return "yes" if value else "no"
+    if isinstance(value, (int, float)):
+        digits = column.digits if column.digits is not None else 0 if isinstance(value, int) else usual_digits(value)
+        written = number_text(value, digits)
+        return with_unit(written, column.unit) if column.unit else written
+    return value.strftime("%Y-%m-%d") if hasattr(value, "strftime") else str(value)
+
+
+def place_page(page: Page, evidence: Evidence, language: str, number: int, look: list[Entity]) -> PlacedPage:
+    """All elements of a page. `number` is what stands in its corner; `look` holds the colors of the things in the report.
+    A page without a picture is set in the largest type that fits."""
+    for growth in GROWTH if not page.pictures() else (1.0,):
+        placed = _placed(page, evidence, language, number, look, growth)
+        if not placed.wrong:
+            break
+    return placed
+
+
+def _placed(page: Page, evidence: Evidence, language: str, number: int, look: list[Entity], growth: float) -> PlacedPage:
+    placer = _Placer(page, evidence, language, look, growth)
+    title, _ = placer.text("title", placer.in_lines(page.title, WIDTH, SIZES["title"]), LEFT, WIDTH, SIZES["title"], "text_primary", bold=True, height=config.slot("evidence", "title").height, name="title")
+    kicker, _ = placer.text("kicker", page.kicker, LEFT, WIDTH, SIZES["kicker"], "accent", bold=True, height=config.slot("evidence", "kicker").height, name="kicker")
+    title.box, kicker.box = config.slot("evidence", "title"), config.slot("evidence", "kicker")
+    corner, _ = placer.text("page_number", str(number), 1152, 80, SIZES["page_number"], "text_secondary", align="right", height=20, name="page_number")
+    corner.box, foot = Box(x=1152, y=660, width=80, height=20), [corner]
+    if page.source.strip():
+        source, _ = placer.text("source", page.source, LEFT, 1040, SIZES["source"], "text_secondary", height=SOURCE.height, name="source")
+        source.box, foot = SOURCE, [source, corner]
+    placed = placer.place()
+    placed.elements = [title, kicker, _rule("header_rule", 130), ShapeElement(id="header_accent", box=Box(x=LEFT, y=129, width=48, height=3), fill=config.color("accent")),
+                       *placed.elements, _rule("footer_rule", 652), *foot]
+    return placed
+
+
+def place_cover(story: Story, evidence: Evidence, language: str) -> PlacedPage:
+    """The first page: the question in a few words, and the answer in one sentence."""
+    placer = _Placer(Page.model_construct(id="cover"), evidence, language, story.look)
+    title, high = placer.text("cover_title", placer.in_lines(story.title, COVER, SIZES["cover_title"]), LEFT, COVER, SIZES["cover_title"], "#FFFFFF", bold=True, name="title")
+    answer, below = placer.text("cover_subtitle", story.answer, LEFT, COVER, SIZES["cover_answer"], "#D9E2EC", name="answer")
+    needs, room = 28 + high + 52 + below, 720 - 2 * COVER_TOP          # the bar and its gap, the title, a line between two gaps, the answer
+    if needs > room:
+        placer.wrong.append(f"the words need {needs} px of height but have {room}, about {placer.lines(needs - room)} lines too many: shorten the title or the answer")
+    y = top = max(COVER_TOP, (720 - needs) // 2)
+    elements: list[Any] = [ShapeElement(id="ground", box=Box(x=0, y=0, width=1280, height=720), fill=config.color("cover_bg")),
+                           ShapeElement(id="edge", box=Box(x=0, y=0, width=12, height=720), fill=config.color("cover_accent")),
+                           ShapeElement(id="title_bar", box=Box(x=LEFT, y=top, width=72, height=4), fill=config.color("cover_accent"))]
+    for element, height, gap in ((title, high, 28), (answer, below, 52)):
+        y = min(700, y + gap)
+        element.box = Box(x=LEFT, y=y, width=COVER, height=max(1, min(height, 720 - y)))
+        elements.append(element)
+        y += height
+    elements.append(ShapeElement(id="title_rule", shape="line", box=Box(x=LEFT, y=min(719, top + 28 + high + 26), width=WIDTH, height=1), line="#2B4A66"))
+    return PlacedPage(elements, {}, placer.wrong)
+
+
+def _rule(name: str, y: float) -> ShapeElement:
+    return ShapeElement(id=name, shape="line", box=Box(x=LEFT, y=y, width=WIDTH, height=1), line=config.color("border"))
+
+
+def build_deck(story: Story, evidence: Evidence, language: str) -> tuple[DeckSpec, dict[str, tuple[int, int]], dict[str, list[str]]]:
+    """The deck, the size of every picture, and what does not fit, per page id."""
+    cover = place_cover(story, evidence, language)
+    slides = [Slide(id="S01", kind="cover", layout="authored", elements=cover.elements, fact_ids=_named(cover))]
+    sizes, wrong = {}, {"cover": cover.wrong} if cover.wrong else {}
+    for number, page in enumerate(story.pages, start=2):
+        placed, notes = place_page(page, evidence, language, number, story.look), fill(page.notes, evidence)
+        sizes.update(placed.pictures)
+        if placed.wrong:
+            wrong[page.id] = placed.wrong
+        slides.append(Slide(id=f"S{number:02d}", kind=next((KIND_OF_PART[part] for part in page.part if part in KIND_OF_PART), "evidence"),
+                            layout="authored", elements=placed.elements, notes=notes.text,
+                            fact_ids=list(dict.fromkeys([*_named(placed), *(name for _, _, name in notes.spans)]))))
+    return DeckSpec(language=language, title=fill(story.title, evidence).text, slides=slides), sizes, wrong
+
+
+def _named(placed: PlacedPage) -> list[str]:
+    """The facts on a page, each once."""
+    return list(dict.fromkeys(name for element in placed.elements for name in getattr(element, "fact_ids", [])))

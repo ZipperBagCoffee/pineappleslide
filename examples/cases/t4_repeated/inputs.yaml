@@ -1,0 +1,7 @@
+audience: expert
+domain_design: repeated
+column_roles:
+  trainee: unit_id
+  week: visit
+  class: group
+  accuracy: outcome

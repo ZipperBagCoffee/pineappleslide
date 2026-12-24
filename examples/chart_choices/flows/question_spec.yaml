@@ -1,0 +1,26 @@
+raw: 거점 사이의 방향별 이동 물량은 얼마이고, 더 구할 복귀 물량은 어느 구간에 몰려 있나?
+question_type: W1
+intent: FLOW
+read_mode: summary
+measures:
+  - {field: pallets, aggregation: sum, evidence_span: 이동 물량}
+  - {field: loads_to_find, aggregation: sum, evidence_span: 더 구할 복귀 물량}
+breakdowns:
+  - {field: lane, evidence_span: 어느 구간}
+  - {field: origin, match_type: implicit, evidence_span: 거점 사이}
+task_chain: [COMPUTE_DERIVED_VALUE, SORT]
+sub_questions:
+  - id: SQ1
+    text: 거점 사이의 방향별 이동 물량은 얼마인가?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    measures: [pallets]
+    decides: 나가는 물량보다 들어오는 물량이 많은 거점을 찾는다
+  - id: SQ2
+    text: 더 구할 복귀 물량은 어느 구간과 출발 거점에 몰려 있나?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE, SORT]
+    allowed_fact_types: [F05, F06]
+    measures: [loads_to_find]
+    decides: 화주를 먼저 찾을 구간과 출발 거점을 정한다

@@ -1,0 +1,577 @@
+cell,gene,pathway,cell_type,stimulated,expression
+C01,STAT1,Interferon,B cell,0,8.948
+C02,STAT1,Interferon,B cell,0,5.014
+C03,STAT1,Interferon,B cell,0,0.0
+C04,STAT1,Interferon,B cell,0,4.544
+C05,STAT1,Interferon,B cell,0,4.568
+C06,STAT1,Interferon,B cell,0,5.777
+C07,STAT1,Interferon,B cell,0,0.0
+C08,STAT1,Interferon,B cell,0,0.0
+C09,STAT1,Interferon,B cell,1,31.626
+C10,STAT1,Interferon,B cell,1,32.939
+C11,STAT1,Interferon,B cell,1,37.984
+C12,STAT1,Interferon,B cell,1,42.208
+C13,STAT1,Interferon,B cell,1,26.766
+C14,STAT1,Interferon,B cell,1,37.684
+C15,STAT1,Interferon,B cell,1,25.807
+C16,STAT1,Interferon,B cell,1,20.348
+C17,STAT1,Interferon,T cell,0,5.251
+C18,STAT1,Interferon,T cell,0,6.16
+C19,STAT1,Interferon,T cell,0,4.765
+C20,STAT1,Interferon,T cell,0,0.0
+C21,STAT1,Interferon,T cell,0,4.874
+C22,STAT1,Interferon,T cell,0,6.8
+C23,STAT1,Interferon,T cell,0,4.77
+C24,STAT1,Interferon,T cell,0,11.099
+C25,STAT1,Interferon,T cell,1,34.285
+C26,STAT1,Interferon,T cell,1,23.683
+C27,STAT1,Interferon,T cell,1,24.667
+C28,STAT1,Interferon,T cell,1,31.594
+C29,STAT1,Interferon,T cell,1,33.739
+C30,STAT1,Interferon,T cell,1,31.197
+C31,STAT1,Interferon,T cell,1,57.992
+C32,STAT1,Interferon,T cell,1,28.564
+C33,STAT1,Interferon,Monocyte,0,5.121
+C34,STAT1,Interferon,Monocyte,0,5.981
+C35,STAT1,Interferon,Monocyte,0,3.603
+C36,STAT1,Interferon,Monocyte,0,3.699
+C37,STAT1,Interferon,Monocyte,0,4.724
+C38,STAT1,Interferon,Monocyte,0,5.468
+C39,STAT1,Interferon,Monocyte,0,2.865
+C40,STAT1,Interferon,Monocyte,0,5.533
+C41,STAT1,Interferon,Monocyte,1,18.419
+C42,STAT1,Interferon,Monocyte,1,10.926
+C43,STAT1,Interferon,Monocyte,1,18.75
+C44,STAT1,Interferon,Monocyte,1,37.855
+C45,STAT1,Interferon,Monocyte,1,24.103
+C46,STAT1,Interferon,Monocyte,1,15.505
+C47,STAT1,Interferon,Monocyte,1,18.219
+C48,STAT1,Interferon,Monocyte,1,17.877
+C01,MX1,Interferon,B cell,0,3.323
+C02,MX1,Interferon,B cell,0,3.83
+C03,MX1,Interferon,B cell,0,3.747
+C04,MX1,Interferon,B cell,0,1.609
+C05,MX1,Interferon,B cell,0,3.089
+C06,MX1,Interferon,B cell,0,3.277
+C07,MX1,Interferon,B cell,0,0.0
+C08,MX1,Interferon,B cell,0,2.317
+C09,MX1,Interferon,B cell,1,34.391
+C10,MX1,Interferon,B cell,1,24.392
+C11,MX1,Interferon,B cell,1,12.33
+C12,MX1,Interferon,B cell,1,23.993
+C13,MX1,Interferon,B cell,1,22.231
+C14,MX1,Interferon,B cell,1,37.088
+C15,MX1,Interferon,B cell,1,27.339
+C16,MX1,Interferon,B cell,1,25.213
+C17,MX1,Interferon,T cell,0,4.197
+C18,MX1,Interferon,T cell,0,4.918
+C19,MX1,Interferon,T cell,0,6.071
+C20,MX1,Interferon,T cell,0,5.063
+C21,MX1,Interferon,T cell,0,8.895
+C22,MX1,Interferon,T cell,0,3.053
+C23,MX1,Interferon,T cell,0,2.83
+C24,MX1,Interferon,T cell,0,0.0
+C25,MX1,Interferon,T cell,1,31.574
+C26,MX1,Interferon,T cell,1,19.306
+C27,MX1,Interferon,T cell,1,29.907
+C28,MX1,Interferon,T cell,1,30.44
+C29,MX1,Interferon,T cell,1,51.009
+C30,MX1,Interferon,T cell,1,25.299
+C31,MX1,Interferon,T cell,1,18.022
+C32,MX1,Interferon,T cell,1,40.015
+C33,MX1,Interferon,Monocyte,0,0.0
+C34,MX1,Interferon,Monocyte,0,2.151
+C35,MX1,Interferon,Monocyte,0,2.168
+C36,MX1,Interferon,Monocyte,0,2.387
+C37,MX1,Interferon,Monocyte,0,0.0
+C38,MX1,Interferon,Monocyte,0,0.0
+C39,MX1,Interferon,Monocyte,0,1.528
+C40,MX1,Interferon,Monocyte,0,0.0
+C41,MX1,Interferon,Monocyte,1,12.384
+C42,MX1,Interferon,Monocyte,1,9.601
+C43,MX1,Interferon,Monocyte,1,9.556
+C44,MX1,Interferon,Monocyte,1,23.602
+C45,MX1,Interferon,Monocyte,1,16.939
+C46,MX1,Interferon,Monocyte,1,10.208
+C47,MX1,Interferon,Monocyte,1,11.622
+C48,MX1,Interferon,Monocyte,1,9.766
+C01,ISG15,Interferon,B cell,0,6.819
+C02,ISG15,Interferon,B cell,0,6.038
+C03,ISG15,Interferon,B cell,0,8.221
+C04,ISG15,Interferon,B cell,0,4.691
+C05,ISG15,Interferon,B cell,0,4.278
+C06,ISG15,Interferon,B cell,0,4.666
+C07,ISG15,Interferon,B cell,0,0.0
+C08,ISG15,Interferon,B cell,0,5.13
+C09,ISG15,Interferon,B cell,1,19.94
+C10,ISG15,Interferon,B cell,1,27.221
+C11,ISG15,Interferon,B cell,1,24.535
+C12,ISG15,Interferon,B cell,1,20.953
+C13,ISG15,Interferon,B cell,1,21.81
+C14,ISG15,Interferon,B cell,1,25.938
+C15,ISG15,Interferon,B cell,1,25.935
+C16,ISG15,Interferon,B cell,1,24.86
+C17,ISG15,Interferon,T cell,0,4.53
+C18,ISG15,Interferon,T cell,0,5.228
+C19,ISG15,Interferon,T cell,0,6.141
+C20,ISG15,Interferon,T cell,0,4.492
+C21,ISG15,Interferon,T cell,0,8.395
+C22,ISG15,Interferon,T cell,0,6.52
+C23,ISG15,Interferon,T cell,0,4.813
+C24,ISG15,Interferon,T cell,0,4.729
+C25,ISG15,Interferon,T cell,1,18.898
+C26,ISG15,Interferon,T cell,1,27.84
+C27,ISG15,Interferon,T cell,1,19.787
+C28,ISG15,Interferon,T cell,1,19.849
+C29,ISG15,Interferon,T cell,1,15.537
+C30,ISG15,Interferon,T cell,1,11.166
+C31,ISG15,Interferon,T cell,1,19.042
+C32,ISG15,Interferon,T cell,1,23.147
+C33,ISG15,Interferon,Monocyte,0,8.443
+C34,ISG15,Interferon,Monocyte,0,8.061
+C35,ISG15,Interferon,Monocyte,0,4.491
+C36,ISG15,Interferon,Monocyte,0,9.322
+C37,ISG15,Interferon,Monocyte,0,9.472
+C38,ISG15,Interferon,Monocyte,0,7.001
+C39,ISG15,Interferon,Monocyte,0,8.18
+C40,ISG15,Interferon,Monocyte,0,5.168
+C41,ISG15,Interferon,Monocyte,1,30.593
+C42,ISG15,Interferon,Monocyte,1,24.561
+C43,ISG15,Interferon,Monocyte,1,30.119
+C44,ISG15,Interferon,Monocyte,1,30.801
+C45,ISG15,Interferon,Monocyte,1,17.58
+C46,ISG15,Interferon,Monocyte,1,30.807
+C47,ISG15,Interferon,Monocyte,1,15.563
+C48,ISG15,Interferon,Monocyte,1,31.726
+C01,HK2,Glycolysis,B cell,0,7.31
+C02,HK2,Glycolysis,B cell,0,0.0
+C03,HK2,Glycolysis,B cell,0,8.758
+C04,HK2,Glycolysis,B cell,0,9.354
+C05,HK2,Glycolysis,B cell,0,11.575
+C06,HK2,Glycolysis,B cell,0,7.882
+C07,HK2,Glycolysis,B cell,0,6.691
+C08,HK2,Glycolysis,B cell,0,0.0
+C09,HK2,Glycolysis,B cell,1,0.0
+C10,HK2,Glycolysis,B cell,1,2.31
+C11,HK2,Glycolysis,B cell,1,2.589
+C12,HK2,Glycolysis,B cell,1,1.303
+C13,HK2,Glycolysis,B cell,1,2.255
+C14,HK2,Glycolysis,B cell,1,2.919
+C15,HK2,Glycolysis,B cell,1,1.468
+C16,HK2,Glycolysis,B cell,1,0.0
+C17,HK2,Glycolysis,T cell,0,15.206
+C18,HK2,Glycolysis,T cell,0,38.165
+C19,HK2,Glycolysis,T cell,0,15.804
+C20,HK2,Glycolysis,T cell,0,17.748
+C21,HK2,Glycolysis,T cell,0,18.238
+C22,HK2,Glycolysis,T cell,0,0.0
+C23,HK2,Glycolysis,T cell,0,14.987
+C24,HK2,Glycolysis,T cell,0,16.455
+C25,HK2,Glycolysis,T cell,1,2.654
+C26,HK2,Glycolysis,T cell,1,4.266
+C27,HK2,Glycolysis,T cell,1,2.543
+C28,HK2,Glycolysis,T cell,1,3.86
+C29,HK2,Glycolysis,T cell,1,3.916
+C30,HK2,Glycolysis,T cell,1,3.227
+C31,HK2,Glycolysis,T cell,1,3.358
+C32,HK2,Glycolysis,T cell,1,4.058
+C33,HK2,Glycolysis,Monocyte,0,14.626
+C34,HK2,Glycolysis,Monocyte,0,0.0
+C35,HK2,Glycolysis,Monocyte,0,13.68
+C36,HK2,Glycolysis,Monocyte,0,20.379
+C37,HK2,Glycolysis,Monocyte,0,10.889
+C38,HK2,Glycolysis,Monocyte,0,13.939
+C39,HK2,Glycolysis,Monocyte,0,26.27
+C40,HK2,Glycolysis,Monocyte,0,18.223
+C41,HK2,Glycolysis,Monocyte,1,5.584
+C42,HK2,Glycolysis,Monocyte,1,3.114
+C43,HK2,Glycolysis,Monocyte,1,3.638
+C44,HK2,Glycolysis,Monocyte,1,3.827
+C45,HK2,Glycolysis,Monocyte,1,0.0
+C46,HK2,Glycolysis,Monocyte,1,4.625
+C47,HK2,Glycolysis,Monocyte,1,4.23
+C48,HK2,Glycolysis,Monocyte,1,3.294
+C01,ENO1,Glycolysis,B cell,0,3.451
+C02,ENO1,Glycolysis,B cell,0,6.177
+C03,ENO1,Glycolysis,B cell,0,6.435
+C04,ENO1,Glycolysis,B cell,0,5.184
+C05,ENO1,Glycolysis,B cell,0,4.968
+C06,ENO1,Glycolysis,B cell,0,6.423
+C07,ENO1,Glycolysis,B cell,0,4.386
+C08,ENO1,Glycolysis,B cell,0,3.202
+C09,ENO1,Glycolysis,B cell,1,0.756
+C10,ENO1,Glycolysis,B cell,1,0.0
+C11,ENO1,Glycolysis,B cell,1,1.094
+C12,ENO1,Glycolysis,B cell,1,0.86
+C13,ENO1,Glycolysis,B cell,1,0.927
+C14,ENO1,Glycolysis,B cell,1,0.0
+C15,ENO1,Glycolysis,B cell,1,0.0
+C16,ENO1,Glycolysis,B cell,1,0.0
+C17,ENO1,Glycolysis,T cell,0,0.0
+C18,ENO1,Glycolysis,T cell,0,5.074
+C19,ENO1,Glycolysis,T cell,0,6.516
+C20,ENO1,Glycolysis,T cell,0,0.0
+C21,ENO1,Glycolysis,T cell,0,8.118
+C22,ENO1,Glycolysis,T cell,0,8.536
+C23,ENO1,Glycolysis,T cell,0,0.0
+C24,ENO1,Glycolysis,T cell,0,5.559
+C25,ENO1,Glycolysis,T cell,1,1.161
+C26,ENO1,Glycolysis,T cell,1,0.828
+C27,ENO1,Glycolysis,T cell,1,1.279
+C28,ENO1,Glycolysis,T cell,1,0.0
+C29,ENO1,Glycolysis,T cell,1,0.561
+C30,ENO1,Glycolysis,T cell,1,1.397
+C31,ENO1,Glycolysis,T cell,1,0.0
+C32,ENO1,Glycolysis,T cell,1,1.081
+C33,ENO1,Glycolysis,Monocyte,0,6.648
+C34,ENO1,Glycolysis,Monocyte,0,7.338
+C35,ENO1,Glycolysis,Monocyte,0,6.98
+C36,ENO1,Glycolysis,Monocyte,0,3.684
+C37,ENO1,Glycolysis,Monocyte,0,7.586
+C38,ENO1,Glycolysis,Monocyte,0,6.786
+C39,ENO1,Glycolysis,Monocyte,0,6.531
+C40,ENO1,Glycolysis,Monocyte,0,6.629
+C41,ENO1,Glycolysis,Monocyte,1,0.0
+C42,ENO1,Glycolysis,Monocyte,1,0.849
+C43,ENO1,Glycolysis,Monocyte,1,1.173
+C44,ENO1,Glycolysis,Monocyte,1,0.0
+C45,ENO1,Glycolysis,Monocyte,1,0.0
+C46,ENO1,Glycolysis,Monocyte,1,0.0
+C47,ENO1,Glycolysis,Monocyte,1,0.863
+C48,ENO1,Glycolysis,Monocyte,1,0.609
+C01,PKM,Glycolysis,B cell,0,10.715
+C02,PKM,Glycolysis,B cell,0,9.126
+C03,PKM,Glycolysis,B cell,0,6.051
+C04,PKM,Glycolysis,B cell,0,0.0
+C05,PKM,Glycolysis,B cell,0,8.774
+C06,PKM,Glycolysis,B cell,0,10.569
+C07,PKM,Glycolysis,B cell,0,5.791
+C08,PKM,Glycolysis,B cell,0,7.39
+C09,PKM,Glycolysis,B cell,1,5.606
+C10,PKM,Glycolysis,B cell,1,7.468
+C11,PKM,Glycolysis,B cell,1,8.298
+C12,PKM,Glycolysis,B cell,1,8.473
+C13,PKM,Glycolysis,B cell,1,5.78
+C14,PKM,Glycolysis,B cell,1,5.822
+C15,PKM,Glycolysis,B cell,1,6.264
+C16,PKM,Glycolysis,B cell,1,7.369
+C17,PKM,Glycolysis,T cell,0,4.852
+C18,PKM,Glycolysis,T cell,0,6.568
+C19,PKM,Glycolysis,T cell,0,5.482
+C20,PKM,Glycolysis,T cell,0,0.0
+C21,PKM,Glycolysis,T cell,0,0.0
+C22,PKM,Glycolysis,T cell,0,7.454
+C23,PKM,Glycolysis,T cell,0,4.657
+C24,PKM,Glycolysis,T cell,0,3.856
+C25,PKM,Glycolysis,T cell,1,7.891
+C26,PKM,Glycolysis,T cell,1,3.701
+C27,PKM,Glycolysis,T cell,1,2.785
+C28,PKM,Glycolysis,T cell,1,5.093
+C29,PKM,Glycolysis,T cell,1,5.192
+C30,PKM,Glycolysis,T cell,1,3.599
+C31,PKM,Glycolysis,T cell,1,4.408
+C32,PKM,Glycolysis,T cell,1,6.725
+C33,PKM,Glycolysis,Monocyte,0,5.994
+C34,PKM,Glycolysis,Monocyte,0,5.869
+C35,PKM,Glycolysis,Monocyte,0,4.5
+C36,PKM,Glycolysis,Monocyte,0,9.747
+C37,PKM,Glycolysis,Monocyte,0,4.337
+C38,PKM,Glycolysis,Monocyte,0,0.0
+C39,PKM,Glycolysis,Monocyte,0,6.022
+C40,PKM,Glycolysis,Monocyte,0,4.287
+C41,PKM,Glycolysis,Monocyte,1,6.557
+C42,PKM,Glycolysis,Monocyte,1,5.207
+C43,PKM,Glycolysis,Monocyte,1,4.104
+C44,PKM,Glycolysis,Monocyte,1,6.928
+C45,PKM,Glycolysis,Monocyte,1,4.508
+C46,PKM,Glycolysis,Monocyte,1,5.387
+C47,PKM,Glycolysis,Monocyte,1,7.676
+C48,PKM,Glycolysis,Monocyte,1,2.472
+C01,BAX,Apoptosis,B cell,0,3.254
+C02,BAX,Apoptosis,B cell,0,3.563
+C03,BAX,Apoptosis,B cell,0,4.908
+C04,BAX,Apoptosis,B cell,0,2.086
+C05,BAX,Apoptosis,B cell,0,0.0
+C06,BAX,Apoptosis,B cell,0,5.418
+C07,BAX,Apoptosis,B cell,0,4.265
+C08,BAX,Apoptosis,B cell,0,6.001
+C09,BAX,Apoptosis,B cell,1,14.288
+C10,BAX,Apoptosis,B cell,1,17.285
+C11,BAX,Apoptosis,B cell,1,15.853
+C12,BAX,Apoptosis,B cell,1,12.194
+C13,BAX,Apoptosis,B cell,1,15.522
+C14,BAX,Apoptosis,B cell,1,0.0
+C15,BAX,Apoptosis,B cell,1,11.121
+C16,BAX,Apoptosis,B cell,1,12.738
+C17,BAX,Apoptosis,T cell,0,0.0
+C18,BAX,Apoptosis,T cell,0,3.697
+C19,BAX,Apoptosis,T cell,0,1.445
+C20,BAX,Apoptosis,T cell,0,2.422
+C21,BAX,Apoptosis,T cell,0,2.067
+C22,BAX,Apoptosis,T cell,0,2.507
+C23,BAX,Apoptosis,T cell,0,1.718
+C24,BAX,Apoptosis,T cell,0,2.398
+C25,BAX,Apoptosis,T cell,1,8.37
+C26,BAX,Apoptosis,T cell,1,8.426
+C27,BAX,Apoptosis,T cell,1,8.574
+C28,BAX,Apoptosis,T cell,1,8.797
+C29,BAX,Apoptosis,T cell,1,4.709
+C30,BAX,Apoptosis,T cell,1,4.995
+C31,BAX,Apoptosis,T cell,1,8.987
+C32,BAX,Apoptosis,T cell,1,5.592
+C33,BAX,Apoptosis,Monocyte,0,0.0
+C34,BAX,Apoptosis,Monocyte,0,2.513
+C35,BAX,Apoptosis,Monocyte,0,2.749
+C36,BAX,Apoptosis,Monocyte,0,2.877
+C37,BAX,Apoptosis,Monocyte,0,0.0
+C38,BAX,Apoptosis,Monocyte,0,2.93
+C39,BAX,Apoptosis,Monocyte,0,1.539
+C40,BAX,Apoptosis,Monocyte,0,1.537
+C41,BAX,Apoptosis,Monocyte,1,11.546
+C42,BAX,Apoptosis,Monocyte,1,5.688
+C43,BAX,Apoptosis,Monocyte,1,7.178
+C44,BAX,Apoptosis,Monocyte,1,5.124
+C45,BAX,Apoptosis,Monocyte,1,7.214
+C46,BAX,Apoptosis,Monocyte,1,4.648
+C47,BAX,Apoptosis,Monocyte,1,9.425
+C48,BAX,Apoptosis,Monocyte,1,7.064
+C01,BCL2,Apoptosis,B cell,0,5.092
+C02,BCL2,Apoptosis,B cell,0,6.121
+C03,BCL2,Apoptosis,B cell,0,4.595
+C04,BCL2,Apoptosis,B cell,0,3.459
+C05,BCL2,Apoptosis,B cell,0,6.703
+C06,BCL2,Apoptosis,B cell,0,4.192
+C07,BCL2,Apoptosis,B cell,0,6.865
+C08,BCL2,Apoptosis,B cell,0,4.622
+C09,BCL2,Apoptosis,B cell,1,3.288
+C10,BCL2,Apoptosis,B cell,1,3.447
+C11,BCL2,Apoptosis,B cell,1,3.526
+C12,BCL2,Apoptosis,B cell,1,0.0
+C13,BCL2,Apoptosis,B cell,1,0.0
+C14,BCL2,Apoptosis,B cell,1,5.585
+C15,BCL2,Apoptosis,B cell,1,4.424
+C16,BCL2,Apoptosis,B cell,1,0.0
+C17,BCL2,Apoptosis,T cell,0,6.381
+C18,BCL2,Apoptosis,T cell,0,4.009
+C19,BCL2,Apoptosis,T cell,0,6.335
+C20,BCL2,Apoptosis,T cell,0,5.923
+C21,BCL2,Apoptosis,T cell,0,7.315
+C22,BCL2,Apoptosis,T cell,0,6.749
+C23,BCL2,Apoptosis,T cell,0,4.924
+C24,BCL2,Apoptosis,T cell,0,6.24
+C25,BCL2,Apoptosis,T cell,1,0.0
+C26,BCL2,Apoptosis,T cell,1,5.624
+C27,BCL2,Apoptosis,T cell,1,4.527
+C28,BCL2,Apoptosis,T cell,1,4.304
+C29,BCL2,Apoptosis,T cell,1,6.394
+C30,BCL2,Apoptosis,T cell,1,3.249
+C31,BCL2,Apoptosis,T cell,1,4.643
+C32,BCL2,Apoptosis,T cell,1,4.749
+C33,BCL2,Apoptosis,Monocyte,0,3.16
+C34,BCL2,Apoptosis,Monocyte,0,0.0
+C35,BCL2,Apoptosis,Monocyte,0,0.0
+C36,BCL2,Apoptosis,Monocyte,0,4.489
+C37,BCL2,Apoptosis,Monocyte,0,2.886
+C38,BCL2,Apoptosis,Monocyte,0,7.185
+C39,BCL2,Apoptosis,Monocyte,0,5.376
+C40,BCL2,Apoptosis,Monocyte,0,0.0
+C41,BCL2,Apoptosis,Monocyte,1,4.622
+C42,BCL2,Apoptosis,Monocyte,1,3.221
+C43,BCL2,Apoptosis,Monocyte,1,3.279
+C44,BCL2,Apoptosis,Monocyte,1,4.024
+C45,BCL2,Apoptosis,Monocyte,1,5.769
+C46,BCL2,Apoptosis,Monocyte,1,3.893
+C47,BCL2,Apoptosis,Monocyte,1,3.341
+C48,BCL2,Apoptosis,Monocyte,1,0.0
+C01,FAS,Apoptosis,B cell,0,2.004
+C02,FAS,Apoptosis,B cell,0,0.0
+C03,FAS,Apoptosis,B cell,0,1.15
+C04,FAS,Apoptosis,B cell,0,1.591
+C05,FAS,Apoptosis,B cell,0,0.0
+C06,FAS,Apoptosis,B cell,0,2.835
+C07,FAS,Apoptosis,B cell,0,2.887
+C08,FAS,Apoptosis,B cell,0,2.485
+C09,FAS,Apoptosis,B cell,1,1.978
+C10,FAS,Apoptosis,B cell,1,0.0
+C11,FAS,Apoptosis,B cell,1,3.357
+C12,FAS,Apoptosis,B cell,1,2.597
+C13,FAS,Apoptosis,B cell,1,1.711
+C14,FAS,Apoptosis,B cell,1,3.725
+C15,FAS,Apoptosis,B cell,1,2.13
+C16,FAS,Apoptosis,B cell,1,0.0
+C17,FAS,Apoptosis,T cell,0,2.858
+C18,FAS,Apoptosis,T cell,0,1.607
+C19,FAS,Apoptosis,T cell,0,0.0
+C20,FAS,Apoptosis,T cell,0,2.977
+C21,FAS,Apoptosis,T cell,0,0.0
+C22,FAS,Apoptosis,T cell,0,3.647
+C23,FAS,Apoptosis,T cell,0,3.262
+C24,FAS,Apoptosis,T cell,0,3.396
+C25,FAS,Apoptosis,T cell,1,0.0
+C26,FAS,Apoptosis,T cell,1,4.043
+C27,FAS,Apoptosis,T cell,1,3.087
+C28,FAS,Apoptosis,T cell,1,1.693
+C29,FAS,Apoptosis,T cell,1,1.921
+C30,FAS,Apoptosis,T cell,1,3.03
+C31,FAS,Apoptosis,T cell,1,2.923
+C32,FAS,Apoptosis,T cell,1,3.755
+C33,FAS,Apoptosis,Monocyte,0,0.0
+C34,FAS,Apoptosis,Monocyte,0,2.038
+C35,FAS,Apoptosis,Monocyte,0,0.0
+C36,FAS,Apoptosis,Monocyte,0,1.65
+C37,FAS,Apoptosis,Monocyte,0,0.0
+C38,FAS,Apoptosis,Monocyte,0,0.0
+C39,FAS,Apoptosis,Monocyte,0,2.187
+C40,FAS,Apoptosis,Monocyte,0,2.644
+C41,FAS,Apoptosis,Monocyte,1,2.601
+C42,FAS,Apoptosis,Monocyte,1,1.705
+C43,FAS,Apoptosis,Monocyte,1,1.926
+C44,FAS,Apoptosis,Monocyte,1,2.544
+C45,FAS,Apoptosis,Monocyte,1,0.0
+C46,FAS,Apoptosis,Monocyte,1,1.523
+C47,FAS,Apoptosis,Monocyte,1,0.0
+C48,FAS,Apoptosis,Monocyte,1,1.618
+C01,RPLP0,Ribosome,B cell,0,16.168
+C02,RPLP0,Ribosome,B cell,0,19.363
+C03,RPLP0,Ribosome,B cell,0,0.0
+C04,RPLP0,Ribosome,B cell,0,21.644
+C05,RPLP0,Ribosome,B cell,0,15.303
+C06,RPLP0,Ribosome,B cell,0,12.618
+C07,RPLP0,Ribosome,B cell,0,16.837
+C08,RPLP0,Ribosome,B cell,0,11.859
+C09,RPLP0,Ribosome,B cell,1,19.207
+C10,RPLP0,Ribosome,B cell,1,19.568
+C11,RPLP0,Ribosome,B cell,1,20.506
+C12,RPLP0,Ribosome,B cell,1,16.878
+C13,RPLP0,Ribosome,B cell,1,0.0
+C14,RPLP0,Ribosome,B cell,1,11.881
+C15,RPLP0,Ribosome,B cell,1,20.122
+C16,RPLP0,Ribosome,B cell,1,20.618
+C17,RPLP0,Ribosome,T cell,0,12.987
+C18,RPLP0,Ribosome,T cell,0,11.078
+C19,RPLP0,Ribosome,T cell,0,12.357
+C20,RPLP0,Ribosome,T cell,0,17.618
+C21,RPLP0,Ribosome,T cell,0,14.426
+C22,RPLP0,Ribosome,T cell,0,8.526
+C23,RPLP0,Ribosome,T cell,0,12.652
+C24,RPLP0,Ribosome,T cell,0,11.553
+C25,RPLP0,Ribosome,T cell,1,25.234
+C26,RPLP0,Ribosome,T cell,1,9.751
+C27,RPLP0,Ribosome,T cell,1,16.329
+C28,RPLP0,Ribosome,T cell,1,18.071
+C29,RPLP0,Ribosome,T cell,1,11.814
+C30,RPLP0,Ribosome,T cell,1,12.378
+C31,RPLP0,Ribosome,T cell,1,16.455
+C32,RPLP0,Ribosome,T cell,1,16.042
+C33,RPLP0,Ribosome,Monocyte,0,7.462
+C34,RPLP0,Ribosome,Monocyte,0,13.651
+C35,RPLP0,Ribosome,Monocyte,0,8.874
+C36,RPLP0,Ribosome,Monocyte,0,13.802
+C37,RPLP0,Ribosome,Monocyte,0,12.671
+C38,RPLP0,Ribosome,Monocyte,0,12.543
+C39,RPLP0,Ribosome,Monocyte,0,17.625
+C40,RPLP0,Ribosome,Monocyte,0,12.941
+C41,RPLP0,Ribosome,Monocyte,1,15.869
+C42,RPLP0,Ribosome,Monocyte,1,9.581
+C43,RPLP0,Ribosome,Monocyte,1,16.895
+C44,RPLP0,Ribosome,Monocyte,1,13.379
+C45,RPLP0,Ribosome,Monocyte,1,14.811
+C46,RPLP0,Ribosome,Monocyte,1,10.751
+C47,RPLP0,Ribosome,Monocyte,1,14.599
+C48,RPLP0,Ribosome,Monocyte,1,14.536
+C01,RPS6,Ribosome,B cell,0,19.811
+C02,RPS6,Ribosome,B cell,0,28.596
+C03,RPS6,Ribosome,B cell,0,28.69
+C04,RPS6,Ribosome,B cell,0,23.321
+C05,RPS6,Ribosome,B cell,0,17.993
+C06,RPS6,Ribosome,B cell,0,24.299
+C07,RPS6,Ribosome,B cell,0,0.0
+C08,RPS6,Ribosome,B cell,0,25.491
+C09,RPS6,Ribosome,B cell,1,25.884
+C10,RPS6,Ribosome,B cell,1,17.752
+C11,RPS6,Ribosome,B cell,1,22.49
+C12,RPS6,Ribosome,B cell,1,29.557
+C13,RPS6,Ribosome,B cell,1,29.116
+C14,RPS6,Ribosome,B cell,1,34.422
+C15,RPS6,Ribosome,B cell,1,20.723
+C16,RPS6,Ribosome,B cell,1,30.247
+C17,RPS6,Ribosome,T cell,0,26.903
+C18,RPS6,Ribosome,T cell,0,15.194
+C19,RPS6,Ribosome,T cell,0,17.368
+C20,RPS6,Ribosome,T cell,0,13.291
+C21,RPS6,Ribosome,T cell,0,0.0
+C22,RPS6,Ribosome,T cell,0,17.47
+C23,RPS6,Ribosome,T cell,0,16.482
+C24,RPS6,Ribosome,T cell,0,11.94
+C25,RPS6,Ribosome,T cell,1,17.86
+C26,RPS6,Ribosome,T cell,1,20.257
+C27,RPS6,Ribosome,T cell,1,18.222
+C28,RPS6,Ribosome,T cell,1,23.051
+C29,RPS6,Ribosome,T cell,1,13.6
+C30,RPS6,Ribosome,T cell,1,15.03
+C31,RPS6,Ribosome,T cell,1,22.856
+C32,RPS6,Ribosome,T cell,1,23.96
+C33,RPS6,Ribosome,Monocyte,0,38.818
+C34,RPS6,Ribosome,Monocyte,0,21.799
+C35,RPS6,Ribosome,Monocyte,0,32.35
+C36,RPS6,Ribosome,Monocyte,0,36.487
+C37,RPS6,Ribosome,Monocyte,0,26.955
+C38,RPS6,Ribosome,Monocyte,0,25.138
+C39,RPS6,Ribosome,Monocyte,0,27.138
+C40,RPS6,Ribosome,Monocyte,0,21.393
+C41,RPS6,Ribosome,Monocyte,1,46.291
+C42,RPS6,Ribosome,Monocyte,1,23.729
+C43,RPS6,Ribosome,Monocyte,1,33.261
+C44,RPS6,Ribosome,Monocyte,1,40.518
+C45,RPS6,Ribosome,Monocyte,1,32.697
+C46,RPS6,Ribosome,Monocyte,1,28.168
+C47,RPS6,Ribosome,Monocyte,1,30.314
+C48,RPS6,Ribosome,Monocyte,1,22.694
+C01,RPL3,Ribosome,B cell,0,4.984
+C02,RPL3,Ribosome,B cell,0,11.775
+C03,RPL3,Ribosome,B cell,0,15.67
+C04,RPL3,Ribosome,B cell,0,17.173
+C05,RPL3,Ribosome,B cell,0,12.199
+C06,RPL3,Ribosome,B cell,0,9.204
+C07,RPL3,Ribosome,B cell,0,14.952
+C08,RPL3,Ribosome,B cell,0,11.157
+C09,RPL3,Ribosome,B cell,1,12.32
+C10,RPL3,Ribosome,B cell,1,0.0
+C11,RPL3,Ribosome,B cell,1,10.248
+C12,RPL3,Ribosome,B cell,1,12.294
+C13,RPL3,Ribosome,B cell,1,10.008
+C14,RPL3,Ribosome,B cell,1,0.0
+C15,RPL3,Ribosome,B cell,1,15.12
+C16,RPL3,Ribosome,B cell,1,15.991
+C17,RPL3,Ribosome,T cell,0,18.49
+C18,RPL3,Ribosome,T cell,0,5.391
+C19,RPL3,Ribosome,T cell,0,10.064
+C20,RPL3,Ribosome,T cell,0,5.778
+C21,RPL3,Ribosome,T cell,0,9.059
+C22,RPL3,Ribosome,T cell,0,5.087
+C23,RPL3,Ribosome,T cell,0,10.094
+C24,RPL3,Ribosome,T cell,0,12.107
+C25,RPL3,Ribosome,T cell,1,8.404
+C26,RPL3,Ribosome,T cell,1,0.0
+C27,RPL3,Ribosome,T cell,1,8.733
+C28,RPL3,Ribosome,T cell,1,6.46
+C29,RPL3,Ribosome,T cell,1,9.216
+C30,RPL3,Ribosome,T cell,1,8.488
+C31,RPL3,Ribosome,T cell,1,11.107
+C32,RPL3,Ribosome,T cell,1,9.431
+C33,RPL3,Ribosome,Monocyte,0,17.207
+C34,RPL3,Ribosome,Monocyte,0,13.202
+C35,RPL3,Ribosome,Monocyte,0,12.333
+C36,RPL3,Ribosome,Monocyte,0,14.668
+C37,RPL3,Ribosome,Monocyte,0,18.46
+C38,RPL3,Ribosome,Monocyte,0,18.115
+C39,RPL3,Ribosome,Monocyte,0,15.461
+C40,RPL3,Ribosome,Monocyte,0,11.907
+C41,RPL3,Ribosome,Monocyte,1,11.1
+C42,RPL3,Ribosome,Monocyte,1,14.904
+C43,RPL3,Ribosome,Monocyte,1,15.744
+C44,RPL3,Ribosome,Monocyte,1,7.844
+C45,RPL3,Ribosome,Monocyte,1,15.05
+C46,RPL3,Ribosome,Monocyte,1,0.0
+C47,RPL3,Ribosome,Monocyte,1,10.895
+C48,RPL3,Ribosome,Monocyte,1,16.624

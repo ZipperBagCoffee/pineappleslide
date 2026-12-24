@@ -1,0 +1,14 @@
+raw: How far above or below plan were shipments at each branch in percentage terms?
+question_type: W1
+intent: DEVIATION
+read_mode: summary
+measures:
+  - {field: shipments, aggregation: sum}
+task_chain: [COMPUTE_DERIVED_VALUE]
+sub_questions:
+  - id: SQ1
+    text: How far above or below plan were shipments at each branch in percentage terms?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Which shipments observations deserve closer review.

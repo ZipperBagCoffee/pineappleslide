@@ -1,0 +1,14 @@
+{
+  "task": "story",
+  "prompt_sha256": "452bea0978398ea6adf63ac85f60246702fc8690daad7fb73dc13185ad4db743",
+  "response": {
+    "conclusion": "Overall capability Ppk was {fact:MTH-099.diameter_mm.ppk}",
+    "note/C01/MTH-099.diameter_mm.outside_spec": "Measurements outside specification totaled {fact:MTH-099.diameter_mm.outside_spec}",
+    "note/C02/MTH-056.diameter_mm.count": "The number of shifts in mean diameter was {fact:MTH-056.diameter_mm.count}",
+    "note/C02/MTH-098.diameter_mm.xbar_centre": "The mean subgroup diameter was {fact:MTH-098.diameter_mm.xbar_centre}",
+    "title/A01": "The level shift for shaft diameter was {fact:MTH-056.diameter_mm.shift.21}",
+    "title/C01": "Overall capability Ppk was {fact:MTH-099.diameter_mm.ppk}",
+    "title/C02": "The longest run on one side of the center line was {fact:MTH-098.diameter_mm.longest_run_above} subgroups"
+  },
+  "origin": "Synthetic replay fixture from the example specification, T12 process fixture and fact templates. No live model."
+}

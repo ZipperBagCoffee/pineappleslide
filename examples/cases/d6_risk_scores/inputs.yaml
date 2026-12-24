@@ -1,0 +1,6 @@
+audience: expert
+row_meaning: One scored account with a binary event indicator.
+domain_design: d6_risk_scores
+column_roles:
+  risk: score
+  event: outcome

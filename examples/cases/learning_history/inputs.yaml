@@ -1,0 +1,6 @@
+audience: expert
+column_roles:
+  examples: train_size
+  training_auc: train_score
+  validation_auc: validation_score
+row_meaning: One cross-validation fold at one training size.

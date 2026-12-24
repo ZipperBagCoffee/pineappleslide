@@ -1,0 +1,7 @@
+audience: expert
+column_roles:
+  price: outcome
+  area: predictor
+  volume: predictor
+  age: predictor
+regularization: ridge

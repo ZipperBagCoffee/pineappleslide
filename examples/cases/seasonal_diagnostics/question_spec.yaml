@@ -1,0 +1,21 @@
+raw: How do orders vary by month of the year?
+question_type: W1
+intent: TREND
+task_chain:
+- CORRELATE
+measures:
+- field: orders
+  aggregation: sum
+  evidence_span: orders
+time:
+  field: month
+  grain: month
+sub_questions:
+- id: SQ1
+  text: How do orders vary by month of the year?
+  question_type: W1
+  task_chain:
+  - CORRELATE
+  allowed_fact_types:
+  - F10
+  decides: When to reserve capacity.

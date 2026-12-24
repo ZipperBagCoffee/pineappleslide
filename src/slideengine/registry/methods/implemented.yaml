@@ -1,0 +1,1900 @@
+# What the engine implements of the method catalog (ticket D001_T009).
+# A method listed here has status `implemented`; every other catalog method is `not_yet`.
+#   function     "module:function" that computes it (signature: fn(task) -> MethodOutput)
+#   tables       the tables the method hands to the drawing stage, with their columns in order.
+#                `optional: true` = given only when the data allows it.
+#   charts       standard output charts (source ids of the chart registry): which table feeds the chart
+#                and which column fills which chart role (chart role: table column).
+#   limitations  limit sentences that always go with the method's facts
+#   variants     other forms of the same method, each with its own function, tables and charts
+# The chart links follow research doc 15 section 3 (method -> standard chart) and doc 18 section 6.2.
+# Chart role names are those of the chart registry items (registry/charts/items) as of 2026-12-19; a test
+# compares them, so a renamed role there shows up as a failing test here.
+# The table names and columns are the T009 worker's contract for the drawing stage; a test checks
+# that every method returns exactly these columns.
+
+methods:
+  - id: MTH-089
+    function: "slideengine.analysis.methods.modeling:pca"
+    tables:
+      scores: {columns: [row, pc1, pc2], description: "First two scores of each complete standardized observation"}
+      scree: {columns: [component, variance_pct, cumulative_pct], description: "Individual and cumulative explained variance"}
+      loadings: {columns: [component, feature, weight], description: "Unit eigenvectors of the standardized features"}
+    charts:
+      - {chart: SPC-133, table: scores, roles: {x: pc1, y: pc2}, lead_fact: explained}
+      - {chart: SPC-134, table: scree, roles: {category: component, value: variance_pct}, lead_fact: explained}
+
+  - id: MTH-025
+    function: "slideengine.analysis.methods.associate:pearson"
+    tables:
+      association: {columns: [x, y, fit, ci_low, ci_high], description: "One row per case with both measures (x = the predictor, y = the outcome), the fitted straight line at that x and the confidence band of the line"}
+    charts:
+      - {chart: SPC-030, table: association, roles: {x: x, y: y, fit: fit, lower: ci_low, upper: ci_high}}
+    limitations:
+      - "An association does not show that changing one measure would change the other: the cases can differ in other ways."
+
+  - id: MTH-026           # interval and p-value: resampled up to association.rank_resampling_n_max rows, formulas above (params interval, p_method)
+    function: "slideengine.analysis.methods.associate:spearman"
+
+  - id: MTH-035
+    function: "slideengine.analysis.methods.modeling:regularized"
+    tables:
+      regularization: {columns: [penalty, feature, coefficient], description: "Full-sample standardized predictor coefficients at each penalty"}
+      validation: {columns: [penalty, series, mean, lower, upper, folds], description: "Training and validation MSE with one SD across folds"}
+    charts:
+      - {chart: SPC-180, table: regularization, roles: {x: penalty, y: coefficient, series: feature}, lead_fact: penalty}
+      - {chart: SPC-155, table: validation, roles: {x: penalty, y: mean, series: series, lower: lower, upper: upper}, lead_fact: cv_mse}
+
+  - id: MTH-103
+    function: "slideengine.analysis.methods.modeling:classification"
+    tables:
+      confusion: {columns: [actual, predicted, count], description: "Held-out counts including empty cells at the operating point"}
+      threshold_metrics: {columns: [threshold, metric, value], description: "Precision, recall and error cost per observation"}
+      roc: {columns: [threshold, false_positive_rate, true_positive_rate], description: "ROC points for all distinct scores"}
+      precision_recall: {columns: [threshold, precision, recall], description: "Precision and recall for all distinct scores and endpoint"}
+    charts:
+      - {chart: SPC-150, table: confusion, roles: {row: actual, column: predicted, value: count}, lead_fact: recall}
+      - {chart: SPC-153, table: threshold_metrics, roles: {x: threshold, y: value, series: metric}, lead_fact: cost}
+
+  - id: MTH-109
+    function: "slideengine.analysis.methods.modeling:monitoring"
+    tables:
+      learning: {columns: [size, series, mean, lower, upper, folds], description: "Scores by sample size with one SD across folds", optional: true}
+      drift: {columns: [period, psi, n], description: "Population stability relative to the declared reference", optional: true}
+      drift_bins: {columns: [period, bin, baseline, current, contribution], description: "Shares used in PSI and per-bin contributions", optional: true}
+      distribution_shift: {columns: [bin, period, share_pct, count_raw, n, psi_contribution], description: "Unsmoothed shares and PSI contributions on identical reference bins", optional: true}
+    charts:
+      - {chart: SPC-154, table: learning, roles: {x: size, y: mean, series: series, lower: lower, upper: upper}, lead_fact: validation}
+      - {chart: SPC-171, table: drift, roles: {x: period, y: psi}, lead_fact: psi}
+      - {chart: SPC-172, table: distribution_shift, roles: {value: bin, group: period, count: share_pct}, lead_fact: psi}
+
+  - id: MTH-001
+    function: "slideengine.analysis.methods.describe:summary"
+    tables:
+      summary: {columns: [measure, aggregation, value, n, missing, mean, median, sd, min, max], description: "one row: the aggregated measure and its spread", optional: true}
+      distribution: {columns: [value], description: "Every row's value, when the measure is the typical value of a row", optional: true}
+      categories: {columns: [value, category, n, events], description: "Observed value overall or by category; n and events only per group that holds the same units", optional: true}
+      periods: {columns: [value, period], description: "Observed value by period", optional: true}
+      period_categories: {columns: [value, period, category], description: "Observed value by period and category", optional: true}
+      group_parts: &group_parts {columns: [value, group, part, n], description: "Amount of every part inside every compared group, for a question about how each group splits; n is the rows of the group", optional: true}
+    charts:
+      - {chart: GEN-063, table: distribution, roles: {value: value}}
+
+  - id: MTH-004
+    function: "slideengine.analysis.methods.compare:welch"
+    tables:
+      samples: {columns: [group, value], description: "Observed values within arms", optional: true}
+      group_means: {columns: [group, n, mean, sd, median, skew], description: "one row per group, baseline first"}
+      effect: {columns: [metric, comparison, baseline, difference, ci_low, ci_high, relative_change_pct, p_value, n, ci_level], description: "difference of means, other group minus baseline, with its confidence interval; absent when the groups hold the same units without a pairing key", optional: true}
+    charts:
+      - {chart: SPC-028, table: samples, roles: {value: value, group: group}, lead_fact: difference}
+      - {chart: SPC-017, table: effect, roles: {category: comparison, estimate: difference, lower: ci_low, upper: ci_high}}
+      - {chart: GEN-001, table: group_means, roles: {category: group, value: mean}, fallback: true, note: "both groups, for the same units without a pairing key"}
+
+  - id: MTH-005
+    function: "slideengine.analysis.methods.compare:rank_two_sample"
+
+  - id: MTH-007
+    function: "slideengine.analysis.methods.compare:bootstrap_difference"
+    tables:
+      bootstrap: {columns: [difference, original, low, high], description: "Resampled differences with original estimate and confidence interval", optional: true}
+    charts:
+      - {chart: SPC-034, table: bootstrap, roles: {value: difference}}
+
+  - id: MTH-008
+    function: "slideengine.analysis.methods.compare:paired_t"
+    limitations:
+      - "A before-after change without a comparison group does not show its cause."
+    tables:
+      paired_lines: {columns: [unit, Before, After, difference, lower, upper, interval_level], description: "One row per unit with both readings and the interval of the mean change (few units only)", optional: true}
+      paired_changes: {columns: [unit, Before, After, difference, mean_difference, lower, upper, interval_level], description: "One row per unit with its change, and the mean change with its interval (more units than lines can show)", optional: true}
+    charts:
+      - {chart: SPC-035, table: paired_lines, lead_fact: difference, roles: {category: unit, value: Before, value2: After}}
+      - {chart: GEN-063, table: paired_changes, lead_fact: difference, roles: {value: difference}}
+
+  - id: MTH-009
+    function: "slideengine.analysis.methods.compare:signed_rank"
+
+  - id: MTH-269
+    function: "slideengine.analysis.methods.compare:paired_family"
+    limitations:
+      - "A before-after change without a comparison group does not show its cause."
+    tables:
+      pair_effects: {columns: [pair, estimate, ci_low, ci_high, scale, difference, d_z, p_value, p_adjusted, significance, n, ci_level], description: "Change per pair on one scale: the mean difference when the units match, else the change in standard deviations"}
+      pair_levels: {columns: [pair, Before, After, difference], description: "Mean before and after per pair, when all pairs share one unit", optional: true}
+    charts:
+      - {chart: SPC-017, table: pair_effects, lead_fact: significant, roles: {category: pair, estimate: estimate, lower: ci_low, upper: ci_high}}
+      - {chart: GEN-009, table: pair_levels, lead_fact: change, roles: {category: pair, value_a: Before, value_b: After}}
+
+  - id: MTH-270
+    function: "slideengine.analysis.methods.transition:transition"
+    tables:
+      transition_matrix: {columns: [origin, destination, rate_pct, moves, eligible], description: "Share of each origin state that ends in each destination state"}
+      transition_paths: {columns: [origin, destination, amount, rate_pct, moves, direction], description: "Moves that occur, with their direction along the given state order", optional: true}
+      transition_flow: {columns: [origin, destination, amount, rate_pct, moves], description: "Moves that occur, for states without a given order", optional: true}
+    charts:
+      - {chart: GEN-086, table: transition_paths, lead_fact: balance, roles: {stage: origin, stage2: destination, value: amount}}
+      - {chart: GEN-086, table: transition_flow, lead_fact: moved, roles: {stage: origin, stage2: destination, value: amount}}
+      - {chart: SPC-273, table: transition_matrix, lead_fact: stay, roles: {row: origin, column: destination, value: rate_pct}}
+
+  - id: MTH-012
+    function: "slideengine.analysis.methods.compare:games_howell"
+    tables:
+      contrasts: {columns: [comparison, difference, lower, upper, p_adjusted, ci_level, baseline_n, baseline_mean, baseline_sd, baseline_median, other_n, other_mean, other_sd, other_median], description: "Pairwise mean differences with simultaneous Games-Howell limits (no equal variance assumed), and the sample, mean, standard deviation and median of both groups"}
+      pairwise: {columns: [row, column, p_adjusted, significance, alpha], description: "Adjusted p-values for all off-diagonal cells"}
+    charts:
+      - {chart: SPC-017, table: contrasts, lead_fact: pair, roles: {category: comparison, estimate: difference, lower: lower, upper: upper}}
+      - {chart: SPC-037, table: pairwise, lead_fact: significant, roles: {row: row, column: column, value: significance}}
+
+  - id: MTH-014
+    function: "slideengine.analysis.methods.compare:two_proportions"
+    tables:
+      group_rates: {columns: [group, n, events, rate_pct, ci_low_pct, ci_high_pct, rows, missing], description: "share with outcome 1 per group, baseline first, with its Wilson interval; n is the denominator, rows less those with a missing outcome; without the interval columns when the groups hold the same units and no key pairs them, because two such intervals side by side would be read as a test of the difference; with goal_pct and goal_gap_pp when the question states a goal and singles out one group"}
+      effect: {columns: [metric, comparison, baseline, difference_pp, ci_low_pp, ci_high_pp, relative_change_pct, relative_ci_low_pct, relative_ci_high_pct, p_value, n, ci_level], description: "difference in percentage points, other group minus baseline, and the relative change; absent when the groups hold the same units without a pairing key", optional: true}
+    charts:
+      - {chart: SPC-077, table: effect, roles: {category: metric, estimate: difference_pp, lower: ci_low_pp, upper: ci_high_pp}, note: "the relative lift is in relative_change_pct with its own interval, the p-value in p_value"}
+      - {chart: SPC-017, table: effect, lead_fact: difference, roles: {category: comparison, estimate: difference_pp, lower: ci_low_pp, upper: ci_high_pp}}
+      - {chart: SPC-039, table: group_rates, roles: {category: group, estimate: rate_pct, lower: ci_low_pct, upper: ci_high_pct}}
+      - {chart: GEN-001, table: group_rates, roles: {category: group, value: rate_pct}, fallback: true, note: "both groups with their counts, for the same units without a pairing key"}
+
+  - id: MTH-015
+    function: "slideengine.analysis.methods.compare:fisher_exact"
+
+  - id: MTH-016
+    function: "slideengine.analysis.methods.compare:chi_square"
+    tables:
+      contingency: {columns: [group, outcome, count, expected], description: "observed and expected count per group and outcome value"}
+
+  - id: MTH-019
+    function: "slideengine.analysis.methods.compare:multiplicity"
+    tables:
+      adjusted: {columns: [dimension, subgroup, label, p_value, p_adjusted, significant_after_correction], description: "dimension interactions with Holm-adjusted p-values"}
+
+  - id: MTH-020
+    function: "slideengine.analysis.methods.compare:equivalence"
+    tables:
+      equivalence: {columns: [comparison, difference, lower, upper, margin_low, margin_high, p_value, verdict], description: "Welch TOST with pre-specified margins"}
+    charts:
+      - {chart: SPC-019, table: equivalence, lead_fact: difference, roles: {category: comparison, estimate: difference, lower: lower, upper: upper}}
+
+  - id: MTH-021
+    function: "slideengine.analysis.methods.compare:power_plan"
+    tables:
+      power_design: {columns: [n_per_arm, power, mde, target_power, planned_effect, alpha, design_n], description: "Two-sided equal-allocation design by sample size per arm"}
+    charts:
+      - {chart: SPC-020, table: power_design, lead_fact: required, roles: {x: n_per_arm, y: power}}
+      - {chart: SPC-083, table: power_design, lead_fact: mde, roles: {x: n_per_arm, y: mde}}
+
+  - id: MTH-022
+    function: "slideengine.analysis.methods.compare:sample_ratio"
+    tables:
+      srm: {columns: [group, observed, expected, share_pct, designed_share_pct], description: "observed and designed group sizes"}
+      srm_by_period: {columns: [date, group, exposures], description: "rows per time value and group", optional: true}
+    charts:
+      - {chart: SPC-081, table: srm_by_period, roles: {x: date, series: group, y: exposures}}
+
+  - id: MTH-023
+    function: "slideengine.analysis.methods.describe:agreement"
+    tables:
+      agreement: {columns: [pair_mean, difference, bias, lower_loa, upper_loa, acceptable_low, acceptable_high], description: "One point per complete pair with Bland-Altman limits"}
+    charts:
+      - {chart: SPC-021, table: agreement, roles: {x: pair_mean, y: difference}}
+
+  - id: MTH-024
+    function: "slideengine.analysis.methods.diagnostics:normality"
+    tables:
+      normal_qq: {columns: [normal_quantile, observed], description: "Normal order statistics and sorted raw observations"}
+      ppcc: {columns: [shape, correlation], description: "Probability plot correlation over Weibull shape"}
+      boxcox: {columns: [shape, correlation], description: "Normal probability plot correlation over Box-Cox exponent", optional: true}
+    charts:
+      - {chart: SPC-005, table: ppcc, lead_fact: ppcc, roles: {x: shape, y: correlation}}
+      - {chart: SPC-006, table: boxcox, lead_fact: boxcox, roles: {x: shape, y: correlation}}
+
+  - id: MTH-029
+    function: "slideengine.analysis.methods.timeseries:linear_regression"
+    tables:
+      observations: {columns: [observation, fitted, residual, spread, leverage, studentized, cooks_d, limit_low, limit_high, leverage_limit, threshold], description: "OLS observation diagnostics and screening references", optional: true}
+      partial: {columns: [term, predictor, residual_x, residual_y, partial_residual, partial_fit, component_fit, smooth], description: "Added variable and component plus residual views of first term", optional: true}
+      adjusted: {columns: [term, predictor, adjusted_mean, lower, upper, other_terms], description: "Adjusted response at average values of remaining terms", optional: true}
+      coefficients: &coefficients {columns: [term, estimate, std_error, ci_low, ci_high, p_value], description: "one row per model term"}
+    charts:
+      - {chart: SPC-008, table: observations, roles: {x: fitted, y: residual}, lead_fact: coefficient}
+      - {chart: SPC-009, table: observations, roles: {x: fitted, y: spread}, lead_fact: coefficient}
+      - {chart: SPC-011, table: observations, roles: {x: leverage, y: studentized, size: cooks_d, label: observation}, lead_fact: coefficient}
+      - {chart: SPC-012, table: observations, roles: {category: observation, value: cooks_d}, lead_fact: coefficient}
+      - {chart: SPC-013, table: partial, roles: {x: residual_x, y: residual_y}, lead_fact: coefficient}
+      - {chart: SPC-014, table: partial, roles: {x: predictor, y: partial_residual}, lead_fact: coefficient}
+      - {chart: SPC-015, table: adjusted, roles: {x: predictor, y: adjusted_mean, lower: lower, upper: upper}, lead_fact: coefficient}
+      - &coefficient_plot {chart: SPC-016, table: coefficients, roles: {category: term, estimate: estimate, lower: ci_low, upper: ci_high}}
+    limitations:
+      - "A regression coefficient describes an association in this data; it does not say what would happen if the variable were changed."
+    variants:
+      time_trend:
+        function: "slideengine.analysis.methods.timeseries:time_trend_regression"
+        tables: {coefficients: *coefficients}
+        charts: [*coefficient_plot]
+
+  - id: MTH-040
+    function: "slideengine.analysis.methods.compare:subgroup_effects"
+    tables:
+      subgroup_effects: {columns: [dimension, subgroup, label, estimate, ci_low, ci_high, n, n_other, n_baseline, events, p_value, interaction_p, is_overall, scale, null_value], description: "the two-group effect in all rows (is_overall) and inside each subgroup; `scale` names the estimate, `null_value` is its no-effect value"}
+    charts:
+      - {chart: SPC-080, table: subgroup_effects, roles: {category: label, estimate: estimate, lower: ci_low, upper: ci_high, n: n}}
+      - {chart: SPC-108, table: subgroup_effects, lead_fact: clear_direction, roles: {category: label, estimate: estimate, lower: ci_low, upper: ci_high, n: n}, note: "events per subgroup are in `events`"}
+    limitations:
+      - "Subgroup results are exploratory: each subgroup is small, so judge whether the effect differs by the interaction test, not by which subgroups are significant."
+
+  - id: MTH-043
+    function: "slideengine.analysis.methods.describe:contribution"
+    tables:
+      variance_by_segment: {columns: [dimension, segment, reference, actual, variance, variance_pct, share_of_net_pct, favorable], description: "actual against the reference per segment of each breakdown, largest gap first"}
+      waterfall: {columns: [label, kind, value, start, end], description: "reference total, one change per segment of the first breakdown, actual total (kind: total | change)"}
+    charts:
+      - {chart: GEN-087, table: waterfall, roles: {category: label, value: value}}
+      - {chart: GEN-060, table: variance_by_segment, roles: {category: segment, value: actual, reference: reference}}
+    limitations:
+      - "The split is accounting, not cause: a segment with a large gap is where the gap sits, not why it arose."
+
+  - id: MTH-051
+    function: "slideengine.analysis.methods.describe:pareto"
+    tables:
+      pareto: &pareto {columns: [dimension, category, value, share_pct, cumulative_share_pct, rank], description: "categories of each breakdown, largest first, with share and cumulative share", optional: true}
+      group_parts: *group_parts
+    charts:
+      - &pareto_chart {chart: SPC-200, table: pareto, roles: {category: category, value: value}}
+      - {chart: GEN-001, table: pareto, roles: {category: category, value: value}}
+      - {chart: GEN-002, table: pareto, roles: {category: category, value: value}}
+      - {chart: GEN-047, table: pareto, roles: {category: category, value: share_pct}}
+    variants:
+      of_gap:
+        function: "slideengine.analysis.methods.describe:pareto_of_gap"
+        tables: {pareto: *pareto}
+        charts: [*pareto_chart]
+
+  - id: MTH-052
+    function: "slideengine.analysis.methods.timeseries:stl_decomposition"
+    tables:
+      seasonal_cycles: {columns: [period, seasonal, position], description: "STL seasonal component by cycle position", optional: true}
+      decomposition: {columns: [period, observed, trend, seasonal, remainder, imputed], description: "one row per period"}
+    charts:
+      - {chart: SPC-060, table: seasonal_cycles, roles: {time: period, y: seasonal, panel: position}, lead_fact: seasonal_strength}
+      - {chart: SPC-056, table: decomposition, roles: {time: period, value: observed}}
+
+  - id: MTH-053
+    function: "slideengine.analysis.methods.timeseries:mann_kendall"
+    tables:
+      trend: {columns: [period, value, trend_line], description: "the series and its Sen's-slope line"}
+    charts:
+      - {chart: GEN-025, table: trend, roles: {x: period, y: value}}
+
+  - id: MTH-080
+    function: "slideengine.analysis.methods.timeseries:trends_by_stretch"
+    tables:
+      stretch_trends: {columns: [period, value, n, stretch, trend_line, lower, upper], description: "one row per period: the value, its rows, the stretch before or after the date the question names, and the straight line of that stretch with its interval; a period that holds the date belongs to neither"}
+    charts:
+      - {chart: SPC-041, table: stretch_trends, roles: {x: period, y: trend_line, lower: lower, upper: upper}}
+
+  - id: MTH-056
+    function: "slideengine.analysis.methods.timeseries:change_points"
+    charts:
+      - &cusum_plot {chart: SPC-073, table: cusum, roles: {x: position, y: cusum, lower: lower, upper: upper}}
+    tables:
+      cusum: &cusum {columns: [position, cusum, lower, upper], description: "Recursive residual CUSUM and significance boundaries", optional: true}
+      segments: &segments {columns: [segment, first, last, n, mean], description: "stretches between level changes"}
+      series: &change_series {columns: [position, label, value, segment_mean], description: "the series searched and the mean of its stretch"}
+    variants:
+      detrended:
+        function: "slideengine.analysis.methods.timeseries:change_points_detrended"
+        tables: {segments: *segments, series: *change_series, cusum: *cusum}
+        charts: [*cusum_plot]
+    limitations:
+      - "A change point says when the level moved, not why."
+
+  - id: MTH-057
+    function: "slideengine.analysis.methods.timeseries:anomalies"
+    tables:
+      anomaly_scores: {columns: [residual, lower_fence, upper_fence], description: "Observed residuals against the two IQR fences", optional: true}
+      anomaly_band: {columns: [period, value, expected, lower, upper, is_anomaly], description: "one row per period: value, expected value and expected range"}
+    charts:
+      - {chart: SPC-184, table: anomaly_scores, roles: {value: residual}, lead_fact: count}
+      - {chart: SPC-066, table: anomaly_band, roles: {x: period, y: value, lower: lower, upper: upper}}
+
+  - id: MTH-058
+    function: "slideengine.analysis.methods.timeseries:period_comparison"
+    tables:
+      time_series: {columns: [period, value, moving_average], description: "the measure per period, with a moving average over one seasonal cycle"}
+      cycles: {columns: [cycle, first_period, last_period, n_periods, total, mean], description: "complete seasonal cycles counted from the end of the data"}
+    charts:
+      - {chart: GEN-025, table: time_series, roles: {x: period, y: value}}
+
+    variants:
+      variance_trend:
+        function: "slideengine.analysis.methods.describe:variance_trend"
+      share_change:
+        function: "slideengine.analysis.methods.describe:share_change"
+
+  - id: MTH-059
+    function: "slideengine.analysis.methods.timeseries:baseline_forecast"
+    tables:
+      baseline_forecast: {columns: [period, method, forecast, lower_80, upper_80, lower_95, upper_95], description: "naive and seasonal naive forecasts with prediction intervals"}
+    charts:
+      - {chart: SPC-042, table: baseline_forecast, roles: {x: period, y: forecast, lower: lower_95, upper: upper_95}}
+
+  - id: MTH-063
+    function: "slideengine.analysis.methods.timeseries:harmonic_decomposition"
+    tables:
+      decomposition: {columns: [period, observed, trend, seasonal, remainder, imputed, replaced], description: "one row per period; `replaced` marks spikes excluded from the fit"}
+      seasonal_profile: {columns: [period, position, seasonal], description: "the seasonal pattern over the last cycle (empty when no pattern was found)"}
+    charts:
+      - {chart: SPC-056, table: decomposition, roles: {time: period, value: observed}}
+    variants:
+      forecast:
+        function: "slideengine.analysis.methods.timeseries:harmonic_forecast"
+        tables:
+          forecast: {columns: [period, kind, actual, forecast, lower_80, upper_80, lower_95, upper_95], description: "history rows (kind history, actual) then forecast rows (kind forecast) with 80 % and 95 % prediction intervals"}
+        charts:
+          - {chart: SPC-042, table: forecast, roles: {x: period, y: forecast, lower: lower_95, upper: upper_95}, note: "history is in `actual` (rows of kind history); the 80 % band is in lower_80 and upper_80"}
+        limitations:
+          - "The forecast assumes that the past trend and seasonal pattern continue; it does not know about future events."
+
+  - id: MTH-066
+    function: "slideengine.analysis.methods.timeseries:forecast_accuracy"
+    tables:
+      cv_windows: {columns: [fold, start, end, window], description: "Expanding train and test spans with exclusive end dates", optional: true}
+      cv_predictions: {columns: [fold, horizon, actual, forecast, absolute_error], description: "Out-of-sample forecast by origin and horizon", optional: true}
+      horizon_errors: {columns: [horizon, method, absolute_error], description: "Absolute errors by horizon from one holdout origin", optional: true}
+      holdout: {columns: [period, actual, forecast, lower, upper, naive, seasonal_naive, error], description: "held-out periods: actual, model forecast with its widest interval, baseline forecasts"}
+      accuracy: {columns: [method, mae, mase, wape_pct, bias], description: "error on the held-out periods per method"}
+    charts:
+      - {chart: SPC-069, table: horizon_errors, roles: {x: horizon, y: absolute_error, series: method}, lead_fact: mae.model}
+      - {chart: SPC-070, table: cv_windows, roles: {row: fold, start: start, end: end, color: window}, lead_fact: cv_mae}
+      - {chart: SPC-067, table: holdout, roles: {time: period, actual: actual, forecast: forecast}}
+
+  - id: MTH-068
+    function: "slideengine.analysis.methods.compare:experiment_design"
+    charts:
+      - {chart: SPC-077, table: design_effect, roles: {category: metric, estimate: estimate, lower: lower, upper: upper}, lead_fact: effect}
+      - {chart: SPC-078, table: cumulative, roles: {x: date, y: difference_pp, lower: lower, upper: upper}, lead_fact: effect}
+      - {chart: SPC-079, table: exposure, roles: {x: days, y: difference_pp, lower: lower, upper: upper}, lead_fact: exposure}
+      - {chart: SPC-080, table: subgroup_effects, roles: {category: label, estimate: estimate, lower: ci_low, upper: ci_high, n: n}, lead_fact: clear_direction}
+      - {chart: SPC-081, table: srm_by_period, roles: {x: date, series: group, y: exposures}, lead_fact: units}
+      - {chart: SPC-084, table: aa_null, roles: {value: p_value}, lead_fact: aa}
+    tables:
+      design_effect: {columns: [metric, estimate, lower, upper], description: "Estimated difference by assignment", optional: true}
+      cumulative: {columns: [date, difference_pp, lower, upper], description: "Cumulative binary difference with pointwise intervals", optional: true}
+      exposure: {columns: [days, difference_pp, lower, upper], description: "Event-free share difference within fixed cohorts", optional: true}
+      subgroup_effects: {columns: [dimension, subgroup, label, estimate, ci_low, ci_high, n, n_other, n_baseline, events, p_value, interaction_p, is_overall, scale, null_value], description: "Assignment effects by segment", optional: true}
+      srm_by_period: {columns: [date, group, exposures], description: "Assigned units by date", optional: true}
+      aa_null: {columns: [p_value], description: "Simulated A/A score tests given the observed margins", optional: true}
+      design: {columns: [group, n, share_pct], description: "rows per group"}
+
+  - id: MTH-071
+    function: "slideengine.analysis.methods.compare:sequential_monitoring"
+    tables:
+      sequential: {columns: [look, information_fraction, observed_z, lower, upper, n_control, n_treatment, crossed], description: "Cumulative Z and symmetric stopping bounds by planned information fraction"}
+    charts:
+      - {chart: SPC-082, table: sequential, roles: {x: information_fraction, y: observed_z, lower: lower, upper: upper}}
+
+  - id: MTH-094
+    function: "slideengine.analysis.methods.survival:kaplan_meier"
+    tables:
+      follow_up: {columns: [start, end, status, subject], description: "Follow-up durations ordered by end time", optional: true}
+      km_curve: {columns: [group, time, survival, ci_low, ci_high, at_risk, events, censored], description: "step points of the survival curve per group, from time 0"}
+      at_risk: {columns: [group, time, at_risk, events_cumulative, censored_cumulative], description: "the number-at-risk table under the time axis"}
+      censor_marks: {columns: [group, time, survival], description: "where to draw censoring ticks"}
+      km_summary: {columns: [group, n, events, censored, censored_pct, median, median_ci_low, median_ci_high], description: "one row per group; an empty median = not reached"}
+    charts:
+      - {chart: SPC-116, table: follow_up, roles: {row: subject, start: start, end: end, marker_kind: status}, lead_fact: events}
+      - {chart: SPC-101, table: km_curve, roles: {duration: time, event: events, group: group}, note: "the curve is already computed: draw `survival` against `time` as steps; `at_risk` feeds the table under the axis, `censor_marks` the ticks"}
+
+  - id: MTH-095
+    function: "slideengine.analysis.methods.survival:log_rank"
+    tables:
+      km_curve: {columns: [group, time, survival, ci_low, ci_high, at_risk, events, censored], description: "Survival curves for log rank groups", optional: true}
+      at_risk: {columns: [group, time, at_risk, events_cumulative, censored_cumulative], description: "Risk counts", optional: true}
+      censor_marks: {columns: [group, time, survival], description: "Censoring times", optional: true}
+      km_summary: {columns: [group, n, events, censored, censored_pct, median, median_ci_low, median_ci_high], description: "Medians and event counts", optional: true}
+    charts:
+      - {chart: SPC-101, table: km_curve, roles: {duration: time, event: events, group: group}}
+
+  - id: MTH-096
+    function: "slideengine.analysis.methods.survival:cox"
+    tables:
+      log_survival: {columns: [time, group, log_log], description: "Log negative log KM by group", optional: true}
+      schoenfeld: {columns: [time, term, scaled], description: "Scaled residuals for first term at event times", optional: true}
+      adjusted_survival: {columns: [time, profile, survival], description: "Cox survival with other covariates at their means", optional: true}
+      time_auc: {columns: [time, apparent_auc], description: "IPCW apparent cumulative dynamic AUC", optional: true}
+      hazard_ratios: {columns: [term, hazard_ratio, ci_low, ci_high, p_value, n, events], description: "one row per comparison; draw on a log axis"}
+    charts:
+      - {chart: SPC-105, table: log_survival, roles: {x: time, y: log_log, series: group}, lead_fact: hazard_ratio}
+      - {chart: SPC-106, table: schoenfeld, roles: {x: time, y: scaled}, lead_fact: hazard_ratio}
+      - {chart: SPC-107, table: adjusted_survival, roles: {x: time, y: survival, series: profile}, lead_fact: hazard_ratio}
+      - {chart: SPC-123, table: time_auc, roles: {x: time, y: apparent_auc}, lead_fact: hazard_ratio}
+      - {chart: SPC-016, table: hazard_ratios, roles: {category: term, estimate: hazard_ratio, lower: ci_low, upper: ci_high}}
+
+    variants:
+      sensitivity:
+        function: "slideengine.analysis.methods.survival:cox_sensitivity"
+        tables:
+          hazard_ratios: {columns: [term, hazard_ratio, ci_low, ci_high, p_value, n, events], description: "Exploratory covariate adjustment"}
+
+  - id: MTH-097
+    function: "slideengine.analysis.methods.survival:weibull"
+    charts:
+      - {chart: SPC-219, table: reliability, roles: {x: time, y: survival, lower: lower, upper: upper}}
+      - {chart: SPC-221, table: growth, roles: {x: test_time, y: cumulative_mtbf}, lead_fact: mtbf}
+    tables:
+      reliability: {columns: [time, survival, lower, upper, landmark], description: "Weibull at mean design, target or median follow-up marked", optional: true}
+      growth: {columns: [test_time, cumulative_mtbf, fit], description: "Duane plot by test completion date", optional: true}
+      weibull: {columns: [term, estimate, ci_low, ci_high], description: "Weibull hazard ratio and shape"}
+    variants:
+      mcf:
+        function: "slideengine.analysis.methods.survival:mean_cumulative_function"
+        tables:
+          mcf: {columns: [age, at_risk, repairs, mean_repairs, variance, lower, upper], description: "Mean cumulative repairs per system with pointwise limits"}
+        charts:
+          - {chart: SPC-222, table: mcf, roles: {x: age, y: mean_repairs, lower: lower, upper: upper}}
+
+  - id: MTH-098
+    function: "slideengine.analysis.methods.quality:xbar_r_chart"
+    tables:
+      control_chart: {columns: [subgroup, n, mean, range, xbar_cl, xbar_ucl, xbar_lcl, r_cl, r_ucl, r_lcl, xbar_signal, r_signal], description: "one row per subgroup; *_signal lists the rule numbers the subgroup breaks"}
+      control_limits: {columns: [chart, centre, ucl, lcl], description: "limits of the Xbar and the range chart"}
+      signals: {columns: [chart, subgroup, rule], description: "one row per broken rule"}
+    charts:
+      - {chart: SPC-186, table: control_chart, roles: {value: mean, subgroup: subgroup}, note: "the range panel uses `range` with r_cl, r_ucl, r_lcl"}
+
+  - id: MTH-099
+    function: "slideengine.analysis.methods.quality:capability"
+    tables:
+      capability: {columns: [index, value, basis], description: "Cp, Cpk (within-subgroup spread) and Pp, Ppk (overall spread)"}
+      capability_reference: {columns: [name, value], description: "specification limits, target, mean and the two sigmas, for the lines on the histogram"}
+      measurements: {columns: [value], description: "the measurements the histogram is drawn from"}
+      normal_curve: {columns: [x, density_within, density_overall], description: "fitted normal curves"}
+    charts:
+      - {chart: SPC-198, table: measurements, roles: {value: value}}
+    variants:
+      by_segment:
+        function: "slideengine.analysis.methods.quality:capability_by_segment"
+        tables:
+          capability_by_segment: {columns: [segment, first_subgroup, last_subgroup, n, mean, sigma_within, cpk], description: "Cpk inside each stable stretch of the process"}
+      percentile:
+        function: "slideengine.analysis.methods.quality:capability_percentile"
+        tables:
+          capability_percentile: {columns: [index, value, lower_percentile, median, upper_percentile], description: "Ppk from percentiles instead of a normal curve"}
+
+  - id: MTH-072
+    function: "slideengine.analysis.methods.causal:bayesian_ab"
+    limitations: ["Posterior results depend on the chosen prior and independent trials."]
+    tables:
+      posterior_dots: {columns: [value, win_pct], description: "Equal-mass posterior difference quantiles in percentage points"}
+    charts:
+      - {chart: SPC-043, table: posterior_dots, roles: {value: value}, lead_fact: difference}
+
+  - id: MTH-073
+    function: "slideengine.analysis.methods.causal:did"
+    limitations: ["Parallel trends and no anticipation are required. Pre-period checks can have low power."]
+    tables:
+      did_events: {columns: [category, estimate, lower, upper, treatment], description: "Differences relative to the last pre-treatment period"}
+      cohort_time_att: {columns: [cohort, period, n, estimate, lower, upper], description: "Cohort differences against the last untreated period"}
+    charts:
+      - {chart: SPC-086, table: did_events, roles: {category: category, estimate: estimate, lower: lower, upper: upper}, lead_fact: difference}
+
+  - id: MTH-074
+    function: "slideengine.analysis.methods.causal:staggered_did"
+    limitations: ["Parallel trends and no anticipation are required. Pre-period checks can have low power."]
+    tables:
+      cohort_events: {columns: [category, estimate, lower, upper, treatment], description: "Cohort differences weighted by treated counts at each event time"}
+      cohort_time_att: {columns: [cohort, period, n, estimate, lower, upper], description: "Cohort differences against the last untreated period"}
+    charts:
+      - {chart: SPC-086, table: cohort_events, roles: {category: category, estimate: estimate, lower: lower, upper: upper}, lead_fact: difference}
+
+  - id: MTH-075
+    function: "slideengine.analysis.methods.causal:rd"
+    limitations: ["Only local differences near the cutoff are estimated. Sorting at the cutoff can bias them."]
+    tables:
+      rd_bins: {columns: [x, y, fit, cutoff, slope], description: "Binned means and separate local linear fits"}
+      binscatter: {columns: [x, y, fit], description: "Local quantile bins with a pooled descriptive line"}
+    charts:
+      - {chart: SPC-087, table: rd_bins, roles: {x: x, y: y}, lead_fact: difference}
+      - {chart: SPC-089, table: binscatter, roles: {x: x, y: y}, lead_fact: difference}
+
+  - id: MTH-077
+    function: "slideengine.analysis.methods.causal:ipw"
+    limitations: ["Unmeasured confounding may distort adjusted differences."]
+    tables:
+      balance: {columns: [category, value_a, value_b, threshold], description: "Absolute standardized mean differences before and after weighting"}
+      overlap: {columns: [value, group], description: "Unclipped logistic propensity by treatment"}
+    charts:
+      - {chart: SPC-094, table: balance, roles: {category: category, value_a: value_a, value_b: value_b}, lead_fact: difference}
+      - {chart: SPC-095, table: overlap, roles: {value: value, group: group}, lead_fact: difference}
+
+  - id: MTH-078
+    function: "slideengine.analysis.methods.causal:aipw"
+    limitations: ["Unmeasured confounding may distort adjusted differences."]
+    tables:
+      aipw_cate: {columns: [category, estimate, lower, upper, mean_effect], description: "Ranked cross-fitted outcome contrasts with pointwise intervals and AIPW average"}
+    charts:
+      - {chart: SPC-100, table: aipw_cate, roles: {category: category, estimate: estimate, lower: lower, upper: upper}, lead_fact: difference}
+
+  - id: MTH-083
+    function: "slideengine.analysis.methods.causal:uplift"
+    limitations: ["Uplift bands are exploratory. Validate the ranking in a new sample."]
+    tables:
+      uplift: {columns: [category, value, value2, difference, n, percentile_low, percentile_high], description: "Observed arm means by predicted benefit, highest first"}
+      uplift_cate: {columns: [category, estimate, lower, upper, mean_effect], description: "Ranked T-learner contrasts with pointwise intervals"}
+    charts:
+      - {chart: SPC-097, table: uplift, roles: {category: category, difference: difference, value: value, reference: value2, n: n}, lead_fact: difference}
+      - {chart: SPC-100, table: uplift_cate, roles: {category: category, estimate: estimate, lower: lower, upper: upper}, lead_fact: difference}
+
+  - id: MTH-031
+    function: "slideengine.analysis.methods.modeling:glm"
+    tables:
+      glm_predictions: {columns: [actual, predicted], description: "Held-out observations and log-link conditional means"}
+      rate_ratios: {columns: [term, ratio, lower, upper], description: "Exponentiated log coefficients and confidence bounds"}
+    charts:
+      - {chart: SPC-157, table: glm_predictions, roles: {x: actual, y: predicted}, lead_fact: mean_prediction}
+      - {chart: SPC-016, table: rate_ratios, roles: {category: term, estimate: ratio, lower: lower, upper: upper}, lead_fact: ratio}
+
+  - id: MTH-038
+    function: "slideengine.analysis.methods.modeling:tree_ensemble"
+    tables:
+      tree_predictions: {columns: [actual, predicted], description: "Held-out response and prediction or positive probability"}
+      tree_importance: {columns: [feature, repeat, importance], description: "Held-out score losses", optional: true}
+      tree_summary: {columns: [observation, feature, feature_value, contribution], description: "Signed contributions", optional: true}
+      tree_waterfall: {columns: [step, contribution, feature_value], description: "One prediction from the training baseline", optional: true}
+    charts:
+      - {chart: SPC-158, table: tree_importance, roles: {group: feature, unit: repeat, value: importance}, lead_fact: importance}
+      - {chart: SPC-161, table: tree_summary, roles: {group: feature, value: contribution, color: feature_value}, lead_fact: impact}
+      - {chart: SPC-162, table: tree_waterfall, roles: {category: step, value: contribution, annotation: feature_value}, lead_fact: prediction}
+
+  - id: MTH-102
+    function: "slideengine.analysis.methods.modeling:compare_folds"
+    tables:
+      cv_scores: {columns: [model, fold, score], description: "Matched validation scores from training data only"}
+    charts:
+      - {chart: SPC-185, table: cv_scores, roles: {group: model, unit: fold, value: score}, lead_fact: score}
+
+  - id: MTH-105
+    function: "slideengine.analysis.methods.modeling:regression_accuracy"
+    tables:
+      regression_predictions: {columns: [actual, predicted, residual], description: "Held-out response, forecast and signed error"}
+    charts:
+      - {chart: SPC-157, table: regression_predictions, roles: {x: actual, y: predicted}, lead_fact: rmse}
+
+  - id: MTH-106
+    function: "slideengine.analysis.methods.modeling:permutation"
+    tables:
+      permutation_scores: {columns: [feature, repeat, importance], description: "Repeated held-out score losses by feature"}
+    charts:
+      - {chart: SPC-158, table: permutation_scores, roles: {group: feature, unit: repeat, value: importance}, lead_fact: importance}
+
+  - id: MTH-108
+    function: "slideengine.analysis.methods.modeling:shap_explanation"
+    tables:
+      shap_global: {columns: [feature, mean_abs], description: "Mean absolute contribution by feature"}
+      shap_summary: {columns: [observation, feature, feature_value, contribution], description: "Signed contributions and feature values"}
+      shap_waterfall: {columns: [step, contribution, feature_value], description: "Training baseline through individual prediction"}
+      shap_dependence: {columns: [feature_value, contribution, interaction_value], description: "Largest mean impact against feature value"}
+      shap_heatmap: {columns: [observation, feature, contribution, top], description: "Contributions sorted by prediction with predicted level"}
+    charts:
+      - {chart: SPC-160, table: shap_global, roles: {category: feature, value: mean_abs}, lead_fact: impact}
+      - {chart: SPC-161, table: shap_summary, roles: {group: feature, value: contribution, color: feature_value}, lead_fact: impact}
+      - {chart: SPC-162, table: shap_waterfall, roles: {category: step, value: contribution, annotation: feature_value}, lead_fact: prediction}
+      - {chart: SPC-164, table: shap_dependence, roles: {x: feature_value, y: contribution, color: interaction_value}, lead_fact: impact}
+      - {chart: SPC-166, table: shap_heatmap, roles: {column: observation, row: feature, value: contribution, top: top}, lead_fact: impact}
+
+  - id: MTH-013
+    function: "slideengine.analysis.methods.compare:repeated"
+    tables:
+      rm_trajectory: {columns: [visit, series, estimate, lower, upper, n, difference], description: "Complete-subject means and pointwise intervals"}
+    charts:
+      - {chart: SPC-127, table: rm_trajectory, roles: {category: visit, series: series, estimate: estimate, lower: lower, upper: upper, n: n}, lead_fact: change}
+
+  - id: MTH-033
+    function: "slideengine.analysis.methods.compare:mixed"
+    tables:
+      mixed_trajectory: {columns: [visit, series, estimate, lower, upper, n, difference], description: "Mixed model marginal means and pointwise intervals"}
+    charts:
+      - {chart: SPC-127, table: mixed_trajectory, roles: {category: visit, series: series, estimate: estimate, lower: lower, upper: upper, n: n}, lead_fact: change}
+
+  - id: MTH-088
+    function: "slideengine.analysis.methods.modeling:cluster"
+    tables:
+      cluster_validation: {columns: [k, wcss, silhouette, chosen_k], description: "Within-cluster sum of squares and mean silhouette by candidate count"}
+    charts:
+      - {chart: SPC-183, table: cluster_validation, roles: {x: k, y: wcss}, lead_fact: chosen_k}
+
+  - id: MTH-090
+    function: "slideengine.analysis.methods.modeling:embedding"
+    tables:
+      embedding: {columns: [x, y, group], description: "Local neighborhoods in a standardized feature matrix"}
+    charts:
+      - {chart: SPC-135, table: embedding, roles: {x: x, y: y, group: group}, lead_fact: trustworthiness}
+
+  - id: MTH-100
+    function: "slideengine.analysis.methods.quality:gage"
+    tables:
+      gage_linearity: {columns: [reference, bias, fit, lower, upper], description: "Mean bias by standard and fitted mean confidence band"}
+    charts:
+      - {chart: SPC-204, table: gage_linearity, roles: {x: reference, y: bias}, lead_fact: slope}
+
+  - id: MTH-101
+    function: "slideengine.analysis.methods.quality:doe"
+    tables:
+      doe_effects: {columns: [term, absolute_effect, significance_limit, effect, standardized, lower, upper, alpha], description: "Signed factorial contrasts and absolute standardized effects"}
+    charts:
+      - {chart: SPC-207, table: doe_effects, roles: {category: term, value: absolute_effect}, lead_fact: effect}
+
+  - id: MTH-201
+    function: "slideengine.analysis.methods.finance:portfolio"
+    limitations: ["Historical risk can change with market conditions"]
+    tables:
+      equity: {columns: [date, wealth, series], description: "Cumulative portfolio return"}
+      drawdown: {columns: [date, drawdown], description: "Worst portfolio drawdown"}
+      tail_returns: {columns: [return_pct, VaR, ES], description: "Mean return in the lower tail"}
+      monthly_returns: {columns: [year, month, return_pct, total], description: "Worst monthly return"}
+      rolling_vol: {columns: [date, volatility, full_period_mean], description: "Latest annualized volatility"}
+      price_band: {columns: [date, average, lower, upper, wealth], description: "Latest moving average of wealth"}
+      frontier: {columns: [weight, risk, expected, frontier], description: "Lowest annualized blend volatility"}
+      backtest: {columns: [date, pnl, var_limit, breach, confidence, expected, kupiec_p], description: "Periods below the VaR limit"}
+    charts:
+      - {chart: SPC-258, table: equity, roles: {x: date, y: wealth, series: series}, lead_fact: equity}
+      - {chart: SPC-259, table: drawdown, roles: {x: date, y: drawdown}, lead_fact: drawdown}
+      - {chart: SPC-260, table: tail_returns, roles: {value: return_pct}, lead_fact: tail_returns}
+      - {chart: SPC-261, table: monthly_returns, roles: {row: year, column: month, value: return_pct, total: total}, lead_fact: monthly_returns}
+      - {chart: SPC-262, table: rolling_vol, roles: {x: date, y: volatility}, lead_fact: rolling_vol}
+      - {chart: SPC-263, table: price_band, roles: {x: date, y: average, lower: lower, upper: upper, context: wealth}, lead_fact: price_band}
+      - {chart: SPC-264, table: frontier, roles: {x: risk, y: expected, frontier: frontier}, lead_fact: frontier}
+      - {chart: SPC-279, table: backtest, roles: {category: date, bar_value: pnl, line_value: var_limit, flag: breach}, lead_fact: backtest}
+
+  - id: MTH-202
+    function: "slideengine.analysis.methods.finance:markets"
+    limitations: ["Quotes describe the observed maturities only"]
+    tables:
+      yield_curve: {columns: [time, maturity, yield_pct], description: "Latest long maturity yield"}
+      smile: {columns: [strike, maturity, volatility, tenor], description: "Peak implied volatility in the latest quotes"}
+    charts:
+      - {chart: SPC-265, table: yield_curve, roles: {x: maturity, y: yield_pct, series: time}, lead_fact: yield_curve}
+      - {chart: SPC-266, table: smile, roles: {x: strike, y: volatility, series: tenor}, lead_fact: smile}
+
+  - id: MTH-203
+    function: "slideengine.analysis.methods.credit:credit"
+    limitations: ["Loan performance covers a common follow-up period"]
+    tables:
+      vintage: {columns: [cohort, age, default_pct, defaults, accounts], description: "Highest cumulative default rate"}
+      roll_rates: {columns: [month, transition, rate_pct, moves, eligible], description: "Highest monthly roll rate"}
+      credit_scores: {columns: [score, status, cutoff], description: "Share meeting the score cutoff"}
+      scorecard: {columns: [bin, share_pct, woe, good, bad], description: "Largest score band population share"}
+      migration: {columns: [origin, destination, rate_pct, moves, eligible], description: "Share staying in the same bucket"}
+    charts:
+      - {chart: SPC-267, table: vintage, roles: {series: cohort, x: age, y: default_pct}, lead_fact: vintage}
+      - {chart: SPC-268, table: roll_rates, roles: {x: month, series: transition, y: rate_pct}, lead_fact: roll_rates}
+      - {chart: SPC-271, table: credit_scores, roles: {value: score, group: status}, lead_fact: credit_scores}
+      - {chart: SPC-272, table: scorecard, roles: {category: bin, bar_value: share_pct, line_value: woe}, lead_fact: scorecard}
+      - {chart: SPC-273, table: migration, roles: {row: origin, column: destination, value: rate_pct}, lead_fact: migration}
+
+  - id: MTH-204
+    function: "slideengine.analysis.methods.finance:sensitivity"
+    limitations: ["Individual shocks omit interactions among drivers"]
+    tables:
+      tornado: {columns: [driver, low, high, base], description: "Largest one-way range"}
+      spider: {columns: [series, shock, value, base], description: "Common unshocked value"}
+    charts:
+      - {chart: SPC-274, table: tornado, roles: {category: driver, value: low, value2: high, reference: base}, lead_fact: tornado}
+      - {chart: SPC-275, table: spider, roles: {series: series, x: shock, y: value}, lead_fact: spider}
+
+  - id: MTH-205
+    function: "slideengine.analysis.methods.finance:scenarios"
+    limitations: ["Resampling assumes independent changes like those in the history"]
+    tables:
+      scenario_fan: {columns: [time, series, value], description: "Median terminal value"}
+      terminal: {columns: [value, P10, P50, P90, target, percentile], description: "Simulations reaching the target"}
+    charts:
+      - {chart: SPC-277, table: scenario_fan, roles: {x: time, series: series, y: value}, lead_fact: scenario_fan}
+      - {chart: SPC-278, table: terminal, roles: {value: value}, lead_fact: terminal}
+
+  - id: MTH-206
+    function: "slideengine.analysis.methods.text_survey:survey"
+    limitations: ["Priorities depend on the responding groups"]
+    tables:
+      likert: {columns: [item, rating, share, net, n], description: "Highest net positive score"}
+      survey_cells: {columns: [series, group, mean_score, n, overall_mean, min_n], description: "Lowest visible group rating"}
+      ipa: {columns: [series, performance, importance, x_split, y_split], description: "Items with high importance and low performance"}
+    charts:
+      - {chart: SPC-315, table: likert, roles: {category: item, series: rating, value: share, summary: net, n: n}, lead_fact: likert}
+      - {chart: SPC-324, table: survey_cells, roles: {row: series, column: group, value: mean_score, n: n}, lead_fact: survey_cells}
+      - {chart: SPC-325, table: ipa, roles: {label: series, x: performance, y: importance, x_split: x_split, y_split: y_split}, lead_fact: ipa}
+
+  - id: MTH-207
+    function: "slideengine.analysis.methods.text_survey:topics"
+    limitations: ["Topic labels and sentiment come from the supplied documents"]
+    tables:
+      word_counts: {columns: [term, frequency], description: "Most frequent term count"}
+      keyness: {columns: [term, first, second, log_odds], description: "Strongest signed term contrast"}
+      prevalence: {columns: [time, topic, share], description: "Largest final topic share"}
+      topic_words: {columns: [series, term, frequency, weight], description: "Largest within-topic term share"}
+      sentiment: {columns: [time, group, outcome, documents], description: "Highest final group sentiment"}
+    charts:
+      - {chart: SPC-317, table: word_counts, roles: {category: term, value: frequency}, lead_fact: word_counts}
+      - {chart: SPC-319, table: keyness, roles: {category: term, value: log_odds}, lead_fact: keyness}
+      - {chart: SPC-320, table: prevalence, roles: {x: time, series: topic, y: share}, lead_fact: prevalence}
+      - {chart: SPC-321, table: topic_words, roles: {topic: series, term: term, weight: weight}, lead_fact: topic_words}
+      - {chart: SPC-322, table: sentiment, roles: {x: time, y: outcome, series: group, count: documents}, lead_fact: sentiment}
+
+  - id: MTH-208
+    function: "slideengine.analysis.methods.operations:supply"
+    limitations: ["Service estimates assume pooled stock and historical demand"]
+    tables:
+      abc_xyz: {columns: [abc, xyz, share, skus], description: "Share of value in stable high-value items"}
+      service_curve: {columns: [stock, service, frontier, current, proposed], description: "Proposed inventory service level"}
+      bullwhip: {columns: [time, tier, units, variance_ratio], description: "Order to demand variance ratio"}
+    charts:
+      - {chart: SPC-284, table: abc_xyz, roles: {row: abc, column: xyz, value: share, annotation: skus}, lead_fact: abc_xyz}
+      - {chart: SPC-286, table: service_curve, roles: {label: stock, x: stock, y: service, frontier: frontier}, lead_fact: service_curve}
+      - {chart: SPC-288, table: bullwhip, roles: {x: time, series: tier, y: units}, lead_fact: bullwhip}
+
+  - id: MTH-209
+    function: "slideengine.analysis.methods.operations:flow"
+    limitations: ["Queue estimates assume a single server with stable rates"]
+    tables:
+      queue_wait: {columns: [utilization, delay, current, proposed], description: "Current mean queue delay"}
+      cumulative_flow: {columns: [time, stage, jobs], description: "Latest work in progress"}
+    charts:
+      - {chart: SPC-283, table: queue_wait, roles: {x: utilization, y: delay}, lead_fact: queue_wait}
+      - {chart: SPC-287, table: cumulative_flow, roles: {x: time, series: stage, y: jobs}, lead_fact: cumulative_flow}
+
+  - id: MTH-210
+    function: "slideengine.analysis.methods.operations:spatial"
+    limitations: ["Local permutation tests are exploratory and unadjusted"]
+    tables:
+      od_matrix: {columns: [origin, destination, volume], description: "Largest origin destination flow"}
+      lisa: {columns: [z, lag, local_i, global_i, p, cluster, region, outbound, neighbors, pattern], description: "Global Moran index of outbound volume"}
+    charts:
+      - {chart: SPC-295, table: od_matrix, roles: {row: origin, column: destination, value: volume}, lead_fact: od_matrix}
+      - {chart: SPC-297, table: lisa, roles: {region: region, value: pattern}, lead_fact: lisa}
+
+  - id: MTH-211
+    function: "slideengine.analysis.methods.uncertainty:uncertainty"
+    limitations: ["Intervals assume known noise and pooling uses estimated group variation"]
+    tables:
+      graded_means: {columns: [category, estimate, lower, upper, lower2, upper2], description: "Highest raw group mean"}
+      mean_band: {columns: [x, y, lower, upper], description: "Fitted mean at maximum predictor"}
+      hop_frames: {columns: [draw, x, y], description: "Number of simulated panels"}
+      sample_paths: {columns: [x, y, series, path_mean], description: "Number of fitted paths"}
+      pooled_means: {columns: [category, estimate, lower, upper], description: "Highest pooled group estimate"}
+      prior_update: {columns: [value, group], description: "Posterior mean of the outcome"}
+      predictive_check: {columns: [value, draw, group], description: "Predictive tail probability for the sample mean"}
+    charts:
+      - {chart: SPC-040, table: graded_means, roles: {category: category, estimate: estimate, lower: lower, upper: upper}, lead_fact: graded_means}
+      - {chart: SPC-041, table: mean_band, roles: {x: x, y: y, lower: lower, upper: upper}, lead_fact: mean_band}
+      - {chart: SPC-048, table: hop_frames, roles: {draw: draw, x: x, y: y}, lead_fact: hop_frames}
+      - {chart: SPC-049, table: sample_paths, roles: {x: x, y: y, series: series}, lead_fact: sample_paths}
+      - {chart: SPC-051, table: pooled_means, roles: {category: category, estimate: estimate, lower: lower, upper: upper}, lead_fact: pooled_means}
+      - {chart: SPC-052, table: prior_update, roles: {value: value, group: group}, lead_fact: prior_update}
+      - {chart: SPC-053, table: predictive_check, roles: {value: value, draw: draw, group: group}, lead_fact: predictive_check}
+
+  - id: MTH-212
+    function: "slideengine.analysis.methods.timeseries:structural"
+    limitations: ["Shock responses depend on the assumed ordering of the series"]
+    tables:
+      lag_pairs: {columns: [previous, current], description: "Correlation with the previous observation"}
+      expanding_slope: {columns: [time, slope, lower, upper], description: "Final expanding window slope"}
+      impulse_response: {columns: [horizon, response, lower, upper, series], description: "Immediate response to a predictor shock"}
+      event_history: {columns: [time, outcome, series, flag], description: "Number of flagged periods"}
+    charts:
+      - {chart: SPC-061, table: lag_pairs, roles: {x: previous, y: current}, lead_fact: lag_pairs}
+      - {chart: SPC-074, table: expanding_slope, roles: {x: time, y: slope, lower: lower, upper: upper}, lead_fact: expanding_slope}
+      - {chart: SPC-075, table: impulse_response, roles: {x: horizon, y: response, lower: lower, upper: upper, series: series}, lead_fact: impulse_response}
+      - {chart: SPC-076, table: event_history, roles: {x: time, y: outcome, series: series}, lead_fact: event_history}
+
+  - id: MTH-213
+    function: "slideengine.analysis.methods.modeling:profiles"
+    limitations: ["Feature means fill gaps in the profiles and map only"]
+    tables:
+      star_profiles: {columns: [entity, feature, score], description: "Closest range-scaled profile distance"}
+      mds_map: {columns: [entity, x, y], description: "Kruskal stress of the distance map"}
+      missing_cells: {columns: [entity, feature, missing], description: "Number of missing feature cells"}
+    charts:
+      - {chart: SPC-311, table: star_profiles, roles: {series: entity, value: score}, lead_fact: star_profiles}
+      - {chart: SPC-312, table: mds_map, roles: {label: entity, x: x, y: y}, lead_fact: mds_map}
+      - {chart: SPC-313, table: missing_cells, roles: {row: entity, column: feature, value: missing}, lead_fact: missing_cells}
+
+  - id: MTH-214
+    function: "slideengine.analysis.methods.causal:dose_response"
+    limitations: ["Adjustment cannot rule out unmeasured confounding"]
+    tables:
+      dose_curve: {columns: [dose, estimate, lower, upper, observed], description: "Adjusted mean at maximum dose"}
+      sina_points: {columns: [value, group], description: "Number of observations across groups"}
+      letter_values: {columns: [value, group], description: "Largest group interquartile range"}
+    charts:
+      - {chart: SPC-098, table: dose_curve, roles: {x: dose, y: estimate, lower: lower, upper: upper, observed: observed}, lead_fact: dose_curve}
+      - {chart: SPC-024, table: sina_points, roles: {value: value, group: group}, lead_fact: sina_points}
+      - {chart: SPC-027, table: letter_values, roles: {value: value, group: group}, lead_fact: letter_values}
+
+  - id: MTH-215
+    function: "slideengine.analysis.methods.biomed:clinical_meta"
+    limitations: ["Funnel asymmetry alone cannot establish publication bias"]
+    tables:
+      meta_forest: {columns: [category, estimate, lower, upper, overall, weight], description: "Random-effects pooled estimate"}
+      publication: {columns: [x, y, lower, upper, lower2, upper2, pooled], description: "Two-sided Egger intercept p-value"}
+      institutions: {columns: [x, y, lower, upper, lower2, upper2, label, expected, outlier], description: "Sites beyond the outer Wilson limits"}
+    charts:
+      - {chart: SPC-109, table: meta_forest, roles: {category: category, estimate: estimate, lower: lower, upper: upper, overall: overall, weight: weight}, lead_fact: meta_forest}
+      - {chart: SPC-110, table: publication, roles: {x: x, y: y, lower: lower, upper: upper}, lead_fact: publication}
+      - {chart: SPC-111, table: institutions, roles: {x: x, y: y, lower: lower, upper: upper, label: label}, lead_fact: institutions}
+
+  - id: MTH-216
+    function: "slideengine.analysis.methods.biomed:oncology"
+    limitations: ["Size bands alone cannot establish clinical response or progression"]
+    tables:
+      tumour_change: {columns: [category, value, group], description: "Patients meeting the tumour shrinkage size threshold"}
+      net_benefit: {columns: [x, y, series], description: "Model net benefit at the lowest threshold"}
+      lab_shift: {columns: [x, y, group, uln], description: "Patients newly above the upper limit of normal"}
+    charts:
+      - {chart: SPC-113, table: tumour_change, roles: {category: category, value: value, color: group}, lead_fact: waterfall}
+      - {chart: SPC-121, table: net_benefit, roles: {x: x, y: y, series: series}, lead_fact: net_benefit}
+      - {chart: SPC-126, table: lab_shift, roles: {x: x, y: y, group: group}, lead_fact: lab_shift}
+
+  - id: MTH-217
+    function: "slideengine.analysis.methods.omics:omics"
+    limitations: ["Gene contrasts pool cell types and depend on their composition"]
+    tables:
+      volcano: {columns: [gene, log2_fc, neg_log10_p, p_value, q_value, group, bh_cutoff], description: "Genes passing the BH threshold"}
+      ma_plot: {columns: [gene, log2_fc, group, mean_log, smooth], description: "Largest absolute log fold change"}
+      expression_cells: {columns: [gene, cell_type, fraction, mean_expression], description: "Highest gene and cell type mean expression"}
+      pathways: {columns: [pathway, count, fold, neg_log10_fdr], description: "Fold enrichment of the top pathway"}
+    charts:
+      - {chart: SPC-128, table: volcano, roles: {label: gene, x: log2_fc, y: neg_log10_p, group: group}, lead_fact: volcano}
+      - {chart: SPC-129, table: ma_plot, roles: {label: gene, x: mean_log, y: log2_fc, group: group, smooth: smooth}, lead_fact: ma_plot}
+      - {chart: SPC-138, table: expression_cells, roles: {y: gene, x: cell_type, size: fraction, color: mean_expression}, lead_fact: expression_cells}
+      - {chart: SPC-140, table: pathways, roles: {category: pathway, value: fold, size: count, color: neg_log10_fdr}, lead_fact: pathways}
+
+  - id: MTH-218
+    function: "slideengine.analysis.methods.assay:assay"
+    limitations: ["Detection limits depend on the linear calibration range"]
+    tables:
+      potency: {columns: [x, y, fit, lower, upper, band_label, ec50], description: "Half-maximal effective concentration"}
+      calibration_line: {columns: [x, y, fit, lower, upper, band_label], description: "Calibration slope"}
+      plate_signal: {columns: [row, column, value, controls], description: "Control separation Z-prime"}
+    charts:
+      - {chart: SPC-136, table: potency, roles: {x: x, y: y, fit: fit, lower: lower, upper: upper, band_label: band_label}, lead_fact: potency}
+      - {chart: SPC-137, table: calibration_line, roles: {x: x, y: y, fit: fit, lower: lower, upper: upper, band_label: band_label}, lead_fact: calibration_line}
+      - {chart: SPC-144, table: plate_signal, roles: {row: row, column: column, value: value}, lead_fact: plate_signal}
+
+  - id: MTH-219
+    function: "slideengine.analysis.methods.biomed:outbreak"
+    limitations: ["Recent onset counts may be incomplete because of reporting delays"]
+    tables:
+      incidence: {columns: [value, count], description: "Peak daily onset count"}
+      reproduction: {columns: [x, y, lower, upper, shape, rate], description: "Latest reproduction number"}
+    charts:
+      - {chart: SPC-117, table: incidence, roles: {value: value, count: count}, lead_fact: incidence}
+      - {chart: SPC-118, table: reproduction, roles: {x: x, y: y, lower: lower, upper: upper}, lead_fact: reproduction}
+
+  - id: MTH-220
+    function: "slideengine.analysis.methods.modeling:ml_training"
+    limitations: ["Attention weights alone cannot explain a prediction"]
+    tables:
+      loss_curve: {columns: [epoch, train_loss, validation_loss, early_stopping], description: "Epoch of lowest validation loss"}
+      attention: {columns: [row, column, value], description: "Largest attention weight at the selected epoch"}
+    charts:
+      - {chart: SPC-156, table: loss_curve, roles: {x: epoch, y: train_loss, y2: validation_loss}, lead_fact: loss_curve}
+      - {chart: SPC-174, table: attention, roles: {row: row, column: column, value: value}, lead_fact: attention}
+
+  - id: MTH-221
+    function: "slideengine.analysis.methods.modeling:ml_diagnostics"
+    limitations: ["Gini importance can favor features with many distinct values"]
+    tables:
+      slice_error: {columns: [category, value, n, lower, upper, overall], description: "Highest held-out slice error rate"}
+      group_accuracy: {columns: [category, estimate, n, lower, upper, overall], description: "Gap between highest and lowest held-out group accuracy"}
+      gini_gain: {columns: [category, value], description: "Largest share of Gini impurity reduction"}
+      decision_nodes: {columns: [child, parent, attribute, value, share, threshold, prediction], description: "Leaves in the fitted tree"}
+    charts:
+      - {chart: SPC-176, table: slice_error, roles: {category: category, value: value, n: n, lower: lower, upper: upper}, lead_fact: slice_error}
+      - {chart: SPC-177, table: group_accuracy, roles: {category: category, estimate: estimate, n: n, lower: lower, upper: upper}, lead_fact: group_accuracy}
+      - {chart: SPC-159, table: gini_gain, roles: {category: category, value: value}, lead_fact: gini_gain}
+      - {chart: SPC-179, table: decision_nodes, roles: {child: child, parent: parent, attribute: attribute, value: value}, lead_fact: decision_nodes}
+
+  - id: MTH-222
+    function: "slideengine.analysis.methods.quality:quality_acceptance"
+    limitations: ["Tool and defect associations can reflect the mix of lots"]
+    tables:
+      oc_curve: {columns: [x, y, AQL, LTPD], description: "Probability of accepting a lot at LTPD"}
+      youden: {columns: [label, x, y], description: "Lab spread along the equality line"}
+      commonality: {columns: [column, row, value, annotation], description: "Highest bad-lot rate across step and tool pairs"}
+      shmoo: {columns: [column, row, value, specified_operating_point], description: "Share of tested settings passing every trial"}
+    charts:
+      - {chart: SPC-227, table: oc_curve, roles: {x: x, y: y}, lead_fact: oc_curve}
+      - {chart: SPC-215, table: youden, roles: {label: label, x: x, y: y}, lead_fact: youden}
+      - {chart: SPC-226, table: commonality, roles: {column: column, row: row, value: value, annotation: annotation}, lead_fact: commonality}
+      - {chart: SPC-228, table: shmoo, roles: {column: column, row: row, value: value}, lead_fact: shmoo}
+
+  - id: MTH-223
+    function: "slideengine.analysis.methods.signal:signal"
+    limitations: ["Recurrence depends on the chosen power tolerance"]
+    tables:
+      constellation: {columns: [x, y, ideal_constellation], description: "RMS error vector magnitude"}
+      run_trace: {columns: [x, y, series, flag, step_start, step_end], description: "Samples outside the golden run tolerance"}
+      sensor_panel: {columns: [time, Power_dBm, Current_mA, step_start, step_end], description: "Peak supply current"}
+      recurrence: {columns: [row, column, value], description: "Power recurrence rate"}
+    charts:
+      - {chart: SPC-244, table: constellation, roles: {x: x, y: y}, lead_fact: constellation}
+      - {chart: SPC-252, table: run_trace, roles: {x: x, y: y, series: series, flag: flag}, lead_fact: run_trace}
+      - {chart: SPC-253, table: sensor_panel, roles: {time: time, value: Power_dBm, value2: Current_mA}, lead_fact: sensor_panel}
+      - {chart: SPC-256, table: recurrence, roles: {row: row, column: column, value: value}, lead_fact: recurrence}
+
+  - id: MTH-224
+    function: "slideengine.analysis.methods.survival:reliability_stress"
+    limitations: ["The fatigue fit excludes runouts and can overstate failure risk"]
+    tables:
+      stress_strength: {columns: [Stress, Strength], description: "Normal probability of strength exceeding stress"}
+      fatigue: {columns: [x, y, flag, fit, lower, upper, band_label], description: "Basquin slope for observed failures"}
+    charts:
+      - {chart: SPC-223, table: stress_strength, roles: {value: Stress, value2: Strength}, lead_fact: stress_strength}
+      - {chart: SPC-224, table: fatigue, roles: {x: x, y: y, flag: flag, fit: fit, lower: lower, upper: upper, band_label: band_label}, lead_fact: fatigue}
+
+  - id: MTH-225
+    function: "slideengine.analysis.methods.diagnostic_studies:dist_prob"
+    limitations: ["Only the fitted lifetime model accounts for censoring"]
+    tables:
+      normal_match: {columns: [value, expected_q, observed_q, reference, probability, distribution, censored, n_censored, n, r], description: "Normal quantile correlation"}
+      sample_match: {columns: [value, expected_q, observed_q, reference, probability, distribution, censored, n_censored, n, r, group], description: "Median duration minus benchmark median"}
+      probability_gap: {columns: [value, expected_q, observed_q, reference, probability, distribution, censored, n_censored, n, r], description: "Largest absolute gap between normal and empirical plotting probabilities"}
+      probability_fit: {columns: [value, expected_q, observed_q, reference, probability, distribution, censored, n_censored, n, r], description: "Fitted lifetime probability plot correlation"}
+      observed_sequence: {columns: [value, order, part, panel_x, panel_y, width], description: "Mean recorded duration in run order"}
+    charts:
+      - {chart: SPC-001, table: normal_match, roles: {value: value}, lead_fact: normal_match}
+      - {chart: SPC-002, table: sample_match, roles: {value: value, group: group}, lead_fact: sample_match}
+      - {chart: SPC-003, table: probability_gap, roles: {value: value}, lead_fact: probability_gap}
+      - {chart: SPC-004, table: probability_fit, roles: {value: value, censored: censored}, lead_fact: probability_fit}
+      - {chart: SPC-033, table: observed_sequence, roles: {value: value, order: order}, lead_fact: observed_sequence}
+
+  - id: MTH-226
+    function: "slideengine.analysis.methods.diagnostic_studies:reg_diag"
+    limitations: ["The count model assumes equal exposure across observations"]
+    tables:
+      residual_panel: {columns: [part, x, y, fitted, residual, studentized, leverage, cook, panel_x, panel_y, width], description: "Root mean squared regression residual"}
+      count_mosaic: {columns: [category, series, count, residual], description: "Largest absolute Pearson cell residual"}
+      count_fit: {columns: [count, observed, expected, root_observed, root_expected, bin_width], description: "Mean observed count"}
+    charts:
+      - {chart: SPC-010, table: residual_panel, roles: {x: x, y: y, fitted: fitted, residual: residual}, lead_fact: residual_panel}
+      - {chart: SPC-032, table: count_mosaic, roles: {category: category, series: series, value: count}, lead_fact: count_mosaic}
+      - {chart: SPC-038, table: count_fit, roles: {count: count, observed: observed, expected: expected}, lead_fact: count_fit}
+
+  - id: MTH-227
+    function: "slideengine.analysis.methods.diagnostic_studies:group_est"
+    limitations: ["Paired differences describe only the sampled units"]
+    tables:
+      paired_estimate: {columns: [part, unit, group, value, lower, upper, level], description: "Mean paired change with bootstrap interval"}
+      raincloud: {columns: [unit_id, group, value], description: "Median measurement after revision"}
+      paired_change: {columns: [unit_id, Before, After, difference, lower, upper, interval_level], description: "Mean paired difference with Student interval"}
+      rank_gap: {columns: [treatment, block, value, rank, cd, clique_right, friedman, p], description: "Nemenyi critical rank difference"}
+    charts:
+      - {chart: SPC-018, table: paired_estimate, roles: {value: value, group: group, unit: unit}, lead_fact: paired_estimate}
+      - {chart: SPC-022, table: raincloud, roles: {value: value, group: group}, lead_fact: raincloud}
+      - {chart: SPC-035, table: paired_change, roles: {category: unit_id, value: Before, value2: After}, lead_fact: paired_change}
+      - {chart: SPC-036, table: rank_gap, roles: {treatment: treatment, block: block, value: value}, lead_fact: rank_gap}
+
+  - id: MTH-228
+    function: "slideengine.analysis.methods.diagnostic_studies:unc_curves"
+    limitations: ["Pooled intervals describe readings rather than independent sites"]
+    tables:
+      half_eye: {columns: [group, value, interval_level, lower, upper], description: "Highest group median"}
+      pooled_eye: {columns: [group, value, interval_level, lower, upper], description: "Median across all readings"}
+      gradient_bands: {columns: [label, value, lower, upper, density], description: "Range of group medians"}
+      tail_probability: {columns: [value, threshold, probability], description: "Proportion strictly above the specified threshold"}
+      curve_depth: {columns: [curve, x, y, median, central_low, central_high, fraction, outer_low, outer_high, depth, outlier], description: "Number of curves outside the functional fences"}
+      joint_region: {columns: [group, x, y, center_x, center_y, width, height, angle, interval_level], description: "Pooled measurement and reference correlation"}
+    charts:
+      - {chart: SPC-044, table: half_eye, roles: {value: value, group: group}, lead_fact: half_eye}
+      - {chart: SPC-045, table: pooled_eye, roles: {value: value, group: group}, lead_fact: pooled_eye}
+      - {chart: SPC-046, table: gradient_bands, roles: {label: label, value: value}, lead_fact: gradient_bands}
+      - {chart: SPC-047, table: tail_probability, roles: {value: value}, lead_fact: tail_probability}
+      - {chart: SPC-050, table: curve_depth, roles: {x: x, y: y, curve: curve}, lead_fact: curve_depth}
+      - {chart: SPC-054, table: joint_region, roles: {x: x, y: y, group: group}, lead_fact: joint_region}
+
+  - id: MTH-229
+    function: "slideengine.analysis.methods.ts_causal_studies:ts_dependence"
+    limitations: ["Common cycles can explain correlations across lags"]
+    tables:
+      multi_season: {columns: [time, value, trend, seasonal_short, seasonal_long, remainder, period_short, period_long], description: "Root mean square of the multi-seasonal remainder"}
+      serial_acf: {columns: [lag, correlation, band], description: "Autocorrelation at the first lag"}
+      partial_acf: {columns: [lag, correlation, band], description: "Partial autocorrelation at the first lag"}
+      cross_lead: {columns: [lag, correlation, band], description: "Signed cross correlation at the strongest absolute lag"}
+    charts:
+      - {chart: SPC-057, table: multi_season, roles: {time: time, value: value}, lead_fact: multi_season}
+      - {chart: SPC-062, table: serial_acf, roles: {time: lag, value: correlation}, lead_fact: serial_acf}
+      - {chart: SPC-063, table: partial_acf, roles: {time: lag, value: correlation}, lead_fact: partial_acf}
+      - {chart: SPC-064, table: cross_lead, roles: {time: lag, value: correlation}, lead_fact: cross_lead}
+
+  - id: MTH-230
+    function: "slideengine.analysis.methods.ts_causal_studies:ts_breaks"
+    limitations: ["A shift in the mean alone cannot identify the reason"]
+    tables:
+      mean_break: {columns: [x, y, post, segment_fit, bic_gain], description: "Difference in fitted means across the selected break"}
+      error_checks: {columns: [time, residual, lag, correlation, band, bin_center, bin_width, density, normal_density, theoretical, ordered, pit], description: "Root mean square forecast error"}
+      coverage_check: {columns: [predicted, observed, gap], description: "Largest absolute interval coverage discrepancy"}
+    charts:
+      - {chart: SPC-065, table: mean_break, roles: {x: x, y: y}, lead_fact: mean_break}
+      - {chart: SPC-068, table: error_checks, roles: {time: time, residual: residual}, lead_fact: error_checks}
+      - {chart: SPC-071, table: coverage_check, roles: {predicted: predicted, observed: observed}, lead_fact: coverage_check}
+
+  - id: MTH-231
+    function: "slideengine.analysis.methods.ts_causal_studies:causal_panel"
+    limitations: ["The comparison assumes stable relationships with untreated sites"]
+    tables:
+      raw_trends: {columns: [x, y, series, post], description: "Change in the treated mean minus change in the control mean"}
+      synthetic_path: {columns: [x, y, y2, post, donor, weight], description: "Root mean square gap from synthetic control before rollout"}
+      placebo_gap: {columns: [x, y, series, post, pre_rms, ratio], description: "Permutation p value for the post to pre RMS gap ratio"}
+      impact_path: {columns: [time, observed, counterfactual, lower, upper, post, effect, effect_lower, effect_upper, cumulative, cumulative_lower, cumulative_upper], description: "Cumulative observed minus predicted outcome after rollout"}
+      interrupted_fit: {columns: [x, y, post, segment_fit, counterfactual], description: "Immediate fitted level difference at intervention"}
+    charts:
+      - {chart: SPC-085, table: raw_trends, roles: {x: x, y: y, series: series}, lead_fact: raw_trends}
+      - {chart: SPC-090, table: synthetic_path, roles: {x: x, y: y, y2: y2}, lead_fact: synthetic_path}
+      - {chart: SPC-091, table: placebo_gap, roles: {x: x, y: y, series: series}, lead_fact: placebo_gap}
+      - {chart: SPC-092, table: impact_path, roles: {time: time, observed: observed, counterfactual: counterfactual, lower: lower, upper: upper}, lead_fact: impact_path}
+      - {chart: SPC-093, table: interrupted_fit, roles: {x: x, y: y}, lead_fact: interrupted_fit}
+
+  - id: MTH-232
+    function: "slideengine.analysis.methods.ts_causal_studies:causal_robust"
+    limitations: ["Targeting performance depends on scores from separate data"]
+    tables:
+      cutoff_density: {columns: [value, cutoff, bin_width, fit_x, fit_density, fit_lower, fit_upper, fit_side, jump, z, p], description: "Log density just right of the cutoff minus log density just left"}
+      targeting_gain: {columns: [score, label, treatment, share, gain, random, qini], description: "Area between the Qini curve and random targeting"}
+      model_choices: {columns: [specification, estimate, lower, upper, choice_baseline, choice_predictor, choice_score, main], description: "Treatment coefficient adjusted for baseline and predictor"}
+    charts:
+      - {chart: SPC-088, table: cutoff_density, roles: {value: value}, lead_fact: cutoff_density}
+      - {chart: SPC-096, table: targeting_gain, roles: {score: score, label: label, treatment: treatment}, lead_fact: targeting_gain}
+      - {chart: SPC-099, table: model_choices, roles: {specification: specification, estimate: estimate, lower: lower, upper: upper}, lead_fact: model_choices}
+
+  - id: MTH-233
+    function: "slideengine.analysis.methods.ml_highdim_studies:ml_ranking"
+    limitations: ["Class proportions can change after deployment"]
+    tables:
+      roc_eval: {columns: [score, label, fpr, tpr, auc, operating, auc_low, auc_high], description: "Area under the receiver operating characteristic curve"}
+      pr_eval: {columns: [score, label, recall, precision, prevalence, ap, operating], description: "Average precision across recall thresholds"}
+      det_eval: {columns: [score, label, fpr_z, fnr_z, eer, operating, tick_z, tick_label], description: "Equal error rate on the evaluation sample"}
+      score_calibration: {columns: [predicted, observed, count, bin_center, bin_width, ece, brier], description: "Expected calibration error across probability bins"}
+      ranking_gain: {columns: [score, label, share, gain, random, optimal], description: "Positive share captured in the highest scoring decile"}
+      ranking_lift: {columns: [score, label, share, lift], description: "Cumulative lift in the highest scoring decile"}
+    charts:
+      - {chart: SPC-146, table: roc_eval, roles: {score: score, label: label}, lead_fact: roc_eval}
+      - {chart: SPC-147, table: pr_eval, roles: {score: score, label: label}, lead_fact: pr_eval}
+      - {chart: SPC-148, table: det_eval, roles: {score: score, label: label}, lead_fact: det_eval}
+      - {chart: SPC-149, table: score_calibration, roles: {predicted: predicted, observed: observed}, lead_fact: score_calibration}
+      - {chart: SPC-151, table: ranking_gain, roles: {score: score, label: label}, lead_fact: ranking_gain}
+      - {chart: SPC-152, table: ranking_lift, roles: {score: score, label: label}, lead_fact: ranking_lift}
+
+  - id: MTH-234
+    function: "slideengine.analysis.methods.ml_highdim_studies:ml_explain"
+    limitations: ["Some feature combinations may be absent from the sample"]
+    tables:
+      local_force: {columns: [observation, feature, shap_value, base_value, prediction, cumulative], description: "Predicted response for the first observation"}
+      decision_paths: {columns: [observation, feature, shap_value, base_value, prediction, cumulative], description: "Mean predicted response across observations"}
+      mean_response: {columns: [part, x, y, feature], description: "Range of mean predictions across the first feature"}
+      joint_response: {columns: [part, x, y, z, x_name, y_name], description: "Range of mean predictions across the feature pair"}
+      individual_response: {columns: [x, y, series, feature], description: "Mean prediction at the maximum first feature value"}
+      local_effect: {columns: [part, x, y, feature], description: "Range of centered accumulated local differences"}
+    charts:
+      - {chart: SPC-163, table: local_force, roles: {feature: feature, shap_value: shap_value}, lead_fact: local_force}
+      - {chart: SPC-165, table: decision_paths, roles: {observation: observation, feature: feature, shap_value: shap_value}, lead_fact: importance}
+      - {chart: SPC-167, table: mean_response, roles: {x: x, y: y}, lead_fact: mean_response}
+      - {chart: SPC-168, table: joint_response, roles: {x: x, y: y, z: z}, lead_fact: joint_response}
+      - {chart: SPC-169, table: individual_response, roles: {x: x, y: y, series: series}, lead_fact: individual_response}
+      - {chart: SPC-170, table: local_effect, roles: {x: x, y: y}, lead_fact: local_effect}
+
+  - id: MTH-235
+    function: "slideengine.analysis.methods.ml_highdim_studies:ml_inspection"
+    limitations: ["Model selection and training scores need independent evaluation"]
+    tables:
+      token_weights: {columns: [unit, attribution], description: "Maximum absolute token attribution"}
+      class_regions: {columns: [part, feature_a, feature_b, label, probability, threshold, x_name, y_name], description: "Training accuracy of the logistic classifier"}
+      search_trials: {columns: [label, regularization, gamma, accuracy], description: "Best cross validated accuracy in the parameter sweep"}
+      cluster_profile: {columns: [observation, silhouette, cluster, mean_score, size], description: "Mean silhouette across fitted clusters"}
+    charts:
+      - {chart: SPC-175, table: token_weights, roles: {unit: unit, attribution: attribution}, lead_fact: token_weights}
+      - {chart: SPC-178, table: class_regions, roles: {feature_a: feature_a, feature_b: feature_b, label: label}, lead_fact: class_regions}
+      - {chart: SPC-181, table: search_trials, roles: {label: label, value: regularization, value2: gamma, color: accuracy}, lead_fact: search_trials}
+      - {chart: SPC-182, table: cluster_profile, roles: {observation: observation, silhouette: silhouette, cluster: cluster}, lead_fact: cluster_profile}
+
+  - id: MTH-236
+    function: "slideengine.analysis.methods.ml_highdim_studies:highdim_structure"
+    limitations: ["Projection can hide differences between observations"]
+    tables:
+      component_map: {columns: [part, label, x, y, variance_x, variance_y], description: "Share of variance in the leading component pair"}
+      ward_tree: {columns: [part, x0, y0, x1, y1, label, cut], description: "Final Ward merge height"}
+      fourier_profiles: {columns: [observation, group, t, value, variable_order], description: "Number of observations in the Fourier profiles"}
+      radial_map: {columns: [part, group, label, x, y], description: "Number of dimensions anchoring the radial projection"}
+    charts:
+      - {chart: SPC-300, table: component_map, roles: {label: label, variable: x}, lead_fact: component_map}
+      - {chart: SPC-301, table: ward_tree, roles: {label: label}, lead_fact: ward_tree}
+      - {chart: SPC-309, table: fourier_profiles, roles: {group: group, variable: value}, lead_fact: fourier_profiles}
+      - {chart: SPC-310, table: radial_map, roles: {group: group, variable: x}, lead_fact: radial_map}
+
+  - id: MTH-237
+    function: "slideengine.analysis.methods.bio_clinical_studies:survival"
+    limitations: ["Late estimates rely on fewer participants"]
+    tables:
+      all_incidence: {columns: [part, duration, event, group, cumulative_incidence, at_risk, censored_cumulative, events_cumulative], description: "Highest arm incidence at last follow-up"}
+      cause_incidence: {columns: [part, duration, event, group, cumulative_incidence, at_risk, censored_cumulative, events_cumulative], description: "Largest final cause-specific incidence"}
+      accumulated_hazard: {columns: [part, duration, event, group, cumulative_hazard, ci_low, ci_high, ci_level], description: "Maximum cumulative hazard"}
+      survival_fit: {columns: [predicted, observed, evaluation_time, count], description: "Weighted mean absolute survival prediction gap"}
+      restricted_time: {columns: [part, duration, event, group, survival, tau, rmst, rmst_difference], description: "Restricted mean time in the first arm minus the second"}
+    charts:
+      - {chart: SPC-102, table: all_incidence, roles: {duration: duration, event: event, group: group}, lead_fact: all_incidence}
+      - {chart: SPC-103, table: cause_incidence, roles: {duration: duration, event: event}, lead_fact: cause_incidence}
+      - {chart: SPC-104, table: accumulated_hazard, roles: {duration: duration, event: event, group: group}, lead_fact: accumulated_hazard}
+      - {chart: SPC-122, table: survival_fit, roles: {predicted: predicted, observed: observed}, lead_fact: survival_fit}
+      - {chart: SPC-124, table: restricted_time, roles: {duration: duration, event: event, group: group}, lead_fact: restricted_time}
+
+  - id: MTH-238
+    function: "slideengine.analysis.methods.bio_clinical_studies:safety"
+    limitations: ["Wald intervals can be inaccurate for rare events"]
+    tables:
+      paired_rates: {columns: [x, y, label], description: "Mean event rate difference across event types"}
+      adverse_rates: {columns: [event, rate_a, rate_b, risk_difference, lower, upper], description: "Largest absolute risk difference"}
+    charts:
+      - {chart: SPC-112, table: paired_rates, roles: {x: x, y: y, label: label}, lead_fact: paired_rates}
+      - {chart: SPC-125, table: adverse_rates, roles: {event: event, rate_a: rate_a, rate_b: rate_b, risk_difference: risk_difference, lower: lower, upper: upper}, lead_fact: adverse_rates}
+
+  - id: MTH-239
+    function: "slideengine.analysis.methods.bio_clinical_studies:response"
+    limitations: ["Size guides alone cannot classify progression"]
+    tables:
+      patient_course: {columns: [row, end, marker_at, marker_kind, color], description: "Median patient follow-up"}
+      lesion_change: {columns: [series, x, y, flag, best_response], description: "Minimum change from baseline"}
+    charts:
+      - {chart: SPC-114, table: patient_course, roles: {row: row, end: end, marker_at: marker_at, marker_kind: marker_kind, color: color}, lead_fact: patient_course}
+      - {chart: SPC-115, table: lesion_change, roles: {series: series, x: x, y: y, flag: flag}, lead_fact: lesion_change}
+
+  - id: MTH-240
+    function: "slideengine.analysis.methods.bio_clinical_studies:trial"
+    limitations: ["The fitted model needs external validation"]
+    tables:
+      trial_flow: {columns: [stage, group, count, reason], description: "Number of participants analysed"}
+      risk_points: {columns: [part, variable, value, points], description: "Predicted probability at maximum total points"}
+    charts:
+      - {chart: SPC-119, table: trial_flow, roles: {stage: stage, group: group, count: count, reason: reason}, lead_fact: trial_flow}
+      - {chart: SPC-120, table: risk_points, roles: {variable: variable, value: value, points: points}, lead_fact: risk_points}
+
+  - id: MTH-241
+    function: "slideengine.analysis.methods.bio_clinical_studies:loci"
+    limitations: ["Related loci can widen the quantile envelope"]
+    tables:
+      locus_scan: {columns: [chromosome, position, p_value, threshold, label, locus], description: "Number of loci passing the Bonferroni cutoff"}
+      null_quantiles: {columns: [value, expected_q, observed_q, lower, upper, inflation], description: "Genomic inflation factor"}
+    charts:
+      - {chart: SPC-130, table: locus_scan, roles: {chromosome: chromosome, position: position, p_value: p_value}, lead_fact: locus_scan}
+      - {chart: SPC-131, table: null_quantiles, roles: {value: value}, lead_fact: null_quantiles}
+
+  - id: MTH-242
+    function: "slideengine.analysis.methods.bio_clinical_studies:expression"
+    limitations: ["Small gene sets limit enrichment precision"]
+    tables:
+      expression_map: {columns: [part, row, column, value, column_group, x1, y1, x2, y2, method], description: "Final sample merge distance"}
+      expression_groups: {columns: [gene, group, value, sample], description: "Largest absolute difference in mean expression"}
+      set_enrichment: {columns: [rank, running_score, in_set, rank_metric, gene, nes, fdr], description: "Normalized enrichment score"}
+      alteration_map: {columns: [gene, sample, alteration], description: "Share of samples with any alteration"}
+    charts:
+      - {chart: SPC-132, table: expression_map, roles: {row: row, column: column, value: value, column_group: column_group}, lead_fact: expression_map}
+      - {chart: SPC-139, table: expression_groups, roles: {gene: gene, group: group, value: value}, lead_fact: expression_groups}
+      - {chart: SPC-141, table: set_enrichment, roles: {rank: rank, running_score: running_score, in_set: in_set, rank_metric: rank_metric}, lead_fact: set_enrichment}
+      - {chart: SPC-142, table: alteration_map, roles: {gene: gene, sample: sample, alteration: alteration}, lead_fact: alteration_map}
+
+  - id: MTH-243
+    function: "slideengine.analysis.methods.bio_clinical_studies:links"
+    limitations: ["Small samples can overstate conservation and nearby links can overlap"]
+    tables:
+      symbol_information: {columns: [position, symbol, information, count], description: "Peak information in bits"}
+      interval_links: {columns: [chromosome, start, end, target_chromosome, target_position, value], description: "Share of links across chromosomes"}
+    charts:
+      - {chart: SPC-143, table: symbol_information, roles: {position: position, symbol: symbol, information: information}, lead_fact: symbol_information}
+      - {chart: SPC-145, table: interval_links, roles: {chromosome: chromosome, start: start, end: end, target_chromosome: target_chromosome, value: value}, lead_fact: interval_links}
+
+  - id: MTH-244
+    function: "slideengine.analysis.methods.quality_reliability_studies:subgroups"
+    limitations: ["Capability assumes stable normal variation"]
+    tables:
+      subgroup_spread: {columns: [subgroup, value, s, n, xbar_cl, xbar_lcl, xbar_ucl, s_cl, s_lcl, s_ucl, xbar_signal, s_signal], description: "Mean subgroup standard deviation"}
+      process_width: {columns: [part, subgroup, value, cl, lcl, ucl, lower_spec, upper_spec, theoretical, lower, upper], description: "Within process capability index"}
+    charts:
+      - {chart: SPC-187, table: subgroup_spread, roles: {value: value, subgroup: subgroup}, lead_fact: subgroup_spread}
+      - {chart: SPC-199, table: process_width, roles: {value: value, subgroup: subgroup}, lead_fact: process_width}
+
+  - id: MTH-245
+    function: "slideengine.analysis.methods.quality_reliability_studies:individuals"
+    limitations: ["Limits estimated from the monitored run need a stable baseline"]
+    tables:
+      moving_spread: {columns: [subgroup, value, moving_range, individuals_cl, individuals_lcl, individuals_ucl, moving_range_cl, moving_range_lcl, moving_range_ucl, individuals_signal, moving_range_signal], description: "Mean moving range"}
+      smoothed_level: {columns: [subgroup, value, weight, ewma_cl, ewma_lcl, ewma_ucl, ewma_signal], description: "Final weighted moving average"}
+      shift_sums: {columns: [subgroup, value, lower_cusum, h, k, target, upper_cusum_cl, upper_cusum_lcl, upper_cusum_ucl, lower_cusum_cl, lower_cusum_lcl, lower_cusum_ucl, upper_cusum_signal, lower_cusum_signal], description: "Largest absolute standardized cumulative sum"}
+      joint_distance: {columns: [subgroup, value, hotelling_t2_cl, hotelling_t2_ucl, contributor], description: "Peak squared joint distance"}
+      run_center: {columns: [subgroup, value, run_cl, run_mean, target, event, n], description: "Median individual reading"}
+    charts:
+      - {chart: SPC-188, table: moving_spread, roles: {value: value, subgroup: subgroup}, lead_fact: moving_spread}
+      - {chart: SPC-194, table: smoothed_level, roles: {value: value, subgroup: subgroup}, lead_fact: smoothed_level}
+      - {chart: SPC-195, table: shift_sums, roles: {value: value, subgroup: subgroup}, lead_fact: shift_sums}
+      - {chart: SPC-196, table: joint_distance, roles: {value: value, subgroup: subgroup}, lead_fact: joint_distance}
+      - {chart: SPC-197, table: run_center, roles: {value: value, subgroup: subgroup}, lead_fact: run_center}
+
+  - id: MTH-246
+    function: "slideengine.analysis.methods.quality_reliability_studies:attributes"
+    limitations: ["Different detection rates can distort comparisons"]
+    tables:
+      defective_share: {columns: [subgroup, count, size, rate, p_cl, p_lcl, p_ucl, p_signal], description: "Pooled defective fraction"}
+      defective_count: {columns: [subgroup, count, size, np_cl, np_lcl, np_ucl, np_signal], description: "Mean defective count per fixed sample"}
+      defect_total: {columns: [subgroup, count, c_cl, c_lcl, c_ucl, c_signal], description: "Mean defect count per fixed area"}
+      defects_per_unit: {columns: [subgroup, count, size, rate, u_cl, u_lcl, u_ucl, u_signal], description: "Pooled defects per unit"}
+      laney_spread: {columns: [subgroup, count, size, rate, sigma_z, laney_cl, laney_lcl, laney_ucl, laney_signal], description: "Laney dispersion factor"}
+    charts:
+      - {chart: SPC-189, table: defective_share, roles: {count: count, subgroup: subgroup, size: size}, lead_fact: defective_share}
+      - {chart: SPC-190, table: defective_count, roles: {count: count, subgroup: subgroup, size: size}, lead_fact: defective_count}
+      - {chart: SPC-191, table: defect_total, roles: {count: count, subgroup: subgroup}, lead_fact: defect_total}
+      - {chart: SPC-192, table: defects_per_unit, roles: {count: count, subgroup: subgroup, size: size}, lead_fact: defects_per_unit}
+      - {chart: SPC-193, table: laney_spread, roles: {count: count, subgroup: subgroup, size: size}, lead_fact: laney_spread}
+
+  - id: MTH-247
+    function: "slideengine.analysis.methods.quality_reliability_studies:gage"
+    limitations: ["Operator differences may depend on the sampled parts"]
+    tables:
+      within_piece: {columns: [piece, operator, measurement, mean], description: "Largest repeat range for one part and operator"}
+      gage_components: {columns: [part, piece, measurement, study_pct, tolerance_pct, ndc, acceptance_pct, operator, cl, lcl, ucl, replicate], description: "Gage share of study variation in percent"}
+      operator_gap: {columns: [piece, operator, measurement, mean], description: "Largest operator gap on one part"}
+    charts:
+      - {chart: SPC-201, table: within_piece, roles: {value: measurement, factor: operator, factor2: piece}, lead_fact: within_piece}
+      - {chart: SPC-202, table: gage_components, roles: {measurement: measurement, part: piece, operator: operator, replicate: replicate}, lead_fact: gage_components}
+      - {chart: SPC-203, table: operator_gap, roles: {response: measurement, factor: piece, factor2: operator}, lead_fact: operator_gap}
+
+  - id: MTH-248
+    function: "slideengine.analysis.methods.quality_reliability_studies:factorial"
+    limitations: ["Contrasts apply only to the tested settings"]
+    tables:
+      level_means: {columns: [heat, speed, feed, response, mean_1, mean_2, mean_3, overall], description: "Largest absolute main contrast"}
+      paired_settings: {columns: [heat, speed, feed, response, mean_1, mean_2, mean_3, mean_1_2, mean_1_3, mean_2_3], description: "Largest absolute pairwise interaction"}
+      absolute_contrasts: {columns: [label, observed_q, expected_q, reference, n, distribution, outlier], description: "Largest absolute factorial contrast"}
+      signed_contrasts: {columns: [label, observed_q, expected_q, reference, n, distribution, outlier], description: "Strongest signed factorial contrast"}
+      corner_means: {columns: [heat, speed, feed, response], description: "Best observed corner mean"}
+      block_wins: {columns: [block, heat, response, leader, ahead, total], description: "Block wins for the leading heat setting"}
+    charts:
+      - {chart: SPC-205, table: level_means, roles: {response: response, factor: heat, factor2: speed, factor3: feed}, lead_fact: level_means}
+      - {chart: SPC-206, table: paired_settings, roles: {response: response, factor: heat, factor2: speed, factor3: feed}, lead_fact: paired_settings}
+      - {chart: SPC-208, table: absolute_contrasts, roles: {label: label, value: observed_q}, lead_fact: absolute_contrasts}
+      - {chart: SPC-209, table: signed_contrasts, roles: {label: label, value: observed_q}, lead_fact: signed_contrasts}
+      - {chart: SPC-213, table: corner_means, roles: {response: response, factor: heat, factor2: speed, factor3: feed}, lead_fact: corner_means}
+      - {chart: SPC-214, table: block_wins, roles: {response: response, primary_factor: heat, block: block}, lead_fact: block_wins}
+
+  - id: MTH-249
+    function: "slideengine.analysis.methods.quality_reliability_studies:surface"
+    limitations: ["The fitted grid cannot establish performance beyond the design"]
+    tables:
+      contour_peak: {columns: [x, y, z, part, z_limit], description: "Maximum fitted strength on the grid"}
+      response_span: {columns: [x, y, z], description: "Fitted strength range across settings"}
+      operating_window: {columns: [x, y, z, z3, part, z2, z_limit, z2_limit, z3_limit, z_name, z2_name, z3_name, feasible], description: "Feasible share of grid points"}
+    charts:
+      - {chart: SPC-210, table: contour_peak, roles: {x: x, y: y, z: z}, lead_fact: contour_peak}
+      - {chart: SPC-211, table: response_span, roles: {x: x, y: y, z: z}, lead_fact: response_span}
+      - {chart: SPC-212, table: operating_window, roles: {x: x, y: y, z: z, z2: z2, z3: z3}, lead_fact: operating_window}
+
+  - id: MTH-250
+    function: "slideengine.analysis.methods.quality_reliability_studies:wafer"
+    limitations: ["One wafer cannot establish lot yield"]
+    tables:
+      site_yield: {columns: [die_x, die_y, bin, wafer, lot, value, yield_pct], description: "Share of passing sites"}
+      process_screen: {columns: [label, x, y, x_split, y_split, selected], description: "Number of processes flagged for review"}
+    charts:
+      - {chart: SPC-225, table: site_yield, roles: {die_x: die_x, die_y: die_y, bin: bin, value: value}, lead_fact: site_yield}
+      - {chart: SPC-229, table: process_screen, roles: {label: label, x: x, y: y, x_split: x_split, y_split: y_split, selected: selected}, lead_fact: process_screen}
+
+  - id: MTH-251
+    function: "slideengine.analysis.methods.quality_reliability_studies:lifetime"
+    limitations: ["Lifetime estimates assume independent withdrawals"]
+    tables:
+      weibull_life: {columns: [value, expected_q, censored, observed_q, reference, shape, scale_parameter, n_censored, characteristic_probability], description: "Estimated Weibull scale in hours"}
+      lifetime_hazard: {columns: [value, expected_q, censored, observed_q, reference], description: "Final cumulative hazard"}
+    charts:
+      - {chart: SPC-216, table: weibull_life, roles: {value: value, censored: censored}, lead_fact: weibull_life}
+      - {chart: SPC-217, table: lifetime_hazard, roles: {value: value, censored: censored}, lead_fact: lifetime_hazard}
+
+  - id: MTH-252
+    function: "slideengine.analysis.methods.quality_reliability_studies:stress"
+    limitations: ["The hazard scenario is illustrative and the life model assumes one failure mechanism"]
+    tables:
+      use_life: {columns: [stress, life, event, fit, ea, ci_level, lower, upper], description: "Predicted median life in hours at use temperature"}
+      conceptual_hazard: {columns: [time, hazard_rate], description: "Minimum conceptual hazard per thousand hours"}
+    charts:
+      - {chart: SPC-220, table: use_life, roles: {stress: stress, life: life, event: event}, lead_fact: use_life}
+      - {chart: SPC-218, table: conceptual_hazard, roles: {time: time, hazard_rate: hazard_rate}, lead_fact: conceptual_hazard}
+  - id: MTH-253
+    function: slideengine.analysis.methods.eng_signal_control_studies:sig_spectrum
+    limitations:
+    - Frequency estimates depend on window and band selection
+    tables:
+      carrier_peak:
+        columns:
+        - frequency
+        - power
+        - peak_frequency
+        - resolution
+        description: Dominant frequency in Hz
+      modulation_peak:
+        columns:
+        - frequency
+        - power
+        - fault_frequencies
+        - band_low
+        - band_high
+        description: Envelope peak frequency in Hz
+      burst_time:
+        columns:
+        - time
+        - frequency
+        - power_db
+        - window_length
+        - overlap
+        description: Time of strongest spectral energy in seconds
+      wave_peak:
+        columns:
+        - time
+        - frequency
+        - power_db
+        - coi_left
+        - coi_right
+        - wavelet
+        description: Peak wavelet frequency in Hz
+      peak_coupling:
+        columns:
+        - frequency
+        - coherence
+        - averages
+        description: Coherence at the dominant frequency
+    charts:
+    - chart: SPC-230
+      table: carrier_peak
+      roles:
+        time: frequency
+        signal: power
+      lead_fact: carrier_peak
+    - chart: SPC-231
+      table: modulation_peak
+      roles:
+        time: frequency
+        signal: power
+      lead_fact: modulation_peak
+    - chart: SPC-232
+      table: burst_time
+      roles:
+        time: time
+        signal: power_db
+      lead_fact: burst_time
+    - chart: SPC-233
+      table: wave_peak
+      roles:
+        time: time
+        signal: power_db
+      lead_fact: wave_peak
+    - chart: SPC-234
+      table: peak_coupling
+      roles:
+        time: frequency
+        signal: coherence
+      lead_fact: peak_coupling
+  - id: MTH-254
+    function: slideengine.analysis.methods.eng_signal_control_studies:sig_eye
+    limitations:
+    - The opening assumes clock alignment and binary signalling
+    tables:
+      eye_opening:
+        columns:
+        - time
+        - waveform
+        - trace
+        - eye_width
+        - eye_height
+        - eye_time
+        - eye_center
+        description: Eye height in volts
+      filter_cutoff:
+        columns:
+        - frequency
+        - magnitude
+        - phase
+        - cutoff
+        description: Half power cutoff in radians per second
+    charts:
+    - chart: SPC-243
+      table: eye_opening
+      roles:
+        waveform: waveform
+        time: time
+      lead_fact: eye_opening
+    - chart: SPC-254
+      table: filter_cutoff
+      roles:
+        frequency: frequency
+        magnitude: magnitude
+        phase: phase
+      lead_fact: filter_cutoff
+  - id: MTH-255
+    function: slideengine.analysis.methods.eng_signal_control_studies:sig_pattern
+    limitations:
+    - Angle and frequency sweeps are independent
+    tables:
+      beam_width:
+        columns:
+        - angle
+        - value
+        - main_lobe
+        - beam_left
+        - beam_right
+        description: Half power beamwidth in degrees
+      best_match:
+        columns:
+        - frequency
+        - reflection_real
+        - reflection_imag
+        - reference_impedance
+        description: Best sampled match frequency in Hz
+    charts:
+    - chart: SPC-245
+      table: beam_width
+      roles:
+        angle: angle
+        value: value
+      lead_fact: beam_width
+    - chart: SPC-246
+      table: best_match
+      roles:
+        frequency: frequency
+        reflection_real: reflection_real
+        reflection_imag: reflection_imag
+      lead_fact: best_match
+  - id: MTH-256
+    function: slideengine.analysis.methods.eng_signal_control_studies:sig_flow
+    limitations:
+    - Velocity estimates depend on grid spacing and boundary differences
+    tables:
+      flow_peak:
+        columns:
+        - x
+        - y
+        - u
+        - v
+        - speed
+        description: Peak speed in metres per second
+      flow_mean:
+        columns:
+        - x
+        - y
+        - u
+        - v
+        - speed
+        description: Mean grid speed in metres per second
+      speed_span:
+        columns:
+        - x_m
+        - y_m
+        - m_per_s
+        description: Speed range in metres per second
+      slowest_speed:
+        columns:
+        - x_m
+        - y_m
+        - m_per_s
+        description: Minimum speed in metres per second
+    charts:
+    - chart: SPC-247
+      table: flow_peak
+      roles:
+        x: x
+        y: y
+        u: u
+        v: v
+        scalar: speed
+      lead_fact: flow_peak
+    - chart: SPC-248
+      table: flow_mean
+      roles:
+        x: x
+        y: y
+        u: u
+        v: v
+      lead_fact: flow_mean
+    - chart: SPC-249
+      table: speed_span
+      roles:
+        x: x_m
+        y: y_m
+        z: m_per_s
+      lead_fact: speed_span
+    - chart: SPC-250
+      table: slowest_speed
+      roles:
+        x: x_m
+        y: y_m
+        z: m_per_s
+      lead_fact: slowest_speed
+  - id: MTH-257
+    function: slideengine.analysis.methods.eng_signal_control_studies:sig_sweep
+    limitations:
+    - Spectral peaks are limited by the record length
+    tables:
+      sweep_shift:
+        columns:
+        - condition
+        - frequency
+        - amplitude
+        description: Spread of dominant frequencies in Hz
+      wind_share:
+        columns:
+        - angle
+        - band
+        - value
+        description: Largest directional share in percent
+    charts:
+    - chart: SPC-251
+      table: sweep_shift
+      roles:
+        condition: condition
+        frequency: frequency
+        amplitude: amplitude
+      lead_fact: sweep_shift
+    - chart: SPC-255
+      table: wind_share
+      roles:
+        angle: angle
+        value: value
+      lead_fact: wind_share
+  - id: MTH-258
+    function: slideengine.analysis.methods.eng_signal_control_studies:ctrl_loop
+    limitations:
+    - Margins describe the first crossings under negative feedback
+    tables:
+      loop_margin:
+        columns:
+        - frequency
+        - magnitude
+        - phase
+        - gain_crossover
+        - phase_crossover
+        - phase_margin
+        - gain_margin
+        description: Phase margin in degrees
+      loop_distance:
+        columns:
+        - real
+        - imaginary
+        - frequency
+        description: Minimum sampled distance to the critical point
+      loop_gain:
+        columns:
+        - frequency
+        - gain
+        - phase
+        description: Peak sampled loop gain in dB
+      loop_poles:
+        columns:
+        - real
+        - imaginary
+        - gain
+        - branch
+        - kind
+        description: Rightmost pole real part under unit feedback
+      plant_poles:
+        columns:
+        - real
+        - imaginary
+        - kind
+        description: Rightmost open loop pole real part
+    charts:
+    - chart: SPC-235
+      table: loop_margin
+      roles:
+        frequency: frequency
+        magnitude: magnitude
+        phase: phase
+      lead_fact: loop_margin
+    - chart: SPC-236
+      table: loop_distance
+      roles:
+        real: real
+        imaginary: imaginary
+        frequency: frequency
+      lead_fact: loop_distance
+    - chart: SPC-237
+      table: loop_gain
+      roles:
+        phase: phase
+        gain: gain
+        frequency: frequency
+      lead_fact: loop_gain
+    - chart: SPC-238
+      table: loop_poles
+      roles:
+        real: real
+        imaginary: imaginary
+        gain: gain
+      lead_fact: loop_poles
+    - chart: SPC-239
+      table: plant_poles
+      roles:
+        real: real
+        imaginary: imaginary
+        kind: kind
+      lead_fact: plant_poles
+  - id: MTH-259
+    function: slideengine.analysis.methods.eng_signal_control_studies:ctrl_transient
+    limitations:
+    - The response assumes linear dynamics and zero initial state
+    tables:
+      step_peak:
+        columns:
+        - time
+        - response
+        - target
+        - rise_start
+        - rise_end
+        - rise_time
+        - settling_time
+        - overshoot
+        - peak_time
+        - low_pct
+        - high_pct
+        - band_pct
+        description: Step overshoot in percent
+      impulse_peak:
+        columns:
+        - time
+        - response
+        description: Peak absolute impulse response
+      phase_decay:
+        columns:
+        - state_x
+        - state_y
+        - part
+        - u
+        - v
+        - branch
+        description: Slowest decay rate per second
+    charts:
+    - chart: SPC-240
+      table: step_peak
+      roles:
+        time: time
+        response: response
+      lead_fact: step_peak
+    - chart: SPC-241
+      table: impulse_peak
+      roles:
+        time: time
+        response: response
+      lead_fact: impulse_peak
+    - chart: SPC-242
+      table: phase_decay
+      roles:
+        state_x: state_x
+        state_y: state_y
+      lead_fact: phase_decay
+  - id: MTH-260
+    function: slideengine.analysis.methods.ops_geo_risk_studies:risk_scores
+    limitations:
+    - Scores rank risk but do not estimate event probabilities
+    tables:
+      risk_gap:
+        columns:
+        - value
+        - group
+        - ks
+        - gap_score
+        description: Maximum event score distribution gap
+      risk_cap:
+        columns:
+        - score
+        - label
+        - share
+        - gain
+        - perfect
+        - random
+        - accuracy_ratio
+        description: Accuracy ratio of event ranking
+    charts:
+    - chart: SPC-269
+      table: risk_gap
+      roles:
+        value: value
+        group: group
+      lead_fact: risk_gap
+    - chart: SPC-270
+      table: risk_cap
+      roles:
+        score: score
+        label: label
+      lead_fact: risk_cap
+  - id: MTH-261
+    function: slideengine.analysis.methods.ops_geo_risk_studies:risk_losses
+    limitations:
+    - The observed tail cannot predict larger unseen losses
+    tables:
+      loss_tail:
+        columns:
+        - value
+        - threshold
+        - probability
+        - return_period
+        description: Percent of losses above the sample mean
+    charts:
+    - chart: SPC-280
+      table: loss_tail
+      roles:
+        value: value
+      lead_fact: loss_tail
+  - id: MTH-262
+    function: slideengine.analysis.methods.ops_geo_risk_studies:ops_load
+    limitations:
+    - Hourly means can hide brief peaks
+    tables:
+      load_peak:
+        columns:
+        - label
+        - value
+        - duration_share
+        - capacity
+        description: Hours above installed capacity
+    charts:
+    - chart: SPC-281
+      table: load_peak
+      roles:
+        label: label
+        value: value
+      lead_fact: load_peak
+  - id: MTH-263
+    function: slideengine.analysis.methods.ops_geo_risk_studies:ops_inventory
+    limitations:
+    - The order policy assumes steady demand and fixed lead time
+    tables:
+      order_lot:
+        columns:
+        - time
+        - inventory_level
+        - safety_stock
+        - reorder_point
+        - order_quantity
+        - lead_time
+        description: Economic order quantity in units
+    charts:
+    - chart: SPC-282
+      table: order_lot
+      roles:
+        time: time
+        inventory_level: inventory_level
+      lead_fact: order_lot
+  - id: MTH-264
+    function: slideengine.analysis.methods.ops_geo_risk_studies:ops_abc
+    limitations:
+    - The class boundaries depend on the selected value shares
+    tables:
+      abc_share:
+        columns:
+        - label
+        - value
+        - item_share
+        - value_share
+        - a_boundary
+        - b_boundary
+        description: Class A share of items in percent
+    charts:
+    - chart: SPC-285
+      table: abc_share
+      roles:
+        label: label
+        value: value
+      lead_fact: abc_share
+  - id: MTH-265
+    function: slideengine.analysis.methods.ops_geo_risk_studies:geo_travel
+    limitations:
+    - Travel bands interpolate between sampled junctions
+    tables:
+      travel_coverage:
+        columns:
+        - latitude
+        - longitude
+        - part
+        - ring
+        - site
+        - travel_time
+        - mode
+        - departure
+        description: Percent of destinations within the outer travel band
+    charts:
+    - chart: SPC-293
+      table: travel_coverage
+      roles:
+        latitude: latitude
+        longitude: longitude
+        travel_time: travel_time
+      lead_fact: travel_coverage
+  - id: MTH-266
+    function: slideengine.analysis.methods.ops_geo_risk_studies:geo_territory
+    limitations:
+    - Straight lines ignore road layout and traffic
+    tables:
+      territory_share:
+        columns:
+        - latitude
+        - longitude
+        - part
+        - ring
+        - site
+        description: Largest territory share in percent
+    charts:
+    - chart: SPC-296
+      table: territory_share
+      roles:
+        site: site
+        latitude: latitude
+        longitude: longitude
+      lead_fact: territory_share
+  - id: MTH-267
+    function: slideengine.analysis.methods.ops_geo_risk_studies:text_nps
+    limitations:
+    - The score represents survey respondents only
+    tables:
+      nps_breakdown:
+        columns:
+        - series
+        - value
+        - summary
+        - n
+        - previous_nps
+        description: Net promoter score in points
+    charts:
+    - chart: SPC-316
+      table: nps_breakdown
+      roles:
+        series: series
+        value: value
+        summary: summary
+        n: n
+      lead_fact: nps_breakdown
+  - id: MTH-268
+    function: slideengine.analysis.methods.ops_geo_risk_studies:text_words
+    limitations:
+    - Shared words do not establish the meaning of a response
+    tables:
+      word_pairs:
+        columns:
+        - source
+        - target
+        - weight
+        - source_cluster
+        - target_cluster
+        - min_frequency
+        description: Responses containing the most common word pair
+    charts:
+    - chart: SPC-323
+      table: word_pairs
+      roles:
+        source: source
+        target: target
+        weight: weight
+      lead_fact: word_pairs

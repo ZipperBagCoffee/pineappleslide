@@ -1,0 +1,4 @@
+measure: shipments
+rows: 10
+intent: DEVIATION
+chart: CH-0061

@@ -1,0 +1,13 @@
+raw: How do event risks vary over months of follow-up?
+question_type: W1
+intent: MAGNITUDE
+task_chain: [COMPUTE_DERIVED_VALUE]
+measures:
+  - {field: months, aggregation: mean, evidence_span: months}
+sub_questions:
+  - id: SQ1
+    text: How do event risks vary over months of follow-up?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Which arm needs a closer review of follow-up.

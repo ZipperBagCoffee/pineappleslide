@@ -1,0 +1,7 @@
+rows: 72
+measure: repairs
+mean: 6.6388889
+charts:
+  MTH-031:
+    glm_predictions: CH-1157
+    rate_ratios: CH-1016

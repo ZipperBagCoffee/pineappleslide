@@ -1,0 +1,5 @@
+audience: expert
+row_meaning: One positive loss per observation period.
+domain_design: d6_risk_losses
+column_roles:
+  loss: outcome

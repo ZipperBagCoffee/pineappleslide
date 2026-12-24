@@ -1,0 +1,139 @@
+# Slide layouts: named slots in canvas pixels (1280 x 720).
+# Title, source and page number sit at the same place on every content slide
+# (research doc 07, section 2.5 "position stays fixed").
+# Reading order: title top-left -> body -> source at the bottom (doc 07, section 2.5).
+# Margins 48 px = 0.5 in (pptx skill: 0.5 in minimum).
+
+# A title is set in `title` when it stands alone and in `title_one_line` when a subtitle follows it:
+# a taller title box would reach into the subtitle's ink search margin (registry/verify.yaml).
+# The header accent sits at y 129 and the header hairline at y 130 (story/slides.py).
+
+shared:
+  kicker:         {x: 48,   y: 16,  width: 1184, height: 27}
+  title:          {x: 48,   y: 44,  width: 1184, height: 84}
+  title_one_line: {x: 48,   y: 44,  width: 1184, height: 46}
+  subtitle:       {x: 48,   y: 92,  width: 1184, height: 30}
+  source:         {x: 48,   y: 664, width: 1040, height: 24}
+  page_number:    {x: 1152, y: 664, width: 80,   height: 24}
+
+# How many marks a picture needs to carry a slide on its own (story/material.py, `is_sparse`). Engine defaults:
+# a category takes a 48 px bar and half a bar of space; below this share of the height the picture leaves the slide empty.
+density:
+  row_pitch_px: 72
+  min_fill_share: 0.66
+
+layouts:
+  cover:
+    kind: cover
+    slots:
+      cover_title:    {x: 48, y: 232, width: 1184, height: 136}
+      cover_subtitle: {x: 48, y: 404, width: 1184, height: 72}
+
+  section_divider:         # a new part of a long deck: badge, question, short answer, list of parts
+    kind: section
+    slots:
+      section_badge: {x: 48, y: 200, width: 1184, height: 27}
+      section_title: {x: 48, y: 240, width: 1184, height: 136}
+      answer:        {x: 48, y: 412, width: 1184, height: 72}
+      agenda:        {x: 48, y: 540, width: 1184, height: 104}   # 14 px of bar and gap, then up to three label lines
+
+  executive_summary:       # the answer as 2-3 metric cards in context, then up to 3 takeaway rows;
+    kind: conclusion       # cards that need less height than their slot leave it to the rows
+    slots:
+      metrics:   {x: 48, y: 140, width: 1184, height: 200}
+      takeaways: {x: 48, y: 356, width: 1184, height: 280}
+
+  conclusion:              # the answer first, then at most 3 supporting points
+    kind: conclusion
+    slots:
+      body:   {x: 76, y: 160, width: 1128, height: 460}
+
+  conclusion_with_figure:
+    kind: conclusion
+    slots:
+      figure: {x: 48,  y: 144, width: 540, height: 492}
+      body:   {x: 628, y: 144, width: 604, height: 492}
+
+  checks:                  # "Data and checks": list on the left, count-flow picture on the right
+    kind: checks
+    slots:
+      body:   {x: 48,  y: 144, width: 560, height: 492}
+      figure: {x: 640, y: 144, width: 592, height: 492}
+
+  checks_text:
+    kind: checks
+    slots:
+      body:   {x: 76, y: 160, width: 1128, height: 460}
+
+  evidence:                # one picture, short notes beside it
+    kind: evidence
+    slots:
+      figure:     {x: 48,  y: 140, width: 876, height: 496}
+      annotation: {x: 964, y: 156, width: 252, height: 464}
+
+  evidence_full:           # one picture across the slide, nothing beside it
+    kind: evidence
+    slots:
+      figure: {x: 48, y: 140, width: 1184, height: 496}
+
+  evidence_note:           # one picture across the slide, one short note in a strip below it (two lines of 18 pt)
+    kind: evidence
+    slots:
+      figure:     {x: 48, y: 140, width: 1184, height: 428}
+      annotation: {x: 72, y: 582, width: 1136, height: 60}
+
+  evidence_focus:          # a picture of a few marks, and beside it the number that completes its title
+    kind: evidence
+    slots:
+      figure:     {x: 48,  y: 140, width: 848, height: 496}
+      focus:      {x: 940, y: 160, width: 272, height: 216}
+      annotation: {x: 940, y: 392, width: 272, height: 224}
+
+  two_panel_compare:       # two pictures side by side, one line that says what the pair shows
+    kind: evidence
+    slots:
+      figure_left:  {x: 48,  y: 140, width: 580,  height: 436}
+      figure_right: {x: 652, y: 140, width: 580,  height: 436}
+      takeaway:     {x: 48,  y: 592, width: 1184, height: 44}
+
+  evidence_wide:           # one picture across the slide, one line of note below
+    kind: evidence
+    slots:
+      figure:     {x: 48, y: 140, width: 1184, height: 444}
+      annotation: {x: 48, y: 596, width: 1184, height: 48}
+
+  decision_and_limits:     # what to do on the left, what limits the answer on the right, both from the top
+    kind: limits
+    slots:
+      decision: {x: 48,  y: 140, width: 580, height: 496}
+      limits:   {x: 652, y: 140, width: 580, height: 496}
+
+  limits:
+    kind: limits
+    slots:
+      body:   {x: 76, y: 160, width: 1128, height: 460}
+
+  next_steps:
+    kind: next_steps
+    slots:
+      body:   {x: 76, y: 160, width: 1128, height: 460}
+
+  next_steps_with_figure:
+    kind: next_steps
+    slots:
+      figure: {x: 48, y: 140, width: 1184, height: 496}
+
+  appendix:
+    kind: appendix
+    slots:
+      figure: {x: 48, y: 140, width: 1184, height: 496}
+
+  methods_table:           # one row per method, set as text cells so every format shows the same table
+    kind: appendix
+    slots:
+      table: {x: 48, y: 140, width: 1184, height: 496}
+
+  appendix_text:
+    kind: appendix
+    slots:
+      body:   {x: 76, y: 160, width: 1128, height: 460}

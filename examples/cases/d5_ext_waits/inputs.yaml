@@ -1,0 +1,5 @@
+row_meaning: Wait in minutes for one simulated pickup.
+column_roles:
+  minutes: outcome
+table_roles:
+  value: minutes

@@ -1,0 +1,5 @@
+row_meaning: One synthetic observation per monthly demand record
+column_roles: {demand: outcome}
+table_roles:
+  time: month
+  value: demand

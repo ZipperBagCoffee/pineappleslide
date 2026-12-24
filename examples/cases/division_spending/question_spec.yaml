@@ -1,0 +1,14 @@
+raw: How is spending split across divisions and teams?
+question_type: W1
+intent: PART_WHOLE
+read_mode: summary
+measures:
+  - {field: spending, aggregation: sum}
+task_chain: [COMPUTE_DERIVED_VALUE]
+sub_questions:
+  - id: SQ1
+    text: How is spending split across divisions and teams?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Which spending observations deserve closer review.

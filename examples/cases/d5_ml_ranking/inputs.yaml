@@ -1,0 +1,5 @@
+audience: expert
+row_meaning: One simulated shipment with its held-out delay probability and delivery outcome.
+domain_design: d5_ml_ranking
+column_roles: {risk: score, late: outcome}
+domain_params: {}

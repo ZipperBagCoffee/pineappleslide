@@ -1,0 +1,13 @@
+raw: How much can profit change when each cost or revenue assumption moves?
+question_type: W1
+intent: RANKING
+task_chain: [COMPUTE_DERIVED_VALUE]
+measures:
+  - {field: profit, aggregation: mean, evidence_span: profit}
+sub_questions:
+  - id: SQ1
+    text: How much can profit change when each cost or revenue assumption moves?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Which assumptions need a tighter forecast.

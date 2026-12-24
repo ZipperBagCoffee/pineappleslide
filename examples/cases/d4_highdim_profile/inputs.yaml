@@ -1,0 +1,4 @@
+audience: expert
+row_meaning: One simulated depot with operational scores where larger values are better.
+domain_design: profiles
+column_roles: {depot: unit_id, speed: feature, quality: feature, safety: feature, capacity: feature, uptime: feature, service: feature}

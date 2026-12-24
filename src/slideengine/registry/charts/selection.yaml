@@ -1,0 +1,763 @@
+# Rules of chart selection that are not rows of the decision table, hard rules or the priority list
+# (ticket D001_T010). Selection code evaluates these; it has no branch on a chart, method or field name.
+# `proposed: true` marks what no outside source fixes. "doc 17" = docs/research/17-question-intent-insight-to-chart.md,
+# "doc 16" = 16-chart-recommender-systems-rules.md, "doc 08" = 08-chart-selection-visual-design.md.
+
+settings:
+  allow_dual_axis_bar_line: {value: false, source: "doc 08 section 2.3 step 3: the bar-plus-line dual axis is an exception that must be switched on (hard rule HR-16)"}
+  snapshot_significant_digits: {value: 12, proposed: true, source: "engine default: numbers in a record's data conditions are written with this many significant digits, so that the last bits of a sum taken in another row order do not change the record"}
+  label_char_px: {value: 9, proposed: true, source: "engine proposal: width of one label character at the smallest chart font, used to tell whether category labels fit side by side in the slot (doc 08 section 4.11 R-LC1 gives no number)"}
+
+# Selection variables beyond the data-shape variables of charts/registry.py (SHAPE_VARS). They describe the
+# question and the fact, not the table. decision_table_extra.yaml and the rules below may test them.
+extra_variables:
+  calendar_cycle: "one complete week or annual cycle of named calendar categories (GEN-016)"
+  fact_type: "type of the fact the chart's title states (F01 to F18, doc 17 section 4.3)"
+  has_focus: "the question or the title fact names one or two items to single out"
+  basis: "comparison basis of the question (specs/question.py ComparisonBasis)"
+  labels_fit: "the category labels fit side by side in the slot (n_categories x max_label_len x settings.label_char_px <= slot width)"
+  series_scale_ratio: "largest mean of a series divided by the smallest, when the table has several positive series"
+  dominance: "largest value divided by the second largest (insight/detectors.yaml category_extremes)"
+  is_likert: "the categories are the ordered levels of a survey scale"
+  is_two_way: "a source-target table with one row per directed pair that records both directions between at least two places"
+  repeats_key: "the category (with its series or levels) stands in several rows with a value: single observations, also when some groups have only one"
+  has_spec: "specification limits are given for the measure (inputs.targets of kind lower_spec or upper_spec)"
+
+# How table columns fill chart roles when the analysis method does not name them (the intent path).
+# A column of a kind listed here fills only the roles named for it; every other role takes columns by
+# type (N, O, T, Q) in table order, explicit bindings first.
+table_roles:
+  kind_roles:
+    value: {lower: [lower], upper: [upper], reference: [reference, target], series: [series, group, panel], context: [context]}
+    proposed: true
+    source: "engine proposal; role names are those of registry/charts/archetypes.yaml"
+  interval_roles: {value: [lower, upper], source: "registry/charts/archetypes.yaml (fields of interval_plot and line_band)"}
+  target_roles: {value: [target, reference], source: "registry/charts/archetypes.yaml (fields of bar, grouped_bar, diverging_bar)"}
+  series_roles: {value: [series, group], source: "registry/charts/archetypes.yaml (fields of line, stacked_bar, histogram, km_curve)"}
+  context_roles: {value: [n, text, size, weight, count, annotation, summary, section, context, fit], source: "registry/charts/archetypes.yaml (fields that carry counts, text columns or sections, not the plotted value; fit is the line through the points, not one more measure)"}
+
+# Intents a chart of each fact type can carry; the first is the default. A chart takes the question's intent
+# when that intent is in the list of its title fact, otherwise the default.
+fact_intents:
+  value:
+    F01: [SINGLE_VALUE, LOOKUP, MAGNITUDE]
+    F02: [DEVIATION, UNCERTAINTY, MAGNITUDE, TREND]
+    F03: [DEVIATION, MAGNITUDE]
+    F04: [PART_WHOLE, MAGNITUDE, RANKING]
+    F05: [PART_WHOLE, DISTRIBUTION, RANKING]
+    F06: [RANKING, MAGNITUDE, PART_WHOLE]
+    F07: [RANKING, MAGNITUDE]
+    F08: [TREND]
+    F09: [TREND]
+    F10: [TREND]
+    F11: [TREND, DEVIATION]
+    F12: [DISTRIBUTION, RANKING, MAGNITUDE]
+    F13: [DISTRIBUTION]
+    F14: [MAGNITUDE]
+    F15: [CORRELATION]
+    F16: [PART_WHOLE, TREND]
+    F17: [FLOW, DEVIATION, PART_WHOLE]
+    F18: [DEVIATION, MAGNITUDE, UNCERTAINTY]
+  proposed: true
+  source: "doc 17 section 4.3 (column 'standard chart' names the decision rows of each fact type) and section 1.2 (intent to fact types); the lists are the engine's reading of those two tables"
+
+# Which specialist field the data belongs to. A method's standard chart from that field wins over one from another.
+domain_signals:
+  proposed: true
+  source: "engine proposal; the field names are the `domain` values of registry/charts/items (doc 15 section 2)"
+  rules:
+    - {domain: survival-clinical, when: [{var: has_censoring, op: ==, value: true}]}
+    - {domain: experiment-causal, when: [{var: has_treatment, op: ==, value: true}]}
+
+# Decision point 1, the transform (doc 17 section 6.3 D1). The first rule whose fact type and conditions match wins.
+transforms:
+  proposed: true
+  source: "doc 17 section 6.3 D1 (the fact type decides; a proposal there)"
+  rules:
+    - {id: TR-1, fact_types: [F02, F03, F17], transform: difference, reason: "a difference or a deviation is drawn as the difference itself, so that the reader does not have to subtract"}
+    - {id: TR-2, fact_types: [F04, F16], transform: share, reason: "a share of a whole is drawn as a share"}
+    - {id: TR-3, fact_types: [F05], transform: cumulative, reason: "concentration is read from the running total"}
+    - id: TR-4
+      fact_types: [F08]
+      when: [{var: n_series, op: '>=', value: 2}, {var: series_scale_ratio, op: '>=', value: 5, proposed: true, note: "doc 17 says 'when the series differ in unit or size' without a number"}]
+      transform: index
+      reason: "series of very different size are indexed to their first value so that their trends can be compared"
+    - {id: TR-0, fact_types: [], transform: raw, reason: "the values are shown as they are"}
+
+# Read-mode and intent rules on candidates (doc 17 section 1.3, rules derived from Saket et al.; section 10.3 R13).
+candidate_rules:
+  proposed: true
+  source: "doc 17 section 1.3 (translation into engine rules is a proposal there) and section 10.3 R13; RM-3 is doc 08 section 2.3 step 3 (first hard constraint: a bar whose value axis cannot include zero is replaced by a dot plot, row A5)"
+  rules:
+    - id: RM-5
+      description: "GEN-109 sizes nodes by centrality and labels key nodes."
+      applies_to: {charts: [CH-0109]}
+      effect: set_options
+      options: {node_size: centrality, label_points: selected}
+    - id: RM-6
+      description: "GEN-110 labels the nodes in order along the baseline."
+      applies_to: {charts: [CH-0110]}
+      effect: set_options
+      options: {label_points: all}
+    - id: RM-4
+      description: "Name the information scale and stopping rule on the sequential path."
+      applies_to: {charts: [CH-1082]}
+      effect: set_options
+      options: {x_label: "Information fraction", y_label: "Observed Z", band_labels: ["O'Brien-Fleming"]}
+    - id: RM-1
+      description: "When single values must be read, a line never stands alone: its end values are printed."
+      when: [{var: read_mode, op: ==, value: value}]
+      applies_to: {archetypes: [line, step_line, line_band]}
+      effect: set_options
+      options: {end_values: true, markers: true}
+    - id: RM-2
+      description: "A table or a pie does not show a correlation."
+      intents: [CORRELATION]
+      applies_to: {archetypes: [table, pie]}
+      effect: remove
+    - id: RM-3
+      intents: [MAGNITUDE, RANKING]
+      description: "Values so close that their difference cannot be seen from a zero baseline are not drawn as bars; a dot plot, which need not start at zero, takes their place."
+      when: [{var: range_ratio, op: <=, value: 1.1, note: "same bound as row A5 in decision_table_extra.yaml; doc 08 gives no number"}]
+      applies_to: {archetypes: [bar, grouped_bar, stacked_bar]}
+      effect: remove
+    - id: RM-8
+      description: "Ordered categories keep their own order (two, three, four rooms), except where the question asks for a ranking."
+      when: [{var: category_type, op: ==, value: O}]     # plan.py types the categories of a ranking question as N
+      applies_to: {archetypes: [bar, lollipop, dot_plot, diverging_bar, stacked_bar]}
+      effect: set_options
+      options: {sort: none}
+    - id: RM-9
+      description: "A Pareto chart adds up from the largest category, also when the categories have an order."
+      when: [{var: category_type, op: ==, value: O}]
+      applies_to: {archetypes: [pareto]}
+      effect: set_options
+      options: {sort: desc}
+    - id: RM-7
+      description: "A comparison chart needs at least two rows: one value on its own is a sentence or a tile, not a lone bar or dot."
+      when: [{var: n_rows, op: <=, value: 1, note: "one row = one mark, so there is nothing to compare it with"}]
+      applies_to: {archetypes: [dot_plot, bar, lollipop, scatter, grouped_bar, diverging_bar]}
+      effect: remove
+    - id: RM-10
+      description: "A chart with one mark per category does not draw several observations of the same category."
+      when: [{var: repeats_key, op: ==, value: true}]
+      applies_to: {archetypes: [bar, grouped_bar, stacked_bar, diverging_bar, lollipop, dot_plot, dumbbell, bullet, pie, waffle, polar_bar, pareto, mekko]}
+      effect: remove
+    - id: RM-11
+      description: "Dots per group show single observations. One row per group is a value to compare, not a distribution."
+      when: [{var: repeats_key, op: ==, value: false}]
+      applies_to: {archetypes: [strip]}
+      effect: remove
+
+# Decision point 3, the arrangement (doc 17 section 6.3 D3; doc 08 sections 4.3 and 4.11). Every rule whose
+# conditions hold sets its options on the chosen chart, if the chart's drawing archetype has that option.
+arrangement:
+  proposed: true
+  source: "doc 08 section 4.3 (order), section 2.3 step 4 (time on the horizontal axis, horizontal bars for long labels), section 4.11 R-LC1; doc 17 section 6.3 D3"
+  rules:
+    - {id: AR-1, description: "time and ordered categories keep their own order", when: [{var: category_type, op: in, value: [T, O]}], options: {sort: none}}
+    - id: AR-2
+      description: "unordered categories are sorted by value, largest first"
+      when: [{var: category_type, op: ==, value: N}]
+      applies_to: {archetypes: [bar, lollipop, dot_plot, diverging_bar, pareto, pie, waffle, stacked_bar]}
+      options: {sort: desc}
+    - id: AR-3
+      description: "labels that do not fit side by side run down the side"
+      when: [{var: labels_fit, op: ==, value: false}, {var: category_type, op: in, value: [N, O]}]
+      applies_to: {archetypes: [bar, lollipop, grouped_bar, stacked_bar, diverging_bar]}
+      options: {orientation: h}
+    - {id: AR-4, description: "time runs along the horizontal axis", when: [{var: category_type, op: ==, value: T}], options: {orientation: v}}
+    - id: AR-5
+      description: "a grid of two-way flows prints its amounts and keeps the places in one order on both sides"
+      when: [{var: is_two_way, op: ==, value: true}]
+      applies_to: {archetypes: [heatmap]}
+      options: {annotate: true, same_order: true}
+    - id: AR-6
+      description: "amounts that add up get what each place sent, what it received and the net"
+      when: [{var: is_two_way, op: ==, value: true}, {var: sums_to_whole, op: ==, value: true}]
+      applies_to: {archetypes: [heatmap]}
+      options: {flow_totals: true}
+
+# Decision point 4, the emphasis (doc 17 section 6.3 D4 and section 4.3, column 'emphasis').
+emphasis:
+  max_targets: {value: 2, proposed: true, source: "doc 17 section 6.3 D4 (at most two targets, the rest gray; a proposal there)"}
+  means:
+    value: {default: color, F02: color, F03: color, F08: line, F09: line, F10: color, F11: color, F13: band, F15: line}
+    proposed: true
+    source: "doc 17 section 4.3, column 'emphasis' (trend line for a trend, reference line at a change point, band for a range); mapped to the means of specs/figure.py by the engine"
+
+# Is the sum of the plotted values a meaningful whole (data-shape variable sums_to_whole)? Decided from the title
+# fact; when neither list matches the variable is left unknown and pies and stacks stay out (doc 16 section 9.1).
+whole:
+  proposed: true
+  source: "doc 16 section 9.1 ('is the sum a meaningful whole': semantic rule, careful side when unsure) and section 2.6 (stack only summative aggregates)"
+  additive_aggregations: [sum, count]
+  share_fact_types: [F04, F05, F16]
+  other_aggregations: [mean, median, rate, min, max, count_distinct]
+  other_fact_types: [F02, F03, F08, F09, F10, F11, F13, F14, F15, F18]
+
+# Labels that start with a number word are quantities of one thing and have an order (charts/order.py).
+natural_order:
+  number_words:
+    en: [zero, one, two, three, four, five, six, seven, eight, nine, ten, eleven, twelve]
+    ko: [영, 한, 두, 세, 네, 다섯, 여섯, 일곱, 여덟, 아홉, 열, 열한, 열두]
+  proposed: true
+  source: "engine data: the cardinal numbers of each report language, from zero"
+
+rate_units: {value: ["%", "pp"], proposed: true, source: "engine proposal: units of ledger facts that are ratios (registry/methods/limits.yaml display.unit_suffixes; percentage points from the comparison methods)"}
+outlier_iqr_multiplier: {value: 1.5, source: "doc 17 section 4.2 [VODER]: below Q1 - 1.5 IQR or above Q3 + 1.5 IQR (data-shape variable has_outliers)"}
+
+# Extra inputs a registry item names in `needs`, as conditions. A need not listed here cannot be tested and passes.
+needs:
+  proposed: true
+  source: "D001 plan (a map chart is a candidate only when a boundary file is given; no capability chart without specification limits)"
+  checks:
+    boundary: [{var: has_boundary, op: ==, value: true}]
+    spec_limits: [{var: has_spec, op: ==, value: true}]
+
+# Selection applies chart-spec transforms. Passthrough keeps the item option
+# for sheet preparation. Unlisted steps require an explicit precomputed table.
+item_transforms:
+  value:
+    difference_to_reference: difference
+    percent_difference_to_reference: difference
+    cumulative: cumulative
+    index_base_100: index
+    rank: rank
+    rolling_mean: passthrough
+    correlation: passthrough
+    bin_2d: passthrough
+    aggregate_by_period: passthrough
+    collapse_to_three_levels: passthrough
+    sample: passthrough
+    top_n_other: passthrough
+  proposed: true
+  source: "registry/charts/archetypes.yaml (transforms) mapped to specs/figure.py Transform by the engine"
+
+# Ids the selection engine itself cites in a decision record, with the sentence the readable record prints.
+# Decision rows (A1 to K2), hard rules (HR-..), deck rules (DK-..) and the rules above carry their own text.
+engine_rules:
+  PATH-REQUESTED: "the chart was asked for by name"
+  PATH-METHOD: "the analysis method has standard output charts; one of them is used"
+  PATH-INTENT: "no standard chart of a method applies; the decision table for the read intent gives the candidates"
+  RANK-DOMAIN: "among a method's standard charts, the one from the data's own field comes first"
+  RANK-GRADE: "a chart the decision table recommends for the intent comes before an alternative, and an alternative before a chart the table does not name"
+  RANK-STANDARD: "at equal grade the original decision table takes precedence over extensions"
+  RANK-SCHEMA: "the recommendation uses the complete declared observation structure"
+  RANK-TYPE-PRIORITY: "equal grade: the chart-kind priority list of the intent decides"
+  RANK-ORDER: "still equal: the method's own order of its charts, then the registry id, decides"
+  RANK-ONLY: "one candidate was left"
+  FORBID: "a decision row that matched forbids this chart"
+  COND: "a data condition of the registry item does not hold"
+  ROLES: "the table cannot fill the chart's required fields, or the chart has no field for a column of the table"
+  TIER: "a discouraged chart is drawn only when asked for by name"
+  NEEDS: "an input the chart needs was not given"
+  NOT-DRAWABLE: "the drawing of this chart is not built yet"
+  ITEM-TRANSFORM: "the chart is defined on a transformed form of the data; that form is used"
+  AUD-SUBSTITUTE: "the chart is unfamiliar to the audience: a familiar alternative takes its place and the original becomes an appendix candidate"
+  AUD-EXPLAIN: "the chart is less familiar to the audience: it stays and gets a how-to-read note"
+  EMP-FOCUS: "the emphasis goes to what the question singles out, else to what the title fact is about"
+  EMP-NONE: "nothing is singled out, so nothing is emphasised"
+  TTL-LEAD: "the title states the fact of the exhibit that is closest to the question; the next facts by priority and novelty are annotated"
+
+  METHOD-REQUIRED: "a field-standard diagnostic is required for this method output"
+  METHOD-MATCH: "the method link supports the read intent"
+  INTENT-CONFLICT: "the linked chart does not serve this intent"
+  REF-WHEN: "a condition on this particular decision-table variant failed"
+  AUD-UNFAMILIAR: "the alternative is itself unfamiliar to this audience"
+  TTL-CAP: "the audience and evidence-slide annotation limits apply"
+  EMP-MEANS: "emphasis channel selected by fact type"
+  DRAW-CONTRACT: "required chart inputs could not be resolved"
+  INTENT-FALLBACK: "the primary intent had no usable chart, so another fact-compatible intent was tried"
+  DRAW-OPTIONS: "drawing inputs supplied by the table and fact metadata"
+  RANK-VARIANT: "among equally ranked variants the more specific option set wins"
+
+# Proposed handover metadata for method outputs (implemented.yaml, doc 15 section 3).
+# Keys are output contracts, never raw data-set fields.
+handover:
+  proposed: true
+  source: "implemented.yaml and draw/domain.py, distribution.py, timeseries.py"
+  tables:
+    risk_gap: {plot: {x_label: Risk score (higher means greater risk), y_label: Cumulative share}}
+    loss_tail: {plot: {x_label: Loss, y_label: Exceedance probability}}
+    load_peak: {plot: {x_label: "Share of hours, from peak to base load", y_label: Load (MW)}}
+    abc_share: {plot: {sort: desc, x_label: Share of items, y_label: Share of value, display_names: {a_boundary: End of A, b_boundary: End of B}}}
+    nps_breakdown: {precomputed: nps_groups, plot: {sort: none, value_decimals: 1}}
+    word_pairs: {plot: {label_points: all}}
+    contour_peak: {plot: {x_label: Heat (coded), y_label: Speed (coded)}}
+    response_span: {plot: {display_names: {x: Heat (coded), y: Speed (coded), z: Strength}}}
+    operating_window: {plot: {x_label: Heat (coded), y_label: Speed (coded)}}
+    process_screen: {plot: {x_label: Overall to within standard deviation ratio, y_label: Capability index}}
+    paired_rates:
+      plot: {equal_axes: true, reference_lines: [diagonal], x_label: Arm B rate, y_label: Arm A rate}
+    patient_course: {plot: {x_label: Follow-up}}
+    lesion_change:
+      guide_source: "SPC-115 RECIST 1.1 baseline and relative change guides (0, -30, +20 percent), https://recist.eortc.org/recist-1-1/"
+      plot: {x_label: Visit, y_label: "Change from baseline (%)", value_unit: "%"}
+    survival_fit: {precomputed: calibration_bins}
+    score_calibration: {precomputed: calibration_bins}
+    ranking_gain: {plot: {reference_series: [random, optimal]}}
+    ranking_lift: {guide_source: "SPC-152 cumulative lift equals one for random selection"}
+    search_trials: {plot: {highlight: top, y_scale: log, value_decimals: 2, display_names: {regularization: Regularization, gamma: Gamma, accuracy: Validation accuracy}}}
+    placebo_gap:
+      guide_source: "SPC-091 zero gap when observed and synthetic outcomes agree"
+      label_params: [fit_ratio_limit]
+      parameter_labels: {x_label: "Placebos excluded if pre-rollout RMS gap exceeds {fit_ratio_limit:g} times the treated gap"}
+    cutoff_density: {lines: {cutoff: [cutoff]}, plot: {density: true, value_decimals: 2}}
+    count_mosaic: {precomputed: crosstab_count}
+    paired_change: {plot: {value_decimals: 2}}
+    tail_probability: {plot: {value_decimals: 3}}
+    joint_region: {plot: {x_label: Measurement, y_label: Reference, value_decimals: 2}}
+    loss_curve:
+      lines: {early_stopping: [early_stopping]}
+      plot: {x_label: Epoch, y_label: Loss, display_names: {train_loss: Training, validation_loss: Validation, early_stopping: Best epoch}, value_decimals: 2}
+    attention:
+      parameter_labels: {x_label: "Key ({layer}, {head})", y_label: Query}
+      plot: {value_decimals: 2, display_names: {value: Attention weight}}
+    slice_error:
+      lines: {overall: [overall]}
+      plot: {value_axis_label: Test error rate with Wilson intervals, value_decimals: 3}
+    group_accuracy:
+      lines: {overall: [overall]}
+      plot: {orientation: h, value_axis_label: Test accuracy with Wilson intervals, value_decimals: 3}
+    gini_gain:
+      plot: {value_axis_label: Share of Gini impurity reduction, value_decimals: 3}
+    decision_nodes:
+      plot: {display_names: {value: Training count}, value_decimals: 0}
+    oc_curve:
+      label_params: [sample_size, accepted_count, alpha, beta]
+      parameter_labels: {x_label: "Defect rate   |   n = {sample_size}, c = {accepted_count}   |   Producer risk {alpha:.1%}, consumer risk {beta:.1%}"}
+      plot: {y_label: Acceptance probability, value_decimals: 2}
+    youden:
+      plot: {x_label: Sample A, y_label: Sample B, equal_axes: true, value_decimals: 2}
+    commonality:
+      plot: {x_label: Process step and lot counts, y_label: Tool, display_names: {value: Defect rate}, value_decimals: 2}
+    shmoo:
+      plot: {x_label: Voltage (V), y_label: Frequency (MHz)}
+    constellation:
+      plot: {x_label: In-phase, y_label: Quadrature, value_unit: "", value_decimals: 2}
+    run_trace:
+      reference_series_param: golden
+      lines: {step_boundaries: [step_start, step_end]}
+      plot: {x_label: Sample, y_label: Power (dBm), value_decimals: 1}
+    sensor_panel:
+      lines: {step_boundaries: [step_start, step_end]}
+      plot: {x_reference_lines: [step_boundaries], x_label: Sample, value_unit: "", display_names: {Power_dBm: Power (dBm), Current_mA: Current (mA)}}
+    recurrence:
+      precomputed: recurrence_matrix
+      label_params: [epsilon]
+      parameter_labels: {x_label: "Sample (power difference at most {epsilon:g} dB)"}
+      plot: {y_label: Sample, value_unit: "", value_decimals: 0}
+    stress_strength:
+      label_params: [failure_probability]
+      parameter_labels: {x_label: "Stress and strength ({unit})   |   Normal failure probability {failure_probability:.1%}"}
+    fatigue:
+      parameter_labels: {y_label: "Stress ({unit})"}
+      plot: {x_label: Cycles, y_scale: log, display_names: {flag: Runout}, value_decimals: 0}
+    meta_forest:
+      plot: {orientation: h, value_axis_label: Study estimate, value_decimals: 2}
+    publication:
+      funnel_bounds: [lower2, upper2]
+      parameter_labels: {x_label: "{estimate_label}", y_label: "{se_label}"}
+      plot: {funnel_axis: y, x_reference_lines: [pooled], value_decimals: 2}
+    institutions:
+      funnel_bounds: [lower2, upper2]
+      outliers: outlier
+      plot: {reference_lines: [expected], x_label: Site volume, y_label: Event rate, value_decimals: 3}
+    tumour_change:
+      guide_source: "SPC-113 RECIST relative change guides for shrinkage and growth"
+      plot: {value_unit: "%", value_axis_label: Best change from baseline, value_labels: false}
+    net_benefit:
+      plot: {x_label: Threshold probability, y_label: Net benefit, value_decimals: 3, display_names: {treat_all: Treat all, treat_none: Treat none}}
+    lab_shift:
+      lines: {normal_range: [uln]}
+      parameter_labels: {x_label: "Baseline ({unit})", y_label: "Follow-up ({unit})"}
+      plot: {display_names: {uln: ULN}}
+    volcano:
+      precomputed: neg_log10_p
+      plot: {x_label: Log₂ fold change, y_label: "−log p (base ten)", reference_lines: [bh_cutoff], display_names: {bh_cutoff: BH cutoff}}
+    ma_plot:
+      guide_source: "SPC-129 zero log fold change means equal expression"
+      plot: {x_label: Mean log₂ expression, y_label: Log₂ fold change}
+    expression_cells:
+      plot: {display_names: {fraction: Fraction expressing, mean_expression: Mean expression, gene: Gene, cell_type: Cell type}, value_decimals: 2}
+    pathways:
+      precomputed: top_n
+      plot: {x_label: Fold enrichment, display_names: {neg_log10_fdr: "−log FDR (base ten)", count: Gene count}, value_decimals: 2}
+    potency:
+      parameter_labels: {x_label: "{dose_label}", y_label: "{signal_label}"}
+      plot: {band: confidence, display_names: {ec50: Half-maximal response}, value_unit: "", value_decimals: 2}
+    calibration_line:
+      parameter_labels: {x_label: "{concentration_label}", y_label: "{signal_label}"}
+      plot: {value_unit: "", value_decimals: 2}
+    plate_signal:
+      plot: {x_label: Outlined wells are controls, value_decimals: 1}
+    incidence:
+      plot: {x_label: Day of onset, y_label: New cases, value_decimals: 0}
+    reproduction:
+      interval_band: true
+      guide_source: "SPC-118 replacement level of one secondary case per case"
+      plot: {x_label: End of estimation window, y_label: Reproduction number, value_decimals: 2}
+    graded_means:
+      bounds: [lower2, upper2]
+      plot: {value_decimals: 2, orientation: h}
+    mean_band:
+      interval_band: true
+      parameter_labels: {x_label: "{predictor}"}
+      plot: {y_label: Fitted mean, value_decimals: 2}
+    hop_frames:
+      parameter_labels: {x_label: "{predictor}"}
+      plot: {value_decimals: 2}
+    sample_paths:
+      parameter_labels: {x_label: "{predictor}"}
+      plot: {y_label: Fitted mean, value_decimals: 2}
+    pooled_means:
+      label_params: [grand_mean]
+      plot: {reference_lines: [grand_mean], display_names: {grand_mean: Grand mean}, value_decimals: 2, orientation: h}
+    prior_update:
+      plot: {x_label: Mean at average input, value_decimals: 2}
+    predictive_check:
+      plot: {x_label: Outcome, value_decimals: 2}
+    lag_pairs:
+      precomputed: lag
+      plot: {x_label: Previous period, y_label: Current period, value_decimals: 2}
+    expanding_slope:
+      interval_band: true
+      label_params: [initial]
+      parameter_labels: {y_label: "Slope for {predictor}", x_label: "Period ending the window (initial sample of {initial})"}
+    impulse_response:
+      interval_band: true
+      guide_source: "SPC-075, zero response to the orthogonal innovation"
+      parameter_labels: {y_label: "Response to a one SD {predictor} shock (Cholesky)"}
+      plot: {x_label: Periods after shock}
+    event_history:
+      flag: flag
+      span_label: event
+      plot: {x_label: Period, value_decimals: 2}
+    star_profiles:
+      value_axis: feature
+      plot: {value_decimals: 0}
+    mds_map:
+      precomputed: mds
+      plot: {x_label: "Distances compare standardized features", y_label: "Axes have no intrinsic meaning", equal_axes: true}
+    missing_cells:
+      precomputed: missing_flags
+      label_params: [rate]
+      parameter_labels: {x_label: "Missing cells ({rate:.1%}) in source order"}
+      plot: {value_decimals: 0}
+    dose_curve:
+      interval_band: true
+      parameter_labels: {x_label: "{dose_label}"}
+      plot: {y_label: Adjusted mean, value_decimals: 2}
+    sina_points:
+      unit_from_measure: true
+      plot: {value_axis_label: Observed outcome, value_decimals: 2}
+    letter_values:
+      plot: {value_axis_label: Observed outcome, value_decimals: 2}
+    likert:
+      plot: {value_unit: "%", value_decimals: 1, display_names: {net: Net (pp)}}
+    survey_cells:
+      plot: {value_unit: "", value_decimals: 2, min_n: min_n}
+    ipa:
+      plot: {x_label: Performance (item mean), y_label: Importance (item mean), value_unit: "", value_decimals: 2}
+    word_counts:
+      label_params: [documents]
+      parameter_labels: {value_axis_label: "Occurrences in {documents} documents after stop word removal"}
+      plot: {value_decimals: 0}
+    keyness:
+      precomputed: log_odds_ratio
+      parameter_labels: {value_axis_label: "Smoothed log odds ({first} minus {second})"}
+      plot: {value_decimals: 2}
+    prevalence:
+      plot: {y_label: Share of documents, value_unit: "%", value_decimals: 1}
+    topic_words:
+      plot: {value_unit: "%", value_decimals: 1}
+    sentiment:
+      plot: {y_label: Mean sentiment, value_unit: "", value_decimals: 2}
+    abc_xyz:
+      precomputed: abc_xyz_classes
+      label_params: [a, b, x, y]
+      parameter_labels: {x_label: "Demand CV cutoffs {x:g} and {y:g}", y_label: "Value cutoffs {a:.0%} and {b:.0%}"}
+      plot: {value_unit: "%", value_decimals: 1, show_count_and_share: true}
+    service_curve:
+      plot: {x_label: Stock (units), y_label: Periods with demand covered, value_unit: "%", value_decimals: 1}
+    bullwhip:
+      plot: {y_label: Units per period, value_unit: "", value_decimals: 0}
+    queue_wait:
+      parameter_labels: {y_label: "Mean wait ({unit})"}
+      plot: {x_label: "Utilization (%)", value_unit: "", value_decimals: 2}
+    cumulative_flow:
+      plot: {value_unit: "", value_decimals: 0, y_label: Jobs}
+    od_matrix:
+      plot: {x_label: Destination, y_label: Origin, value_unit: "", value_decimals: 1}
+    lisa:
+      precomputed: lisa_clusters
+      plot: {lisa_colors: true}
+    equity:
+      precomputed: cumulative_return
+      plot: {value_unit: "", value_decimals: 2, y_label: Wealth index}
+    drawdown:
+      precomputed: drawdown
+      plot: {value_unit: "%", y_label: Drawdown from peak}
+    tail_returns:
+      label_params: [confidence]
+      parameter_labels: {x_label: "Period return (%)   |   VaR and ES at {confidence:.0%}"}
+      plot: {value_unit: "%", value_decimals: 2, x_label: Period return}
+    monthly_returns:
+      plot: {value_unit: "%", value_decimals: 1}
+    rolling_vol:
+      precomputed: rolling_metric
+      label_params: [window]
+      parameter_labels: {y_label: "Annualized volatility ({window} periods)"}
+      plot: {value_unit: "%", y_label: Annualized volatility, display_names: {full_period_mean: Rolling average}}
+    price_band:
+      precomputed: moving_average_band
+      label_params: [window, band_width]
+      parameter_labels: {y_label: "Wealth index   |   {window}-period average ± {band_width:g} SD"}
+      plot: {value_unit: "", value_decimals: 2, band_labels: [Moving average band], display_names: {wealth: Portfolio, average: Moving average}}
+    frontier:
+      plot: {value_unit: "%", x_label: Annualized volatility (%), y_label: Annualized mean return}
+    backtest:
+      label_params: [confidence, expected, kupiec_p]
+      parameter_labels: {x_label: "{confidence:.0%} VaR   |   Expected breaches {expected:.2f}   |   Kupiec p = {kupiec_p:.3f}"}
+      plot: {value_unit: "%", x_label: Return and prior VaR limit, display_names: {breach: Exceedance, pnl: Return, var_limit: VaR limit}}
+    yield_curve:
+      plot: {value_unit: "%", x_label: Maturity (years), y_label: Yield}
+    smile:
+      plot: {value_unit: "%", x_label: Strike, y_label: Implied volatility}
+    vintage:
+      plot: {value_unit: "%", x_label: Months on book, y_label: Cumulative default rate}
+    roll_rates:
+      plot: {value_unit: "%", x_label: Calendar month, y_label: Share moving to a worse bucket}
+    credit_scores:
+      plot: {value_unit: "", value_decimals: 0, x_label: Origination score (higher is safer)}
+    scorecard:
+      plot: {split_panels: true, value_unit: "%", line_unit: "", display_names: {share_pct: Share of loans, woe: Weight of evidence}}
+    migration:
+      plot: {value_unit: "%", x_label: Next bucket, y_label: Prior bucket}
+    tornado:
+      plot: {value_axis_label: Value under individual shocks}
+    spider:
+      plot: {x_label: Change in input (%), y_label: Value}
+    scenario_fan:
+      plot: {x_label: Period, y_label: Balance}
+    terminal:
+      label_params: [target]
+      parameter_labels: {x_label: "Simulated ending balance   |   Target {target:g} {balance_unit}"}
+      plot: {value_unit: ""}
+    rm_trajectory: &trajectory
+      contrast: difference
+      plot: {value_axis_label: Mean by visit}
+    mixed_trajectory:
+      <<: *trajectory
+      plot: {value_axis_label: Adjusted mean by visit}
+    cluster_validation:
+      plot: {x_label: Number of clusters, y_label: Within-cluster sum of squares, value_decimals: 2}
+    embedding:
+      embedding_params: [perplexity, n_neighbors, seed]
+      plot: {y_label: Local neighborhoods}
+    gage_linearity:
+      fitted_band: [fit, lower, upper]
+      guide_source: "SPC-204 unbiased measurement"
+      plot: {x_label: Reference standard, y_label: Mean bias}
+    doe_effects:
+      precomputed: absolute_value
+      lines: {significance_limit: [significance_limit]}
+      plot: {value_decimals: 2, value_unit: "", display_names: {significance_limit: Significance limit}}
+    scores: {variance_axes: [pc1_pct, pc2_pct]}
+    glm_predictions: &prediction {model_plot: prediction}
+    regression_predictions: *prediction
+    cv_scores: {model_plot: cv}
+    permutation_scores: &permutation
+      model_plot: permutation
+      plot: {reference_lines: [0]}
+      guide_source: "SPC-158 no change in performance after shuffling"
+    tree_importance: *permutation
+    shap_global: {model_plot: global, plot: {value_labels: false}}
+    shap_summary: &summary
+      model_plot: summary
+      plot: {reference_lines: [0], display_names: {feature_value: Feature value}}
+      guide_source: "SPC-161 no contribution relative to the base value"
+    tree_summary: *summary
+    shap_waterfall: &waterfall {model_plot: waterfall}
+    tree_waterfall: *waterfall
+    shap_dependence:
+      model_plot: dependence
+      guide_source: "SPC-164 no contribution relative to the base value"
+    shap_heatmap:
+      plot: {x_label: "Observations ordered by prediction", display_names: {top: Prediction, contribution: SHAP}}
+    scree: {plot: {value_unit: "%", cumulative_line: true}}
+    regularization:
+      reference_params: [chosen_lambda]
+      plot: {x_label: "Penalty strength", y_label: "Coefficient per standard deviation"}
+    validation:
+      reference_params: [chosen_lambda]
+      plot: {x_label: "Penalty strength (linear scale)", y_label: "Mean squared error", band_labels: ["", ""]}
+    confusion: {precomputed: crosstab_count, plot: {x_label: Predicted, y_label: Actual, value_decimals: 0, value_unit: ""}}
+    threshold_metrics:
+      reference_params: [chosen_threshold]
+      plot: {x_label: "Decision threshold", y_label: "Rate or cost per case"}
+    learning:
+      plot: {x_label: "Training examples", y_label: "Score (mean ± SD)", band_labels: ["", ""]}
+    drift:
+      guide_source: "SPC-171 reference lines, doc 18 MTH-109 monitoring conventions"
+      plot: {y_label: "Population stability index", x_label: "Monitoring period (first window is the reference)"}
+    distribution_shift:
+      plot: {x_label: "Reference bin", y_label: "Share of observations (%)", words: {bin_note: "PSI contribution per bin"}}
+    # groups_from: the table that holds the value of each group behind the difference. Its rows join the sheet of the difference.
+    # observed: where the outcome is skewed, one interval hides why mean and median differ, so the values of both groups are
+    # drawn instead. The chart's own conditions (rows per group) decide whether there are enough of them.
+    effect:
+      form: difference
+      groups_from: [group_rates, group_means]
+      observed: {table: samples, chart: GEN-065, roles: {group: group, value: value}, intent: MAGNITUDE}
+      guide_source: &no_effect "Zero difference under the null of equal outcomes"
+    # group_summary: a chart of the spread names the mean, median and size of every group beside it.
+    samples: {group_summary: true}
+    paired_lines:
+      parameter_labels: {x_label: "{pair_from} → {pair_label}"}
+    # The change of every unit, with the mean, both ends of its interval and the line of no change on the same axis.
+    paired_changes:
+      form: difference
+      guide_source: *no_effect
+      parameter_labels:      # names the interval: next to its two lines there is room for their numbers only
+        x_label: "{change_level:.0%} {interval_word} {change_low:,.{change_decimals}f} – {change_high:,.{change_decimals}f}   |   {change_axis}"
+      plot: {x_reference_lines: [0, lower, mean_difference, upper], display_names: {mean_difference: Mean difference, lower: "", upper: ""}}
+    pair_effects: {form: difference, guide_source: *no_effect}
+    pair_levels: {plot: {display_names: {value_a: Before, value_b: After}}}
+    transition_paths:
+      stage_order_param: states
+      direction: direction
+      state_labels: {origin: state_from, destination: state_to}
+      plot: {display_names: {origin: Before, destination: After}}
+    transition_flow:
+      stage_order_param: states
+      state_labels: {origin: state_from, destination: state_to}
+      plot: {display_names: {origin: Before, destination: After}}
+    transition_matrix:
+      form: share     # each row already is in percent of its origin state
+      state_labels: {y_label: state_from, x_label: state_to}
+      diagonal_facts: [stay]     # a title about the unchanged cases is read on the diagonal: it is colored, not neutral
+      plot: {value_unit: "%", value_decimals: 1, x_label: State after, y_label: State before, color_scale: off_diagonal, display_names: {rate_pct: Share of the row}}
+    contrasts: {form: difference, guide_source: *no_effect, adjustment: true}
+    pairwise: {class_order: [Not significant, Significant]}
+    equivalence: {form: difference, lines: {equivalence_margins: [margin_low, margin_high]}}
+    power_design: {design_targets: {power: target_power, mde: planned_effect}}
+    agreement: {precomputed: mean_difference, form: difference, lines: {agreement_limits: [bias, lower_loa, upper_loa]},
+                plot: {display_names: {bias: Mean difference, lower_loa: Lower limit of agreement, upper_loa: Upper limit of agreement}}}
+    ppcc: {precomputed: ppcc_profile, profile_axis: "Weibull shape"}
+    boxcox: {precomputed: boxcox_profile, profile_axis: "Box-Cox exponent"}
+    design_effect: {form: difference, guide_source: *no_effect}
+    # band_meaning: what lower and upper of the table are, written on the picture (handover.drawing_inputs).
+    cumulative: {guide_source: *no_effect, band_meaning: confidence}
+    # One line and band per stretch of the time axis, over the values as observed.
+    stretch_trends: {series: stretch, switch_line: true, context: value, band_meaning: confidence, value_is_measure: true, y_is_measure: true}
+    exposure: {band_meaning: confidence}
+    adjusted: {band_meaning: confidence}
+    cusum: {band_meaning: boundary}
+    time_auc: {guide_source: "SPC-123 expected AUC under random ranking"}
+    posterior_dots: {guide_source: *no_effect, precomputed: quantiles, plot: {value_unit: pp, bin_origin: 0}}
+    did_events:
+      guide_source: *no_effect
+      lines: {treatment: [treatment]}
+      plot: {x_label: "Periods from treatment (baseline is the preceding period)", y_label: "Difference in changes"}
+    cohort_events:
+      guide_source: *no_effect
+      lines: {treatment: [treatment]}
+      plot: {x_label: "Periods from adoption (baseline is the preceding period)", y_label: "Cohort-weighted effect"}
+    rd_bins:
+      precomputed: bin_means
+      fits: {x: fit}
+      slope: slope
+      lines: {cutoff: [cutoff]}
+    association: {relation: true, band_meaning: confidence}      # one dot per case, the line and its band, named with r and n
+    binscatter:
+      precomputed: bin_means
+      fits: {x: fit}
+      plot: {x_label: "Running variable by quantile (unadjusted linear fit)"}
+    balance:
+      lines: {threshold: [threshold]}
+      plot: {display_names: {value_a: Before, value_b: After}, x_label: "Absolute standardized mean difference", value_labels: false}
+    overlap:
+      common_support: true
+      plot: {x_label: "Propensity score", value_decimals: 2}  # display.decimals.ratio
+    aipw_cate:
+      guide_source: *no_effect
+      plot: {orientation: v, sort: asc, x_label: "Rank from lowest to highest", y_label: "Cross-fitted difference", reference_lines: [0, mean_effect], display_names: {mean_effect: Mean}}
+    uplift_cate:
+      guide_source: *no_effect
+      plot: {orientation: v, sort: asc, x_label: "Rank from lowest to highest", y_label: "Predicted uplift", reference_lines: [0, mean_effect], display_names: {mean_effect: Mean}}
+    uplift:
+      form: difference
+      plot: {display_names: {value: Treated, value2: Control, difference: Uplift}, orientation: v}
+    sequential: {form: raw}  # Z already standardizes the cumulative difference.
+    mcf: {form: cumulative}
+    partial: {fits: {residual_x: partial_fit, predictor: component_fit}, smooth: smooth}
+    growth: {fits: {test_time: fit}}
+    observations: {precomputed: sqrt_abs_standardized_residual, lines: {influence_limits: [limit_low, limit_high]}, x_guide: leverage_limit}
+    anomaly_scores: {lines: {threshold: [lower_fence, upper_fence]}, value_is_measure: true}
+    bootstrap: {lines: {estimate: [original], interval: [low, high]}}
+    reliability: {lines: {time_of_interest: [landmark]}, band_meaning: confidence}
+    seasonal_cycles: {by: position_in_cycle}
+    measurements: {statistics: [cp, cpk, pp, ppk]}
+    subgroup_effects: {overall: is_overall, reference: overall_estimate, null_column: null_value, section: dimension}
+    km_curve: {parts: [km_curve, at_risk, censor_marks, km_summary]}
+    coefficients: {"null": 0}
+    hazard_ratios: {"null": 1}
+    rate_ratios: {"null": 1}
+    waterfall: {form: raw}
+    # CH-0073 required elements and draw/distribution.py _ds_pareto_figure default.
+    pareto: {forms: {share_pct: share}, raw: value, unit_from_measure: true, guide_values: {share_line_pct: 80}}
+    variance_by_segment: {favourable: favorable, unit_from_measure: true}
+    anomaly_band: {flag: is_anomaly, band_meaning: expected_range, value_is_measure: true}
+    srm_by_period: {unit: count}
+    time_series: {value_is_measure: true}
+    trend: {value_is_measure: true}
+    distribution: {value_is_measure: true}
+    baseline_forecast: {series: method}
+    forecast: {history: actual, bounds: [lower_80, upper_80]}
+  index_guide_source: "GEN-033 base period of the index"
+  symbolic_lines: [diagonal]
+  # Doc 08 prohibitions. Conditions on the table/fields are checked
+  # against the actual bindings, separately from drawing options.
+  proposed_practices:
+    "a different colour for every category": &rainbow {archetypes: [bar], shape: {category_colors: true}}
+    "colour on every bar": *rainbow
+    "telling every category apart by colour": *rainbow
+    "unsorted bars": {archetypes: [bar], options: {sort: none}}
+    "alphabetical order": {archetypes: [bar], options: {sort_by: category}}
+    "showing markers": {options: {markers: true}}
+    "stacked histogram": {archetypes: [histogram], options: {stack: stacked}}
+    "vertical bars with rotated labels": {options: {orientation: v}, shape: {labels_fit: false}}
+    "forecast drawn with the same solid line as the actual": {options: {forecast_style: solid}}
+    "unequal bin widths": {shape: {unequal_bins: true}}
+    "bars at uneven intervals": {shape: {regular_interval: false}}
+    "leaving slices out": {archetypes: [pie], shape: {missing_slices: true}}
+    "a legend of 8 colours": {archetypes: [line, stacked_area], shape: {crowded_legend: true}}
+  max_bars: 20  # doc 08 A2/A3, includes the folded remainder
+  legend_limit: 8  # doc 08 C4
+  references: {lsl: lower_spec, target: target, usl: upper_spec}
+  # Slot roles for the composite_layout and annotation_overlay archetypes.
+  layouts:
+    chart+table:
+      - {draw_function: bar, fields: {category: category, value: value}}
+      - {draw_function: table, fields: {row: category, value: value2}}
+    kpi_tiles+chart:
+      - {draw_function: kpi_tiles, fields: {value: value}}
+      - {draw_function: line, fields: {x: x, y: value}}
+    chart+extension:
+      - {draw_function: bar, fields: {category: category, value: value}}
+      - {draw_function: bar, fields: {category: category, value: value}}
+    choropleth+bar:
+      - {draw_function: choropleth, fields: {region: region, value: value}}
+      - {draw_function: bar, fields: {category: region, value: value}}
+    chart+chart:
+      - {draw_function: line, fields: {x: x, y: y}}
+      - {draw_function: line, fields: {x: x, y: y2}}
+    chart+zoom_panel:
+      - {draw_function: line, fields: {x: x, y: y}}
+      - {draw_function: line, fields: {x: x, y: y}}
+  overlays:
+    period_shading_and_event_labels: {draw_function: line, fields: {x: x, y: y}}
+    summary_or_threshold_line: &bars {draw_function: bar, fields: {category: category, value: value}, options: {orientation: v}}
+    difference_or_growth_arrow: *bars

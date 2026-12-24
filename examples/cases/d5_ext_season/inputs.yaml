@@ -1,0 +1,6 @@
+row_meaning: Pickups in one month of a synthetic operating year.
+column_roles:
+  pickups: outcome
+table_roles:
+  category: month
+  value: pickups

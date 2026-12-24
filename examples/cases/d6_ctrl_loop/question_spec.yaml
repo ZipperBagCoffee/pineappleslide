@@ -1,0 +1,18 @@
+raw: How much phase margin does the loop have?
+question_type: W1
+intent: MAGNITUDE
+task_chain:
+- COMPUTE_DERIVED_VALUE
+measures:
+- field: radians
+  aggregation: mean
+  evidence_span: radians
+sub_questions:
+- id: SQ1
+  text: How much phase margin does the loop have?
+  question_type: W1
+  task_chain:
+  - COMPUTE_DERIVED_VALUE
+  allowed_fact_types:
+  - F01
+  decides: Which observations warrant further review.

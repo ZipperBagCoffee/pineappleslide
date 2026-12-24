@@ -1,0 +1,87 @@
+# Charts whose drawing is built and checked with an example picture (ticket D001_T006, part a:
+# change over time, waterfall, composite forms). One chart id per line; the archetype is noted beside it.
+# Not listed although their archetype is built: CH-1114 (the arrow for an ongoing case is not drawn); CH-1115 (colour by best response and a symbol for new lesions are not drawn).
+- CH-0025   # line, core: Line chart
+- CH-0026   # line, core: Multi-series line (with highlighted line)
+- CH-0033   # line, core: Indexed line (base = 100)
+- CH-0034   # line, core: Surplus-deficit filled line
+- CH-0036   # line, core: Raw series with rolling average
+- CH-0037   # line, core: Cumulative line
+- CH-0038   # line, core: Year-over-year line
+- CH-1005   # line, specialist: PPCC plot (probability plot correlation coefficient)
+- CH-1006   # line, specialist: Box-Cox normality plot
+- CH-1020   # line, specialist: Power curve
+- CH-1049   # line, specialist: Spaghetti sample paths (fitted draws)
+- CH-1069   # line, specialist: Accuracy-by-horizon plot
+- CH-1076   # line, specialist: Event-shaded time plot (recession bands)
+- CH-1081   # line, specialist: Sample ratio mismatch (SRM) check plot
+- CH-1083   # line, specialist: MDE vs duration (sample size) curve
+- CH-1121   # line, specialist: Decision curve (net benefit)
+- CH-1123   # line, specialist: Time-dependent AUC curve
+- CH-1153   # line, specialist: Threshold-metric / cost curve
+- CH-1156   # line, specialist: Training / validation loss curve
+- CH-1171   # line, specialist: Drift trend (PSI trend)
+- CH-1180   # line, specialist: Regularization (lasso) path / trace plot
+- CH-1183   # line, specialist: Elbow plot
+- CH-2042   # line, specialist: Operating characteristic (OC) curve
+- CH-2067   # line, specialist: Trace overlay (golden-run comparison)
+- CH-2073   # line, specialist: Equity curve (cumulative returns)
+- CH-2077   # line, specialist: Rolling metric plot (volatility / Sharpe / beta)
+- CH-2080   # line, specialist: Yield curve (term structure)
+- CH-2081   # line, specialist: Volatility smile / surface
+- CH-2082   # line, specialist: Vintage curve
+- CH-2083   # line, specialist: Roll-rate / flow-rate chart
+- CH-2090   # line, specialist: Sensitivity spider plot
+- CH-2098   # line, specialist: Utilization vs wait curve
+- CH-2103   # line, specialist: Bullwhip (variability amplification) plot
+- CH-2135   # line, specialist: Topics over time
+- CH-2137   # line, specialist: Sentiment trend
+- CH-0027   # step_line, core: Step line
+- CH-1105   # step_line, specialist: Log(-log) survival plot
+- CH-1107   # step_line, specialist: Adjusted survival curve (Cox partial-effects plot)
+- CH-2037   # step_line, specialist: Mean cumulative function (MCF)
+- CH-0028   # area, core: Area chart
+- CH-2074   # area, specialist: Drawdown (underwater) plot
+- CH-0029   # stacked_area, core: Stacked area
+- CH-0030   # stacked_area, core: Normalized stacked area
+- CH-0031   # stacked_area, extended: Streamgraph
+- CH-2102   # stacked_area, specialist: Cumulative flow diagram (CFD)
+- CH-0035   # line_band, core: Fan chart (projection)
+- CH-1015   # line_band, specialist: Effect plot (adjusted response, marginal effect)
+- CH-1041   # line_band, specialist: Confidence / prediction band
+- CH-1066   # line_band, specialist: Anomaly band plot
+- CH-1073   # line_band, specialist: CUSUM structural-change plot (cumulative sum of recursive residuals)
+- CH-1074   # line_band, specialist: Recursive coefficient plot
+- CH-1075   # line_band, specialist: Impulse response function (IRF) plot
+- CH-1078   # line_band, specialist: Cumulative effect plot (cumulative lift with CI band)
+- CH-1079   # line_band, specialist: Days-since-exposure lift curve
+- CH-1082   # line_band, specialist: Group-sequential boundary plot
+- CH-1098   # line_band, specialist: Continuous-treatment dose-response (exposure-response) curve
+- CH-1118   # line_band, specialist: Reproduction number (Rt) over time
+- CH-1154   # line_band, specialist: Learning curve (sample size vs score)
+- CH-1155   # line_band, specialist: Validation curve (hyperparameter vs score)
+- CH-2034   # line_band, specialist: Reliability (survival) function with bounds
+- CH-2078   # line_band, specialist: Bollinger band (moving-average band)
+- CH-2092   # line_band, specialist: Scenario fan (base, upside, downside paths)
+- CH-0032   # combo_bar_line, core: Line + column
+- CH-0126   # combo_bar_line, core: Overlay chart
+- CH-2087   # combo_bar_line, specialist: Scorecard bin plot (WoE and distribution by bin)
+- CH-2094   # combo_bar_line, specialist: VaR backtest plot
+- CH-0040   # calendar_heatmap, core: Calendar heatmap
+- CH-0043   # candlestick, core: Candlestick
+- CH-0045   # gantt, core: Gantt chart
+- CH-1070   # gantt, specialist: Rolling-origin (time-series CV) windows diagram
+- CH-1116   # gantt, specialist: Lifetimes (follow-up) plot
+- CH-0044   # timeline, core: Timeline (event chronology)
+- CH-0087   # waterfall, core: Waterfall chart
+- CH-1162   # waterfall, specialist: SHAP individual explanation waterfall
+- CH-0123   # composite_layout, core: Chart-table combination
+- CH-0125   # composite_layout, core: Dashboard tiles
+- CH-0128   # composite_layout, core: Extended chart
+- CH-0132   # composite_layout, core: Map with ranked bars
+- CH-0135   # composite_layout, core: Related charts
+- CH-0136   # composite_layout, core: Focus + context
+- CH-0137   # composite_layout, core: Big number with supporting chart
+- CH-0124   # annotation_overlay, core: Annotated chart
+- CH-0131   # annotation_overlay, core: Layered marks
+- CH-0134   # annotation_overlay, core: Difference arrows

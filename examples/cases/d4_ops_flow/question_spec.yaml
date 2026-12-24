@@ -1,0 +1,13 @@
+raw: How long is the queue at current arrivals and how much work remains?
+question_type: W1
+intent: TREND
+task_chain: [COMPUTE_DERIVED_VALUE]
+measures:
+  - {field: arrivals, aggregation: mean, evidence_span: arrivals}
+sub_questions:
+  - id: SQ1
+    text: How long is the queue at current arrivals and how much work remains?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Whether to spread ticket intake across shifts.

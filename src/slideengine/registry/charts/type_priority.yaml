@@ -1,0 +1,272 @@
+# Chart-kind priority per intent: the last, deterministic tie-break of the intent path
+# (doc 16, section 9.2 item 5 and section 4.3 layer 4). No weights.
+#
+# The research gives no ready-made list, so this order is a proposal derived from sourced
+# attributes of the registry items. Within an intent the charts are ordered by
+#   1. tier: core, then extended, then discouraged (doc 14 section 7.2)
+#   2. the intent is the chart's primary intent, then secondary (doc 14 section 2)
+#   3. familiarity: high, medium, low (doc 14 sections 5.3 and 7.3: the familiar chart wins a tie)
+#   4. registry id
+# and any chart a decision row of that intent names but that does not carry the intent
+# (composite forms, cross-intent alternatives) follows at the end in row order.
+
+proposed: true
+basis: 'Derived by rule from registry attributes: tier, primary before secondary intent, familiarity, registry id; charts named only by a decision row of the intent are appended in row order.'
+source: [doc 16 section 9.2 item 5 and section 4.3 (a priority list is needed; no list is given), doc 14 section 7.2 (tier), doc 14 sections 5.3 and 7.3 (familiarity wins a tie; proposed there), doc 08 section 2.2 (charts named by the decision rows)]
+order:
+  MAGNITUDE:
+    - CH-0001    # GEN-001 Column chart
+    - CH-0002    # GEN-002 Bar chart (horizontal)
+    - CH-0004    # GEN-004 Grouped bar
+    - CH-0108    # GEN-108 Hierarchical bars
+    - CH-0006    # GEN-006 Split bars
+    - CH-0007    # GEN-007 Lollipop chart
+    - CH-0008    # GEN-008 Cleveland dot plot
+    - CH-0013    # GEN-013 Pictogram
+    - CH-0014    # GEN-014 Proportional area chart
+    - CH-0003    # GEN-003 Top-K with "Others"
+    - CH-0026    # GEN-026 Multi-series line (with highlighted line)
+    - CH-0028    # GEN-028 Area chart
+    - CH-0050    # GEN-050 Stacked bar or column
+    - CH-0005    # GEN-005 Overlapped bars
+    - CH-0009    # GEN-009 Dumbbell plot
+    - CH-0012    # GEN-012 Bar with target marker
+    - CH-0059    # GEN-059 Butterfly chart
+    - CH-0065    # GEN-065 Box plot
+    - CH-0075    # GEN-075 Point estimate with error bars
+    - CH-0078    # GEN-078 Bubble chart
+    - CH-0079    # GEN-079 Quadrant chart
+    - CH-0080    # GEN-080 Heatmap
+    - CH-0092    # GEN-092 Proportional symbol map
+    - CH-0100    # GEN-100 Bars or pies on a map
+    - CH-0101    # GEN-101 Treemap
+    - CH-0113    # GEN-113 Highlight table
+    - CH-0114    # GEN-114 Table bars
+    - CH-0015    # GEN-015 Radar chart
+    - CH-0016    # GEN-016 Polar area chart
+    - CH-0018    # GEN-018 Parallel coordinates plot
+    - CH-0020    # GEN-020 Bar mekko
+    - CH-0011    # GEN-011 Bullet chart
+    - CH-0021    # GEN-021 Cost curve
+    - CH-0046    # GEN-046 Circle timeline
+    - CH-0054    # GEN-054 Marimekko
+    - CH-0084    # GEN-084 Bubble matrix
+    - CH-0096    # GEN-096 Tile grid map
+    - CH-0097    # GEN-097 Cartogram (scaled)
+    - CH-0019    # GEN-019 Word cloud
+    - CH-0017    # GEN-017 Radial bar
+    - CH-0112    # GEN-112 Table
+    - CH-0122    # CMP-01 Small multiples
+    - CH-0057    # GEN-057 Diverging bar
+    - CH-0123    # CMP-02 Chart-table combination
+  RANKING:
+    - CH-0003    # GEN-003 Top-K with "Others"
+    - CH-0073    # GEN-073 Pareto chart
+    - CH-0001    # GEN-001 Column chart
+    - CH-0002    # GEN-002 Bar chart (horizontal)
+    - CH-0057    # GEN-057 Diverging bar
+    - CH-0007    # GEN-007 Lollipop chart
+    - CH-0008    # GEN-008 Cleveland dot plot
+    - CH-0022    # GEN-022 Slope chart
+    - CH-0067    # GEN-067 Strip plot
+    - CH-0021    # GEN-021 Cost curve
+    - CH-0023    # GEN-023 Bump chart
+    - CH-0024    # GEN-024 Area bump
+    - CH-0056    # GEN-056 UpSet plot (basic form)
+    - CH-0010    # GEN-010 Arrow plot
+  TREND:
+    - CH-0025    # GEN-025 Line chart
+    - CH-0026    # GEN-026 Multi-series line (with highlighted line)
+    - CH-0028    # GEN-028 Area chart
+    - CH-0022    # GEN-022 Slope chart
+    - CH-0027    # GEN-027 Step line
+    - CH-0029    # GEN-029 Stacked area
+    - CH-0032    # GEN-032 Line + column
+    - CH-0033    # GEN-033 Indexed line (base = 100)
+    - CH-0036    # GEN-036 Raw series with rolling average
+    - CH-0037    # GEN-037 Cumulative line
+    - CH-0038    # GEN-038 Year-over-year line
+    - CH-0040    # GEN-040 Calendar heatmap
+    - CH-0043    # GEN-043 Candlestick
+    - CH-0044    # GEN-044 Timeline (event chronology)
+    - CH-0045    # GEN-045 Gantt chart
+    - CH-0115    # GEN-115 Sparkline
+    - CH-0001    # GEN-001 Column chart
+    - CH-0004    # GEN-004 Grouped bar
+    - CH-0050    # GEN-050 Stacked bar or column
+    - CH-0009    # GEN-009 Dumbbell plot
+    - CH-0030    # GEN-030 Normalized stacked area
+    - CH-0034    # GEN-034 Surplus-deficit filled line
+    - CH-0035    # GEN-035 Fan chart (projection)
+    - CH-0117    # GEN-117 KPI card
+    - CH-0031    # GEN-031 Streamgraph
+    - CH-0039    # GEN-039 Cycle plot
+    - CH-0041    # GEN-041 Horizon chart
+    - CH-0046    # GEN-046 Circle timeline
+    - CH-0010    # GEN-010 Arrow plot
+    - CH-0016    # GEN-016 Polar area chart
+    - CH-0023    # GEN-023 Bump chart
+    - CH-0024    # GEN-024 Area bump
+    - CH-0042    # GEN-042 Connected scatterplot
+    - CH-0074    # GEN-074 Ridgeline
+    - CH-0086    # GEN-086 Alluvial diagram
+    - CH-0122    # CMP-01 Small multiples
+    - CH-0127    # CMP-06 Multi-tier chart
+    - CH-0051    # GEN-051 Normalized stacked bar
+    - CH-0065    # GEN-065 Box plot
+    - CH-0133    # CMP-12 Geo-grid small multiples
+  PART_WHOLE:
+    - CH-0002    # GEN-002 Bar chart (horizontal)
+    - CH-0050    # GEN-050 Stacked bar or column
+    - CH-0051    # GEN-051 Normalized stacked bar
+    - CH-0030    # GEN-030 Normalized stacked area
+    - CH-0049    # GEN-049 Semi-circle donut
+    - CH-0052    # GEN-052 Single stacked bar
+    - CH-0053    # GEN-053 Waffle chart
+    - CH-0055    # GEN-055 Venn diagram
+    - CH-0058    # GEN-058 Diverging stacked bar
+    - CH-0101    # GEN-101 Treemap
+    - CH-0102    # GEN-102 Sunburst
+    - CH-0107    # GEN-107 Decomposition tree
+    - CH-0108    # GEN-108 Hierarchical bars
+    - CH-0119    # GEN-119 Progress bar
+    - CH-0013    # GEN-013 Pictogram
+    - CH-0029    # GEN-029 Stacked area
+    - CH-0073    # GEN-073 Pareto chart
+    - CH-0087    # GEN-087 Waterfall chart
+    - CH-0100    # GEN-100 Bars or pies on a map
+    - CH-0105    # GEN-105 Tree diagram
+    - CH-0047    # GEN-047 Pie chart
+    - CH-0048    # GEN-048 Donut chart
+    - CH-0054    # GEN-054 Marimekko
+    - CH-0056    # GEN-056 UpSet plot (basic form)
+    - CH-0090    # GEN-090 Parallel sets
+    - CH-0103    # GEN-103 Icicle chart
+    - CH-0088    # GEN-088 Funnel chart
+    - CH-0020    # GEN-020 Bar mekko
+    - CH-0024    # GEN-024 Area bump
+    - CH-0085    # GEN-085 Sankey diagram
+    - CH-0104    # GEN-104 Circle packing
+    - CH-0122    # CMP-01 Small multiples
+    - CH-0004    # GEN-004 Grouped bar
+    - CH-0137    # CMP-16 Big number with supporting chart
+  DEVIATION:
+    - CH-0057    # GEN-057 Diverging bar
+    - CH-0005    # GEN-005 Overlapped bars
+    - CH-0009    # GEN-009 Dumbbell plot
+    - CH-0012    # GEN-012 Bar with target marker
+    - CH-0034    # GEN-034 Surplus-deficit filled line
+    - CH-0059    # GEN-059 Butterfly chart
+    - CH-0060    # GEN-060 Variance bar
+    - CH-0008    # GEN-008 Cleveland dot plot
+    - CH-0022    # GEN-022 Slope chart
+    - CH-0033    # GEN-033 Indexed line (base = 100)
+    - CH-0037    # GEN-037 Cumulative line
+    - CH-0038    # GEN-038 Year-over-year line
+    - CH-0058    # GEN-058 Diverging stacked bar
+    - CH-0071    # GEN-071 Population pyramid
+    - CH-0087    # GEN-087 Waterfall chart
+    - CH-0107    # GEN-107 Decomposition tree
+    - CH-0114    # GEN-114 Table bars
+    - CH-0117    # GEN-117 KPI card
+    - CH-0010    # GEN-010 Arrow plot
+    - CH-0011    # GEN-011 Bullet chart
+    - CH-0061    # GEN-061 Relative variance pin
+    - CH-0062    # GEN-062 Span chart
+    - CH-0118    # GEN-118 Gauge
+  DISTRIBUTION:
+    - CH-0063    # GEN-063 Histogram
+    - CH-0064    # GEN-064 Density plot
+    - CH-0065    # GEN-065 Box plot
+    - CH-0067    # GEN-067 Strip plot
+    - CH-0069    # GEN-069 Wilkinson dot plot
+    - CH-0071    # GEN-071 Population pyramid
+    - CH-0076    # GEN-076 Scatterplot
+    - CH-0040    # GEN-040 Calendar heatmap
+    - CH-0043    # GEN-043 Candlestick
+    - CH-0062    # GEN-062 Span chart
+    - CH-0066    # GEN-066 Violin plot (basic form)
+    - CH-0068    # GEN-068 Beeswarm
+    - CH-0070    # GEN-070 Barcode plot
+    - CH-0072    # GEN-072 Cumulative curve
+    - CH-0074    # GEN-074 Ridgeline
+    - CH-0082    # GEN-082 2D histogram
+    - CH-0094    # GEN-094 Dot density map
+    - CH-0098    # GEN-098 Density map
+    - CH-0122    # CMP-01 Small multiples
+    - CH-0073    # GEN-073 Pareto chart
+    - CH-0075    # GEN-075 Point estimate with error bars
+    - CH-0130    # CMP-09 Scatter with marginal distributions
+  CORRELATION:
+    - CH-0076    # GEN-076 Scatterplot
+    - CH-0077    # GEN-077 Scatter with trend line
+    - CH-0078    # GEN-078 Bubble chart
+    - CH-0079    # GEN-079 Quadrant chart
+    - CH-0080    # GEN-080 Heatmap
+    - CH-0032    # GEN-032 Line + column
+    - CH-0113    # GEN-113 Highlight table
+    - CH-0042    # GEN-042 Connected scatterplot
+    - CH-0081    # GEN-081 Correlation matrix
+    - CH-0082    # GEN-082 2D histogram
+    - CH-0083    # GEN-083 Scatterplot matrix
+    - CH-0084    # GEN-084 Bubble matrix
+    - CH-0109    # GEN-109 Network diagram
+    - CH-0110    # GEN-110 Arc diagram
+    - CH-0111    # GEN-111 Adjacency matrix
+    - CH-0018    # GEN-018 Parallel coordinates plot
+    - CH-0089    # GEN-089 Chord diagram
+    - CH-0090    # GEN-090 Parallel sets
+    - CH-0122    # CMP-01 Small multiples
+    - CH-0127    # CMP-06 Multi-tier chart
+    - CH-0004    # GEN-004 Grouped bar
+    - CH-0022    # GEN-022 Slope chart
+    - CH-0130    # CMP-09 Scatter with marginal distributions
+  FLOW:
+    - CH-0087    # GEN-087 Waterfall chart
+    - CH-0095    # GEN-095 Flow map
+    - CH-0088    # GEN-088 Funnel chart
+    - CH-0085    # GEN-085 Sankey diagram
+    - CH-0086    # GEN-086 Alluvial diagram
+    - CH-0089    # GEN-089 Chord diagram
+    - CH-0109    # GEN-109 Network diagram
+    - CH-0080    # GEN-080 Heatmap
+  SPATIAL:
+    - CH-0091    # GEN-091 Choropleth map
+    - CH-0092    # GEN-092 Proportional symbol map
+    - CH-0093    # GEN-093 Dot map
+    - CH-0099    # GEN-099 Isarithmic map
+    - CH-0100    # GEN-100 Bars or pies on a map
+    - CH-0095    # GEN-095 Flow map
+    - CH-0094    # GEN-094 Dot density map
+    - CH-0096    # GEN-096 Tile grid map
+    - CH-0097    # GEN-097 Cartogram (scaled)
+    - CH-0098    # GEN-098 Density map
+    - CH-0002    # GEN-002 Bar chart (horizontal)
+    - CH-0133    # CMP-12 Geo-grid small multiples
+  UNCERTAINTY:
+    - CH-0035    # GEN-035 Fan chart (projection)
+    - CH-0075    # GEN-075 Point estimate with error bars
+    - CH-0069    # GEN-069 Wilkinson dot plot
+  LOOKUP:
+    - CH-0112    # GEN-112 Table
+    - CH-0106    # GEN-106 Organisational chart
+    - CH-0105    # GEN-105 Tree diagram
+    - CH-0113    # GEN-113 Highlight table
+    - CH-0114    # GEN-114 Table bars
+    - CH-0121    # GEN-121 Harvey balls
+    - CH-0006    # GEN-006 Split bars
+    - CH-0044    # GEN-044 Timeline (event chronology)
+    - CH-0045    # GEN-045 Gantt chart
+    - CH-0115    # GEN-115 Sparkline
+    - CH-0120    # GEN-120 Traffic light
+    - CH-0015    # GEN-015 Radar chart
+    - CH-0070    # GEN-070 Barcode plot
+    - CH-0123    # CMP-02 Chart-table combination
+  SINGLE_VALUE:
+    - CH-0116    # GEN-116 Big number
+    - CH-0119    # GEN-119 Progress bar
+    - CH-0117    # GEN-117 KPI card
+    - CH-0053    # GEN-053 Waffle chart
+    - CH-0048    # GEN-048 Donut chart
+    - CH-0011    # GEN-011 Bullet chart
+    - CH-0118    # GEN-118 Gauge

@@ -1,0 +1,11 @@
+audience: expert
+row_meaning: One road junction with a driving time from the depot, including the starting junction.
+domain_design: d6_geo_travel
+column_roles:
+  longitude: reference
+  latitude: score
+  drive_minutes: outcome
+domain_params:
+  minutes: [5, 10, 15]
+  mode: Driving
+  departure: Morning peak

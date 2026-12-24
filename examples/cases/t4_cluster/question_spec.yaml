@@ -1,0 +1,15 @@
+raw: How many parcel profiles best separate length, width and weight?
+question_type: W1
+intent: CORRELATION
+task_chain: [CORRELATE]
+measures:
+- field: length
+  aggregation: mean
+  evidence_span: length
+sub_questions:
+- id: SQ1
+  text: How many parcel profiles best separate length, width and weight?
+  question_type: W1
+  task_chain: [CORRELATE]
+  allowed_fact_types: [F01, F15]
+  decides: Which candidate count gives the clearest separation among parcel profiles.

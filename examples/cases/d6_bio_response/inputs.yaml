@@ -1,0 +1,5 @@
+audience: expert
+row_meaning: One simulated patient visit with measured lesion size, response marker and adjudicated best response.
+domain_design: d6_bio_response
+column_roles: {patient: unit_id, arm: group, week: visit, size: outcome, lesion: event, response: series, marker: text}
+domain_params: {}

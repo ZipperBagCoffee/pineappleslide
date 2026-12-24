@@ -1,0 +1,38 @@
+# Limits the engine enforces on slides. Each has its source; "engine default"
+# marks a value the research did not fix.
+
+title:
+  max_lines: 2                 # research doc 07, section 2.4 row 3
+  max_words:
+    en: 15                     # research doc 07, section 2.4 row 2
+  max_chars:
+    ko: 45                     # research doc 07, section 2.4 row 4 (researcher's proposal)
+
+bullets:
+  max_items: 4                 # research doc 07, section 2.4 row 9; per panel on a decision_and_limits slide
+  max_lines_per_item: 2        # research doc 07, section 2.4 row 10
+
+conclusion:
+  max_points: 3                # D001 plan, Reader Structure
+
+evidence_slide:                # D001 plan, Values (engine default; 30 words derived from
+  min_figure_share: 0.70       # D002 T005: usable body includes the gutter and notes
+  max_annotations: 3
+  max_words_outside_figure:
+    en: 30
+  max_chars_outside_figure:
+    ko: 90                     # engine default: same ratio as the title limits (45 chars : 15 words)
+  uncounted_roles: [kicker, source, page_number]   # slide furniture; the source line also carries the sample size
+
+deck:
+  min_share_of_figure_slides: 0.5    # D001 plan, Values (engine default); cover and appendix excluded
+  uncounted_layouts: [executive_summary, section_divider]   # the metric cards and the divider stand in for a picture
+
+text_fit:
+  min_font_scale: 0.85         # engine default: text may shrink to 85 % of its role size, no further
+  presenting_min_pt: 18        # research doc 07, section 2.4 row 15; the roles below are exempt
+  exempt_roles: [kicker, source, page_number, kpi_label, table_header, table_cell]   # compact structural text, never shrunk
+
+contrast:
+  min_text_ratio: 4.5          # research doc 07, section 2.4 row 21
+  min_large_text_ratio: 3.0

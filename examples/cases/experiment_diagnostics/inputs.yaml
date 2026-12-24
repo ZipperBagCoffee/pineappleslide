@@ -1,0 +1,6 @@
+language: en
+audience: practitioner
+purpose: present
+column_roles:
+  arm: group
+randomized: true

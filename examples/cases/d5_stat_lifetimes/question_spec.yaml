@@ -1,0 +1,13 @@
+raw: How do observed test hours compare with the benchmark and a fitted lifetime model?
+question_type: W1
+intent: DISTRIBUTION
+task_chain: [COMPUTE_DERIVED_VALUE]
+measures:
+  - {field: hours, aggregation: mean, evidence_span: hours}
+sub_questions:
+  - id: SQ1
+    text: How do observed test hours compare with the benchmark and a fitted lifetime model?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Whether to extend observation of the longest tests.

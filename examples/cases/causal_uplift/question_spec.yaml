@@ -1,0 +1,15 @@
+raw: Which customers gained the most margin from the new offer?
+question_type: W3
+intent: MAGNITUDE
+task_chain: [COMPUTE_DERIVED_VALUE]
+measures:
+  - {field: margin, aggregation: mean, evidence_span: margin}
+comparison: {basis: control, cardinality: '1:1'}
+sub_questions:
+  - id: SQ1
+    text: Which customers gained the most margin from the new offer?
+    question_type: W3
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F02]
+    comparison: {basis: control, cardinality: '1:1'}
+    decides: Which customers to target in a follow-up experiment.

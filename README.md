@@ -1,0 +1,120 @@
+# PineappleSlide
+
+Give PineappleSlide a question and data files. It writes a report that a colleague who is new to the subject can follow alone: what the answer is, why it is so, how we know it, and when it would be different. Everything lands in one folder:
+
+| File | What it is |
+| --- | --- |
+| `deck.html`, `deck.pdf`, `deck.pptx` | The same pages in three formats |
+| `deck_data.xlsx` | The table behind every picture, and the sheet `Facts` with every number: what it means, which slides use it by name, and whether it was read from the data, worked out from it or assumed |
+| `make_charts.py` | Draws every picture again from `deck_data.xlsx` |
+| `record/summary.md` | What the report rests on: the answer and what it hangs on, assumptions, doubts, checks, time and cost |
+| `record/author/tests.py`, `tests.txt` | How an expert tested the answer on the raw data, and what came out |
+| `record/analysis/analysis.py` | Works out every number again from the data kept beside it |
+
+## How a report is made
+
+1. **The answer.** A language model reads the question and the data, decides what has to be explained, and writes the calculation. The engine runs it in a closed process and keeps every number with its meaning and origin.
+2. **The test.** An expert who did not do the calculation tests the answer with calculations of their own on the raw data: exactly the cases it speaks of, without doubtful records, with another cut, by another way. The model calculates again what does not hold, or takes it back, and the expert looks once more.
+3. **The pages.** The question decides their order and number. A page is a title and a picture, with only the words beside them that a reader could not do without; the rest goes into the speaker notes. A number can only be named, never typed: the engine puts in the value. Before anything is drawn, somebody who does not know the calculation takes the pages at their word and counts in the raw data what they say. Where that differs, the page is corrected, and a number that the right sentence needs is worked out first.
+4. **The pictures.** Charts and drawings of the thing itself, made for each page instead of taken from a catalog. The engine measures words that touch or run out, and shows the model its own picture until it is right.
+5. **The reading.** The finished pages are read by a newcomer, who gets nothing else, and by an expert of the field, who also gets the calculation. Up to three times they read and an editor changes what did not work: after the first reading everything, then only what is false, missing or cannot be followed. The expert reads the last change too and decides page by page whether it goes out as it is now, corrected once more, or as it was before. What stays open stands in `record/summary.md`.
+6. **The files.** Three formats that are compared page by page, and scripts that are run again in an empty folder and must give the same numbers and pictures.
+
+A report takes 32 to 78 minutes and 74 to 114 calls to the model (about $17 to $39 at list prices), as measured on nine reports made with Claude, four or five at a time.
+
+## Plugin & Skill Installation (Zero Manual `pip install`)
+
+PineappleSlide ships with cross-host plugin and skill manifests (`plugin.json`, `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `.agents/plugins/marketplace.json`, `skills/pineappleslide/SKILL.md`) plus an automatic bootstrap launcher (`skills/pineappleslide/scripts/run_pineappleslide.py`) that sets up an isolated Python environment on first run automatically:
+
+- **Claude Code:**
+  ```bash
+  /plugin install pineappleslide --marketplace ZipperBagCoffee/pineappleslide
+  ```
+  Or via CLI:
+  ```bash
+  claude plugin marketplace add ZipperBagCoffee/pineappleslide
+  claude plugin install pineappleslide
+  ```
+- **Antigravity (`agy`):**
+  ```bash
+  agy plugin install /path/to/pineappleslide
+  ```
+- **Codex / generic Agent Skills:** Copy or symlink `skills/pineappleslide/` into your skills directory (e.g. `~/.agents/skills/pineappleslide`), or register the repository via `.agents/plugins/marketplace.json`.
+
+## Usage
+
+| Command | Use it to |
+| --- | --- |
+| `inspect` | See the sheets, columns, missing values and possible keys of one or several files, and which columns could join them. Start here |
+| `run` | Make a report that answers a question from one or several data files |
+| `export` | Write the files of a report again from its record, without the model |
+| `quick`, `compose` | Answer by fixed rules in a few minutes: one question on one table, or several questions and tables described in a YAML file |
+
+Run directly without manual setup using `uvx`:
+
+```bash
+uvx --from git+https://github.com/ZipperBagCoffee/pineappleslide pineappleslide inspect --data orders.csv
+
+uvx --from git+https://github.com/ZipperBagCoffee/pineappleslide pineappleslide run \
+  --question "Why do so many orders arrive late, and what should we change first?" \
+  --data orders.csv --data carriers.xlsx \
+  --context "One row of orders.csv is one parcel. The promise to customers is two working days." \
+  --out report
+```
+
+Or with the bundled launcher, which needs only Python 3.11+:
+
+```bash
+python skills/pineappleslide/scripts/run_pineappleslide.py run \
+  --question "Why do so many orders arrive late, and what should we change first?" \
+  --data orders.csv \
+  --out report
+```
+
+The engine calls the model through the `claude` command line tool, whichever agent or shell starts it, so `run` needs that tool on `PATH`, signed in. `--lang ko` writes in Korean, `--audience` says who reads, `--context` tells what the data do not say. If a run stops, start it again with the same question, data and folder: it goes on where it stopped. A finished report in that folder stays as it is until the new one is finished. [SKILL.md](skills/pineappleslide/SKILL.md) holds the whole way from the question to the handover.
+
+### By fixed rules: `quick` and `compose`
+
+Both choose the statistics and one of 425 chart kinds from a catalog, in minutes, and can work without a model. `quick` takes one table and one question (`pineappleslide quick --help`). `compose` takes a report file with one section per question:
+
+```yaml
+title: Operating review
+tables:
+  costs: {path: costs.csv}
+  grades: {path: customers.xlsx, sheet: Grades}
+sections:
+  - {id: s1, title: Cost variance, table: costs, question: "Where did actual costs exceed budget?"}
+  - id: s2
+    title: Customer grades
+    kind: transition
+    table: grades
+    question: How did customer grades move between quarters?
+    column_roles: {grade_q1: state_from, grade_q2: state_to}
+```
+
+```bash
+pineappleslide inspect --data costs.csv --data customers.xlsx           # columns, and keys that join two tables
+pineappleslide compose report.yaml --plan --out plan                    # results and the facts you can cite, no slides
+pineappleslide compose report.yaml --from-plan plan --out report        # the deck, from exactly these results
+```
+
+`--from-plan` does not ask the model again. It checks that every input is still the same file, calculates the results again and stops when one is not the planned one. Your own text, the section titles and their order may change. `record/provenance.json` holds the SHA-256 of every input and the versions of the engine and its packages.
+
+Between the plan and the deck, add a `summary` that says what the sections mean together, and set `max_slides` when the report has a length to keep. Without one, the first section's headline opens the whole report. [quick-and-compose.md](skills/pineappleslide/references/quick-and-compose.md) explains when to join tables, how to order the sections and how to write the synthesis.
+
+## Local Development Setup
+
+```bash
+python -m venv .venv
+# Windows
+.venv/Scripts/python -m pip install -e .
+# macOS / Linux
+.venv/bin/python -m pip install -e .
+
+pineappleslide run --help
+pineappleslide reachability
+```
+
+## License
+
+MIT — see [LICENSE](LICENSE).

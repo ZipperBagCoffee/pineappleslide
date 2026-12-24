@@ -1,0 +1,154 @@
+# Diagram checklist: the 38 checks of research doc 11 (docs/research/11-diagram-types-design-rules.md), section 6.
+# Read by slideengine/diagrams/registry.py.
+#
+# judged_by       A = by rule or calculation, L = by a language model, H = by a person (doc 11 section 6).
+#                 31 checks carry A; 2 of them (G2, G28) also need L.
+# implemented_in  where the engine computes the check today; null = not computed by code yet
+#                 (work still to do, not a decision to leave it out).
+# note            what part is covered, when only a part is.
+
+source: "research doc 11, section 6"
+
+checks:
+  # ---------------------------------------------------------------- 6.1 choice of kind
+  - {id: G1, section: kind, judged_by: [L], rule: "2.2",
+     text_en: "The diagram kind fits the relation the title sentence states",
+     text_ko: "다이어그램 종류가 제목 문장의 관계 유형과 맞는가", implemented_in: null}
+  - {id: G2, section: kind, judged_by: [A, L], rule: "J5",
+     text_en: "The relation the shape implies (order, cycle, layers, overlap) is in the input",
+     text_ko: "모양이 암시하는 관계가 입력 자료에 있는가",
+     implemented_in: "diagrams/structure.py:check_structure", note: "the five implemented templates; the L part is not done"}
+  - {id: G3, section: kind, judged_by: [L], rule: "J4",
+     text_en: "A diagram is not used where the numbers are the point",
+     text_ko: "수치가 요점인데 다이어그램을 쓰지 않았는가", implemented_in: null}
+  - {id: G4, section: kind, judged_by: [A], rule: "J1",
+     text_en: "Every node and line has its evidence field filled; inferred elements are marked as assumptions",
+     text_ko: "모든 노드·선에 근거 필드가 채워졌는가. 추론한 요소는 가정으로 표시됐는가",
+     implemented_in: "diagrams/ground.py:ground"}
+  - {id: G5, section: kind, judged_by: [L, H], rule: "J6",
+     text_en: "Causal arrows are supported by the analysis",
+     text_ko: "인과 화살표가 분석으로 지지되는가", implemented_in: null,
+     note: "ground.py lowers unsupported cause lines to hypothesis by rule; the judgement itself is not automated"}
+
+  # ---------------------------------------------------------------- 6.2 components
+  - {id: G6, section: components, judged_by: [A], rule: "section 1",
+     text_en: "All required elements of the kind are present",
+     text_ko: "종류별 필수 요소가 모두 있는가",
+     implemented_in: "diagrams/structure.py:check_structure", note: "the five implemented templates"}
+  - {id: G7, section: components, judged_by: [A], rule: "DR-20 to DR-23",
+     text_en: "Element count and depth are within the limit of the kind",
+     text_ko: "요소 수·깊이가 종류별 한도 안인가",
+     implemented_in: "diagrams/layout.py:check_limits"}
+  - {id: G8, section: components, judged_by: [A], rule: "DR-30, DR-34",
+     text_en: "Every node has a name; no line is left without a label in a kind that needs one",
+     text_ko: "모든 노드에 이름이 있는가. 라벨 없는 선이 필요한 종류에 남아 있지 않은가",
+     implemented_in: "specs/figure.py:Node (label must not be empty)", note: "line labels: none of the implemented templates needs them"}
+  - {id: G9, section: components, judged_by: [L], rule: "DR-31",
+     text_en: "Label form fits the element type (activity = object + action, and so on)",
+     text_ko: "라벨 형태가 요소 유형 규칙과 맞는가", implemented_in: null}
+  - {id: G10, section: components, judged_by: [A], rule: "DR-32, DR-33",
+     text_en: "Label length and line count are within the limit and nothing overflows",
+     text_ko: "라벨 길이·줄 수가 한도 안이고 넘침이 없는가",
+     implemented_in: "diagrams/layout.py:layout_diagram, diagrams/scenecheck.py:measure_scene"}
+  - {id: G11, section: components, judged_by: [L], rule: "DR-35",
+     text_en: "No unexplained abbreviation",
+     text_ko: "설명 없는 약어가 없는가", implemented_in: null}
+  - {id: G12, section: components, judged_by: [L, H], rule: "R42",
+     text_en: "Tree branches do not overlap and leave no gap; why and how are not mixed",
+     text_ko: "트리의 가지가 겹치지 않고 빠짐이 없는가. why·how가 섞이지 않았는가", implemented_in: null}
+  - {id: G13, section: components, judged_by: [A], rule: "TREE-3",
+     text_en: "The formula of a driver tree matches the values (operation over the children = parent value)",
+     text_ko: "동인 트리의 산식이 값과 맞는가",
+     implemented_in: "diagrams/ground.py:check_driver_tree"}
+  - {id: G14, section: components, judged_by: [A], rule: "MAT-1",
+     text_en: "A 2x2 has axis names, labels at both ends and quadrant names",
+     text_ko: "2x2에 축 이름, 양끝 라벨, 사분면 이름이 있는가",
+     implemented_in: "diagrams/structure.py:MatrixOptions"}
+  - {id: G15, section: components, judged_by: [A], rule: "STUDY-1",
+     text_en: "The counts of a sample flow add up (n of a stage minus the excluded = n of the next stage; arms add up to the allocated total)",
+     text_ko: "표본 흐름도의 수가 맞는가",
+     implemented_in: "diagrams/ground.py:check_count_flow", note: "stage and exclusion counts; a split by arm is not drawn yet"}
+  - {id: G16, section: components, judged_by: [A], rule: "R26",
+     text_en: "Every line of a causal loop has a polarity and the loop type (R or B) fits the count of negative links",
+     text_ko: "인과 고리의 모든 선에 극성이 있고 고리 종류가 음의 링크 개수 규칙과 맞는가", implemented_in: null}
+  - {id: G17, section: components, judged_by: [A], rule: "CAUS-3",
+     text_en: "A DAG has no cycle; exposure and outcome are named",
+     text_ko: "DAG에 순환이 없는가. 노출·결과가 지정됐는가", implemented_in: null}
+  - {id: G18, section: components, judged_by: [A], rule: "R36, R35",
+     text_en: "The time scale of a timeline or Gantt chart is even; a plan shows the current date",
+     text_ko: "타임라인·간트의 시간 눈금이 균등한가. 현재 시점 표시가 있는가",
+     implemented_in: "diagrams/templates.py:place_timeline", note: "events are placed in proportion to their dates; the current-date mark of a plan is not drawn"}
+  - {id: G19, section: components, judged_by: [A], rule: "FLOW-2",
+     text_en: "A flowchart has a start and an end and a condition label on every branch",
+     text_ko: "순서도에 시작·끝이 있고 모든 분기에 조건 라벨이 있는가", implemented_in: null}
+
+  # ---------------------------------------------------------------- 6.3 placement and lines
+  - {id: G20, section: placement, judged_by: [A], rule: "DR-01, DR-03",
+     text_en: "There is one main direction of flow (share of lines that follow it)",
+     text_ko: "주 흐름 방향이 하나인가", implemented_in: null}
+  - {id: G21, section: placement, judged_by: [A], rule: "DR-50",
+     text_en: "Lines cross 0 times (at most 2 when it cannot be avoided)",
+     text_ko: "선 교차 수가 0인가(불가피하면 2 이하)",
+     implemented_in: "diagrams/scenecheck.py:measure_scene"}
+  - {id: G22, section: placement, judged_by: [A], rule: "DR-14, DR-51",
+     text_en: "At most 2 bends per line; no bend on the main path",
+     text_ko: "선당 꺾임이 2개 이하인가. 주 경로에 꺾임이 없는가",
+     implemented_in: "diagrams/scenecheck.py:measure_scene", note: "bends per line; the main path is not singled out"}
+  - {id: G23, section: placement, judged_by: [A], rule: "DR-45",
+     text_en: "No line runs across a node; lines do not lie on one another",
+     text_ko: "선이 노드를 가로지르거나 선끼리 겹치지 않는가",
+     implemented_in: "diagrams/scenecheck.py:measure_scene", note: "lines across nodes; lines lying on one another are not measured"}
+  - {id: G24, section: placement, judged_by: [A], rule: "DR-10, DR-11",
+     text_en: "Nodes sit on a grid; nodes of the same role have the same size",
+     text_ko: "노드가 격자에 정렬됐는가. 같은 역할 노드의 크기가 같은가", implemented_in: null,
+     note: "the templates place nodes on a grid with one size per role by construction; it is not measured afterwards"}
+  - {id: G25, section: placement, judged_by: [A], rule: "DR-12",
+     text_en: "The gap inside a group is narrower than the gap between groups",
+     text_ko: "묶음 안 간격이 묶음 사이 간격보다 좁은가", implemented_in: null}
+  - {id: G26, section: placement, judged_by: [A], rule: "research doc 07 S15",
+     text_en: "Nodes do not overlap and do not leave the body area",
+     text_ko: "노드끼리 겹치거나 본문 영역 밖으로 나가지 않는가",
+     implemented_in: "diagrams/scenecheck.py:measure_scene"}
+  - {id: G27, section: placement, judged_by: [A], rule: "DR-41 to DR-43",
+     text_en: "No two-way arrow; arrows mean one thing (at most 2 line types)",
+     text_ko: "양방향 화살표가 없는가. 화살표 뜻이 한 가지인가", implemented_in: null}
+
+  # ---------------------------------------------------------------- 6.4 visual encoding and accessibility
+  - {id: G28, section: encoding, judged_by: [A, L], rule: "DR-60",
+     text_en: "The accent colour is on 1 or 2 elements only, and they are what the title is about",
+     text_ko: "강조색이 1~2개 요소에만 쓰였고 그 요소가 제목이 말하는 대상인가",
+     implemented_in: "diagrams/structure.py:check_structure", note: "the count; whether it is what the title says is not judged"}
+  - {id: G29, section: encoding, judged_by: [A], rule: "DR-62",
+     text_en: "No information is told apart by colour alone",
+     text_ko: "색만으로 구분되는 정보가 없는가", implemented_in: null,
+     note: "the node styles differ in line width, fill and place as well as colour by design; it is not measured"}
+  - {id: G30, section: encoding, judged_by: [A], rule: "DR-70",
+     text_en: "At most 3 shapes; same type, same shape",
+     text_ko: "모양 종류 ≤ 3, 같은 유형 = 같은 모양인가", implemented_in: null}
+  - {id: G31, section: encoding, judged_by: [A], rule: "DR-80",
+     text_en: "A legend exists when two or more visual properties carry meaning",
+     text_ko: "뜻을 가진 시각 속성이 둘 이상일 때 범례가 있는가", implemented_in: null,
+     note: "a diagram with a dashed (hypothesis) line gets a note that says what the dashes mean"}
+  - {id: G32, section: encoding, judged_by: [A], rule: "DR-120, DR-121",
+     text_en: "Text contrast 4.5:1 (large text 3:1), line and border contrast 3:1 or more",
+     text_ko: "글자 대비 4.5:1(큰 글자 3:1), 선·테두리 대비 3:1 이상인가", implemented_in: null}
+  - {id: G33, section: encoding, judged_by: [A], rule: "DR-33, DR-122, DR-123",
+     text_en: "Minimum text size and line width are kept; labels of the same role have the same text size",
+     text_ko: "최소 글자 크기·선 굵기 기준을 지켰는가. 같은 역할 라벨의 글자 크기가 같은가",
+     implemented_in: "diagrams/layout.py:layout_diagram", note: "one text size for all nodes, never below the theme's chart_text_min"}
+  - {id: G34, section: encoding, judged_by: [A], rule: "DR-110, DR-111",
+     text_en: "Every icon has a text label and the icons share one style",
+     text_ko: "아이콘마다 글 라벨이 있고 양식이 통일됐는가", implemented_in: null}
+  - {id: G35, section: encoding, judged_by: [A], rule: "DR-124",
+     text_en: "Alt text exists (short description and a description of the structure)",
+     text_ko: "대체 텍스트가 있는가", implemented_in: null}
+  - {id: G36, section: encoding, judged_by: [A], rule: "DR-101",
+     text_en: "Node coordinates are the same across the slides of a build",
+     text_ko: "쌓아 보여 주는 장들에서 노드 좌표가 같은가", implemented_in: null}
+  - {id: G37, section: encoding, judged_by: [A], rule: "engine requirement",
+     text_en: "Placement and line breaks of the diagram are the same in html, pdf and pptx",
+     text_ko: "html·pdf·pptx에서 다이어그램의 배치와 줄바꿈이 같은가",
+     implemented_in: "verify/parity.py:check_parity", note: "the diagram is one picture in all three formats"}
+  - {id: G38, section: encoding, judged_by: [H], rule: "DR-72",
+     text_en: "The reader can read this notation without an explanation",
+     text_ko: "독자가 이 표기법을 설명 없이 읽을 수 있는가", implemented_in: null}

@@ -1,0 +1,6 @@
+row_meaning: Monthly spending for one team in a synthetic division.
+column_roles: {spending: outcome}
+table_roles:
+  level: division
+  level2: team
+  value: spending

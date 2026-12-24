@@ -1,0 +1,207 @@
+# Written by make_data.py in this folder. Do not edit by hand: change the script and run it again.
+# truth = the values the data was generated from; realized = what data.csv actually holds.
+case: "question_variants"
+format_version: 1
+domain: "sales reporting; same data, three questions"
+seed: 20261206
+data:
+  file: "data.csv"
+  rows: 484
+  columns: ["month", "region", "product_line", "revenue_usd"]
+truth:
+  design: "revenue of a cell = first-month revenue x region share x product line share x (1 + monthly growth of the product line) ^ month index x lognormal noise"
+  first_month_total_usd: 2000000
+  change_first_to_last_month_pct: 19.3247
+  region_share_pct:
+    West: 30.0
+    North: 24.0
+    East: 20.0
+    South: 15.0
+    Central: 11.0
+  regions_by_revenue: ["West", "North", "East", "South", "Central"]
+  product_line:
+    Hardware:
+      share_first_month_pct: 40.0
+      growth_per_month_pct: 0.2
+      share_of_24_months_pct: 37.5299
+    Software:
+      share_first_month_pct: 25.0
+      growth_per_month_pct: 2.0
+      share_of_24_months_pct: 29.0544
+    Services:
+      share_first_month_pct: 20.0
+      growth_per_month_pct: 0.8
+      share_of_24_months_pct: 20.1272
+    Accessories:
+      share_first_month_pct: 15.0
+      growth_per_month_pct: -0.3
+      share_of_24_months_pct: 13.2885
+  fastest_growing_product_line: "Software"
+  not_planted: "no seasonality, no difference in growth between regions, no region-by-product pattern"
+realized:
+  basis: "rows of data.csv after dropping exact duplicate rows; sums skip cells with no revenue"
+  months: 24
+  first_month: "2024-12-01"
+  last_month: "2026-11-01"
+  total_revenue_usd: 51756736
+  monthly_total_usd: [1993106, 2023593, 2027149, 2084073, 2020809, 2085233, 2063459, 2132649, 2067184, 2046756, 2015635, 2076896, 1973899, 2177968, 2208300, 2165051, 2271533, 2229732, 2288685, 2334146, 2350624, 2346777, 2415262, 2358217]
+  first_month_total_usd: 1993106
+  last_month_total_usd: 2358217
+  change_first_to_last_month_pct: 18.3187
+  first_12_months_total_usd: 24636542
+  last_12_months_total_usd: 27120194
+  growth_last_12_over_first_12_pct: 10.0812
+  least_squares_slope_usd_per_month: 17185.91
+  regions_by_revenue: ["West", "North", "East", "South", "Central"]
+  by_region:
+    West:
+      revenue_usd: 15672226
+      share_pct: 30.2806
+    North:
+      revenue_usd: 12302062
+      share_pct: 23.769
+    East:
+      revenue_usd: 10302041
+      share_pct: 19.9047
+    South:
+      revenue_usd: 7872347
+      share_pct: 15.2103
+    Central:
+      revenue_usd: 5608060
+      share_pct: 10.8354
+  product_lines_by_revenue: ["Hardware", "Software", "Services", "Accessories"]
+  by_product_line:
+    Hardware:
+      revenue_usd: 19383718
+      share_pct: 37.4516
+      growth_last_12_over_first_12_pct: 1.7372
+      share_first_12_months_pct: 39.0006
+      share_last_12_months_pct: 36.0444
+    Software:
+      revenue_usd: 14918321
+      share_pct: 28.8239
+      growth_last_12_over_first_12_pct: 28.0536
+      share_first_12_months_pct: 26.5524
+      share_last_12_months_pct: 30.8874
+    Services:
+      revenue_usd: 10521849
+      share_pct: 20.3294
+      growth_last_12_over_first_12_pct: 11.1923
+      share_first_12_months_pct: 20.2225
+      share_last_12_months_pct: 20.4266
+    Accessories:
+      revenue_usd: 6932848
+      share_pct: 13.3951
+      growth_last_12_over_first_12_pct: -2.1695
+      share_first_12_months_pct: 14.2246
+      share_last_12_months_pct: 12.6415
+  fastest_growing_product_line: "Software"
+questions:
+  - id: "question_1"
+    file: "question_1.txt"
+    paraphrases_file: "question_1_paraphrases.txt"
+    about: "change over time"
+    intent: "TREND"
+    chart:
+      family: "time"
+      typical: "line chart of the monthly total"
+      decision_table_row: "C1"
+      catalog_ids: ["GEN-025"]
+      source: "research doc 08 section 2.2"
+    conclusion:
+      statement: "Total monthly revenue has grown over the two years: the last 12 months brought in 10.1% more than the first 12."
+      keys:
+        measure: "revenue_usd"
+        direction: "increase"
+        time_field: "month"
+  - id: "question_2"
+    file: "question_2.txt"
+    paraphrases_file: "question_2_paraphrases.txt"
+    about: "ranking of regions"
+    intent: "RANKING"
+    chart:
+      family: "ranking"
+      typical: "horizontal bars sorted by revenue"
+      decision_table_row: "B1"
+      catalog_ids: ["GEN-002"]
+      source: "research doc 08 section 2.2"
+    conclusion:
+      statement: "West brings in the most revenue (30% of the total), followed by North, East, South and Central."
+      keys:
+        measure: "revenue_usd"
+        breakdown: "region"
+        top: "West"
+        bottom: "Central"
+        order: ["West", "North", "East", "South", "Central"]
+  - id: "question_3"
+    file: "question_3.txt"
+    paraphrases_file: "question_3_paraphrases.txt"
+    about: "share by product line"
+    intent: "PART_WHOLE"
+    chart:
+      family: "part_whole"
+      typical: "sorted bars on a percent axis, or a pie or donut (four parts)"
+      decision_table_row: "D2"
+      catalog_ids: ["GEN-002", "GEN-047", "GEN-048"]
+      source: "research doc 08 section 2.2"
+    conclusion:
+      statement: "Hardware is the largest product line with 37% of revenue; Software is second and growing fastest."
+      keys:
+        measure: "revenue_usd"
+        breakdown: "product_line"
+        largest: "Hardware"
+        order: ["Hardware", "Software", "Services", "Accessories"]
+        fastest_growing: "Software"
+question_rules:
+  charts_must_differ_between_questions: true
+  paraphrases_must_give_the_same_intent_and_chart: true
+planted_facts:
+  - id: "total_grows"
+    fact_type: "F08"
+    description: "total monthly revenue rises over the 24 months"
+    where:
+      measure: "revenue_usd"
+      breakdown: "month"
+      from: "2024-12-01"
+      to: "2026-11-01"
+  - id: "region_order"
+    fact_type: "F06"
+    description: "regions have a clear order by revenue with the same region on top throughout"
+    where:
+      measure: "revenue_usd"
+      breakdown: "region"
+      order: ["West", "North", "East", "South", "Central"]
+  - id: "product_shares"
+    fact_type: "F04"
+    description: "one product line holds the largest share of revenue"
+    where:
+      measure: "revenue_usd"
+      breakdown: "product_line"
+      focus: "Hardware"
+  - id: "software_gains_share"
+    fact_type: "F16"
+    description: "the fastest-growing product line gains share between the first and the last 12 months"
+    where:
+      measure: "revenue_usd"
+      breakdown: "product_line"
+      focus: "Software"
+tolerance:
+  proposed: true
+  note: "Proposed by the example author. These are sums and shares, so the engine should reproduce them once the duplicate rows are removed."
+  match_realized:
+    - value: "realized.by_region.*.share_pct"
+      abs: 0.5
+    - value: "realized.by_product_line.*.share_pct"
+      abs: 0.5
+    - value: "realized.growth_last_12_over_first_12_pct"
+      abs: 1.0
+  match_realized_basis: "wide enough for an engine that fills the six empty cells instead of skipping them or keeps the duplicate rows, and much narrower than the gaps between ranks"
+  orders_must_match: ["realized.regions_by_revenue", "realized.product_lines_by_revenue"]
+quality:
+  rows_in_file: 484
+  duplicate_rows: 4
+  rows_after_removing_duplicates: 480
+  duplicate_key: "month + region + product_line"
+  missing_values_in_file:
+    revenue_usd: 6
+  note: "duplicates are exact copies of a row; a missing revenue is an empty cell, placed only in months 4 to 21 so the first and last quarters are complete"

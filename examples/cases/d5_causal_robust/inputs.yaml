@@ -1,0 +1,6 @@
+audience: expert
+row_meaning: One simulated customer in a randomized offer trial with a proposed eligibility index, prior activity, usage and held-out uplift score.
+domain_design: d5_causal_robust
+column_roles: {running_var: running_var, score: score, treatment: treatment, outcome: outcome, reference: reference, predictor: predictor}
+domain_params: {cutoff: 0}
+randomized: true

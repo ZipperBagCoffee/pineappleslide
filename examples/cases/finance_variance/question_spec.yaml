@@ -1,0 +1,128 @@
+# Question spec written by hand for ticket D001_T009 (analysis), while the question stage (T008)
+# was still being built. It has the form the question stage produces: the closed frame of
+# specs/question.py and the standard sub-questions of registry/question/sub_question_templates.yaml
+# (source: template), plus at most two more (source: llm). Use it with --question-spec / llm: none.
+
+raw: How did our 2025 operating costs come in against budget, and which cost categories drove the gap?
+question_type: W2
+intent: DEVIATION
+read_mode: summary
+task_chain:
+- COMPUTE_DERIVED_VALUE
+- SORT
+measures:
+- field: actual_usd
+  aggregation: sum
+  match_type: implicit
+  evidence_span: operating costs
+  alternatives: []
+breakdowns:
+- field: cost_category
+  match_type: explicit
+  evidence_span: cost categories
+filters: []
+time:
+  field: month
+  start: 2025-01
+  end: 2025-12
+  grain: month
+  complete_periods_only: true
+comparison:
+  basis: plan
+  cardinality: '1:1'
+focus: []
+requested_chart: null
+audience: executive
+mode: present
+interpretations: []
+chosen_interpretation_reason: null
+assumption_log: []
+sub_questions:
+- id: SQ1
+  parent_id: null
+  text: How large is total actual_usd from 2025-01 to 2025-12, and how much has it changed against the plan?
+  question_type: W1
+  task_chain:
+  - COMPUTE_DERIVED_VALUE
+  allowed_fact_types:
+  - F01
+  - F02
+  - F03
+  comparison:
+    basis: plan
+    cardinality: '1:1'
+  decides: Whether total actual_usd has moved enough to need a closer look.
+  source: template
+- id: SQ2
+  parent_id: null
+  text: Is the change in total actual_usd outside its usual variation from 2025-01 to 2025-12?
+  question_type: W2
+  task_chain:
+  - COMPUTE_DERIVED_VALUE
+  - DETERMINE_RANGE
+  - FIND_ANOMALIES
+  allowed_fact_types:
+  - F03
+  - F11
+  comparison:
+    basis: average
+    cardinality: 1:n
+  decides: Whether there is a change to explain at all.
+  source: template
+- id: SQ3
+  parent_id: null
+  text: Which items by cost_category explain the change in total actual_usd from 2025-01 to 2025-12?
+  question_type: W2
+  task_chain:
+  - COMPUTE_DERIVED_VALUE
+  - SORT
+  allowed_fact_types:
+  - F17
+  - F06
+  comparison:
+    basis: plan
+    cardinality: '1:1'
+  decides: Where to act first.
+  source: template
+- id: SQ4
+  parent_id: null
+  text: Is the change in total actual_usd driven by volume (how many) or by the average per item from 2025-01 to 2025-12?
+  question_type: W2
+  task_chain:
+  - COMPUTE_DERIVED_VALUE
+  allowed_fact_types:
+  - F17
+  - F02
+  comparison:
+    basis: plan
+    cardinality: '1:1'
+  decides: Whether to act on volume or on value per item.
+  source: template
+- id: SQ5
+  parent_id: null
+  text: Has the mix by cost_category changed from 2025-01 to 2025-12?
+  question_type: W2
+  task_chain:
+  - COMPUTE_DERIVED_VALUE
+  allowed_fact_types:
+  - F16
+  comparison:
+    basis: plan
+    cardinality: '1:1'
+  decides: Whether the change comes from a shift between segments rather than a change inside them.
+  source: template
+- id: SQ6
+  parent_id: null
+  text: Is there a subgroup where the direction is reversed from 2025-01 to 2025-12?
+  question_type: W2
+  task_chain:
+  - COMPUTE_DERIVED_VALUE
+  - FIND_ANOMALIES
+  allowed_fact_types:
+  - F18
+  - F02
+  comparison:
+    basis: plan
+    cardinality: '1:1'
+  decides: Whether the overall conclusion also holds inside each segment.
+  source: template

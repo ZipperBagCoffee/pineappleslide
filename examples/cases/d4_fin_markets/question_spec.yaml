@@ -1,0 +1,13 @@
+raw: How do yields and implied volatility vary across the option market?
+question_type: W1
+intent: TREND
+task_chain: [COMPUTE_DERIVED_VALUE]
+measures:
+  - {field: implied_vol, aggregation: mean, evidence_span: implied volatility}
+sub_questions:
+  - id: SQ1
+    text: How do yields and implied volatility vary across the option market?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Which maturities warrant a hedge review.

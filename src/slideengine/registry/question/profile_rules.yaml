@@ -1,0 +1,149 @@
+# Rules the data profile and the quality checks use (ticket D001_T008).
+# Every number has its source. "proposed" marks a value no source fixes:
+# either a researcher's proposal in the research docs or an engine default set
+# in T008. Proposed values are meant to be tuned on the example cases.
+
+reading:
+  csv_encoding: utf-8-sig          # engine default: UTF-8 with or without a byte order mark; anything else stops
+  # Cell texts read as "missing" in every column.
+  # Source: research doc 06, section 3.A row A1 (empty string, "N/A"); the other spellings are proposed.
+  missing_tokens: ["", "N/A", "n/a", "#N/A", "NaN", "nan", "NULL", "null", "None"]
+  # Read as "missing" only when every other value of the column is a number or a date.
+  # ("NA" can be a real label, e.g. a region code.) proposed
+  soft_missing_tokens: ["NA", "na", "-", "?"]
+  # Source: research doc 16, section 3.1 (VizML name features "$ EUR GBP YEN"); the won sign is proposed.
+  currency_symbols: ["$", "€", "£", "¥", "₩"]
+  # Text date layouts tried in this order; every value of a column must fit one layout. proposed
+  date_formats:
+    - "%Y-%m-%d"
+    - "%Y/%m/%d"
+    - "%Y.%m.%d"
+    - "%Y-%m-%d %H:%M:%S"
+    - "%Y-%m-%dT%H:%M:%S"
+    - "%Y-%m-%d %H:%M"
+    - "%Y-%m"
+    - "%Y/%m"
+  # Layouts that cannot be told apart from the values alone when both fit; the profile then stops.
+  ambiguous_date_formats: ["%m/%d/%Y", "%d/%m/%Y"]
+  year_range: [1900, 2100]         # whole numbers in a column named like a year count as years. proposed
+
+types:
+  # A numeric column of whole numbers is a category when its values repeat enough.
+  low_cardinality:
+    small_max_unique: 5            # fewer than 5 distinct values. Source: doc 18, section 5.1 row "범주" [C20][C06]
+    row_split: 1000                # Source: doc 18, section 5.1 row "범주 대 연속" [C20]
+    ratio_rows_le_split: 0.1       #   distinct/rows <= 0.1 up to 1000 rows
+    ratio_rows_gt_split: 0.05      #   distinct/rows <= 0.05 above 1000 rows
+    # The source gives "fewer than 5 distinct values" without a ratio. Requiring the ratio as well
+    # keeps a 4-row table of four different amounts numeric. proposed (T008)
+    compass_max_unique: 40         # Source: doc 16, section 3.3 (CompassQL: integer, distinct < 40
+    compass_max_ratio: 0.05        #   and distinct/rows < 0.05 -> nominal)
+  identifier:
+    key_min_unique_ratio: 0.8      # Source: doc 16, section 3.3 (CompassQL: nominal, distinct/rows > 0.8
+    key_min_rows: 50               #   and rows > 50 -> key)
+    high_cardinality: 50           # Source: doc 18, section 5.1 row "고카디널리티 범주" [C06]: more than 50 distinct values
+  # Label sets with a natural order (doc 16 section 3.3 "순서 범주"; doc 18 section 5.1 says
+  # order can only be proposed from value-name patterns). Matching ignores case. proposed
+  ordered_scales:
+    - [low, medium, high]
+    - [low, mid, high]
+    - [small, medium, large]
+    - [xs, s, m, l, xl, xxl]
+    - [bronze, silver, gold, platinum]
+    - [strongly disagree, disagree, neutral, agree, strongly agree]
+    - [very dissatisfied, dissatisfied, neutral, satisfied, very satisfied]
+    - [poor, fair, good, excellent]
+    - [하, 중, 상]
+    - [낮음, 보통, 높음]
+    - [매우 불만족, 불만족, 보통, 만족, 매우 만족]
+  # Numeric bands such as "20-29", "60+", "<10" are ordered by their first number. proposed
+  ordered_band_pattern: '^\s*(?:[<>≤≥]=?\s*)?(\d+(?:\.\d+)?)\s*(?:[-–~]\s*\d+(?:\.\d+)?|\+|s)?\s*$'
+  flag_value_sets:                 # two-valued columns that are yes/no flags. proposed
+    - ["0", "1"]
+    - ["true", "false"]
+    - ["yes", "no"]
+    - ["y", "n"]
+  # What a user-given column role fixes about the type (specs/inputs.py ColumnRole).
+  # numeric_only: the type is forced only when the values are numbers (an outcome may be a label).
+  # semantic: the meaning type the role itself states. covariate fixes nothing.
+  role_types:
+    time: {type: T}
+    visit: {type: Q}
+    domain_numeric: {type: Q}
+    factor: {type: Q}
+    part: {type: N}
+    appraiser: {type: N}
+    treatment: {type: Q, semantic: flag}
+    period: {type: Q}
+    cohort_time: {type: Q}
+    running_var: {type: Q}
+    causal_covariate: {type: Q}  # covariate under an explicit causal design
+    unit_id: {type: N, is_identifier: true}
+    group: {type: N}
+    subgroup: {type: N}
+    state_from: {type: N}            # a grade or status, also when it is written as a number
+    state_to: {type: N}
+    count: {type: Q}                 # how many identical moves one row stands for
+    pair: {type: Q}                  # a column named in `pairs`, also when its readings are a few whole numbers
+    event: {type: N, semantic: flag}
+    outcome: {type: Q, numeric_only: true}
+    reference: {type: Q}             # the column the outcome is compared against (budget, plan): a number
+    duration: {type: Q, semantic: duration}
+    weight: {type: Q}
+
+# Column-name dictionary for meaning types. `tokens` match a whole word of the name
+# (split on non-letters and camelCase), `substrings` match anywhere (Korean has no word breaks).
+# Source: doc 16, section 3.3, proposal layer 1 gives the examples 매출·금액·원, 율·비율·rate·pct,
+# 건수·count, 일자·date, 지역·region, ID·코드; the remaining words are proposed.
+names:
+  identifier: {tokens: [id, uuid, guid, key, code, sku], substrings: [아이디, 번호, 코드, 식별]}
+  year: {tokens: [year, yr, fy], substrings: [연도, 년도]}
+  percent: {tokens: [pct, percent, percentage, share, proportion], substrings: [비율, 비중, 퍼센트, 점유율]}
+  rate_or_percent: {tokens: [rate, ratio], substrings: [율, 률]}    # percent when every value is within 0..1, else rate
+  rate: {tokens: [avg, average, mean, per], substrings: [평균]}
+  count: {tokens: [count, cnt, qty, quantity, units, orders, visits, users, sessions, clicks, num, volume, headcount],
+          substrings: [건수, 수량, 개수, 횟수, 인원]}
+  currency: {tokens: [revenue, sales, amount, price, cost, spend, income, profit, budget, gmv, usd, krw, eur, fee, salary, payment],
+             substrings: [매출, 금액, 비용, 가격, 단가, 수익, 이익, 예산, 원가, 급여]}
+  score: {tokens: [score, index, rating, nps], substrings: [점수, 지수, 평점]}
+  duration: {tokens: [duration, days, hours, minutes, seconds, mins, secs, tenure, latency, elapsed],
+             substrings: [소요, 경과, 일수]}
+  geo: {tokens: [country, region, state, city, province, zip, postcode, district],
+        substrings: [국가, 지역, 시도, 시군구, 도시, 우편번호]}
+# Order in which the numeric meanings are tried (first match wins). proposed
+numeric_meaning_order: [percent, rate_or_percent, rate, count, currency, score, duration]
+
+stats:
+  outlier_iqr_multiplier: 1.5      # Tukey inner fence. Source: doc 06, section 3.A row A6 [S08]
+  min_values_for_skew: 3           # sample skewness needs at least 3 values (definition)
+  top_values: 20                   # most frequent labels kept per category column. proposed
+  sums_to_whole_tolerance: 0.01    # a percent column "sums to the whole" within 1 % of 100 or of 1. proposed
+
+quality:
+  examples_shown: 3                # examples named in a check's detail. proposed
+  checks:
+    missing:
+      label: "Missing values"
+      # doc 06 A1 asks for the rate to be stated and fixes no limit. proposed (T008)
+      attention_rate: 0.05
+    duplicate_rows:
+      # doc 06, section 3.A row A2: fully identical rows are counted. They are removed before
+      # anything else is calculated (engine default, decided in D001 on 2026-12-19).
+      label: "Duplicate rows"
+    identifier_duplicates:
+      label: "Duplicate identifiers"   # doc 06 A2 (key duplicates)
+    value_range:
+      label: "Values out of range"     # doc 06 A4
+      # Meaning types and column roles whose values cannot be below zero (doc 06 A4 "음수 수량"). proposed
+      non_negative_meanings: [count, duration]
+      non_negative_roles: [duration, weight]
+      event_values: [0, 1]             # specs/inputs.py: event is 1 = happened, 0 = censored
+    time_coverage:
+      label: "Period covered"          # doc 06 A5 (first and last date, missing periods)
+    sample_size:
+      label: "Sample size"             # doc 06, section 3.B row B9
+      # Below 35 rows a bootstrap interval for a mean is less accurate than a t interval
+      # (doc 18, section 4.2 table (나), [C43]: n <= 34). Using it as the attention limit is proposed.
+      min_rows: 35
+      # doc 18, section 4.2 table (가): Kruskal-Wallis needs 5 per group [C21]. Using it as the limit is proposed.
+      min_group_rows: 5

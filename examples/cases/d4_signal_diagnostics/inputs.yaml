@@ -1,0 +1,19 @@
+audience: expert
+row_meaning: One synchronized sample of a simulated transmitter test with power in dBm, current in mA and a known reference symbol.
+domain_design: signal
+column_roles:
+  batch: series
+  sample: time
+  power: outcome
+  current: paired_measurement
+  measured_i: predictor
+  measured_q: score
+  ideal_i: reference
+  ideal_q: post
+domain_params:
+  run: Delta
+  golden: Golden
+  step_start: 6
+  step_end: 18
+  tolerance: 0.5
+  epsilon: 0.1

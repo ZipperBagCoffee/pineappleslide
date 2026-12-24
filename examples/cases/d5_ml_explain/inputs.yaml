@@ -1,0 +1,5 @@
+audience: expert
+row_meaning: One simulated route with mileage, cargo load, stops, crew size and travel time.
+domain_design: d5_ml_explain
+column_roles: {distance: feature, load: feature, stops: feature, crew: feature, minutes: outcome}
+domain_params: {}

@@ -1,0 +1,15 @@
+Replenishment ordering process
+
+Our replenishment ordering process runs once a week and has six steps, always in the same order.
+
+Step 1 is Update forecast. Every Monday the demand planner updates the 12-week demand forecast with the sales of the week that just ended.
+
+Step 2 is Review inventory position. After the forecast is updated, the demand planner compares the stock on hand plus the open purchase orders with the forecast demand over the supplier lead time.
+
+Step 3 is Calculate order quantity. Using the inventory position, the demand planner calculates the order quantity as the forecast demand over the lead time plus the safety stock, minus the inventory position.
+
+Step 4 is Approve order. The supply manager approves the calculated order quantity. If the order is above the budget limit, it goes back to step 3, Calculate order quantity, to be revised.
+
+Step 5 is Place purchase order. Once the order is approved, the buyer places the purchase order with the supplier.
+
+Step 6 is Receive and check goods. When the delivery arrives, the warehouse team receives the goods, checks the quantity against the purchase order and records the new stock. The recorded stock and the latest sales then feed step 1, Update forecast, of the next weekly cycle.

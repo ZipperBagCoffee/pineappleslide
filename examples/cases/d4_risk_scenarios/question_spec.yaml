@@ -1,0 +1,13 @@
+raw: How often might the cash balance reach the year-end target?
+question_type: W1
+intent: UNCERTAINTY
+task_chain: [COMPUTE_DERIVED_VALUE]
+measures:
+  - {field: balance, aggregation: mean, evidence_span: cash balance}
+sub_questions:
+  - id: SQ1
+    text: How often might the cash balance reach the year-end target?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Whether to arrange a liquidity buffer.

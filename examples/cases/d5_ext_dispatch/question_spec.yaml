@@ -1,0 +1,15 @@
+raw: Where do parcels go after dispatch from each warehouse?
+question_type: W1
+intent: FLOW
+read_mode: summary
+measures:
+  - {field: parcels, aggregation: sum}
+breakdowns: [{field: warehouse}]
+task_chain: [COMPUTE_DERIVED_VALUE]
+sub_questions:
+  - id: SQ1
+    text: Where do parcels go after dispatch from each warehouse?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01, F04]
+    decides: Where to add sorting capacity.

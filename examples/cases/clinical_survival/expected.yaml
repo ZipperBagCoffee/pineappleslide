@@ -1,0 +1,141 @@
+# Written by make_data.py in this folder. Do not edit by hand: change the script and run it again.
+# truth = the values the data was generated from; realized = what data.csv actually holds.
+case: "clinical_survival"
+format_version: 1
+domain: "clinical trial, survival analysis"
+seed: 20261204
+data:
+  file: "data.csv"
+  rows: 603
+  columns: ["patient_id", "arm", "age_group", "sex", "ecog_status", "time_months", "event"]
+truth:
+  design: "1:1 randomization; exponential time to event; hazard = reference hazard x multipliers; patients enter evenly over the accrual period and are followed to the cutoff"
+  hazard_ratio: 0.7
+  hazard_ratio_in_every_subgroup: 0.7
+  hazard_ratio_is: "conditional on age group and ECOG status; an unadjusted estimate can sit slightly closer to 1"
+  reference_median_months: 14.0
+  hazard_multiplier:
+    age_65_or_over: 1.15
+    ecog_1: 1.3
+  baseline_share:
+    age_65_or_over: 0.45
+    female: 0.48
+    ecog_1: 0.4
+  accrual_months: 18.0
+  cutoff_month: 30.0
+  dropout_rate_per_month: 0.004
+  not_planted: "no effect of sex, no treatment-by-subgroup interaction, hazards are proportional"
+realized:
+  basis: "rows of data.csv after dropping exact duplicate rows; rate ratio = events per person-month, treatment over control; subgroup figures skip rows where that baseline value is missing"
+  at_risk_months: [0, 6, 12, 18, 24]
+  control:
+    patients: 300
+    events: 195
+    censored: 105
+    person_months: 3457.97
+    events_per_100_person_months: 5.6391
+    median_months: 12.74
+    at_risk: [300, 212, 147, 61, 18]
+  treatment:
+    patients: 300
+    events: 165
+    censored: 135
+    person_months: 4018.44
+    events_per_100_person_months: 4.1061
+    median_months: 16.76
+    at_risk: [300, 239, 181, 89, 31]
+  rate_ratio: 0.7281
+  by_subgroup:
+    "age_group=under_65":
+      patients_control: 177
+      patients_treatment: 175
+      events_control: 109
+      events_treatment: 88
+      rate_ratio: 0.6939
+    "age_group=65_or_over":
+      patients_control: 123
+      patients_treatment: 125
+      events_control: 86
+      events_treatment: 77
+      rate_ratio: 0.7721
+    "sex=female":
+      patients_control: 151
+      patients_treatment: 158
+      events_control: 94
+      events_treatment: 85
+      rate_ratio: 0.7754
+    "sex=male":
+      patients_control: 147
+      patients_treatment: 139
+      events_control: 100
+      events_treatment: 79
+      rate_ratio: 0.6972
+    "ecog_status=0":
+      patients_control: 174
+      patients_treatment: 180
+      events_control: 110
+      events_treatment: 96
+      rate_ratio: 0.7141
+    "ecog_status=1":
+      patients_control: 124
+      patients_treatment: 118
+      events_control: 84
+      events_treatment: 67
+      rate_ratio: 0.7419
+conclusion:
+  statement: "Treatment lowered the risk of progression or death by about 27% (ratio 0.73; median 16.8 against 12.7 months), and every subgroup points the same way."
+  keys:
+    measure: "time_months with event"
+    direction: "decrease"
+    direction_of: "hazard of the event in treatment against control"
+    winner: "treatment"
+    interval_excludes_one: true
+    same_direction_in_every_subgroup: true
+    causal_wording_allowed: true
+standard_charts:
+  - name: "Kaplan-Meier survival curves with a number-at-risk table"
+    catalog_id: "SPC-101"
+    source: "research doc 04 section 3 (time to event)"
+  - name: "subgroup forest plot"
+    catalog_id: "SPC-108"
+    source: "research doc 04 section 3 (is the effect consistent across subgroups)"
+planted_facts:
+  - id: "survival_difference"
+    fact_type: "F02"
+    description: "the event comes later in the treatment arm; the hazard ratio is below 1"
+    where:
+      measure: "time_months with event"
+      breakdown: "arm"
+      focus: "treatment vs control"
+  - id: "subgroup_consistency"
+    fact_type: "F18"
+    description: "the ratio is below 1 in each of the six subgroups"
+    where:
+      breakdown: "age_group, sex, ecog_status"
+      focus: ["age_group=under_65", "age_group=65_or_over", "sex=female", "sex=male", "ecog_status=0", "ecog_status=1"]
+tolerance:
+  proposed: true
+  note: "Proposed by the example author. The engine is expected to report a Cox hazard ratio; the realized rate ratio is its plain-formula counterpart for exponential data."
+  match_realized:
+    - value: "realized.rate_ratio"
+      abs: 0.05
+      for: "the engine's unadjusted hazard ratio"
+    - value: "realized.control.median_months"
+      abs: 0.01
+    - value: "realized.treatment.median_months"
+      abs: 0.01
+    - value: "realized.control.at_risk"
+      abs: 0
+    - value: "realized.treatment.at_risk"
+      abs: 0
+  match_realized_basis: "0.05 covers the gap between a rate ratio and a Cox estimate (checked in tests/engine/test_examples_data.py); medians and at-risk counts are exact"
+  interval_must_contain_truth: ["truth.hazard_ratio"]
+quality:
+  rows_in_file: 603
+  duplicate_rows: 3
+  rows_after_removing_duplicates: 600
+  duplicate_key: "patient_id"
+  missing_values_in_file:
+    sex: 5
+    ecog_status: 5
+  note: "duplicates are exact copies of a patient's row; a missing baseline value is an empty cell"

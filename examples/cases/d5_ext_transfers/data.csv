@@ -1,0 +1,17 @@
+origin,destination,parcels
+Lake,Lake,0
+Lake,Port,85
+Lake,Hill,40
+Lake,Bay,0
+Port,Lake,36
+Port,Port,0
+Port,Hill,22
+Port,Bay,74
+Hill,Lake,58
+Hill,Port,0
+Hill,Hill,0
+Hill,Bay,39
+Bay,Lake,24
+Bay,Port,68
+Bay,Hill,48
+Bay,Bay,0

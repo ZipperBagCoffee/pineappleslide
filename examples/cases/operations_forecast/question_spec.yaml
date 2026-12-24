@@ -1,0 +1,80 @@
+# Question spec written by hand for ticket D001_T009 (analysis), while the question stage (T008)
+# was still being built. It has the form the question stage produces: the closed frame of
+# specs/question.py and the standard sub-questions of registry/question/sub_question_templates.yaml
+# (source: template), plus at most two more (source: llm). Use it with --question-spec / llm: none.
+
+raw: How much weekly demand should we plan for over the next 12 weeks when we place replenishment orders?
+question_type: W4
+intent: TREND
+read_mode: summary
+task_chain:
+- COMPUTE_DERIVED_VALUE
+- DETERMINE_RANGE
+measures:
+- field: units
+  aggregation: sum
+  match_type: implicit
+  evidence_span: weekly demand
+  alternatives: []
+breakdowns: []
+filters: []
+time:
+  field: week_start
+  start: null
+  end: '2027-02-15'
+  grain: week
+  complete_periods_only: true
+comparison:
+  basis: none
+  cardinality: n
+focus: []
+requested_chart: null
+audience: practitioner
+mode: present
+interpretations: []
+chosen_interpretation_reason: null
+assumption_log: []
+sub_questions:
+- id: SQ1
+  parent_id: null
+  text: What are the trend and the seasonal pattern of total units up to 2027-02-15?
+  question_type: W4
+  task_chain:
+  - COMPUTE_DERIVED_VALUE
+  - CORRELATE
+  allowed_fact_types:
+  - F08
+  - F10
+  comparison:
+    basis: prev_period
+    cardinality: n
+  decides: Whether the recent level is part of a lasting pattern.
+  source: template
+- id: SQ2
+  parent_id: null
+  text: What value of total units is expected at the end of the period, and within what range up to 2027-02-15?
+  question_type: W4
+  task_chain:
+  - COMPUTE_DERIVED_VALUE
+  - DETERMINE_RANGE
+  allowed_fact_types:
+  - F01
+  comparison:
+    basis: none
+    cardinality: n
+  decides: What to plan for.
+  source: template
+- id: SQ3
+  parent_id: null
+  text: Are there weeks in which demand departs sharply from the usual pattern, which the plan should not carry forward?
+  question_type: W4
+  task_chain:
+  - COMPUTE_DERIVED_VALUE
+  - FIND_ANOMALIES
+  allowed_fact_types:
+  - F11
+  comparison:
+    basis: average
+    cardinality: 1:n
+  decides: null
+  source: llm

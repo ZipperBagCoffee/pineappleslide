@@ -1,0 +1,9 @@
+audience: expert
+row_meaning: One student scored before tutoring eligibility was determined.
+randomized: false
+causal_design: rd
+cutoff: 70
+bandwidth: 15
+column_roles:
+  score: running_var
+  points: outcome

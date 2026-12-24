@@ -1,0 +1,10 @@
+# Optional inputs for this case, under the field names of RunInputs.
+# Only what the data cannot tell by itself is given.
+# reference.txt in this folder is the reference text for the process diagram.
+language: en
+audience: practitioner
+purpose: present
+row_meaning: units ordered by customers in one week; weeks start on Monday
+column_roles: {}
+targets: []
+reference_text_path: reference.txt

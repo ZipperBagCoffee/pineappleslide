@@ -1,0 +1,4 @@
+audience: expert
+row_meaning: One support message with stop words removed, an assigned topic and a signed sentiment score.
+domain_design: topics
+column_roles: {week: time, channel: group, topic: series, tokens: text, sentiment: outcome}

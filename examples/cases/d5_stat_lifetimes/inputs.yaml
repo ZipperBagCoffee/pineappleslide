@@ -1,0 +1,5 @@
+audience: expert
+row_meaning: One simulated test run with observed hours, failure status and a benchmark duration.
+domain_design: d5_dist_prob
+column_roles: {hours: outcome, benchmark: reference, run: visit, failed: event}
+domain_params: {distribution: lognormal}

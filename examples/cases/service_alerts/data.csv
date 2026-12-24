@@ -1,0 +1,11 @@
+service,severity
+Payments,1
+Search,2
+Shipping,3
+Returns,1
+Support,2
+Billing,4
+Checkout,3
+Catalog,1
+Sign-in,2
+Tracking,1

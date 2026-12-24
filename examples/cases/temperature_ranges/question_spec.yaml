@@ -1,0 +1,14 @@
+raw: How wide was the daily temperature range at each station?
+question_type: W1
+intent: DISTRIBUTION
+read_mode: summary
+measures:
+  - {field: maximum, aggregation: max}
+task_chain: [COMPUTE_DERIVED_VALUE]
+sub_questions:
+  - id: SQ1
+    text: How wide was the daily temperature range at each station?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Which maximum observations deserve closer review.

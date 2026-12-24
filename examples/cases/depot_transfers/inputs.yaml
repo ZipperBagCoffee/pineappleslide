@@ -1,0 +1,6 @@
+row_meaning: One synthetic observation per depot transfers record
+column_roles: {transfers: outcome}
+table_roles:
+  row: origin
+  column: destination
+  value: transfers

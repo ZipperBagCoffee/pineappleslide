@@ -1,0 +1,4 @@
+audience: expert
+row_meaning: One simulated week of order volume and mean dispatch delay in hours with a system outage flag.
+domain_design: structural
+column_roles: {week: time, orders: predictor, delay: outcome, outage: event}

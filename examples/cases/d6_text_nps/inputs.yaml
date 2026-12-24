@@ -1,0 +1,7 @@
+audience: expert
+row_meaning: One recommendation rating per respondent.
+domain_design: d6_text_nps
+column_roles:
+  rating: outcome
+domain_params:
+  previous_nps: 23

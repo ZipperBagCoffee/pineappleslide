@@ -1,0 +1,1412 @@
+- id: MTH-201
+  proposed: true
+  name_en: Portfolio performance and risk
+  name_ko: 포트폴리오 성과와 위험
+  family: finance_risk
+  question_types: [descriptive, diagnostic]
+  question_types_note: Explicit portfolio design
+  data_conditions: Dated portfolio and benchmark returns with ex ante lower limits in percent
+  assumptions: Return intervals and the VaR holding period agree
+  fallback: Check the declared observation structure
+  output_facts: Cumulative portfolio return, Worst portfolio drawdown, Mean return in the lower tail, Worst monthly return, Latest annualized volatility, Latest moving average of wealth, Lowest annualized blend volatility, Periods below the VaR limit
+  standard_chart: SPC-258, SPC-259, SPC-260, SPC-261, SPC-262, SPC-263, SPC-264, SPC-279
+  chart_ids: [SPC-258, SPC-259, SPC-260, SPC-261, SPC-262, SPC-263, SPC-264, SPC-279]
+  report: {interval_kind: none, must_report: "Compound returns and compare losses with prior limits"}
+  misuse: Historical risk can change with market conditions
+  python: numpy, pandas, scipy
+  matlab: Not implemented
+  sources: "Doc 15, SPC-258, SPC-259, SPC-260, SPC-261, SPC-262, SPC-263, SPC-264, SPC-279"
+
+- id: MTH-202
+  proposed: true
+  name_en: Yield curves and volatility smiles
+  name_ko: 금리 곡선과 변동성 스마일
+  family: finance_risk
+  question_types: [descriptive, diagnostic]
+  question_types_note: Explicit markets design
+  data_conditions: Dated strikes, maturities in years, yields and implied volatility in percent
+  assumptions: Quotes use the same underlying and conventions
+  fallback: Check the declared observation structure
+  output_facts: Latest long maturity yield, Peak implied volatility in the latest quotes
+  standard_chart: SPC-265, SPC-266
+  chart_ids: [SPC-265, SPC-266]
+  report: {interval_kind: none, must_report: "Compare yields over time and volatility across strikes"}
+  misuse: Quotes describe the observed maturities only
+  python: numpy, pandas, scipy
+  matlab: Not implemented
+  sources: "Doc 15, SPC-265, SPC-266"
+
+- id: MTH-203
+  proposed: true
+  name_en: Loan performance and score separation
+  name_ko: 대출 성과와 신용 점수 분리도
+  family: finance_risk
+  question_types: [descriptive, diagnostic]
+  question_types_note: Explicit credit design
+  data_conditions: Monthly loan histories with fixed origination scores and ordered risk buckets
+  assumptions: Equal follow-up and larger scores indicate safer loans
+  fallback: Check the declared observation structure
+  output_facts: Highest cumulative default rate, Highest monthly roll rate, Share meeting the score cutoff, Largest score band population share, Share staying in the same bucket
+  standard_chart: SPC-267, SPC-268, SPC-271, SPC-272, SPC-273
+  chart_ids: [SPC-267, SPC-268, SPC-271, SPC-272, SPC-273]
+  report: {interval_kind: none, must_report: "Compare default rates, bucket transitions and score bands"}
+  misuse: Loan performance covers a common follow-up period
+  python: numpy, pandas, scipy
+  matlab: Not implemented
+  sources: "Doc 15, SPC-267, SPC-268, SPC-271, SPC-272, SPC-273"
+
+- id: MTH-204
+  proposed: true
+  name_en: One-way sensitivity
+  name_ko: 단일 변수 민감도
+  family: finance_risk
+  question_types: [descriptive, diagnostic]
+  question_types_note: Explicit sensitivity design
+  data_conditions: Driver responses on a shared percentage shock grid
+  assumptions: Other inputs remain fixed at base values
+  fallback: Check the declared observation structure
+  output_facts: Largest one-way range, Common unshocked value
+  standard_chart: SPC-274, SPC-275
+  chart_ids: [SPC-274, SPC-275]
+  report: {interval_kind: none, must_report: "Compare changes in value one driver at a time"}
+  misuse: Individual shocks omit interactions among drivers
+  python: numpy, pandas, scipy
+  matlab: Not implemented
+  sources: "Doc 15, SPC-274, SPC-275"
+
+- id: MTH-205
+  proposed: true
+  name_en: Cash flow scenarios
+  name_ko: 현금 흐름 시나리오
+  family: finance_risk
+  question_types: [descriptive, diagnostic]
+  question_types_note: Explicit scenarios design
+  data_conditions: Regular history of observed balances and a terminal target
+  assumptions: Past increments are exchangeable
+  fallback: Check the declared observation structure
+  output_facts: Median terminal value, Simulations reaching the target
+  standard_chart: SPC-277, SPC-278
+  chart_ids: [SPC-277, SPC-278]
+  report: {interval_kind: none, must_report: "Resample past balance changes and compare paths with the target"}
+  misuse: Resampling assumes independent changes like those in the history
+  python: numpy, pandas, scipy
+  matlab: Not implemented
+  sources: "Doc 15, SPC-277, SPC-278"
+
+- id: MTH-206
+  proposed: true
+  name_en: Paired survey ratings
+  name_ko: 설문 평점과 개선 우선순위
+  family: text_survey
+  question_types: [descriptive, diagnostic]
+  question_types_note: Explicit survey design
+  data_conditions: Five-point performance and importance scores by item and group
+  assumptions: Each response uses the same ordered scale
+  fallback: Check the declared observation structure
+  output_facts: Highest net positive score, Lowest visible group rating, Items with high importance and low performance
+  standard_chart: SPC-315, SPC-324, SPC-325
+  chart_ids: [SPC-315, SPC-324, SPC-325]
+  report: {interval_kind: none, must_report: "Compare top and bottom ratings and split at item means"}
+  misuse: Priorities depend on the responding groups
+  python: numpy, pandas
+  matlab: Not implemented
+  sources: "Doc 15, SPC-315, SPC-324, SPC-325"
+
+- id: MTH-207
+  proposed: true
+  name_en: Document themes and sentiment
+  name_ko: 문서 주제와 감성
+  family: text_survey
+  question_types: [descriptive, diagnostic]
+  question_types_note: Explicit topics design
+  data_conditions: Tokenized documents with stop words removed, topic, period, group and sentiment
+  assumptions: Topics and sentiment scores use consistent labels across both groups
+  fallback: Check the declared observation structure
+  output_facts: Most frequent term count, Strongest signed term contrast, Largest final topic share, Largest within-topic term share, Highest final group sentiment
+  standard_chart: SPC-317, SPC-319, SPC-320, SPC-321, SPC-322
+  chart_ids: [SPC-317, SPC-319, SPC-320, SPC-321, SPC-322]
+  report: {interval_kind: none, must_report: "Compare smoothed term odds and track topic shares"}
+  misuse: Topic labels and sentiment come from the supplied documents
+  python: numpy, pandas
+  matlab: Not implemented
+  sources: "Doc 15, SPC-317, SPC-319, SPC-320, SPC-321, SPC-322"
+
+- id: MTH-208
+  proposed: true
+  name_en: Inventory and demand amplification
+  name_ko: 재고와 수요 변동 증폭
+  family: operations
+  question_types: [descriptive, diagnostic]
+  question_types_note: Explicit supply design
+  data_conditions: Period demand, unit price and upstream orders for each SKU
+  assumptions: Pooled units are interchangeable over a single replenishment period
+  fallback: Check the declared observation structure
+  output_facts: Share of value in stable high-value items, Proposed inventory service level, Order to demand variance ratio
+  standard_chart: SPC-284, SPC-286, SPC-288
+  chart_ids: [SPC-284, SPC-286, SPC-288]
+  report: {interval_kind: none, must_report: "Compare inventory coverage and order variability"}
+  misuse: Service estimates assume pooled stock and historical demand
+  python: numpy, pandas
+  matlab: Not implemented
+  sources: "Doc 15, SPC-284, SPC-286, SPC-288"
+
+- id: MTH-209
+  proposed: true
+  name_en: Queue delay and cumulative flow
+  name_ko: 대기 시간과 누적 흐름
+  family: operations
+  question_types: [descriptive, diagnostic]
+  question_types_note: Explicit flow design
+  data_conditions: Arrival rates and stage counts at successive snapshots
+  assumptions: Poisson arrivals and exponential service at one server
+  fallback: Check the declared observation structure
+  output_facts: Current mean queue delay, Latest work in progress
+  standard_chart: SPC-283, SPC-287
+  chart_ids: [SPC-283, SPC-287]
+  report: {interval_kind: none, must_report: "Estimate queue delay and track work by stage"}
+  misuse: Queue estimates assume a single server with stable rates
+  python: numpy, pandas
+  matlab: Not implemented
+  sources: "Doc 15, SPC-283, SPC-287"
+
+- id: MTH-210
+  proposed: true
+  name_en: Regional flows and spatial association
+  name_ko: 지역 간 이동과 공간 연관성
+  family: operations
+  question_types: [descriptive, diagnostic]
+  question_types_note: Explicit spatial design
+  data_conditions: Origin, destination and volume with matching polygon boundaries
+  assumptions: Polygons share vertices and omitted routes have zero volume
+  fallback: Check the declared observation structure
+  output_facts: Largest origin destination flow, Global Moran index of outbound volume
+  standard_chart: SPC-295, SPC-297
+  chart_ids: [SPC-295, SPC-297]
+  report: {interval_kind: none, must_report: "Compare outbound totals with neighboring regions"}
+  misuse: Local permutation tests are exploratory and unadjusted
+  python: numpy, pandas
+  matlab: Not implemented
+  sources: "Doc 15, SPC-295, SPC-297"
+
+- id: MTH-211
+  proposed: true
+  name_en: Gaussian uncertainty and partial pooling
+  name_ko: 정규 모형과 부분 풀링
+  family: inference
+  question_types: [inferential, diagnostic]
+  question_types_note: Explicit uncertainty design
+  data_conditions: Group, predictor and outcome with a prior and known noise scale
+  assumptions: Independent Gaussian errors and a linear conditional mean
+  fallback: Check study roles and model assumptions
+  output_facts: Highest raw group mean, Fitted mean at maximum predictor, Number of simulated panels, Number of fitted paths, Highest pooled group estimate, Posterior mean of the outcome, Predictive tail probability for the sample mean
+  standard_chart: SPC-040, SPC-041, SPC-048, SPC-049, SPC-051, SPC-052, SPC-053
+  chart_ids: [SPC-040, SPC-041, SPC-048, SPC-049, SPC-051, SPC-052, SPC-053]
+  report: {interval_kind: credible, must_report: "Compare group estimates and check posterior predictions"}
+  misuse: Intervals assume known noise and pooling uses estimated group variation
+  python: numpy, pandas, scipy, statsmodels, scikit-learn
+  matlab: Not implemented
+  sources: "Doc 15, SPC-040, SPC-041, SPC-048, SPC-049, SPC-051, SPC-052, SPC-053"
+
+- id: MTH-212
+  proposed: true
+  name_en: Dynamic regression and impulse response
+  name_ko: 동적 회귀와 충격반응
+  family: inference
+  question_types: [diagnostic, inferential]
+  question_types_note: Explicit structural design
+  data_conditions: Regular periods with a predictor, outcome and event indicator
+  assumptions: Stable bivariate VAR with predictor ordered first
+  fallback: Check study roles and model assumptions
+  output_facts: Correlation with the previous observation, Final expanding window slope, Immediate response to a predictor shock, Number of flagged periods
+  standard_chart: SPC-061, SPC-074, SPC-075, SPC-076
+  chart_ids: [SPC-061, SPC-074, SPC-075, SPC-076]
+  report: {interval_kind: confidence, must_report: "Trace dependence and responses to predictor innovations"}
+  misuse: Shock responses depend on the assumed ordering of the series
+  python: numpy, pandas, scipy, statsmodels, scikit-learn
+  matlab: Not implemented
+  sources: "Doc 15, SPC-061, SPC-074, SPC-075, SPC-076"
+
+- id: MTH-213
+  proposed: true
+  name_en: Entity profiles and distance preservation
+  name_ko: 개체 특성과 거리 보존
+  family: inference
+  question_types: [exploratory, diagnostic]
+  question_types_note: Explicit profiles design
+  data_conditions: Named entities with numeric features and optional gaps
+  assumptions: Comparable entities and equally weighted standardized features
+  fallback: Check study roles and model assumptions
+  output_facts: Closest range-scaled profile distance, Kruskal stress of the distance map, Number of missing feature cells
+  standard_chart: SPC-311, SPC-312, SPC-313
+  chart_ids: [SPC-311, SPC-312, SPC-313]
+  report: {interval_kind: none, must_report: "Compare profiles and check map distortion and data gaps"}
+  misuse: Feature means fill gaps in the profiles and map only
+  python: numpy, pandas, scipy, statsmodels, scikit-learn
+  matlab: Not implemented
+  sources: "Doc 15, SPC-311, SPC-312, SPC-313"
+
+- id: MTH-214
+  proposed: true
+  name_en: Adjusted dose response and group distributions
+  name_ko: 보정 용량반응과 그룹 분포
+  family: inference
+  question_types: [inferential, diagnostic]
+  question_types_note: Explicit dose_response design
+  data_conditions: Continuous dose, outcome, group and numeric adjustment covariates
+  assumptions: Quadratic mean with common slopes and group fixed effects
+  fallback: Check study roles and model assumptions
+  output_facts: Adjusted mean at maximum dose, Number of observations across groups, Largest group interquartile range
+  standard_chart: SPC-098, SPC-024, SPC-027
+  chart_ids: [SPC-098, SPC-024, SPC-027]
+  report: {interval_kind: confidence, must_report: "Estimate adjusted means and compare group distributions"}
+  misuse: Adjustment cannot rule out unmeasured confounding
+  python: numpy, pandas, scipy, statsmodels, scikit-learn
+  matlab: Not implemented
+  sources: "Doc 15, SPC-098, SPC-024, SPC-027"
+
+- id: MTH-215
+  proposed: true
+  name_en: Pool study estimates and compare site rates
+  name_ko: 연구별 추정치 통합과 기관별 비율 비교
+  family: biomed
+  question_types: [inferential, diagnostic]
+  question_types_note: Explicit clinical_meta design
+  data_conditions: Independent estimates with standard errors and site event counts
+  assumptions: Studies share an outcome scale and sites have comparable case mix
+  fallback: Check study roles and assumptions
+  output_facts: Random-effects pooled estimate, Two-sided Egger intercept p-value, Sites beyond the outer Wilson limits
+  standard_chart: SPC-109, SPC-110, SPC-111
+  chart_ids: [SPC-109, SPC-110, SPC-111]
+  report: {interval_kind: confidence, must_report: "Pool study estimates and compare site rates"}
+  misuse: Funnel asymmetry alone cannot establish publication bias
+  python: numpy, pandas, scipy, statsmodels
+  matlab: Not implemented
+  sources: "Doc 15, SPC-109, SPC-110, SPC-111"
+
+- id: MTH-216
+  proposed: true
+  name_en: Review tumour size, net benefit and lab shifts
+  name_ko: 종양 크기와 순편익 및 검사 수치 변화 검토
+  family: biomed
+  question_types: [inferential, diagnostic]
+  question_types_note: Explicit oncology design
+  data_conditions: Best size changes, held-out risks, binary outcomes and paired measurements
+  assumptions: Each patient has a common assessment period and lab reference range
+  fallback: Check study roles and assumptions
+  output_facts: Patients meeting the tumour shrinkage size threshold, Model net benefit at the lowest threshold, Patients newly above the upper limit of normal
+  standard_chart: SPC-113, SPC-121, SPC-126
+  chart_ids: [SPC-113, SPC-121, SPC-126]
+  report: {interval_kind: none, must_report: "Review tumour size, net benefit and lab shifts"}
+  misuse: Size bands alone cannot establish clinical response or progression
+  python: numpy, pandas, scipy, statsmodels
+  matlab: Not implemented
+  sources: "Doc 15, SPC-113, SPC-121, SPC-126"
+
+- id: MTH-217
+  proposed: true
+  name_en: Compare gene expression and pathway enrichment
+  name_ko: 유전자 발현과 경로 농축 비교
+  family: biomed
+  question_types: [inferential, diagnostic]
+  question_types_note: Explicit omics design
+  data_conditions: Normalized expression by gene, pathway, cell type and binary study arm
+  assumptions: Independent observations and comparable cell composition across arms
+  fallback: Check study roles and assumptions
+  output_facts: Genes passing the BH threshold, Largest absolute log fold change, Highest gene and cell type mean expression, Fold enrichment of the top pathway
+  standard_chart: SPC-128, SPC-129, SPC-138, SPC-140
+  chart_ids: [SPC-128, SPC-129, SPC-138, SPC-140]
+  report: {interval_kind: none, must_report: "Compare gene expression and pathway enrichment"}
+  misuse: Gene contrasts pool cell types and depend on their composition
+  python: numpy, pandas, scipy, statsmodels
+  matlab: Not implemented
+  sources: "Doc 15, SPC-128, SPC-129, SPC-138, SPC-140"
+
+- id: MTH-218
+  proposed: true
+  name_en: Estimate potency and check assay calibration
+  name_ko: 효력 추정과 검량선 및 대조군 점검
+  family: biomed
+  question_types: [inferential, diagnostic]
+  question_types_note: Explicit assay design
+  data_conditions: Plate wells with dose series, calibration standards and replicated controls
+  assumptions: Independent errors with common variance within each fitted curve
+  fallback: Check study roles and assumptions
+  output_facts: Half-maximal effective concentration, Calibration slope, Control separation Z-prime
+  standard_chart: SPC-136, SPC-137, SPC-144
+  chart_ids: [SPC-136, SPC-137, SPC-144]
+  report: {interval_kind: confidence, must_report: "Estimate potency and check assay calibration"}
+  misuse: Detection limits depend on the linear calibration range
+  python: numpy, pandas, scipy, statsmodels
+  matlab: Not implemented
+  sources: "Doc 15, SPC-136, SPC-137, SPC-144"
+
+- id: MTH-219
+  proposed: true
+  name_en: Compare daily onset counts with transmission estimates
+  name_ko: 일별 발병 건수와 재생산수 비교
+  family: biomed
+  question_types: [inferential, diagnostic]
+  question_types_note: Explicit outbreak design
+  data_conditions: Consecutive daily onset counts and serial interval probabilities
+  assumptions: No imported cases after seeding and constant transmission within each window
+  fallback: Check study roles and assumptions
+  output_facts: Peak daily onset count, Latest reproduction number
+  standard_chart: SPC-117, SPC-118
+  chart_ids: [SPC-117, SPC-118]
+  report: {interval_kind: credible, must_report: "Compare daily onset counts with transmission estimates"}
+  misuse: Recent onset counts may be incomplete because of reporting delays
+  python: numpy, pandas, scipy, statsmodels
+  matlab: Not implemented
+  sources: "Doc 15, SPC-117, SPC-118"
+
+- id: MTH-220
+  proposed: true
+  name_en: Select an epoch and inspect attention
+  name_ko: 검증 손실로 학습 시점 선택 및 어텐션 확인
+  family: engineering
+  question_types: [descriptive, diagnostic]
+  question_types_note: Explicit ml_training design
+  data_conditions: Loss pairs and query-key weights per epoch
+  assumptions: A fixed validation set and the same tokens at each epoch
+  fallback: Check the study inputs and assumptions
+  output_facts: Epoch of lowest validation loss, Largest attention weight at the selected epoch
+  standard_chart: SPC-156, SPC-174
+  chart_ids: [SPC-156, SPC-174]
+  report: {interval_kind: none, must_report: "Select an epoch and inspect attention"}
+  misuse: Attention weights alone cannot explain a prediction
+  python: numpy, pandas, scipy, scikit-learn, statsmodels
+  matlab: Not implemented
+  sources: "Doc 15, SPC-156, SPC-174"
+
+- id: MTH-221
+  proposed: true
+  name_en: Compare held-out errors and inspect tree splits
+  name_ko: 평가 집단별 오류율과 트리 분기 확인
+  family: engineering
+  question_types: [descriptive, diagnostic]
+  question_types_note: Explicit ml_diagnostics design
+  data_conditions: Binary labels with train and test partitions, features, slices and segments
+  assumptions: Test rows are independent of model fitting
+  fallback: Check the study inputs and assumptions
+  output_facts: Highest held-out slice error rate, Gap between highest and lowest held-out group accuracy, Largest share of Gini impurity reduction, Leaves in the fitted tree
+  standard_chart: SPC-176, SPC-177, SPC-159, SPC-179
+  chart_ids: [SPC-176, SPC-177, SPC-159, SPC-179]
+  report: {interval_kind: confidence, must_report: "Compare held-out errors and inspect tree splits"}
+  misuse: Gini importance can favor features with many distinct values
+  python: numpy, pandas, scipy, scikit-learn, statsmodels
+  matlab: Not implemented
+  sources: "Doc 15, SPC-176, SPC-177, SPC-159, SPC-179"
+
+- id: MTH-222
+  proposed: true
+  name_en: Assess lot acceptance and operating margins
+  name_ko: 로트 합격 확률과 작동 범위 평가
+  family: engineering
+  question_types: [descriptive, diagnostic]
+  question_types_note: Explicit quality_acceptance design
+  data_conditions: Paired laboratory readings, lot history, operating tests and a sampling plan
+  assumptions: Independent units with constant defect probability within a lot
+  fallback: Check the study inputs and assumptions
+  output_facts: Probability of accepting a lot at LTPD, Lab spread along the equality line, Highest bad-lot rate across step and tool pairs, Share of tested settings passing every trial
+  standard_chart: SPC-227, SPC-215, SPC-226, SPC-228
+  chart_ids: [SPC-227, SPC-215, SPC-226, SPC-228]
+  report: {interval_kind: none, must_report: "Assess lot acceptance and operating margins"}
+  misuse: Tool and defect associations can reflect the mix of lots
+  python: numpy, pandas, scipy, scikit-learn, statsmodels
+  matlab: Not implemented
+  sources: "Doc 15, SPC-227, SPC-215, SPC-226, SPC-228"
+
+- id: MTH-223
+  proposed: true
+  name_en: Compare transmitter traces and symbol errors
+  name_ko: 송신기 신호와 심벌 오차 비교
+  family: engineering
+  question_types: [descriptive, diagnostic]
+  question_types_note: Explicit signal design
+  data_conditions: Aligned run samples with power, current and paired IQ symbols
+  assumptions: Common sample clock and calibrated reference symbols
+  fallback: Check the study inputs and assumptions
+  output_facts: RMS error vector magnitude, Samples outside the golden run tolerance, Peak supply current, Power recurrence rate
+  standard_chart: SPC-244, SPC-252, SPC-253, SPC-256
+  chart_ids: [SPC-244, SPC-252, SPC-253, SPC-256]
+  report: {interval_kind: none, must_report: "Compare transmitter traces and symbol errors"}
+  misuse: Recurrence depends on the chosen power tolerance
+  python: numpy, pandas, scipy, scikit-learn, statsmodels
+  matlab: Not implemented
+  sources: "Doc 15, SPC-244, SPC-252, SPC-253, SPC-256"
+
+- id: MTH-224
+  proposed: true
+  name_en: Estimate load reliability and fit fatigue life data
+  name_ko: 하중 신뢰도와 피로 수명 추정
+  family: engineering
+  question_types: [descriptive, diagnostic]
+  question_types_note: Explicit reliability_stress design
+  data_conditions: Static strength and load samples plus fatigue cycles and failure indicators
+  assumptions: Independent normal load and strength with log-linear fatigue response
+  fallback: Check the study inputs and assumptions
+  output_facts: Normal probability of strength exceeding stress, Basquin slope for observed failures
+  standard_chart: SPC-223, SPC-224
+  chart_ids: [SPC-223, SPC-224]
+  report: {interval_kind: confidence, must_report: "Estimate load reliability and fit fatigue life data"}
+  misuse: The fatigue fit excludes runouts and can overstate failure risk
+  python: numpy, pandas, scipy, scikit-learn, statsmodels
+  matlab: Not implemented
+  sources: "Doc 15, SPC-223, SPC-224"
+
+- id: MTH-225
+  proposed: true
+  name_en: Compare observed durations with benchmark and fitted distributions
+  name_ko: 관측 시간과 기준 표본 및 적합 분포 비교
+  family: inference
+  question_types: [descriptive, diagnostic]
+  question_types_note: Explicit d5_dist_prob design
+  data_conditions: Ordered durations with failure indicators and a reference sample
+  assumptions: Independent runs and noninformative right censoring
+  fallback: Check the measurement roles and sampling assumptions
+  output_facts: Normal quantile correlation, Median duration minus benchmark median, Largest absolute gap between normal and empirical plotting probabilities, Fitted lifetime probability plot correlation, Mean recorded duration in run order
+  standard_chart: SPC-001, SPC-002, SPC-003, SPC-004, SPC-033
+  chart_ids: [SPC-001, SPC-002, SPC-003, SPC-004, SPC-033]
+  report: {interval_kind: none, must_report: "Compare observed durations with benchmark and fitted distributions"}
+  misuse: Only the fitted lifetime model accounts for censoring
+  python: numpy, pandas, scipy, statsmodels
+  matlab: Not implemented
+  sources: "Doc 15, SPC-001, SPC-002, SPC-003, SPC-004, SPC-033"
+
+- id: MTH-226
+  proposed: true
+  name_en: Check linear fit and count frequencies
+  name_ko: 선형 적합 및 빈도 검토
+  family: inference
+  question_types: [descriptive, diagnostic]
+  question_types_note: Explicit d5_reg_diag design
+  data_conditions: Paired quantitative readings with counts and two categorical factors
+  assumptions: Independent observations with a linear conditional mean and common count exposure
+  fallback: Check the measurement roles and sampling assumptions
+  output_facts: Root mean squared regression residual, Largest absolute Pearson cell residual, Mean observed count
+  standard_chart: SPC-010, SPC-032, SPC-038
+  chart_ids: [SPC-010, SPC-032, SPC-038]
+  report: {interval_kind: none, must_report: "Check linear fit and count frequencies"}
+  misuse: The count model assumes equal exposure across observations
+  python: numpy, pandas, scipy, statsmodels
+  matlab: Not implemented
+  sources: "Doc 15, SPC-010, SPC-032, SPC-038"
+
+- id: MTH-227
+  proposed: true
+  name_en: Compare matched measurements and rank alternatives
+  name_ko: 대응 측정값 비교 및 대안 순위 평가
+  family: inference
+  question_types: [descriptive, diagnostic]
+  question_types_note: Explicit d5_group_est design
+  data_conditions: Three readings per distinct unit
+  assumptions: Independent units with comparable readings and lower values preferred
+  fallback: Check the measurement roles and sampling assumptions
+  output_facts: Mean paired change with bootstrap interval, Median measurement after revision, Mean paired difference with Student interval, Nemenyi critical rank difference
+  standard_chart: SPC-018, SPC-022, SPC-035, SPC-036
+  chart_ids: [SPC-018, SPC-022, SPC-035, SPC-036]
+  report: {interval_kind: confidence, must_report: "Compare matched measurements and rank alternatives"}
+  misuse: Paired differences describe only the sampled units
+  python: numpy, pandas, scipy, statsmodels
+  matlab: Not implemented
+  sources: "Doc 15, SPC-018, SPC-022, SPC-035, SPC-036"
+
+- id: MTH-228
+  proposed: true
+  name_en: Compare spread and identify atypical curves
+  name_ko: 산포 비교 및 특이 곡선 확인
+  family: inference
+  question_types: [descriptive, diagnostic]
+  question_types_note: Explicit d5_unc_curves design
+  data_conditions: Replicate curves on the same grid with group labels and paired reference measurements
+  assumptions: Common grid and approximately bivariate normal measurements within groups
+  fallback: Check the measurement roles and sampling assumptions
+  output_facts: Highest group median, Median across all readings, Range of group medians, Proportion strictly above the specified threshold, Number of curves outside the functional fences, Pooled measurement and reference correlation
+  standard_chart: SPC-044, SPC-045, SPC-046, SPC-047, SPC-050, SPC-054
+  chart_ids: [SPC-044, SPC-045, SPC-046, SPC-047, SPC-050, SPC-054]
+  report: {interval_kind: none, must_report: "Compare spread and identify atypical curves"}
+  misuse: Pooled intervals describe readings rather than independent sites
+  python: numpy, pandas, scipy, statsmodels
+  matlab: Not implemented
+  sources: "Doc 15, SPC-044, SPC-045, SPC-046, SPC-047, SPC-050, SPC-054"
+
+- id: MTH-229
+  proposed: true
+  name_en: Trace recurring cycles and delayed associations
+  name_ko: 반복 주기와 시차 상관 분석
+  family: time_series
+  question_types: [descriptive, diagnostic]
+  question_types_note: Explicit d5_ts_dependence design
+  data_conditions: Paired observations at equal intervals with declared cycles
+  assumptions: The specified cycles reflect the observation schedule
+  fallback: Check the study design and measurement roles
+  output_facts: Root mean square of the multi-seasonal remainder, Autocorrelation at the first lag, Partial autocorrelation at the first lag, Signed cross correlation at the strongest absolute lag
+  standard_chart: SPC-057, SPC-062, SPC-063, SPC-064
+  chart_ids: [SPC-057, SPC-062, SPC-063, SPC-064]
+  report: {interval_kind: none, must_report: "Trace recurring cycles and delayed associations"}
+  misuse: Common cycles can explain correlations across lags
+  python: numpy, pandas, scipy, statsmodels
+  matlab: Not implemented
+  sources: "Doc 15, SPC-057, SPC-062, SPC-063, SPC-064"
+
+- id: MTH-230
+  proposed: true
+  name_en: Check shifts and forecast accuracy
+  name_ko: 수준 변화와 예측 오차 점검
+  family: time_series
+  question_types: [descriptive, diagnostic]
+  question_types_note: Explicit d5_ts_breaks design
+  data_conditions: Ordered observations with held-out forecasts and positive predictive standard deviations
+  assumptions: Gaussian predictive distributions and stable means within segments
+  fallback: Check the study design and measurement roles
+  output_facts: Difference in fitted means across the selected break, Root mean square forecast error, Largest absolute interval coverage discrepancy
+  standard_chart: SPC-065, SPC-068, SPC-071
+  chart_ids: [SPC-065, SPC-068, SPC-071]
+  report: {interval_kind: prediction, must_report: "Check shifts and forecast accuracy"}
+  misuse: A shift in the mean alone cannot identify the reason
+  python: numpy, pandas, scipy, statsmodels
+  matlab: Not implemented
+  sources: "Doc 15, SPC-065, SPC-068, SPC-071"
+
+- id: MTH-231
+  proposed: true
+  name_en: Compare rollout outcomes with untreated paths
+  name_ko: 시행 전후 관측값과 비교 추세 분석
+  family: causal
+  question_types: [descriptive, diagnostic]
+  question_types_note: Explicit d5_causal_panel design
+  data_conditions: A common intervention date with untreated donor series
+  assumptions: Untreated sites are comparable and unaffected by rollout
+  fallback: Check the study design and measurement roles
+  output_facts: Change in the treated mean minus change in the control mean, Root mean square gap from synthetic control before rollout, Permutation p value for the post to pre RMS gap ratio, Cumulative observed minus predicted outcome after rollout, Immediate fitted level difference at intervention
+  standard_chart: SPC-085, SPC-090, SPC-091, SPC-092, SPC-093
+  chart_ids: [SPC-085, SPC-090, SPC-091, SPC-092, SPC-093]
+  report: {interval_kind: prediction, must_report: "Compare rollout outcomes with untreated paths"}
+  misuse: The comparison assumes stable relationships with untreated sites
+  python: numpy, pandas, scipy, statsmodels
+  matlab: Not implemented
+  sources: "Doc 15, SPC-085, SPC-090, SPC-091, SPC-092, SPC-093"
+
+- id: MTH-232
+  proposed: true
+  name_en: Check targeting and sensitivity to model choices
+  name_ko: 대상 선정과 모형별 추정 차이 점검
+  family: causal
+  question_types: [descriptive, diagnostic]
+  question_types_note: Explicit d5_causal_robust design
+  data_conditions: Binary assignments and responses with a running index and out-of-sample scores
+  assumptions: Treatment groups are comparable and scores precede assignment
+  fallback: Check the study design and measurement roles
+  output_facts: Log density just right of the cutoff minus log density just left, Area between the Qini curve and random targeting, Treatment coefficient adjusted for baseline and predictor
+  standard_chart: SPC-088, SPC-096, SPC-099
+  chart_ids: [SPC-088, SPC-096, SPC-099]
+  report: {interval_kind: confidence, must_report: "Check targeting and sensitivity to model choices"}
+  misuse: Targeting performance depends on scores from separate data
+  python: numpy, pandas, scipy, statsmodels
+  matlab: Not implemented
+  sources: "Doc 15, SPC-088, SPC-096, SPC-099"
+
+- id: MTH-233
+  proposed: true
+  name_en: Evaluate ranking and probability calibration
+  name_ko: 분류 순위와 확률 보정 평가
+  family: model_evaluation
+  question_types: [descriptive, diagnostic]
+  question_types_note: Explicit d5_ml_ranking design
+  data_conditions: Binary labels and held-out probabilities
+  assumptions: Scores come from a separate training sample
+  fallback: Check the input roles and the study assumptions
+  output_facts: Area under the receiver operating characteristic curve, Average precision across recall thresholds, Equal error rate on the evaluation sample, Expected calibration error across probability bins, Positive share captured in the highest scoring decile, Cumulative lift in the highest scoring decile
+  standard_chart: SPC-146, SPC-147, SPC-148, SPC-149, SPC-151, SPC-152
+  chart_ids: [SPC-146, SPC-147, SPC-148, SPC-149, SPC-151, SPC-152]
+  report: {interval_kind: confidence, must_report: "Evaluate ranking and probability calibration"}
+  misuse: Class proportions can change after deployment
+  python: numpy, pandas, scipy, scikit-learn
+  matlab: Not implemented
+  sources: "Doc 15, SPC-146, SPC-147, SPC-148, SPC-149, SPC-151, SPC-152"
+
+- id: MTH-234
+  proposed: true
+  name_en: Explain linear predictions across observed inputs
+  name_ko: 선형 예측값과 변수 기여도 분석
+  family: model_evaluation
+  question_types: [descriptive, diagnostic]
+  question_types_note: Explicit d5_ml_explain design
+  data_conditions: Continuous outcomes with varying numeric predictors
+  assumptions: The additive linear form describes the response
+  fallback: Check the input roles and the study assumptions
+  output_facts: Predicted response for the first observation, Mean predicted response across observations, Range of mean predictions across the first feature, Range of mean predictions across the feature pair, Mean prediction at the maximum first feature value, Range of centered accumulated local differences
+  standard_chart: SPC-163, SPC-165, SPC-167, SPC-168, SPC-169, SPC-170
+  chart_ids: [SPC-163, SPC-165, SPC-167, SPC-168, SPC-169, SPC-170]
+  report: {interval_kind: none, must_report: "Explain linear predictions across observed inputs"}
+  misuse: Some feature combinations may be absent from the sample
+  python: numpy, pandas, scipy, scikit-learn
+  matlab: Not implemented
+  sources: "Doc 15, SPC-163, SPC-165, SPC-167, SPC-168, SPC-169, SPC-170"
+
+- id: MTH-235
+  proposed: true
+  name_en: Inspect token scores and classification patterns
+  name_ko: 토큰 기여도와 분류 패턴 점검
+  family: model_evaluation
+  question_types: [descriptive, diagnostic]
+  question_types_note: Explicit d5_ml_inspection design
+  data_conditions: Tokens with signed weights relative to neutral and two features with binary labels
+  assumptions: Tokens carry externally supplied attribution scores
+  fallback: Check the input roles and the study assumptions
+  output_facts: Maximum absolute token attribution, Training accuracy of the logistic classifier, Best cross validated accuracy in the parameter sweep, Mean silhouette across fitted clusters
+  standard_chart: SPC-175, SPC-178, SPC-181, SPC-182
+  chart_ids: [SPC-175, SPC-178, SPC-181, SPC-182]
+  report: {interval_kind: none, must_report: "Inspect token scores and classification patterns"}
+  misuse: Model selection and training scores need independent evaluation
+  python: numpy, pandas, scipy, scikit-learn
+  matlab: Not implemented
+  sources: "Doc 15, SPC-175, SPC-178, SPC-181, SPC-182"
+
+- id: MTH-236
+  proposed: true
+  name_en: Compare structure across feature projections
+  name_ko: 다변량 투영과 군집 구조 비교
+  family: clustering_reduction_association
+  question_types: [descriptive, diagnostic]
+  question_types_note: Explicit d5_highdim_structure design
+  data_conditions: Labeled groups with numeric measurements
+  assumptions: Each measurement varies across observations
+  fallback: Check the input roles and the study assumptions
+  output_facts: Share of variance in the leading component pair, Final Ward merge height, Number of observations in the Fourier profiles, Number of dimensions anchoring the radial projection
+  standard_chart: SPC-300, SPC-301, SPC-309, SPC-310
+  chart_ids: [SPC-300, SPC-301, SPC-309, SPC-310]
+  report: {interval_kind: none, must_report: "Compare structure across feature projections"}
+  misuse: Projection can hide differences between observations
+  python: numpy, pandas, scipy, scikit-learn
+  matlab: Not implemented
+  sources: "Doc 15, SPC-300, SPC-301, SPC-309, SPC-310"
+
+- id: MTH-237
+  proposed: true
+  name_en: Compare event risks and survival
+  name_ko: 사건 위험과 생존 비교
+  family: survival_reliability
+  question_types: [descriptive, diagnostic]
+  question_types_note: Explicit d6_bio_survival design
+  data_conditions: Two arms with follow-up, causes and predicted survival
+  assumptions: Censoring is independent within strata
+  fallback: Check the input roles and the study assumptions
+  output_facts: Highest arm incidence at last follow-up, Largest final cause-specific incidence, Maximum cumulative hazard, Weighted mean absolute survival prediction gap, Restricted mean time in the first arm minus the second
+  standard_chart: SPC-102, SPC-103, SPC-104, SPC-122, SPC-124
+  chart_ids: [SPC-102, SPC-103, SPC-104, SPC-122, SPC-124]
+  report: {interval_kind: none, must_report: "Compare event risks and survival"}
+  misuse: Late estimates rely on fewer participants
+  python: numpy, pandas, scipy, scikit-learn
+  matlab: Not implemented
+  sources: "Doc 15, SPC-102, SPC-103, SPC-104, SPC-122, SPC-124"
+
+- id: MTH-238
+  proposed: true
+  name_en: Compare adverse event rates
+  name_ko: 이상 사례 발생률 비교
+  family: survival_reliability
+  question_types: [descriptive, diagnostic]
+  question_types_note: Explicit d6_bio_safety design
+  data_conditions: Paired counts and denominators for each event
+  assumptions: Arms are independent
+  fallback: Check the input roles and the study assumptions
+  output_facts: Mean event rate difference across event types, Largest absolute risk difference
+  standard_chart: SPC-112, SPC-125
+  chart_ids: [SPC-112, SPC-125]
+  report: {interval_kind: none, must_report: "Compare adverse event rates"}
+  misuse: Wald intervals can be inaccurate for rare events
+  python: numpy, pandas, scipy, scikit-learn
+  matlab: Not implemented
+  sources: "Doc 15, SPC-112, SPC-125"
+
+- id: MTH-239
+  proposed: true
+  name_en: Track lesion size and response duration
+  name_ko: 병변 크기와 반응 기간 추적
+  family: survival_reliability
+  question_types: [descriptive, diagnostic]
+  question_types_note: Explicit d6_bio_response design
+  data_conditions: Serial measurements with response status and lesion flags
+  assumptions: Baseline measurements are positive
+  fallback: Check the input roles and the study assumptions
+  output_facts: Median patient follow-up, Minimum change from baseline
+  standard_chart: SPC-114, SPC-115
+  chart_ids: [SPC-114, SPC-115]
+  report: {interval_kind: none, must_report: "Track lesion size and response duration"}
+  misuse: Size guides alone cannot classify progression
+  python: numpy, pandas, scipy, scikit-learn
+  matlab: Not implemented
+  sources: "Doc 15, SPC-114, SPC-115"
+
+- id: MTH-240
+  proposed: true
+  name_en: Review trial retention and predicted risk
+  name_ko: 시험 참여 현황과 예측 위험 검토
+  family: survival_reliability
+  question_types: [descriptive, diagnostic]
+  question_types_note: Explicit d6_bio_trial design
+  data_conditions: Last stage, reasons, two predictors and a binary outcome
+  assumptions: A logistic model is appropriate for analysed cases
+  fallback: Check the input roles and the study assumptions
+  output_facts: Number of participants analysed, Predicted probability at maximum total points
+  standard_chart: SPC-119, SPC-120
+  chart_ids: [SPC-119, SPC-120]
+  report: {interval_kind: none, must_report: "Review trial retention and predicted risk"}
+  misuse: The fitted model needs external validation
+  python: numpy, pandas, scipy, scikit-learn
+  matlab: Not implemented
+  sources: "Doc 15, SPC-119, SPC-120"
+
+- id: MTH-241
+  proposed: true
+  name_en: Screen locus probabilities
+  name_ko: 유전체 위치별 확률 점검
+  family: clustering_reduction_association
+  question_types: [descriptive, diagnostic]
+  question_types_note: Explicit d6_bio_loci design
+  data_conditions: One probability per labeled locus with chromosome and position
+  assumptions: The null reference uses independent uniform probabilities
+  fallback: Check the input roles and the study assumptions
+  output_facts: Number of loci passing the Bonferroni cutoff, Genomic inflation factor
+  standard_chart: SPC-130, SPC-131
+  chart_ids: [SPC-130, SPC-131]
+  report: {interval_kind: none, must_report: "Screen locus probabilities"}
+  misuse: Related loci can widen the quantile envelope
+  python: numpy, pandas, scipy, scikit-learn
+  matlab: Not implemented
+  sources: "Doc 15, SPC-130, SPC-131"
+
+- id: MTH-242
+  proposed: true
+  name_en: Compare expression and alterations
+  name_ko: 발현량과 변이 비교
+  family: clustering_reduction_association
+  question_types: [descriptive, diagnostic]
+  question_types_note: Explicit d6_bio_expression design
+  data_conditions: Complete gene by sample matrix with two groups and a prespecified gene set
+  assumptions: Expression measurements are comparable across samples
+  fallback: Check the input roles and the study assumptions
+  output_facts: Final sample merge distance, Largest absolute difference in mean expression, Normalized enrichment score, Share of samples with any alteration
+  standard_chart: SPC-132, SPC-139, SPC-141, SPC-142
+  chart_ids: [SPC-132, SPC-139, SPC-141, SPC-142]
+  report: {interval_kind: none, must_report: "Compare expression and alterations"}
+  misuse: Small gene sets limit enrichment precision
+  python: numpy, pandas, scipy, scikit-learn
+  matlab: Not implemented
+  sources: "Doc 15, SPC-132, SPC-139, SPC-141, SPC-142"
+
+- id: MTH-243
+  proposed: true
+  name_en: Measure symbol conservation and summarize interval links
+  name_ko: 기호 보존도 측정과 구간 간 연결 요약
+  family: clustering_reduction_association
+  question_types: [descriptive, diagnostic]
+  question_types_note: Explicit d6_bio_links design
+  data_conditions: One aligned string per signed link with source interval and target coordinate
+  assumptions: Coordinates share a reference system and observed symbols have equal reference probability
+  fallback: Check the input roles and the study assumptions
+  output_facts: Peak information in bits, Share of links across chromosomes
+  standard_chart: SPC-143, SPC-145
+  chart_ids: [SPC-143, SPC-145]
+  report: {interval_kind: none, must_report: "Measure symbol conservation and summarize interval links"}
+  misuse: Small samples can overstate conservation and nearby links can overlap
+  python: numpy, pandas, scipy, scikit-learn
+  matlab: Not implemented
+  sources: "Doc 15, SPC-143, SPC-145"
+
+- id: MTH-244
+  proposed: true
+  name_en: Monitor subgroup dispersion and capability
+  name_ko: 부분군 변동과 공정능력 평가
+  family: quality
+  question_types: [descriptive, diagnostic]
+  question_types_note: Explicit d6_qual_subgroups design
+  data_conditions: Balanced large subgroups with specification limits
+  assumptions: Measurements are independent within stable subgroups
+  fallback: Check the input roles and the study assumptions
+  output_facts: Mean subgroup standard deviation, Within process capability index
+  standard_chart: SPC-187, SPC-199
+  chart_ids: [SPC-187, SPC-199]
+  report: {interval_kind: none, must_report: "Monitor subgroup dispersion and capability"}
+  misuse: Capability assumes stable normal variation
+  python: numpy, pandas, scipy, statsmodels
+  matlab: Not implemented
+  sources: "Doc 15, SPC-187, SPC-199"
+
+- id: MTH-245
+  proposed: true
+  name_en: Track individual readings and joint shifts
+  name_ko: 개별 측정값과 다변량 이동 감시
+  family: quality
+  question_types: [descriptive, diagnostic]
+  question_types_note: Explicit d6_qual_individuals design
+  data_conditions: Ordered pairs of readings with a process target
+  assumptions: Successive measurement pairs are independent
+  fallback: Check the input roles and the study assumptions
+  output_facts: Mean moving range, Final weighted moving average, Largest absolute standardized cumulative sum, Peak squared joint distance, Median individual reading
+  standard_chart: SPC-188, SPC-194, SPC-195, SPC-196, SPC-197
+  chart_ids: [SPC-188, SPC-194, SPC-195, SPC-196, SPC-197]
+  report: {interval_kind: none, must_report: "Track individual readings and joint shifts"}
+  misuse: Limits estimated from the monitored run need a stable baseline
+  python: numpy, pandas, scipy, statsmodels
+  matlab: Not implemented
+  sources: "Doc 15, SPC-188, SPC-194, SPC-195, SPC-196, SPC-197"
+
+- id: MTH-246
+  proposed: true
+  name_en: Compare defective counts and defect rates
+  name_ko: 불량품과 결점 발생률 비교
+  family: quality
+  question_types: [descriptive, diagnostic]
+  question_types_note: Explicit d6_qual_attributes design
+  data_conditions: Ordered counts for fixed and variable inspection sizes
+  assumptions: Inspection opportunities are comparable
+  fallback: Check the input roles and the study assumptions
+  output_facts: Pooled defective fraction, Mean defective count per fixed sample, Mean defect count per fixed area, Pooled defects per unit, Laney dispersion factor
+  standard_chart: SPC-189, SPC-190, SPC-191, SPC-192, SPC-193
+  chart_ids: [SPC-189, SPC-190, SPC-191, SPC-192, SPC-193]
+  report: {interval_kind: none, must_report: "Compare defective counts and defect rates"}
+  misuse: Different detection rates can distort comparisons
+  python: numpy, pandas, scipy, statsmodels
+  matlab: Not implemented
+  sources: "Doc 15, SPC-189, SPC-190, SPC-191, SPC-192, SPC-193"
+
+- id: MTH-247
+  proposed: true
+  name_en: Partition variation in repeated measurements
+  name_ko: 반복 측정 변동 분해
+  family: quality
+  question_types: [descriptive, diagnostic]
+  question_types_note: Explicit d6_qual_gage design
+  data_conditions: Balanced repeated measurements by part and operator
+  assumptions: Each operator measures every part independently
+  fallback: Check the input roles and the study assumptions
+  output_facts: Largest repeat range for one part and operator, Gage share of study variation in percent, Largest operator gap on one part
+  standard_chart: SPC-201, SPC-202, SPC-203
+  chart_ids: [SPC-201, SPC-202, SPC-203]
+  report: {interval_kind: none, must_report: "Partition variation in repeated measurements"}
+  misuse: Operator differences may depend on the sampled parts
+  python: numpy, pandas, scipy, statsmodels
+  matlab: Not implemented
+  sources: "Doc 15, SPC-201, SPC-202, SPC-203"
+
+- id: MTH-248
+  proposed: true
+  name_en: Compare blocked factorial settings
+  name_ko: 블록별 요인 배치 비교
+  family: quality
+  question_types: [descriptive, diagnostic]
+  question_types_note: Explicit d6_qual_factorial design
+  data_conditions: Complete balanced blocks with three binary factors
+  assumptions: Runs are exchangeable within blocks
+  fallback: Check the input roles and the study assumptions
+  output_facts: Largest absolute main contrast, Largest absolute pairwise interaction, Largest absolute factorial contrast, Strongest signed factorial contrast, Best observed corner mean, Block wins for the leading heat setting
+  standard_chart: SPC-205, SPC-206, SPC-208, SPC-209, SPC-213, SPC-214
+  chart_ids: [SPC-205, SPC-206, SPC-208, SPC-209, SPC-213, SPC-214]
+  report: {interval_kind: none, must_report: "Compare blocked factorial settings"}
+  misuse: Contrasts apply only to the tested settings
+  python: numpy, pandas, scipy, statsmodels
+  matlab: Not implemented
+  sources: "Doc 15, SPC-205, SPC-206, SPC-208, SPC-209, SPC-213, SPC-214"
+
+- id: MTH-249
+  proposed: true
+  name_en: Locate a feasible response region
+  name_ko: 반응표면의 허용 영역 탐색
+  family: quality
+  question_types: [descriptive, diagnostic]
+  question_types_note: Explicit d6_qual_surface design
+  data_conditions: Coded heat and speed with strength and cost measurements
+  assumptions: Both responses follow quadratic surfaces
+  fallback: Check the input roles and the study assumptions
+  output_facts: Maximum fitted strength on the grid, Fitted strength range across settings, Feasible share of grid points
+  standard_chart: SPC-210, SPC-211, SPC-212
+  chart_ids: [SPC-210, SPC-211, SPC-212]
+  report: {interval_kind: none, must_report: "Locate a feasible response region"}
+  misuse: The fitted grid cannot establish performance beyond the design
+  python: numpy, pandas, scipy, statsmodels
+  matlab: Not implemented
+  sources: "Doc 15, SPC-210, SPC-211, SPC-212"
+
+- id: MTH-250
+  proposed: true
+  name_en: Map wafer yield and screen station capability
+  name_ko: 웨이퍼 수율과 공정능력 평가
+  family: quality
+  question_types: [descriptive, diagnostic]
+  question_types_note: Explicit d6_qual_wafer design
+  data_conditions: Single wafer with distinct die coordinates and test bins
+  assumptions: All included sites were tested consistently
+  fallback: Check the input roles and the study assumptions
+  output_facts: Share of passing sites, Number of processes flagged for review
+  standard_chart: SPC-225, SPC-229
+  chart_ids: [SPC-225, SPC-229]
+  report: {interval_kind: none, must_report: "Map wafer yield and screen station capability"}
+  misuse: One wafer cannot establish lot yield
+  python: numpy, pandas, scipy, statsmodels
+  matlab: Not implemented
+  sources: "Doc 15, SPC-225, SPC-229"
+
+- id: MTH-251
+  proposed: true
+  name_en: Fit censored lifetimes and estimate cumulative hazard
+  name_ko: 중도절단 수명 적합과 누적 위험 추정
+  family: survival_reliability
+  question_types: [descriptive, diagnostic]
+  question_types_note: Explicit d6_rel_lifetime design
+  data_conditions: Positive failure and withdrawal times
+  assumptions: Withdrawals are independent of failure risk
+  fallback: Check the input roles and the study assumptions
+  output_facts: Estimated Weibull scale in hours, Final cumulative hazard
+  standard_chart: SPC-216, SPC-217
+  chart_ids: [SPC-216, SPC-217]
+  report: {interval_kind: none, must_report: "Fit censored lifetimes and estimate cumulative hazard"}
+  misuse: Lifetime estimates assume independent withdrawals
+  python: numpy, pandas, scipy, statsmodels
+  matlab: Not implemented
+  sources: "Doc 15, SPC-216, SPC-217"
+
+- id: MTH-252
+  proposed: true
+  name_en: Estimate use life from accelerated tests
+  name_ko: 가속시험으로 사용 수명 추정
+  family: survival_reliability
+  question_types: [descriptive, diagnostic]
+  question_types_note: Explicit d6_rel_stress design
+  data_conditions: Complete failures at distinct absolute temperatures with conceptual hazard parameters
+  assumptions: Log life is linear in inverse temperature
+  fallback: Check the input roles and the study assumptions
+  output_facts: Predicted median life in hours at use temperature, Minimum conceptual hazard per thousand hours
+  standard_chart: SPC-220, SPC-218
+  chart_ids: [SPC-220, SPC-218]
+  report: {interval_kind: none, must_report: "Estimate use life from accelerated tests"}
+  misuse: The hazard scenario is illustrative and the life model assumes one failure mechanism
+  python: numpy, pandas, scipy, statsmodels
+  matlab: Not implemented
+  sources: "Doc 15, SPC-220, SPC-218"
+- id: MTH-253
+  proposed: true
+  name_en: Which frequencies dominate the vibration record?
+  name_ko: 진동 주파수와 연관성 분석
+  family: engineering
+  question_types:
+  - descriptive
+  - diagnostic
+  question_types_note: Explicit d6_sig_spectrum design
+  data_conditions: One synchronous sample of two simulated vibration channels.
+  assumptions: Frequency estimates depend on window and band selection
+  fallback: Check the input roles and the study assumptions
+  output_facts: Dominant frequency in Hz, Envelope peak frequency in Hz, Time of strongest spectral energy in seconds, Peak wavelet frequency
+    in Hz, Coherence at the dominant frequency
+  standard_chart: SPC-230, SPC-231, SPC-232, SPC-233, SPC-234
+  chart_ids:
+  - SPC-230
+  - SPC-231
+  - SPC-232
+  - SPC-233
+  - SPC-234
+  report:
+    interval_kind: none
+    must_report: Which frequencies dominate the vibration record?
+  misuse: Frequency estimates depend on window and band selection
+  python: numpy, pandas, scipy
+  matlab: Not implemented
+  sources: Doc 15, SPC-230, SPC-231, SPC-232, SPC-233, SPC-234
+- id: MTH-254
+  proposed: true
+  name_en: How open is the receiver eye and where is the filter cutoff?
+  name_ko: 수신기 심벌 판정 여유와 필터 분석
+  family: engineering
+  question_types:
+  - descriptive
+  - diagnostic
+  question_types_note: Explicit d6_sig_eye design
+  data_conditions: One simulated receiver voltage sample after filtering, starting at a symbol boundary.
+  assumptions: The opening assumes clock alignment and binary signalling
+  fallback: Check the input roles and the study assumptions
+  output_facts: Eye height in volts, Half power cutoff in radians per second
+  standard_chart: SPC-243, SPC-254
+  chart_ids:
+  - SPC-243
+  - SPC-254
+  report:
+    interval_kind: none
+    must_report: How open is the receiver eye and where is the filter cutoff?
+  misuse: The opening assumes clock alignment and binary signalling
+  python: numpy, pandas, scipy
+  matlab: Not implemented
+  sources: Doc 15, SPC-243, SPC-254
+- id: MTH-255
+  proposed: true
+  name_en: How wide is the beam and where is the best match?
+  name_ko: 안테나 주엽 폭과 임피던스 정합 분석
+  family: engineering
+  question_types:
+  - descriptive
+  - diagnostic
+  question_types_note: Explicit d6_sig_pattern design
+  data_conditions: One paired record from independent simulated direction and impedance sweeps.
+  assumptions: Angle and frequency sweeps are independent
+  fallback: Check the input roles and the study assumptions
+  output_facts: Half power beamwidth in degrees, Best sampled match frequency in Hz
+  standard_chart: SPC-245, SPC-246
+  chart_ids:
+  - SPC-245
+  - SPC-246
+  report:
+    interval_kind: none
+    must_report: How wide is the beam and where is the best match?
+  misuse: Angle and frequency sweeps are independent
+  python: numpy, pandas, scipy
+  matlab: Not implemented
+  sources: Doc 15, SPC-245, SPC-246
+- id: MTH-256
+  proposed: true
+  name_en: Where does the flow reach its fastest speed?
+  name_ko: 유동 속도장 분석
+  family: engineering
+  question_types:
+  - descriptive
+  - diagnostic
+  question_types_note: Explicit d6_sig_flow design
+  data_conditions: One simulated stream function value on a planar grid in metres.
+  assumptions: Velocity estimates depend on grid spacing and boundary differences
+  fallback: Check the input roles and the study assumptions
+  output_facts: Peak speed in metres per second, Mean grid speed in metres per second, Speed range in metres per second, Minimum speed in metres
+    per second
+  standard_chart: SPC-247, SPC-248, SPC-249, SPC-250
+  chart_ids:
+  - SPC-247
+  - SPC-248
+  - SPC-249
+  - SPC-250
+  report:
+    interval_kind: none
+    must_report: Where does the flow reach its fastest speed?
+  misuse: Velocity estimates depend on grid spacing and boundary differences
+  python: numpy, pandas, scipy
+  matlab: Not implemented
+  sources: Doc 15, SPC-247, SPC-248, SPC-249, SPC-250
+- id: MTH-257
+  proposed: true
+  name_en: How do turbine vibration peaks and wind direction vary?
+  name_ko: 터빈 부하별 진동과 풍향 분석
+  family: engineering
+  question_types:
+  - descriptive
+  - diagnostic
+  question_types_note: Explicit d6_sig_sweep design
+  data_conditions: One simulated turbine vibration sample with synchronous wind speed and bearing.
+  assumptions: Spectral peaks are limited by the record length
+  fallback: Check the input roles and the study assumptions
+  output_facts: Spread of dominant frequencies in Hz, Largest directional share in percent
+  standard_chart: SPC-251, SPC-255
+  chart_ids:
+  - SPC-251
+  - SPC-255
+  report:
+    interval_kind: none
+    must_report: How do turbine vibration peaks and wind direction vary?
+  misuse: Spectral peaks are limited by the record length
+  python: numpy, pandas, scipy
+  matlab: Not implemented
+  sources: Doc 15, SPC-251, SPC-255
+- id: MTH-258
+  proposed: true
+  name_en: How much phase margin does the loop have?
+  name_ko: 개루프 응답과 안정 여유 분석
+  family: engineering
+  question_types:
+  - descriptive
+  - diagnostic
+  question_types_note: Explicit d6_ctrl_loop design
+  data_conditions: One evaluation frequency in radians per second for the supplied loop model.
+  assumptions: Margins describe the first crossings under negative feedback
+  fallback: Check the input roles and the study assumptions
+  output_facts: Phase margin in degrees, Minimum sampled distance to the critical point, Peak sampled loop gain in dB, Rightmost pole real part
+    under unit feedback, Rightmost open loop pole real part
+  standard_chart: SPC-235, SPC-236, SPC-237, SPC-238, SPC-239
+  chart_ids:
+  - SPC-235
+  - SPC-236
+  - SPC-237
+  - SPC-238
+  - SPC-239
+  report:
+    interval_kind: none
+    must_report: How much phase margin does the loop have?
+  misuse: Margins describe the first crossings under negative feedback
+  python: numpy, pandas, scipy
+  matlab: Not implemented
+  sources: Doc 15, SPC-235, SPC-236, SPC-237, SPC-238, SPC-239
+- id: MTH-259
+  proposed: true
+  name_en: How much does the step response overshoot?
+  name_ko: 과도 응답과 감쇠 분석
+  family: engineering
+  question_types:
+  - descriptive
+  - diagnostic
+  question_types_note: Explicit d6_ctrl_transient design
+  data_conditions: One evaluation time in seconds for the supplied plant model.
+  assumptions: The response assumes linear dynamics and zero initial state
+  fallback: Check the input roles and the study assumptions
+  output_facts: Step overshoot in percent, Peak absolute impulse response, Slowest decay rate per second
+  standard_chart: SPC-240, SPC-241, SPC-242
+  chart_ids:
+  - SPC-240
+  - SPC-241
+  - SPC-242
+  report:
+    interval_kind: none
+    must_report: How much does the step response overshoot?
+  misuse: The response assumes linear dynamics and zero initial state
+  python: numpy, pandas, scipy
+  matlab: Not implemented
+  sources: Doc 15, SPC-240, SPC-241, SPC-242
+- id: MTH-260
+  proposed: true
+  name_en: How well do scores separate events from non-events?
+  name_ko: 위험 점수 분리도
+  family: finance_risk
+  question_types:
+  - descriptive
+  - diagnostic
+  question_types_note: Explicit d6_risk_scores design
+  data_conditions: One scored account with a binary event indicator.
+  assumptions: Scores rank risk but do not estimate event probabilities
+  fallback: Check input roles and study assumptions
+  output_facts: Maximum event score distribution gap, Accuracy ratio of event ranking
+  standard_chart: SPC-269, SPC-270
+  chart_ids:
+  - SPC-269
+  - SPC-270
+  report:
+    interval_kind: none
+    must_report: How well do scores separate events from non-events?
+  misuse: Scores rank risk but do not estimate event probabilities
+  python: numpy, pandas
+  matlab: Not implemented
+  sources: Doc 15, SPC-269, SPC-270
+- id: MTH-261
+  proposed: true
+  name_en: How often do losses exceed the observed mean?
+  name_ko: 손실 초과 확률
+  family: finance_risk
+  question_types:
+  - descriptive
+  - diagnostic
+  question_types_note: Explicit d6_risk_losses design
+  data_conditions: One positive loss per observation period.
+  assumptions: The observed tail cannot predict larger unseen losses
+  fallback: Check input roles and study assumptions
+  output_facts: Percent of losses above the sample mean
+  standard_chart: SPC-280
+  chart_ids:
+  - SPC-280
+  report:
+    interval_kind: none
+    must_report: How often do losses exceed the observed mean?
+  misuse: The observed tail cannot predict larger unseen losses
+  python: numpy, pandas
+  matlab: Not implemented
+  sources: Doc 15, SPC-280
+- id: MTH-262
+  proposed: true
+  name_en: How many hours exceed installed capacity?
+  name_ko: 설비 용량 초과 시간
+  family: operations
+  question_types:
+  - descriptive
+  - diagnostic
+  question_types_note: Explicit d6_ops_load design
+  data_conditions: One hourly mean load in megawatts.
+  assumptions: Hourly means can hide brief peaks
+  fallback: Check input roles and study assumptions
+  output_facts: Hours above installed capacity
+  standard_chart: SPC-281
+  chart_ids:
+  - SPC-281
+  report:
+    interval_kind: none
+    must_report: How many hours exceed installed capacity?
+  misuse: Hourly means can hide brief peaks
+  python: numpy, pandas
+  matlab: Not implemented
+  sources: Doc 15, SPC-281
+- id: MTH-263
+  proposed: true
+  name_en: How many units should each replenishment order contain?
+  name_ko: 경제적 주문량
+  family: operations
+  question_types:
+  - descriptive
+  - diagnostic
+  question_types_note: Explicit d6_ops_inventory design
+  data_conditions: One day of demand in units.
+  assumptions: The order policy assumes steady demand and fixed lead time
+  fallback: Check input roles and study assumptions
+  output_facts: Economic order quantity in units
+  standard_chart: SPC-282
+  chart_ids:
+  - SPC-282
+  report:
+    interval_kind: none
+    must_report: How many units should each replenishment order contain?
+  misuse: The order policy assumes steady demand and fixed lead time
+  python: numpy, pandas
+  matlab: Not implemented
+  sources: Doc 15, SPC-282
+- id: MTH-264
+  proposed: true
+  name_en: What share of items accounts for class A value?
+  name_ko: 품목별 누적 금액
+  family: operations
+  question_types:
+  - descriptive
+  - diagnostic
+  question_types_note: Explicit d6_ops_abc design
+  data_conditions: One item and its annual usage value.
+  assumptions: The class boundaries depend on the selected value shares
+  fallback: Check input roles and study assumptions
+  output_facts: Class A share of items in percent
+  standard_chart: SPC-285
+  chart_ids:
+  - SPC-285
+  report:
+    interval_kind: none
+    must_report: What share of items accounts for class A value?
+  misuse: The class boundaries depend on the selected value shares
+  python: numpy, pandas
+  matlab: Not implemented
+  sources: Doc 15, SPC-285
+- id: MTH-265
+  proposed: true
+  name_en: What share of destinations falls inside the longest drive time band?
+  name_ko: 이동 시간별 도달 범위
+  family: operations
+  question_types:
+  - descriptive
+  - diagnostic
+  question_types_note: Explicit d6_geo_travel design
+  data_conditions: One junction with measured travel time from the origin.
+  assumptions: Travel bands interpolate between sampled junctions
+  fallback: Check input roles and study assumptions
+  output_facts: Percent of destinations within the outer travel band
+  standard_chart: SPC-293
+  chart_ids:
+  - SPC-293
+  report:
+    interval_kind: none
+    must_report: What share of destinations falls inside the longest drive time band?
+  misuse: Travel bands interpolate between sampled junctions
+  python: numpy, pandas, matplotlib
+  matlab: Not implemented
+  sources: Doc 15, SPC-293
+- id: MTH-266
+  proposed: true
+  name_en: How much of the service area belongs to the largest territory?
+  name_ko: 최근접 거점 권역
+  family: operations
+  question_types:
+  - descriptive
+  - diagnostic
+  question_types_note: Explicit d6_geo_territory design
+  data_conditions: One active depot in the service region.
+  assumptions: Straight lines ignore road layout and traffic
+  fallback: Check input roles and study assumptions
+  output_facts: Largest territory share in percent
+  standard_chart: SPC-296
+  chart_ids:
+  - SPC-296
+  report:
+    interval_kind: none
+    must_report: How much of the service area belongs to the largest territory?
+  misuse: Straight lines ignore road layout and traffic
+  python: numpy, pandas
+  matlab: Not implemented
+  sources: Doc 15, SPC-296
+- id: MTH-267
+  proposed: true
+  name_en: What is the net promoter score for this survey?
+  name_ko: 순추천지수
+  family: text_survey
+  question_types:
+  - descriptive
+  - diagnostic
+  question_types_note: Explicit d6_text_nps design
+  data_conditions: One recommendation rating per respondent.
+  assumptions: The score represents survey respondents only
+  fallback: Check input roles and study assumptions
+  output_facts: Net promoter score in points
+  standard_chart: SPC-316
+  chart_ids:
+  - SPC-316
+  report:
+    interval_kind: none
+    must_report: What is the net promoter score for this survey?
+  misuse: The score represents survey respondents only
+  python: numpy, pandas
+  matlab: Not implemented
+  sources: Doc 15, SPC-316
+- id: MTH-268
+  proposed: true
+  name_en: How many responses contain the most frequent word pair?
+  name_ko: 단어 동시 출현
+  family: text_survey
+  question_types:
+  - descriptive
+  - diagnostic
+  question_types_note: Explicit d6_text_words design
+  data_conditions: One distinct response and the number of respondents who gave it.
+  assumptions: Shared words do not establish the meaning of a response
+  fallback: Check input roles and study assumptions
+  output_facts: Responses containing the most common word pair
+  standard_chart: SPC-323
+  chart_ids:
+  - SPC-323
+  report:
+    interval_kind: none
+    must_report: How many responses contain the most frequent word pair?
+  misuse: Shared words do not establish the meaning of a response
+  python: numpy, pandas
+  matlab: Not implemented
+  sources: Doc 15, SPC-323
+- id: MTH-269
+  proposed: true
+  name_en: Several paired comparisons
+  name_ko: 여러 쌍의 대응 비교
+  family: descriptive_comparison
+  question_types: [descriptive, inferential]
+  question_types_note: Two or more change pairs in RunInputs.pairs
+  data_conditions: One row per unit with a before and an after column per pair, at least two complete units per pair
+  assumptions: Units are independent and the mean change of each pair is close to normal
+  fallback: MTH-009 for one pair with skewed changes
+  fallback_method_ids: [MTH-009]
+  output_facts: Mean change and interval per pair, corrected p-values, pairs with a clear change
+  standard_chart: SPC-017, GEN-009
+  chart_ids: [SPC-017, GEN-009]
+  report: {interval_kind: confidence, must_report: "Number of comparisons, correction method and the scale of the changes"}
+  misuse: Reading uncorrected p-values of several pairs, or comparing raw changes in different units
+  python: scipy, statsmodels
+  matlab: Not implemented
+  sources: "Doc 18, MTH-008 and MTH-019; Holm (1979); Benjamini and Hochberg (1995); Cohen (1988) d_z"
+- id: MTH-270
+  proposed: true
+  name_en: State transition matrix
+  name_ko: 상태·등급 전이 행렬
+  family: descriptive_comparison
+  question_types: [descriptive, inferential]
+  question_types_note: Column roles state_from and state_to outside a credit study
+  data_conditions: One row per case, or per move with a count, with its state before and after
+  assumptions: Symmetry tests need one independent move per unit
+  fallback: Describe the moves without a symmetry test
+  output_facts: Shares that stay, move, go up and go down, largest moves, Bowker and Stuart-Maxwell tests
+  standard_chart: GEN-086, SPC-273
+  chart_ids: [GEN-086, SPC-273]
+  report: {interval_kind: confidence, must_report: "Cases per origin state and how the states are ordered"}
+  misuse: Reading a small origin state's rates as stable, or testing symmetry on repeated units
+  python: numpy, pandas, scipy, statsmodels
+  matlab: Not implemented
+  sources: "Doc 15, SPC-273; Bowker (1948); Stuart (1955); Maxwell (1970)"

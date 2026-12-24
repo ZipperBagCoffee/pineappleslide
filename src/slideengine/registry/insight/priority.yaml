@@ -1,0 +1,46 @@
+# Order of the facts: question relevance x interest x novelty (ticket D001_T010; doc 17 section 5.2).
+# All weights are the proposal of doc 17; `proposed: true` everywhere a number is not from an outside source.
+
+relevance_weights:            # relevance(f, q) = sum of the weights of the slots that match, in [0, 1]
+  value: {measure: 0.35, breakdown: 0.20, subspace: 0.20, fact_type: 0.15, focus: 0.10}
+  proposed: true
+  source: "doc 17 section 5.2 (slot-match score; weights are a proposal there)"
+
+interest_weights:             # interest(f) = strength_weight * strength + impact_weight * impact
+  value: {strength: 0.6, impact: 0.4}
+  proposed: true
+  source: "doc 17 section 5.2 (0.6 / 0.4 are a proposal there; DataShot uses 0.6 for significance)"
+
+overlap_weights:              # overlap(f, g), used for novelty = 1 - largest overlap with the facts already chosen
+  value: {measure: 0.4, breakdown: 0.2, subspace: 0.2, fact_type: 0.2}
+  proposed: true
+  source: "doc 17 section 5.3 (engine rule, a proposal there)"
+
+strength:
+  asked_without_test: {value: 1.0, source: "doc 17 section 5.2: a fact type with no significance (value, rank, share) that a sub-question asks for gets strength 1"}
+  unasked_without_test: {value: 0.0, source: "doc 17 section 4.2 [DSHOT]: a fact that only states a value has significance 0"}
+  interval_excludes_null: {value: 0.95, proposed: true, source: "engine proposal: an interval that excludes the no-effect value counts as its confidence level when no p-value is given"}
+  interval_includes_null: {value: 0.0, proposed: true, source: "engine proposal: an interval that includes the no-effect value is not a finding"}
+
+body_max: {value: 6, proposed: true, source: "engine proposal from doc 16 section 5.2 [DBOT] (most dashboards hold 3 to 6 views; more than 8 is rare)"}
+stats_only_body_max: {value: 1, proposed: true, source: "doc 17 section 10.3 R11 (at most one slide; a proposal there)"}
+major_change_share: {value: 0.25, proposed: true, source: "engine proposal (D013_T002): a level shift or trend of one asked-about category that makes up at least a quarter of the change of the whole explains it, so it is shown however low its score is"}
+
+# Fact types that answer a question of each intent directly (doc 17 section 1.2, column 'representative fact types').
+# A fact of one of these types leads the body when the rest of the question's frame matches.
+intent_fact_types:
+  value:
+    MAGNITUDE: [F01, F02, F14]
+    RANKING: [F06, F07]
+    TREND: [F08, F09, F10, F11]
+    PART_WHOLE: [F04, F05, F16]
+    DEVIATION: [F02, F03, F11, F17]
+    DISTRIBUTION: [F13, F14, F12]
+    CORRELATION: [F15]
+    FLOW: [F17]
+    SPATIAL: [F04, F06]
+    UNCERTAINTY: [F02, F03]
+    LOOKUP: [F01]
+    SINGLE_VALUE: [F01]
+  proposed: true
+  source: "doc 17 section 1.2 (intent to representative fact types; the mapping is a proposal there). SPATIAL and UNCERTAINTY are qualifiers there with no fact type of their own: the entries are the engine's proposal"

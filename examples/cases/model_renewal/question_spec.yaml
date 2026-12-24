@@ -1,0 +1,15 @@
+raw: How well do visits, wait and tenure predict renewal?
+question_type: W4
+intent: CORRELATION
+task_chain: [CORRELATE]
+measures:
+- field: renewal
+  aggregation: mean
+  evidence_span: renewal
+sub_questions:
+- id: SQ1
+  text: How well do visits, wait and tenure predict renewal?
+  question_type: W4
+  task_chain: [CORRELATE]
+  allowed_fact_types: [F01, F15]
+  decides: Which customer signals the forest relies on for renewal predictions.

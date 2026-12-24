@@ -1,0 +1,18 @@
+raw: How many hours exceed installed capacity?
+question_type: W1
+intent: MAGNITUDE
+task_chain:
+- COMPUTE_DERIVED_VALUE
+measures:
+- field: megawatts
+  aggregation: mean
+  evidence_span: megawatts
+sub_questions:
+- id: SQ1
+  text: How many hours exceed installed capacity?
+  question_type: W1
+  task_chain:
+  - COMPUTE_DERIVED_VALUE
+  allowed_fact_types:
+  - F01
+  decides: When to arrange reserve supply.

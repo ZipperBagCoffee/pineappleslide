@@ -1,0 +1,5 @@
+audience: expert
+row_meaning: One month-end cash balance in millions.
+domain_design: scenarios
+domain_params: {unit: USD m, target: 140, horizon: 12}
+column_roles: {period: time, balance: outcome}

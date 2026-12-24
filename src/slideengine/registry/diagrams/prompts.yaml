@@ -1,0 +1,180 @@
+# Prompt frame for proposing a diagram structure from a reference text (ticket D001_T012).
+# Blanks are written $name and filled by diagrams/propose.py. A recorded answer is found by the
+# hash of the filled prompt, so any change to this wording (or to selection.yaml, whose rows are
+# listed in the prompt) makes earlier recordings unusable; replay then says which one is missing.
+#
+# Sources of the instructions: research doc 13 section 7.2 (the model writes structure, never
+# coordinates; every element carries a quote that is checked by string match; size limits are not
+# told to the model, because it then drops steps), section 4.1 (invented and missing elements),
+# section 4.6 (claim status); doc 11 section 7 item 3 (the model names the relation, the table
+# decides the kind). The wording is proposed.
+
+diagram_structure: |
+  Decide whether a reference text holds an order, a structure or a relation that helps to answer a question. If it does, write it down as the structure of one diagram.
+  Answer with one JSON object and nothing else.
+
+  QUESTION
+  $question
+
+  REFERENCE TEXT (everything between the two lines of dashes)
+  ----------
+  $reference_text
+  ----------
+
+  WHAT THE TEXT CONVEYS (use one of these keys, spelled exactly)
+  $conveys
+
+  STRUCTURES THAT CAN BE WRITTEN DOWN (by key)
+  $structures
+
+  RULES
+  1. "relevant" is true only when the text states an order, structure or relation and seeing it helps to answer the question. Otherwise answer with "relevant": false, "conveys": null and empty lists.
+  2. Choose "conveys" from what the text states, not from what would look good.
+  3. If the key you chose is not among the structures above, still answer with that key and with empty "nodes" and "edges".
+  4. Write structure only. Never write coordinates, sizes, colours or line breaks.
+  5. Every node and every edge carries "evidence": {"kind": "text_span", "ref": "$evidence_ref", "quote": "..."}. The quote is copied from one place of the reference text, character for character. Do not shorten it with "...", do not join separate passages, do not correct it. The quote of an edge is the words that state that relation between its two ends.
+  6. Add no step, item, event or relation that the text does not state. Leave out none that it states.
+  7. A label is the short name the text itself uses. A label holds no number that is not in its quote.
+  8. Node ids are "n1", "n2", ... in the order of the text.
+  9. Edge "kind" is one of: sequence (one step follows another), flow (something moves from one to the other), cause (one brings about the other), contains (one is part of the other).
+  10. "claim_status" is "observed" when the text states the element as a fact, "hypothesis" when the text itself marks it as an assumption, expectation or guess. An edge of kind "cause" is "hypothesis" unless the text reports a test that confirmed it.
+
+  OUTPUT: one JSON object with exactly these keys
+  {
+    "relevant": true,
+    "reason": "one sentence: why the structure helps to answer the question, or why not",
+    "conveys": "...",
+    "nodes": [{"id": "n1", "label": "...", "group": null, "claim_status": "observed", "evidence": {"kind": "text_span", "ref": "$evidence_ref", "quote": "..."}}],
+    "edges": [{"source": "n1", "target": "n2", "kind": "sequence", "label": null, "claim_status": "observed", "evidence": {"kind": "text_span", "ref": "$evidence_ref", "quote": "..."}}],
+    "options": {}
+  }
+
+diagram_structure_retry: |
+  $prompt
+
+  YOUR PREVIOUS ANSWER
+  $previous
+
+  IT WAS REJECTED FOR THESE REASONS
+  $problems
+
+  Answer again with the complete corrected JSON object.
+
+# How to write the structure of each template that can be drawn from a text alone.
+# Templates that need computed values (driver_tree, count_flow) are not offered here.
+structures:
+  process: >-
+    "nodes": the steps, listed in their order. "edges": one edge of kind "sequence" from each step to the next one.
+    When the text says that a step sends the work back to an earlier step, add one more edge from the later step to
+    the earlier one, with a short "label" saying when. "options": {}.
+  timeline: >-
+    "nodes": the events, each with a label that does not repeat the date. "edges": [].
+    "options": {"dates": {"<node id>": "YYYY" or "YYYY-MM" or "YYYY-MM-DD"}}, one date for every node, only as exact
+    as the text gives it. The quote of an event contains its year.
+  matrix_2x2: >-
+    "nodes": the items, each with "group" set to its quadrant: "top_left", "top_right", "bottom_left" or
+    "bottom_right" (the high end of the vertical criterion is at the top, of the horizontal one at the right).
+    "edges": []. "options": {"x_axis": {"label": "...", "low": "...", "high": "...", "evidence": {...}},
+    "y_axis": {same keys}, "quadrants": {"top_left": {"label": "...", "evidence": {...}}, "top_right": {...},
+    "bottom_left": {...}, "bottom_right": {...}}}. Axis and quadrant evidence follows rule 5.
+
+# ---------------------------------------------------------------- D018_T001: what a reader of a report has to piece together
+# One question about the whole report, asked after its sections are analysed (diagrams/propose.py, compose.py). It is a
+# prompt of its own: the wording above must stay as it is, or the recorded answers to it are lost.
+explanations: |
+  You help a person who reads a report for the first time. Find the places where that reader has to build a relation in the head from sentences, and where one simple drawing would show it at a glance. Write each drawing down as a structure.
+  Answer with one JSON object and nothing else.
+
+  THE REPORT IN ITS OWN WORDS (everything between the two lines of dashes; a word in square brackets is the id of a section)
+  ----------
+  $report_text
+  ----------
+
+  WHAT THE SLIDES SHOW ALREADY (not to be quoted)
+  $shown
+
+  WHERE A DRAWING CAN STAND (section ids)
+  $places
+
+  WHAT A DRAWING CAN SHOW (key: what it is for, then how to write it)
+  $structures
+  $icons
+  $length
+  WHEN TO DRAW
+  Read the report as that reader would and ask for each passage: which things must be held in mind at once, what changes between them, and what follows from the change? A drawing earns its place when it answers this sooner than the sentence does: the same things seen in more than one way, a process whose steps or branches matter, ways of working that start alike and then part, what was really done against what was only calculated or is still unchecked.
+  Do not draw
+  - what one short sentence says as well: a single fact, a definition, a list of findings or of things to do;
+  - sizes, shares, trends or differences between numbers: the charts show those;
+  - what a slide listed above shows already;
+  - what another drawing of your answer tells already: two drawings that lead to the same open question are one, so keep the one that explains why it is open;
+  - a mechanism, order or cause that the report does not state, however likely it seems.
+  An empty list is a good answer when words and charts are enough. Do not repeat one relation in two drawings.
+
+  RULES
+  1. Every node, every edge and every labelled option carries "evidence": {"kind": "text_span", "ref": "$evidence_ref", "quote": "..."}. The quote is copied from one place of the report above, character for character. Do not shorten it with "...", do not join separate passages, do not correct it. It must state the thing or the relation it stands for.
+  2. Add nothing the report does not state, and leave out nothing that is needed to follow the relation. Where the report says that something is unknown, not checked or not available, show that too.
+  3. Write structure only. Never write coordinates, sizes, colours or line breaks.
+  4. A label is short: the name or the few words the report itself uses, in the language of the report. It holds no digit unless that digit is part of a name in its quote. Do not number things in digits: write "First", not "1st".
+  5. "claim_status" is "observed" when the report states the element as a fact, "hypothesis" when the report marks it as an assumption, an expectation or a guess.
+  6. "places": ids from the list above, the best one first: the section whose words or chart the drawing explains, then every other one where it would help as much.
+  7. "name": what the drawing shows, as a heading of at most $name_words words that stands above it, without a result and without digits.
+  8. "says": what the drawing shows, as one plain sentence of at most $says_words words, without digits and without a final period. It claims no more than the quotes do.
+  9. "helps": one sentence: what the reader would otherwise have to piece together from which words.
+
+  OUTPUT: one JSON object with exactly this form
+  {"explanations": [{
+    "places": ["..."], "name": "...", "says": "...", "helps": "...", "conveys": "one of the keys above",
+    "nodes": [{"id": "n1", "label": "...", "group": null, "claim_status": "observed", "evidence": {"kind": "text_span", "ref": "$evidence_ref", "quote": "..."}}],
+    "edges": [{"source": "n1", "target": "n2", "kind": "sequence", "label": null, "claim_status": "observed", "evidence": {"kind": "text_span", "ref": "$evidence_ref", "quote": "..."}}],
+    "options": {}
+  }]}
+
+explanation_icons: |
+
+  SIMPLE PICTURES OF THINGS (name: what it depicts)
+  $icons
+  "options" of any drawing may hold "icons": {"<node id or lane id>": "<name>"}. Use one only where the picture is of the very thing the label names and helps the reader to recognise it or to follow it from step to step. Leave it out where the label says it as fast, and never use one that suggests a number, a result or a judgement.
+
+# Only in a report whose length was asked for (ReportSpec.max_slides).
+explanation_length: |
+
+  HOW LONG THE REPORT MAY BE
+  At most $max_slides slides, the drawings included. The results and the conclusion come first, so a drawing that needs a slide of its own is left out when they fill the report. Prefer places where a drawing costs no slide, and list the drawings with the most useful one first.
+
+explanation_name_words: 5       # engine default: beside a chart the slide holds 30 words in all (registry/limits.yaml)
+
+# Structures that only the question above offers. The drawing kinds are rows of selection.yaml like all others.
+explanation_structures:
+  process: >-
+    "nodes": the steps, listed in their order. "edges": one edge of kind "sequence" from each step to the next one.
+    When the report says that a step sends the work back to an earlier step, add one more edge from the later step to
+    the earlier one, with a short "label" saying when. "options": {}, or {"missing": ["<node id>"]} when the report says that
+    the last step was not done or is not checked.
+  reference_change: >-
+    "nodes": the 3 to 5 things that are judged (2 to 5 when the reference is one thing), in their order, the same ones in
+    every view; when several rest on one quote, that quote says how many there are; "group" is null, or "low",
+    "middle" or "high" only where the report states such a level, on the scale that "axis" names: on a scale of days the
+    slowest one is "high". "edges": []. "options": {"views": [{"basis": ["n1", "n2"],
+    "judged": ["n3"], "label": "...", "result": "..." or null, "evidence": {...}}], "gap": {"label": "...", "evidence": {...}}
+    or null, "axis": {"label": "...", "evidence": {...}} or null}. Each of the 2 to 4 views names the one or two things taken
+    as the reference ("basis", as many in every view; two only where the report speaks of a line, a slope or a trend through
+    them) and the things outside it that are held
+    against it ("judged"). When the report says
+    that any pair or any one of them can be taken, write one view for each choice. "label" says what is taken as the
+    reference, "result" what the judged thing then looks like. "gap" is the report's word for the distance to the reference,
+    "axis" its word for what is measured.
+  alternatives: >-
+    "nodes": what is done, in the order in which it is done, each with "group": the id of its lane, or "shared" for what all
+    lanes start from. The label of a shared node says on what the ways were worked out where the report tells it, above all when
+    it was the same cases or what had been recorded before, and the label of a step says what this way does that the others do
+    not. A label says that something was recorded, calculated again, simulated or not tested only when its own quote says so.
+    "edges": one of kind "sequence" from each step to the next one of its lane, and from the last shared node
+    to the first node of every lane. "options": {"lanes": [{"id": "l1", "label": "...", "status": "recorded" or "recalculated"
+    or "simulated" or "untested" or null, "evidence": {...}}], "missing": ["<node id>"]}. The 2 to 4 lanes are the ways that
+    are compared, each under the report's name for it and with what is done in it; something that is only missing is no way. "status" says how its result came about. The "evidence" of the
+    lane must be a quote that states this status; without such a quote the status is null: really done and written down, worked out again from what was written down, played through in a
+    simulation, or not tried yet. "missing" lists the nodes the report says are not available or not checked, each the last
+    step of its lane: a result that was only worked out on the cases it came from has not been checked on new ones, so show that
+    check as missing where the report says so. What is open for every way ends every lane, under the same label. Only where the lanes differ in how many of the same things they use, "options" may also hold "marks":
+    {"<node id>": {"label": "...", "total": 5, "used": 3, "maybe": 0, "evidence": {...}}}, with a quote that states these
+    counts; "label" is the report's word for what is counted, "maybe" how many are used in some cases only.

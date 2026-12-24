@@ -1,0 +1,13 @@
+raw: How do route inputs relate to predicted minutes?
+question_type: W1
+intent: MAGNITUDE
+task_chain: [COMPUTE_DERIVED_VALUE]
+measures:
+  - {field: minutes, aggregation: mean, evidence_span: minutes}
+sub_questions:
+  - id: SQ1
+    text: How do route inputs relate to predicted minutes?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Which inputs to check when reviewing route estimates.

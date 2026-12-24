@@ -1,0 +1,15 @@
+raw: How do dispatch hubs compare on parcels, routes and staffing?
+question_type: W1
+intent: MAGNITUDE
+read_mode: summary
+measures:
+  - {field: parcels, aggregation: sum}
+breakdowns: [{field: hub}]
+task_chain: [COMPUTE_DERIVED_VALUE]
+sub_questions:
+  - id: SQ1
+    text: How do dispatch hubs compare on parcels, routes and staffing?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01, F04]
+    decides: Which hub to review for route capacity.

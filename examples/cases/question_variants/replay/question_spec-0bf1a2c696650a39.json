@@ -1,0 +1,83 @@
+{
+  "task": "question_spec",
+  "prompt_sha256": "0bf1a2c696650a39969cba66172d027a0edae8517fc6ecb35e5f2597a532391d",
+  "response": {
+    "question_type": "W1",
+    "intent": "TREND",
+    "read_mode": "summary",
+    "task_chain": [
+      "COMPUTE_DERIVED_VALUE",
+      "CORRELATE"
+    ],
+    "measures": [
+      {
+        "field": "revenue_usd",
+        "aggregation": "sum",
+        "match_type": "explicit",
+        "evidence_span": "total monthly revenue",
+        "alternatives": []
+      }
+    ],
+    "breakdowns": [],
+    "filters": [],
+    "time": {
+      "field": "month",
+      "start": "2024-12",
+      "end": "2026-11",
+      "grain": "month",
+      "complete_periods_only": true
+    },
+    "comparison": {
+      "basis": "prev_period",
+      "cardinality": "n"
+    },
+    "focus": [],
+    "requested_chart": null,
+    "interpretations": [
+      {
+        "id": "I1",
+        "diff_from_primary": "chosen: sum of revenue_usd over all regions and product lines per month, read as one trend across the 24 months from 2024-12 to 2026-11",
+        "outcome_differs": false
+      },
+      {
+        "id": "I2",
+        "diff_from_primary": "change read as year over year: each month of the latest 12 months against the same month one year earlier, instead of the month-to-month trend",
+        "outcome_differs": false
+      },
+      {
+        "id": "I3",
+        "diff_from_primary": "'past two years' read as calendar years 2025 and 2026 (2025-01 to 2026-11), which drops 2024-12",
+        "outcome_differs": false
+      }
+    ],
+    "chosen_interpretation_reason": "The question says 'monthly' and 'over the past two years', and the table holds exactly the 24 complete months before today (2024-12 to 2026-11), so a month-by-month trend over the whole range fits the wording best.",
+    "assumption_log": [
+      {
+        "slot": "comparison.basis",
+        "chosen": "prev_period",
+        "rule_id": "D4",
+        "alternatives": [
+          "yoy",
+          "none"
+        ]
+      },
+      {
+        "slot": "breakdowns",
+        "chosen": "none",
+        "rule_id": "D5",
+        "alternatives": [
+          "region",
+          "product_line"
+        ]
+      },
+      {
+        "slot": "requested_chart",
+        "chosen": "null",
+        "rule_id": "D9",
+        "alternatives": []
+      }
+    ],
+    "diagnostic_charts": []
+  },
+  "origin": "Synthetic replay fixture from the example specification, T12 process fixture and fact templates. No live model."
+}

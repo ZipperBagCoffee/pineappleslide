@@ -1,0 +1,33 @@
+gene,sample,group,expression,alteration,membership
+Ald,A,North,2.1,Wild type,1
+Ald,B,North,2.8,Wild type,1
+Ald,C,North,1.5,Wild type,1
+Ald,D,North,2.4,Wild type,1
+Ald,E,South,7.7,Gain,1
+Ald,F,South,6.2,Gain,1
+Ald,G,South,7.1,Loss,1
+Ald,H,South,6.9,Gain,1
+Bir,A,North,4.1,Wild type,1
+Bir,B,North,3.6,Wild type,1
+Bir,C,North,3.9,Wild type,1
+Bir,D,North,4.2,Loss,1
+Bir,E,South,5.1,Wild type,1
+Bir,F,South,6.5,Wild type,1
+Bir,G,South,5.8,Gain,1
+Bir,H,South,5.2,Wild type,1
+Elm,A,North,8.4,Loss,0
+Elm,B,North,8.8,Gain,0
+Elm,C,North,7.6,Gain,0
+Elm,D,North,7.8,Wild type,0
+Elm,E,South,6.4,Wild type,0
+Elm,F,South,6.9,Wild type,0
+Elm,G,South,7.2,Wild type,0
+Elm,H,South,6.8,Wild type,0
+Oak,A,North,6.7,Gain,0
+Oak,B,North,6.9,Wild type,0
+Oak,C,North,7.2,Wild type,0
+Oak,D,North,7.9,Loss,0
+Oak,E,South,2.4,Wild type,0
+Oak,F,South,3.4,Wild type,0
+Oak,G,South,2.9,Wild type,0
+Oak,H,South,3.2,Wild type,0

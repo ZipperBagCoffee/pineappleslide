@@ -1,0 +1,15 @@
+raw: How much capacity can we add as the cost per trip rises?
+question_type: W1
+intent: RANKING
+read_mode: summary
+measures:
+  - {field: trips, aggregation: sum}
+breakdowns: [{field: carrier}]
+task_chain: [COMPUTE_DERIVED_VALUE]
+sub_questions:
+  - id: SQ1
+    text: How much capacity can we add as the cost per trip rises?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01, F04]
+    decides: Which carrier to book first.

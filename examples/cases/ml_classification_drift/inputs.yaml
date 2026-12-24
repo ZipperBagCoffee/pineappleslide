@@ -1,0 +1,17 @@
+audience: expert
+column_roles:
+  risk: predicted_score
+  incident: true_label
+  window: monitor_period
+reference_period: Launch
+row_meaning: One independent held-out prediction.
+targets:
+- measure: risk
+  kind: threshold
+  value: 0.35
+- measure: risk
+  kind: false_positive_cost
+  value: 1
+- measure: risk
+  kind: false_negative_cost
+  value: 2

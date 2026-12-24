@@ -1,0 +1,6 @@
+audience: expert
+row_meaning: One item and its annual usage value.
+domain_design: d6_ops_abc
+column_roles:
+  item: series
+  usage: outcome

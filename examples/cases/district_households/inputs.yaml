@@ -1,0 +1,6 @@
+row_meaning: Total households in one synthetic census district.
+column_roles: {households: outcome}
+table_roles:
+  location: district
+  value: households
+boundary_path: districts.geojson

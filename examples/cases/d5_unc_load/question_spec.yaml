@@ -1,0 +1,13 @@
+raw: How variable is hourly load across sites and how often does it exceed the planning threshold?
+question_type: W1
+intent: DISTRIBUTION
+task_chain: [COMPUTE_DERIVED_VALUE]
+measures:
+  - {field: load, aggregation: mean, evidence_span: load}
+sub_questions:
+  - id: SQ1
+    text: How variable is hourly load across sites and how often does it exceed the planning threshold?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Whether to review atypical site profiles before setting reserve capacity.

@@ -1,0 +1,23 @@
+{
+  "task": "story",
+  "prompt_sha256": "53bfe1b41723bfe929f1a1bb9db7ddb7915242c3eed65bc27da761bb85444044",
+  "response": {
+    "conclusion": "전체 실적이 계획을 {fact:MTH-043.actual_usd.gap_pct} 초과했습니다",
+    "note/A03/MTH-051-of_gap@variance_by_segment.actual_usd.share.cost_category.Cloud infrastructure": "Cloud infrastructure 비중은 {fact:MTH-051-of_gap@variance_by_segment.actual_usd.share.cost_category.Cloud infrastructure}입니다",
+    "note/A03/MTH-051-of_gap@variance_by_segment.actual_usd.top.cost_category.1": "상위 항목의 합계 비중은 {fact:MTH-051-of_gap@variance_by_segment.actual_usd.top.cost_category.1}입니다",
+    "note/C01/MTH-043.actual_usd.gap": "전체 실적이 계획을 {fact:MTH-043.actual_usd.gap} 초과했습니다",
+    "note/C01/MTH-043.actual_usd.reference_total": "Budget usd 합계는 {fact:MTH-043.actual_usd.reference_total}입니다",
+    "title/A01": "예상 범위를 벗어난 기간은 {fact:MTH-057.actual_usd.count}개입니다",
+    "title/A02": "예상 범위를 벗어난 기간은 {fact:MTH-057.actual_usd.count}개입니다",
+    "title/A03": "차이의 합계는 {fact:MTH-051-of_gap@variance_by_segment.actual_usd.gross.cost_category}입니다",
+    "title/A04": "Contractors 월별 차이의 변화는 {fact:STAT.shift.actual_usd.cost_category.Contractors}입니다",
+    "title/A05": "Sales 월별 차이의 변화는 {fact:STAT.shift.actual_usd.department.Sales}입니다",
+    "title/A06": "Engineering 항목이 {fact:STAT.rank.actual_usd.department}로 가장 큽니다",
+    "title/A07": "Salaries and benefits 비중 변화는 {fact:STAT.mix.actual_usd.cost_category.Salaries and benefits}입니다",
+    "title/A08": "Engineering 비중이 {fact:STAT.mix.actual_usd.department.Engineering} 증가했습니다",
+    "title/C01": "Cloud infrastructure 예산을 {fact:MTH-043.actual_usd.variance.cost_category.Cloud infrastructure} 초과했습니다",
+    "title/C02": "Cloud infrastructure 항목이 기준보다 {fact:MTH-043.actual_usd.variance_pct.cost_category.Cloud infrastructure} 높았습니다",
+    "title/C04": "운영 비용 월별 차이의 변화는 {fact:STAT.shift.actual_usd}입니다"
+  },
+  "origin": "Synthetic replay fixture from the example specification, T12 process fixture and fact templates. No live model."
+}

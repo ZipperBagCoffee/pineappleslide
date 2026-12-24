@@ -1,0 +1,36 @@
+{
+  "task": "question_spec",
+  "prompt_sha256": "08ed8c356d497d140f81ef058f3c65932d40b4c94444c1ef3ab0fe5070d8f0fb",
+  "response": {
+    "question_type": "W1",
+    "intent": "DEVIATION",
+    "read_mode": "summary",
+    "task_chain": [
+      "COMPUTE_DERIVED_VALUE",
+      "FIND_ANOMALIES"
+    ],
+    "measures": [
+      {
+        "field": "diameter_mm",
+        "aggregation": "mean",
+        "match_type": "implicit",
+        "evidence_span": "shaft diameter",
+        "alternatives": []
+      }
+    ],
+    "breakdowns": [],
+    "filters": [],
+    "time": null,
+    "comparison": {
+      "basis": "spec",
+      "cardinality": "1:1"
+    },
+    "focus": [],
+    "requested_chart": null,
+    "interpretations": [],
+    "chosen_interpretation_reason": null,
+    "assumption_log": [],
+    "diagnostic_charts": []
+  },
+  "origin": "Synthetic replay fixture from the example specification, T12 process fixture and fact templates. No live model."
+}

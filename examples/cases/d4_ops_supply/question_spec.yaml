@@ -1,0 +1,13 @@
+raw: How often would pooled inventory cover demand as orders fluctuate?
+question_type: W1
+intent: TREND
+task_chain: [COMPUTE_DERIVED_VALUE]
+measures:
+  - {field: demand, aggregation: mean, evidence_span: demand}
+sub_questions:
+  - id: SQ1
+    text: How often would pooled inventory cover demand as orders fluctuate?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Which packaging stock level to review.

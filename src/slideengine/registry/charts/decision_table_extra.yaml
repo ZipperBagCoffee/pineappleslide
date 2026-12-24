@@ -1,0 +1,303 @@
+# Conditions the decision table (decision_table.yaml, the 59 rows of doc 08 section 2.2) lists as
+# "unexpressed", written with the variables that now exist (ticket D001_T010).
+#
+# decision_table.yaml is kept as the integration ticket left it; this file adds to a row
+#   when      conditions that must also hold (and)
+#   when_any  alternatives added to the row's own "or"
+# Every condition here is the selection builder's reading of the row's wording, so every one is a proposal
+# (`proposed: true` is implied and the loader sets it). A threshold the source gives no number for says so in `note`.
+# Variables: the data-shape variables of charts/registry.py plus the extra variables of selection.yaml.
+# K1 requires at least one row to look up.
+# `unknown_passes: true` marks an "unless" condition: it keeps a general row from firing in the case a more
+# special row covers, and counts as met when the variable is not known for the table at hand.
+# These additions should move into decision_table.yaml once its owner agrees.
+
+rows:
+  A1:
+    when:
+      - {var: category_type, op: in, value: [N, O], note: "one nominal field: the category axis is not time"}
+      - {var: labels_fit, op: ==, value: true, note: "labels are short = they fit side by side in the slot"}
+      - {var: range_ratio, op: <, value: 30, unknown_passes: true, note: "unless the values differ by several tens of times (row A6)"}
+  A2:
+    when:
+      - {var: category_type, op: in, value: [N, O], note: "categories, not time points"}
+      - {var: n_categories, op: '>=', value: 2, note: "a comparison needs at least two items"}
+    when_any:
+      - {var: labels_fit, op: ==, value: false, note: "labels are long = they do not fit side by side in the slot"}
+  A4:
+    when:
+      - {var: n_series, op: '>=', value: 2, note: "two nominal fields: there is a second category field"}
+  A5:
+    when:
+      - {var: range_ratio, op: <=, value: 1.1, note: "differences too small to see from zero: largest value within 10 % of the smallest; doc 08 gives no number"}
+  A6:
+    when:
+      - {var: range_ratio, op: '>=', value: 30, note: "'several tens or more'; doc 08 gives no exact number"}
+  A7:
+    when:
+      - {var: n_categories, op: '>=', value: 2, unknown_passes: true, note: "several items: at least two"}
+  B1:
+    when:
+      - {var: n_categories, op: '>=', value: 2, note: "a comparison needs at least two items"}
+      - {var: category_type, op: in, value: [N, O], note: "one point in time: the category axis is not time"}
+      - {var: n_time_points, op: <=, value: 1, unknown_passes: true, note: "unless the table holds two or more points in time (row B2)"}
+  B3:
+    when:
+      - {var: has_focus, op: ==, value: true, note: "one specific item is the protagonist"}
+      - {var: n_categories, op: '>=', value: 2, note: "a comparison needs at least two items"}
+  C1:
+    when:
+      - {var: n_measures, op: ==, value: 1, note: "one series = one measure (rows C8 and C9 take two measures)"}
+      - {var: n_time_points, op: <, value: 200, note: "unless there are hundreds of time points (row C14; same bound as there)"}
+      - {var: has_interval, op: ==, value: false, unknown_passes: true, note: "unless the series comes with an interval (row C12)"}
+      - {var: obs_per_group, op: ==, value: 1, unknown_passes: true, note: "unless each time point holds a distribution (row C13)"}
+      - {var: fact_type, op: not_in, value: [F10], unknown_passes: true, note: "unless a cyclical pattern is the message (row C11)"}
+  C2:
+    when:
+      - {var: n_measures, op: ==, value: 1, note: "one series = one measure"}
+      - {var: has_interval, op: ==, value: false, unknown_passes: true, note: "unless the series comes with an interval (row C12)"}
+  C3:
+    when:
+      - {var: n_time_points, op: '>', value: 2, unknown_passes: true, note: "unless there are only two points in time (row C5)"}
+      - {var: n_units, op: <=, value: 1, unknown_passes: true, note: "unless the series are in different units (row C9)"}
+      - {var: fact_type, op: not_in, value: [F04, F16], unknown_passes: true, note: "unless the composition is the message (row C10)"}
+  C4:
+    when:
+      - {var: n_time_points, op: '>', value: 2, unknown_passes: true, note: "unless there are only two points in time (row C5)"}
+      - {var: fact_type, op: not_in, value: [F04, F16], unknown_passes: true, note: "unless the composition is the message (row C10)"}
+  C7:
+    when:
+      - {var: has_gaps, op: ==, value: true, note: "missing values or a break in the series"}
+  C10:
+    when:
+      - {var: n_series, op: '>=', value: 2, note: "composition: several components"}
+      - {var: sums_to_whole, op: ==, value: true, note: "the components add up to the total"}
+      - {var: fact_type, op: in, value: [F04, F16], note: "the total and its composition are the subject: the title fact is a share or a mix shift"}
+  C11:
+    when:
+      - {var: fact_type, op: ==, value: F10, note: "a cyclical pattern is the message: the title fact is a seasonality fact"}
+      - {var: n_cycles, op: '>=', value: 2, note: "at least two cycles to show a repeat"}
+  C13:
+    when:
+      - {var: obs_per_group, op: '>=', value: 5, note: "a distribution at each time point: several observations per point; 5 = the fewest a box plot summarises (no number in doc 08)"}
+      - {var: category_type, op: in, value: [T, O], note: "successive time points (time, or time binned into ordered periods)"}
+  C14:
+    when:
+      - {var: n_time_points, op: '>=', value: 200, note: "'hundreds of time points or more'; doc 08 gives no exact number"}
+  D1:
+    when: [{var: dominance, op: '>=', value: 1.4, note: "insight/detectors.yaml category_extremes.outstanding_ratio (first / second)"}]
+  D2:
+    when:
+      - {var: n_groups, op: ==, value: 1}
+      - {var: has_negative, op: ==, value: false}
+      - {var: n_levels, op: <, value: 2, unknown_passes: true}
+    when_any: [{var: dominance, op: <, value: 1.4, note: "insight/detectors.yaml category_extremes.outstanding_ratio"}]
+  X57:
+    when: [{var: calendar_cycle, op: "==", value: true, note: "GEN-016 requires periodic categories"}]
+  # GEN-068 retains grouped observations below the GEN-074 density threshold.
+  X45:
+    when:
+      - {var: n_groups, op: ">=", value: 2, note: "single distributions use the empirical curve"}
+    when_any:
+      - {var: n_groups, op: "<", value: 5, note: "GEN-074 minimum group count"}
+      - {var: obs_per_group, op: "<", value: 30, note: "GEN-074 minimum observations per group"}
+  K1:
+    when: [{var: n_rows, op: '>=', value: 1}]
+  D6:
+    when:
+      - {var: n_series, op: '>=', value: 2, note: "two grouping variables crossed: a second category field"}
+      - {var: category_type, op: ==, value: N}
+  D7:
+    when:
+      - {var: n_rows, op: ==, value: 1, note: "a single number"}
+      - {var: is_rate, op: ==, value: true, note: "the number is a ratio"}
+  D8:
+    when:
+      - {var: is_likert, op: ==, value: true, note: "Likert survey responses"}
+  E1:
+    when:
+      - {var: category_type, op: in, value: [N, O], unknown_passes: true, note: "by category; a deviation over time is row E3"}
+  E3:
+    when:
+      - {var: category_type, op: ==, value: T, note: "a deviation observed over time"}
+  E4:
+    when_any:
+      - {var: n_measures, op: ==, value: 2}
+      - {var: n_series, op: ==, value: 2, note: "two groups"}
+      - {var: n_time_points, op: ==, value: 2, note: "two points in time"}
+      - {var: n_categories, op: ==, value: 2, note: "two items compared"}
+  F1:
+    when:
+      - {var: n_groups, op: ==, value: 1, note: "one quantity, not split into groups (rows F3 and F4 take the grouped case)"}
+      - {var: has_interval, op: ==, value: false, unknown_passes: true, note: "unless only summaries with their error are given (row F7)"}
+      - {var: fact_type, op: not_in, value: [F05], unknown_passes: true, note: "unless concentration is the message (row F5)"}
+  F2:
+    when:
+      - {var: has_interval, op: ==, value: false, unknown_passes: true, note: "unless only summaries with their error are given (row F7)"}
+      - {var: fact_type, op: not_in, value: [F05], unknown_passes: true, note: "unless concentration is the message (row F5)"}
+  F5:
+    when:
+      - {var: fact_type, op: ==, value: F05, note: "concentration is the message: the title fact is a concentration fact"}
+  F6:
+    when:
+      - {var: n_series, op: ==, value: 2, note: "two groups"}
+      - {var: category_type, op: ==, value: O, note: "ordered bands"}
+  F7:
+    when:
+      - {var: obs_per_group, op: ==, value: 1, note: "only summary values: one row per group"}
+  G1:
+    when:
+      - {var: n_rows, op: <, value: 2000, note: "'a few hundred points or fewer'; the bound mirrors row G2"}
+      - {var: category_type, op: in, value: [N, O], unknown_passes: true, note: "unless the two quantities are two time series (row G6)"}
+  G2:
+    when:
+      - {var: n_measures, op: ==, value: 2, note: "two quantities, as in G1"}
+      - {var: n_rows, op: '>=', value: 2000, note: "'thousands of points or more'; doc 08 gives no exact number"}
+  G6:
+    when:
+      - {var: category_type, op: ==, value: T, note: "two time series"}
+      - {var: n_measures, op: ==, value: 2, note: "two time series"}
+  G7:
+    when:
+      - {var: n_series, op: '>=', value: 2, note: "two category fields crossed"}
+      - {var: n_measures, op: ==, value: 1, note: "one quantity"}
+      - {var: category_type, op: in, value: [N, O], note: "categories, not time"}
+  G8:
+    when:
+      - {var: paired, op: ==, value: true, note: "paired before/after values"}
+  H1:
+    when:
+      - {var: is_matrix, op: "==", value: false, unknown_passes: true, note: "square flow matrices belong to H3"}
+      - {var: is_edge_list, op: ==, value: true, note: "amounts moving between states: a source-target table"}
+  H2:
+    when:
+      - {var: fact_type, op: ==, value: F17, note: "a start value, signed changes and an end value: the title fact is a contribution to a change"}
+  H3:
+    when_any:
+      - {var: is_matrix, op: ==, value: true, note: "a two-way flow matrix"}
+      - {var: is_edge_list, op: ==, value: true, note: "a network as a source-target table"}
+  X75:
+    when:
+      - {var: is_two_way, op: ==, value: true, note: "both directions between two places are recorded; a shared name is not enough"}
+  X76:
+    when:
+      - {var: repeats_key, op: ==, value: true, note: "raw observations: a group stands in several rows"}
+      - {var: has_interval, op: ==, value: false, unknown_passes: true, note: "unless only summaries with their error are given (row F7)"}
+      - {var: fact_type, op: not_in, value: [F05], unknown_passes: true, note: "unless concentration is the message (row F5)"}
+  X77:
+    when:
+      - {var: repeats_key, op: ==, value: true, note: "raw observations: a group stands in several rows"}
+      - {var: has_interval, op: ==, value: false, unknown_passes: true, note: "unless only summaries with their error are given (row F7)"}
+      - {var: fact_type, op: not_in, value: [F05], unknown_passes: true, note: "unless concentration is the message (row F5)"}
+  X78:
+    when:
+      - {var: repeats_key, op: ==, value: true, note: "raw observations: a group stands in several rows"}
+      - {var: has_interval, op: ==, value: false, unknown_passes: true, note: "unless only summaries with their error are given (row F7)"}
+      - {var: fact_type, op: not_in, value: [F05], unknown_passes: true, note: "unless concentration is the message (row F5)"}
+  I1:
+    when:
+      - {var: is_rate, op: ==, value: true, note: "the value is a rate or ratio"}
+  I2:
+    when:
+      - {var: is_rate, op: ==, value: false, note: "the value is a total"}
+
+# More specific shapes from the role and use descriptions in doc 14.
+# Roles are explicit table bindings. Extensions supply recommendations when
+# the original rows have no matching recommendation for the structure.
+extensions:
+  - {id: X1, intent: MAGNITUDE, chart: CH-0005, roles: [reference], when: [{var: has_target, op: "==", value: true, proposed: true}], proposed: true}
+  - {id: X2, intent: MAGNITUDE, chart: CH-0006, roles: [category,value,value2], when: [{var: n_measures, op: "==", value: 2, proposed: true}], proposed: true}
+  - {id: X3, intent: MAGNITUDE, chart: CH-0013, roles: [unit_count], when: [{var: is_integer, op: "==", value: true, proposed: true}], proposed: true}
+  - {id: X4, intent: TREND, chart: CH-0027, roles: [step], when: [{var: category_type, op: "==", value: T, proposed: true}], proposed: true}
+  - {id: X5, intent: TREND, chart: CH-0030, roles: [series, share], when: [{var: sums_to_whole, op: "==", value: true, proposed: true}, {var: n_series, op: ">=", value: 2, proposed: true}, {var: category_type, op: "==", value: T, proposed: true}], proposed: true}
+  - {id: X6, intent: TREND, chart: CH-0037, roles: [increment], when: [{var: category_type, op: "==", value: T, proposed: true}], proposed: true}
+  - {id: X7, intent: TREND, chart: CH-0043, roles: [high,low,close], when: [], proposed: true}
+  - {id: X8, intent: TREND, chart: CH-0044, roles: [event], when: [], proposed: true}
+  - {id: X9, intent: TREND, chart: CH-0045, roles: [start,end], when: [], proposed: true}
+  - {id: X10, intent: PART_WHOLE, chart: CH-0049, roles: [seats], when: [{var: is_integer, op: "==", value: true, proposed: true}], proposed: true}
+  - {id: X11, intent: PART_WHOLE, chart: CH-0053, roles: [share], when: [{var: sums_to_whole, op: "==", value: true, proposed: true}], proposed: true}
+  - {id: X12, intent: PART_WHOLE, chart: CH-0055, roles: [set,count], when: [], proposed: true}
+  - {id: X13, intent: DEVIATION, chart: CH-0059, roles: [left, right], when: [{var: n_measures, op: "==", value: 2, proposed: true}, {var: n_units, op: "==", value: 1, proposed: true}], proposed: true}
+  - {id: X14, intent: CORRELATION, chart: CH-0079, roles: [x,y,label,x_split,y_split], when: [{var: n_measures, op: "==", value: 2, proposed: true}], proposed: true}
+  - {id: X15, intent: SPATIAL, chart: CH-0093, roles: [latitude,longitude], when: [{var: has_boundary, op: "==", value: true, proposed: true}, {var: n_measures, op: "==", value: 2, proposed: true}], proposed: true}
+  - {id: X16, intent: SPATIAL, chart: CH-0095, roles: [origin,destination], when: [{var: has_boundary, op: "==", value: true, proposed: true}], proposed: true}
+  - {id: X17, intent: SPATIAL, chart: CH-0099, roles: [latitude,longitude], when: [{var: has_boundary, op: "==", value: true, proposed: true}, {var: n_measures, op: ">=", value: 3, proposed: true}], proposed: true}
+  - {id: X18, intent: SPATIAL, chart: CH-0100, roles: [location], when: [{var: has_boundary, op: "==", value: true, proposed: true}], proposed: true}
+  - {id: X19, intent: PART_WHOLE, chart: CH-0102, roles: [level,level2,level3], when: [{var: n_levels, op: "==", value: 3, proposed: true}], proposed: true}
+  - {id: X20, intent: LOOKUP, chart: CH-0105, roles: [parent,child], when: [], proposed: true}
+  - {id: X21, intent: LOOKUP, chart: CH-0106, roles: [parent,child,attribute], when: [], proposed: true}
+  - {id: X22, intent: PART_WHOLE, chart: CH-0107, roles: [parent,child,value,operator], when: [], proposed: true}
+  - {id: X23, intent: MAGNITUDE, chart: CH-0108, roles: [], when: [{var: n_levels, op: ">=", value: 2, proposed: true}], proposed: true}
+  - {id: X24, intent: LOOKUP, chart: CH-0114, roles: [text], when: [{var: n_measures, op: ">=", value: 1, proposed: true}], proposed: true}
+  - {id: X25, intent: LOOKUP, chart: CH-0115, roles: [row,time], when: [{var: n_time_points, op: ">=", value: 8, proposed: true}], proposed: true}
+  - {id: X26, intent: SINGLE_VALUE, chart: CH-0117, roles: [comparison], when: [], proposed: true}
+  - {id: X27, intent: SINGLE_VALUE, chart: CH-0119, roles: [reference], when: [{var: has_target, op: "==", value: true, proposed: true}], proposed: true}
+  - {id: X28, intent: LOOKUP, chart: CH-0121, roles: [row,column,rating], when: [], proposed: true}
+  - {id: X29, intent: TREND, chart: CH-0124, roles: [span_start,span_end,span_label], when: [], proposed: true}
+  - {id: X30, intent: TREND, chart: CH-0125, roles: [time, value, value2, value3], when: [{var: n_measures, op: ">=", value: 3, proposed: true}, {var: category_type, op: "==", value: T, proposed: true}], proposed: true}
+  - {id: X31, intent: TREND, chart: CH-0126, roles: [bar_value,line_value], when: [{var: n_units, op: "==", value: 1, proposed: true}], proposed: true}
+  - {id: X32, intent: MAGNITUDE, chart: CH-0128, roles: [part,category,value], when: [], proposed: true}
+  - {id: X33, intent: LOOKUP, chart: CH-0129, roles: [row,actual,reference,absolute_variance,relative_variance,sparkline], when: [], proposed: true}
+  - {id: X34, intent: MAGNITUDE, chart: CH-0131, roles: [level,level_label], when: [], proposed: true}
+  - {id: X35, intent: SPATIAL, chart: CH-0132, roles: [region,boundary_region,boundary_x,boundary_y], when: [{var: has_boundary, op: "==", value: true, proposed: true}], proposed: true}
+  - {id: X36, intent: MAGNITUDE, chart: CH-0134, roles: [arrow_from,arrow_to,arrow_label], when: [], proposed: true}
+  - {id: X37, intent: TREND, chart: CH-0135, roles: [x, y, y2], when: [{var: n_measures, op: "==", value: 2, proposed: true}, {var: n_units, op: "==", value: 1, proposed: true}, {var: category_type, op: "==", value: T, proposed: true}], proposed: true}
+  - {id: X38, intent: TREND, chart: CH-0136, roles: [part,x,y], when: [{var: category_type, op: "==", value: T, proposed: true}], proposed: true}
+  - {id: X39, intent: RANKING, chart: CH-0008, roles: [], when: [{var: n_rows, op: "<=", value: 12, proposed: true}, {var: category_type, op: "==", value: T, proposed: true}, {var: n_measures, op: "==", value: 1, proposed: true}, {var: n_series, op: "==", value: 1, proposed: true}], proposed: true}
+
+  # Explicit observation schemas (doc 14). Guard general rows only for a complete
+  # role match that passes the item's own shape, hard and drawing conditions.
+  - {id: X40, intent: TREND, chart: CH-0031, roles: [x, series, y], guard_base: true, when: [{var: has_negative, op: "==", value: false, proposed: true}], proposed: true}
+  - {id: X41, intent: TREND, chart: CH-0039, roles: [time, value], guard_base: true, when: [{var: regular_interval, op: "==", value: true, proposed: true}], proposed: true}
+  - {id: X42, intent: TREND, chart: CH-0046, roles: [x, y, size], guard_base: true, when: [], proposed: true}
+  - {id: X43, intent: DEVIATION, chart: CH-0061, roles: [category, value, reference], guard_base: true, when: [], proposed: true}
+  - {id: X44, intent: DISTRIBUTION, chart: CH-0062, roles: [category, lower, upper], optional_roles: [estimate], guard_base: true, when: [], proposed: true}
+  - {id: X45, intent: DISTRIBUTION, chart: CH-0068, roles: [value], optional_roles: [group], guard_base: true, when: [], proposed: true}
+  - {id: X46, intent: LOOKUP, chart: CH-0070, roles: [value], optional_roles: [group], guard_base: true, when: [], proposed: true}
+  - {id: X47, intent: MAGNITUDE, chart: CH-0084, roles: [x, y, size], guard_base: true, when: [], proposed: true}
+  - {id: X48, intent: FLOW, chart: CH-0088, roles: [stage, stage_order, value], guard_base: true, when: [], proposed: true}
+  - {id: X49, intent: SPATIAL, chart: CH-0094, roles: [location, value], guard_base: true, when: [{var: has_negative, op: "==", value: false, proposed: true}], proposed: true}
+  - {id: X50, intent: SPATIAL, chart: CH-0096, roles: [region, value, tile_x, tile_y], guard_base: true, when: [], proposed: true}
+  - {id: X51, intent: SPATIAL, chart: CH-0098, roles: [latitude, longitude], guard_base: true, when: [], proposed: true}
+  - {id: X52, intent: PART_WHOLE, chart: CH-0103, roles: [level, level2, value], optional_roles: [level3], guard_base: true, when: [], proposed: true}
+  - {id: X53, intent: CORRELATION, chart: CH-0111, roles: [row, column, value], guard_base: true, when: [], proposed: true}
+  - {id: X54, intent: LOOKUP, chart: CH-0120, roles: [row, status], guard_base: true, when: [], proposed: true}
+  - {id: X55, intent: CORRELATION, chart: CH-0130, roles: [x, y], optional_roles: [group], guard_base: true, when: [], proposed: true}
+  - {id: X56, intent: SPATIAL, chart: CH-0133, roles: [panel, x, y, grid_row, grid_column], guard_base: true, when: [], proposed: true}
+
+  # GEN-016 through GEN-110. Item conditions supply the catalog's numeric bounds.
+  - {id: X57, intent: MAGNITUDE, chart: CH-0016, roles: [category, value], guard_base: true, when: [{var: has_negative, op: "==", value: false, proposed: true}], proposed: true}
+  - {id: X58, intent: MAGNITUDE, chart: CH-0020, roles: [category, value, width], guard_base: true, when: [{var: has_negative, op: "==", value: false, proposed: true}], proposed: true}
+  - {id: X59, intent: RANKING, chart: CH-0021, roles: [category, value, width], guard_base: true, when: [], proposed: true}
+  - {id: X60, intent: PART_WHOLE, chart: CH-0024, roles: [time, category, value], guard_base: true, when: [{var: sums_to_whole, op: "==", value: true, proposed: true}], proposed: true}
+  - {id: X61, intent: TREND, chart: CH-0041, roles: [time, series, value], guard_base: true, when: [], proposed: true}
+  - {id: X62, intent: PART_WHOLE, chart: CH-0056, roles: [set, count], guard_base: true, when: [{var: has_negative, op: "==", value: false, proposed: true}], proposed: true}
+  - {id: X63, intent: FLOW, chart: CH-0086, roles: [stage, stage2, value], optional_roles: [stage3, stage4], guard_base: true, when: [{var: has_negative, op: "==", value: false, proposed: true}], proposed: true}
+  - {id: X64, intent: PART_WHOLE, chart: CH-0090, roles: [stage, stage2, value], optional_roles: [stage3, stage4], guard_base: true, when: [{var: has_negative, op: "==", value: false, proposed: true}], proposed: true}
+  - {id: X65, intent: SPATIAL, chart: CH-0097, roles: [region, value], optional_roles: [color_value], guard_base: true, when: [{var: sums_to_whole, op: "==", value: true, proposed: true}], proposed: true}
+  - {id: X66, intent: CORRELATION, chart: CH-0110, roles: [source, target], optional_roles: [weight], guard_base: true, when: [{var: read_mode, op: "==", value: value, proposed: true}], proposed: true}
+
+  # More specific readings of A7, B2, D6, F1/F4 and H3 for declared observation tables.
+  - {id: X67, intent: MAGNITUDE, chart: CH-0018, roles: [label, value, value2, value3], optional_roles: [value4, value5, value6, value7, value8, color], guard_base: true, when: [], proposed: true}
+  - {id: X68, intent: RANKING, chart: CH-0023, roles: [time, category, value], guard_base: true, when: [], proposed: true}
+  - {id: X69, intent: PART_WHOLE, chart: CH-0054, roles: [category, series, value], guard_base: true, when: [{var: sums_to_whole, op: "==", value: true, proposed: true}], proposed: true}
+  - {id: X70, intent: DISTRIBUTION, chart: CH-0066, roles: [group, value], guard_base: true, when: [{var: n_groups, op: "<", value: 5, proposed: true, note: "GEN-074 takes five or more groups"}], proposed: true}
+  - {id: X71, intent: DISTRIBUTION, chart: CH-0072, roles: [value], guard_base: true, when: [], proposed: true}
+  - {id: X72, intent: DISTRIBUTION, chart: CH-0074, roles: [group, value], guard_base: true, when: [], proposed: true}
+  - {id: X73, intent: CORRELATION, chart: CH-0109, roles: [source, target], optional_roles: [weight], guard_base: true, when: [{var: read_mode, op: "==", value: summary, proposed: true}], proposed: true}
+
+  # H3 names the heatmap as the simpler form of a two-way flow. The bands of a Sankey cross where places send to each
+  # other (CH-0085 lists circular flows as misuse), and a table of places by places keeps each amount at its two ends.
+  # A complete square with the self pairs (is_matrix) stays with H3 itself. The condition is_two_way is in `rows` above.
+  - {id: X75, intent: FLOW, chart: CH-0080, roles: [source, target, value], guard_base: true, when: [{var: is_matrix, op: "==", value: false, proposed: true}, {var: has_negative, op: "==", value: false, proposed: true}], proposed: true}
+
+  # F3 (2 to 4 groups) offers densities, histograms and boxes, which need 20 or more observations per group or 50 in all, and
+  # F2 counts the rows of all groups together. Single points show the groups that are too small for those. The other
+  # conditions are in `rows` above. A size or a rank asked of single observations is read from the same picture: the charts
+  # with one mark per category do not draw them (rule RM-10).
+  - {id: X76, intent: DISTRIBUTION, chart: CH-0067, roles: [], when: [{var: n_groups, op: ">=", value: 2, proposed: true}], proposed: true}
+  - {id: X77, intent: MAGNITUDE, chart: CH-0067, roles: [], when: [{var: n_groups, op: ">=", value: 2, proposed: true}], proposed: true}
+  - {id: X78, intent: RANKING, chart: CH-0067, roles: [], when: [{var: n_groups, op: ">=", value: 2, proposed: true}], proposed: true}
+
+  # E4 (a difference between two time points) also when the question reads as a level: before and after per pair.
+  - {id: X74, intent: MAGNITUDE, chart: CH-0009, roles: [category, value_a, value_b], when: [{var: n_measures, op: "==", value: 2, proposed: true}], proposed: true}

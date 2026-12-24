@@ -1,0 +1,7 @@
+audience: expert
+column_roles: {arm: group, delay_hours: outcome}
+targets:
+  - {measure: delay_hours, kind: equivalence_margin, value: 0.25}
+  - {measure: delay_hours, kind: planned_effect, value: 0.15}
+  - {measure: delay_hours, kind: planned_sd, value: 0.3}
+  - {measure: delay_hours, kind: target_power, value: 0.9}

@@ -1,0 +1,19 @@
+raw: How much variation in length, width, mass and density do two principal components explain?
+question_type: W1
+intent: CORRELATION
+task_chain:
+- CORRELATE
+measures:
+- field: length
+  aggregation: mean
+  evidence_span: length
+sub_questions:
+- id: SQ1
+  text: How much variation in length, width, mass and density do two principal components explain?
+  question_type: W1
+  task_chain:
+  - CORRELATE
+  allowed_fact_types:
+  - F01
+  - F15
+  decides: Whether two dimensions describe most of the variation across samples.

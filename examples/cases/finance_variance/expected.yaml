@@ -1,0 +1,198 @@
+# Written by make_data.py in this folder. Do not edit by hand: change the script and run it again.
+# truth = the values the data was generated from; realized = what data.csv actually holds.
+case: "finance_variance"
+format_version: 1
+domain: "finance, budget variance"
+seed: 20261202
+data:
+  file: "data.csv"
+  rows: 339
+  columns: ["month", "department", "cost_category", "budget_usd", "actual_usd"]
+truth:
+  design: "actual = budget x (1 + planted variance share of the category and month) x (1 + noise); budget is flat across months"
+  total:
+    budget_usd: 27000000
+    variance_usd: 1129500
+    variance_pct: 4.1833
+  by_category:
+    "Salaries and benefits":
+      budget_usd: 14400000
+      variance_usd: 72000
+      variance_pct: 0.5
+    Contractors:
+      budget_usd: 2400000
+      variance_usd: 432000
+      variance_pct: 18.0
+    "Cloud infrastructure":
+      budget_usd: 3600000
+      variance_usd: 792000
+      variance_pct: 22.0
+    "Software licenses":
+      budget_usd: 1800000
+      variance_usd: 18000
+      variance_pct: 1.0
+    "Travel and events":
+      budget_usd: 1200000
+      variance_usd: -180000
+      variance_pct: -15.0
+    "Professional services":
+      budget_usd: 1500000
+      variance_usd: -15000
+      variance_pct: -1.0
+    Facilities:
+      budget_usd: 2100000
+      variance_usd: 10500
+      variance_pct: 0.5
+  cloud_variance_pct:
+    january: 5.0
+    december: 39.0
+    shape: "straight line"
+  contractors_variance_pct:
+    january_to_june: 0.0
+    july_to_december: 36.0
+    first_month_over: "2025-07"
+  not_planted: "no difference between departments beyond their share of each category"
+realized:
+  basis: "rows of data.csv after dropping exact duplicate rows; variance = actual_usd - budget_usd, positive = over budget; department figures skip rows with no department"
+  total:
+    budget_usd: 27000000
+    actual_usd: 28080151
+    variance_usd: 1080151
+    variance_pct: 4.0006
+  by_category:
+    "Salaries and benefits":
+      budget_usd: 14400000
+      actual_usd: 14461808
+      variance_usd: 61808
+      variance_pct: 0.4292
+    Contractors:
+      budget_usd: 2400000
+      actual_usd: 2811916
+      variance_usd: 411916
+      variance_pct: 17.1632
+    "Cloud infrastructure":
+      budget_usd: 3600000
+      actual_usd: 4380479
+      variance_usd: 780479
+      variance_pct: 21.68
+    "Software licenses":
+      budget_usd: 1800000
+      actual_usd: 1805461
+      variance_usd: 5461
+      variance_pct: 0.3034
+    "Travel and events":
+      budget_usd: 1200000
+      actual_usd: 1013616
+      variance_usd: -186384
+      variance_pct: -15.532
+    "Professional services":
+      budget_usd: 1500000
+      actual_usd: 1495205
+      variance_usd: -4795
+      variance_pct: -0.3197
+    Facilities:
+      budget_usd: 2100000
+      actual_usd: 2111666
+      variance_usd: 11666
+      variance_pct: 0.5555
+  categories_by_variance: ["Cloud infrastructure", "Contractors", "Salaries and benefits", "Facilities", "Software licenses", "Professional services", "Travel and events"]
+  categories_over_budget: ["Cloud infrastructure", "Contractors", "Salaries and benefits", "Facilities", "Software licenses"]
+  categories_under_budget: ["Professional services", "Travel and events"]
+  gross_overrun_usd: 1271330
+  top_two_share_of_gross_overrun_pct: 93.7911
+  top_two_share_of_net_variance_pct: 110.3915
+  by_department:
+    Engineering:
+      budget_usd: 10995000
+      actual_usd: 11730951
+      variance_usd: 735951
+      variance_pct: 6.6935
+    Sales:
+      budget_usd: 5790000
+      actual_usd: 5783164
+      variance_usd: -6836
+      variance_pct: -0.1181
+    Marketing:
+      budget_usd: 4200000
+      actual_usd: 4323965
+      variance_usd: 123965
+      variance_pct: 2.9515
+    Operations:
+      budget_usd: 5355000
+      actual_usd: 5538664
+      variance_usd: 183664
+      variance_pct: 3.4298
+  cloud_variance_pct_by_month: [3.2813, 8.699, 10.8867, 17.3627, 17.3533, 16.1493, 24.201, 22.072, 31.6673, 34.9077, 34.7047, 38.8747]
+  contractors_variance_pct_by_month: [2.0275, -4.4625, -1.091, 1.768, -1.999, -0.73, 34.329, 36.4665, 31.9845, 35.836, 35.433, 36.396]
+  contractors_variance_pct_jan_to_jun: -0.7478
+  contractors_variance_pct_jul_to_dec: 35.0742
+conclusion:
+  statement: "2025 costs ended 4.0% over budget (+$1.08M on $27.0M); Cloud infrastructure and Contractors account for 94% of the overrun, while Travel and events came in 15.5% under budget."
+  keys:
+    measure: "actual_usd against budget_usd"
+    direction: "over_budget"
+    top_drivers: ["Cloud infrastructure", "Contractors"]
+    largest_saving: "Travel and events"
+    unfavorable_when: "actual above budget (these are costs)"
+standard_charts:
+  - name: "variance waterfall (budget, then the variance of each category, then actual)"
+    catalog_id: "GEN-087"
+    source: "research doc 02 section 3 row 1"
+  - name: "variance chart by category (actual against budget with the difference)"
+    catalog_id: "GEN-060"
+    source: "research doc 02 section 3 row 4"
+planted_facts:
+  - id: "total_over_budget"
+    fact_type: "F03"
+    description: "total actual cost for the year is above total budget"
+    where:
+      measure: "actual_usd"
+      basis: "budget_usd"
+      focus: "all rows"
+  - id: "two_drivers"
+    fact_type: "F17"
+    description: "two categories carry nearly all of the overrun"
+    where:
+      breakdown: "cost_category"
+      focus: "Cloud infrastructure; Contractors"
+  - id: "one_saving"
+    fact_type: "F17"
+    description: "one category is clearly under budget and offsets part of the overrun"
+    where:
+      breakdown: "cost_category"
+      focus: "Travel and events"
+  - id: "cloud_drifts_up"
+    fact_type: "F08"
+    description: "the cloud overrun grows month after month"
+    where:
+      breakdown: "month"
+      focus: "cost_category = Cloud infrastructure"
+      from: "2025-01"
+      to: "2025-12"
+  - id: "contractors_step"
+    fact_type: "F09"
+    description: "contractor cost is on budget until June and over budget from July"
+    where:
+      breakdown: "month"
+      focus: "cost_category = Contractors"
+      change_at: "2025-07"
+tolerance:
+  proposed: true
+  note: "Proposed by the example author. These are sums, so the engine should reproduce them exactly once the duplicate rows are removed."
+  match_realized:
+    - value: "realized.total.variance_usd"
+      abs: 1
+    - value: "realized.by_category.*.variance_usd"
+      abs: 1
+    - value: "realized.total.variance_pct"
+      abs: 0.05
+  match_realized_basis: "whole-dollar sums; 0.05 points allows for rounding of the percentage"
+  if_duplicates_are_kept: "totals move by the three repeated rows; the conclusion keys must not change"
+quality:
+  rows_in_file: 339
+  duplicate_rows: 3
+  rows_after_removing_duplicates: 336
+  duplicate_key: "month + department + cost_category"
+  missing_values_in_file:
+    department: 4
+  note: "duplicates are exact copies of a ledger row; a missing department is an empty cell"

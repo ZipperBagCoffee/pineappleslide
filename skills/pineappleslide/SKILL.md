@@ -1,0 +1,157 @@
+---
+name: pineappleslide
+description: >-
+  Turn a question and data files into an expert report: slides (matching HTML,
+  PDF and PPTX) that answer the question, explain why with drawings and charts
+  made for the content, and say how far the answer can be trusted, plus the
+  data behind every picture (XLSX) and Python scripts that calculate and draw
+  everything again. For technical explanations and business questions in any
+  field. `run` makes such a report from one or several tables; `inspect` shows
+  what the files hold; `quick` and `compose` answer by fixed rules in minutes.
+  Use when the user asks to turn data and a question into slides, a report or
+  a presentation with PineappleSlide.
+---
+
+# PineappleSlide
+
+A question and data files go in. A report comes out that a colleague who is
+new to the subject can follow alone: what the answer is, why it is so, how we
+know it, and when it would be different. Nobody writes slides or code by hand:
+the engine works out the answer, has an expert test it on the raw data, writes
+the pages, has what they say counted again in the raw data, draws the pictures,
+reads its own pages as a newcomer and as an expert of the field, and corrects
+them. A page is a title and a picture with
+few words; details are in the speaker notes, the workbook and the record.
+
+| It writes | What it is for |
+| --- | --- |
+| `deck.html`, `deck.pdf`, `deck.pptx` | The same pages in three formats |
+| `deck_data.xlsx` | The table behind every picture, and the sheet `Facts` with every number, what it means, which slides use it by name, and whether it was read from the data, worked out from it or assumed |
+| `make_charts.py` | Draws every picture again from `deck_data.xlsx` |
+| `record/summary.md` | What the report rests on: the answer and what it hangs on, assumptions, doubts, checks, time and cost. Read this first |
+| `record/author/tests.py`, `tests.txt` | How an expert tested the answer on the raw data, and what came out |
+| `record/analysis/analysis.py` | Works out every number again from the data kept beside it |
+
+## Start it
+
+No setup by the user. Call the launcher with Python 3.11 or newer; on first use
+it makes its own environment (`uv` if present, else `venv` and `pip`; the folder
+can be set with `PINEAPPLESLIDE_VENV`):
+
+```bash
+python <skill_dir>/scripts/run_pineappleslide.py --help
+```
+
+or, where `uvx` is installed:
+
+```bash
+uvx --from git+https://github.com/ZipperBagCoffee/pineappleslide pineappleslide --help
+```
+
+Below, `pineappleslide` stands for either form. The engine asks a
+language model to think, write, draw and read. It calls the model through the
+`claude` command line tool, whichever agent you are, so that tool must be
+installed, signed in and on `PATH`.
+
+## Make a report
+
+### 1. Know the question and the data
+
+Look at the files first:
+
+```bash
+pineappleslide inspect --data turbines.csv --data sites.xlsx
+```
+
+Then settle with the user what the report is for. Ask only what neither the
+files nor the conversation answers:
+
+- What does the reader want to understand or decide? That is the question. It
+  may have several parts; put the one that settles the matter first.
+- Who reads it, and what do they know already?
+- What do the data not say: what one row is, how it was measured, units, which
+  direction is good, what was changed and when, whether groups were assigned at
+  random, what has been tried or decided already?
+
+### 2. Run it
+
+```bash
+pineappleslide run \
+  --question "Two turbines stand in the same wind. Why does the one with the smaller generator run at a higher capacity factor?" \
+  --data turbine_a.csv --data turbine_b.csv \
+  --context "Power curves from the maker's design files. No site has been chosen." \
+  --out reports/turbines
+```
+
+| Option | Use |
+| --- | --- |
+| `--question` | What the report has to answer, in the user's own words |
+| `--data` | `.csv`, `.tsv`, `.txt`, `.dat`, `.xlsx` or `.json`; repeat it for every file |
+| `--context` | What the data do not say. A long one can be a text file: `--context notes.md` |
+| `--audience` | Who reads it. Default: sharp colleagues who are new to the subject |
+| `--lang` | `en` (default) or `ko` |
+| `--strict` | Exit code 1 when a check of the finished files fails |
+
+A report takes 32 to 78 minutes and 74 to 114 calls to the model (about $17
+to $39 at list prices), as measured on nine reports made with Claude, four or
+five at a time. Say so before you start, run it in the background, and pass on
+its progress: it prints one line per step. If it stops (a usage limit, the
+network, sleep), start the same command again: it goes on where it stopped.
+
+Do not write slides, numbers or pictures yourself, and do not repair the files
+by hand: a corrected question or context and a new run give a report whose
+numbers can still be traced.
+
+### 3. Look at it before you hand it over
+
+1. Read `record/summary.md`: the answer and what it hangs on, what was assumed,
+   what could be wrong, and `To look at`, which holds everything the engine
+   could not settle. A line such as "slide 4, wrong: ..." there is what the
+   engine's own expert still objects to on that slide, with the editor's answer
+   where there is one; "nobody ..." names a check that did not take place. Look
+   at these yourself.
+2. Look at every page of `deck.pdf` as someone who does not know the subject.
+   Do the titles alone lead from the question to the answer? Does each picture
+   show what its title says?
+3. Compare the assumptions with what the user knows. A wrong one is the most
+   common reason for a wrong answer.
+
+Then tell the user in a few sentences: the answer, the assumptions that carry
+it, what stays open, and where the files are. Name every point under
+`To look at`.
+
+### 4. Change it
+
+Put what was missing or wrong into `--question` or `--context` ("one row is a
+visit, not a patient"; "the board has to choose between A and B") and run again
+into a new folder. The first folder stays as it is. In the same folder the new
+report takes the place of the old one as soon as it is finished; the record of
+the old one is kept as `record_before_1`.
+
+To write the files again from the record, without the model:
+
+```bash
+pineappleslide export --bundle reports/turbines/record/bundle --out reports/turbines_again
+```
+
+## What the engine makes sure of
+
+- Every number on a page is a result of the stored calculation or a stated
+  assumption. A typed number is sent back.
+- The code the model writes for calculations and pictures runs in a separate
+  process without files, network or other programs, with limits on time and
+  memory.
+- Words are measured, so nothing overlaps or runs out of its place, and the
+  three formats are compared page by page.
+- The scripts are run again in an empty folder and must give the same numbers
+  and the same pictures.
+
+## Two older commands
+
+`quick` answers one question on one table in about two minutes, and `compose`
+builds a report from sections that you describe in a YAML file. Both pick
+statistics and one of 425 chart kinds by fixed rules. They explain no
+mechanism, draw nothing but charts, and follow one order of slides. Use them
+for a fast look at a table, for a recurring report that must look the same
+every time, or offline with a ready question spec. How:
+[references/quick-and-compose.md](references/quick-and-compose.md).

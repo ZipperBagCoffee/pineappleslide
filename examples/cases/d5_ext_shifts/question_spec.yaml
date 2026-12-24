@@ -1,0 +1,15 @@
+raw: How do shifts compare in loading time per truck and total minutes?
+question_type: W1
+intent: DISTRIBUTION
+read_mode: summary
+measures:
+  - {field: minutes, aggregation: sum}
+breakdowns: [{field: shift}]
+task_chain: [COMPUTE_DERIVED_VALUE]
+sub_questions:
+  - id: SQ1
+    text: How do shifts compare in loading time per truck and total minutes?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01, F04]
+    decides: Which shifts have a long tail of loading times.

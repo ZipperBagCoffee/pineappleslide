@@ -1,0 +1,6 @@
+row_meaning: One step reached by a trial customer, with a stable numeric customer identifier.
+column_roles: {customers: outcome}
+table_roles:
+  stage: step
+  stage_order: position
+  value: customers

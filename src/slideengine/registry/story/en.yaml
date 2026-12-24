@@ -1,0 +1,1555 @@
+proposed: true
+causal: '\b(caus(?:e[ds]?|ing|al)|led to|leads? to|dr[io]ve[ns]?|because of|due to|result(?:s|ed)? in|boost(?:ed|s)?|rais(?:e[sd]?|ing)|lowered|impact(?:s|ed)?|effects?|improved|thanks to)\b'
+verbs: '\b(moved|stayed|support|suggest|compare|differed|showed|gave|flagged|is|are|was|were|has|have|had|shows?|suggests?|accounts?|reached|changed|matched|shifted|recorded|averages|equals?|missed|starts|accounted|averaged|totaled|totals|stands?|hit|remains?|exceed(?:ed|s)?|cannot|can|expects?|projects?|points?|ranks?|matches?|lead[s]?|differs?|explains?|adds?|represents?|raises?|raised|reduced|improved|caused|indicates?|links?|includes?|made|comes?|came|costs?(?= (?:the|an?|about|over|[-$€£]?\d))|reach(?:es)?|ranked|reflects?|cover[s]?|trails?|ended|contributes?|breaks?|spans?|connects?|organizes?|outweighs?|puts?|estimates?|suggested|signals?|appears?)\b'
+# What tells a statement from a label (D015_T003). A verb is known by its form and its place, because a list of verbs is
+# never complete: "The new plan could avoid", "Treatment received 50.3%", "The change leaves a gap" all say something.
+statements:
+  - '\b(?:could|would|may|might|must|should|will|do|does|did|been)\b'
+  - '\b(?:kept|keeps?|held|holds?|gave|gives?|took|takes?|makes?|went|goes|became|becomes?|began|met|contains?|yields?|avoids?|receives?|leaves?|gets?|calls? for|nets? to|belongs?|depends?|varies|vary|varied|occur(?:s|red)?|(?:dis)?agrees?|tends?|seems?|brings?|loses?|carr(?:y|ies)|remain(?:ed)?|appeared|appear|totall?ed|persist(?:s|ed)?|exists?|determines?|follows?|disappear(?:s|ed)?)\b'
+  - '\b(?!(?:the|an?|of|by|per|for|in|and|mean|median|average|total|most|least|no)\s)[\w%-]+ (?:\w{2,}ed|lost|won|sold|paid|saw|found|spent|built|sent|cost|cut|put|set|hit|left|beat) (?:the|an?|its|their|no|at|to|from|over|as|into|against|between|more|less|fewer|(?:in |by |for |with |on )?[-$€£]?\d)'
+  - '\b[a-z]\w*[^\W\dsu]s (?:an?|the|its|their|no|every|each|both|all|most|only)\b'
+  - '[a-z]s average (?:about |nearly )?[-$€£]?\d'
+  - '\b[a-z]+s (?:change|move|stay|keep|need|use|lose|gain|save) (?!(?:in|by|of|for|per|and)\b)\w'
+  - '[a-z]s\)? net [-$€£]?\d'
+  - '\S (?:moves?|stays?|needs?|saves?|fails?|meets?|pays?|uses?|wins?|sells?|spends?|works?|drops?|turns?|changes?(?! in)) (?:the|an?|its|their|to|from|in|at|unchanged|between|[-$€£]?\d)'
+label: ':\s*[-+$€£]?\d\S*(?:\s+\S+)?$'          # "Pairs that differ: 3" only names its number
+abbreviations: '\b(?:vs|approx|etc|e\.g|i\.e|u\.s|u\.k|a\.m|p\.m|inc|ltd|dr)\.$'     # their period ends no sentence
+# "Effect" can be the name of a measurement. A word of causal_nouns is allowed where the data uses it as a name, and never
+# in the relation that claims a cause (story/wording.py, causal_wording).
+causal_nouns: 'effects?|impacts?'
+causal_relation: '\b(?:effects?|impacts?|influence)\s+(?:of\s+.{1,60}?\s+)?(?:on|upon)\b|\b(?:impacts?|effects?)\s+(?:the|an?|its|their)\b'
+# How the words of a question become a name. "How many tickets" names tickets, "share of orders could the plan save" is no
+# name. loose_*: a card name that is only the start of a sentence.
+names:
+  # What a share is a share of: "14.9% of repair jobs", "the share of late loans". OWN and OTHER are the words of the data.
+  share_of: '(?:\}|\b(?:share|rate|percentage|proportion|portion|part|number))\s+of\s+(?:(?!OTHER)[\w-]+\s+){0,4}?(?:OWN)\b'
+  question_lead: '^(?:how (?:many|much)|what|which)\s+(?:(?:is|are|was|were)\s+)?(?:the\s+)?'
+  clause: '\b(?:could|can|cannot|would|will|(?-i:may)|might|must|should|do|does|did|is|are|was|were|has|have|had|how|what|why|whether|if)\b|\?'
+  loose_start: '^(?:in|on|at|of|for|with|within|under|among|across|after|before|during|from|by|between|against)\b(?!-)(?!.*,\s*\S+\s+\S)'
+  loose_end: '(?:[,:;]|\b(?:the|an?|of|in|on|at|to|by|for|with|from|than|and|or|that|which|could|can|would|will|may|might|must|should|do|does|did|is|are|was|were|has|have|had|avoid(?:s|ed)?|saves?|saved|keeps?|kept|holds?|held|makes?(?: up)?|made(?: up)?|needs?|needed|receive[sd]?|contain(?:s|ed)?|cover(?:s|ed)|yield(?:s|ed)|gives?|gave|leaves?|includes?|included|cuts?|reach(?:es|ed)?|puts?|took|takes?|sees?|saw|only))$'
+  self_described: '^(?:mean|median|average|typical|total|highest|lowest|maximum|minimum|number of)\b|\b(?:rate|share|percentage|percent|proportion)\b'
+direction:
+  increase: '\b(rise[s]?|rose|risen|rising|up|grew|grown|growth|gain(?:s|ed)?|increas(?:e[ds]?|ing)|higher|above|climbed|exceed(?:ed|s)?|raised|outpaced)\b'
+  decrease: '\b(fall[s]?|fell|fallen|falling|down|decreased?|decreases|declin(?:e[ds]?|ing)|lower(?:ed)?|shorter|fewer|below|dropped|drops?|shrank|reduced)\b'
+  no_change: '\b(unchanged|no change|stayed flat|held steady|remained flat|did not change|the same level)\b'
+grains: {day: day, week: week, month: month, quarter: quarter, year: year}
+part_periods: {day: day, week: week, month: month, quarter: quarter, year: year, period: period}     # "by month"
+frequency: {day: daily, week: weekly, month: monthly, quarter: quarterly, year: yearly}
+models: {naive: last-value, seasonal_naive: seasonal, model: forecast model}
+table_guides:
+  cv_windows: 'Train first, then test on later periods'
+  cusum: 'Check for crossings of the dashed limits'
+  srm_by_period: 'Use the legend to compare assignment counts'
+  variance_by_segment: 'Compare bar amounts with the title’s percentage'
+templates:
+  risk_gap: The widest cumulative gap is {value}
+  action_risk_gap: Check the score cutoff at the gap of {value}
+  risk_cap: The accuracy ratio is {value}
+  action_risk_cap: Compare the ratio of {value} across samples
+  d6_risk_scores_limit: Scores rank risk but do not estimate event probabilities
+  tied_scores: Score ties share one cutoff
+  loss_tail: '{value} percent of losses exceed the mean'
+  action_loss_tail: Review the {value} percent above the mean
+  d6_risk_losses_limit: The observed tail cannot predict larger unseen losses
+  repeated_max: Several periods share the largest loss
+  load_peak: Demand exceeds capacity for {value} hours
+  action_load_peak: Check reserve supply for {value} hours
+  d6_ops_load_limit: Hourly means can hide brief peaks
+  capacity_shortfall: Some loads exceed installed capacity
+  order_lot: The economic order size is {value} units
+  action_order_lot: Test an order of {value} units against demand
+  d6_ops_inventory_limit: The order policy assumes steady demand and fixed lead time
+  overlap_orders: More than one order can be in transit
+  abc_share: Class A accounts for {value} percent of items
+  action_abc_share: Review the {value} percent in class A
+  d6_ops_abc_limit: The class boundaries depend on the selected value shares
+  merged_cuts: A single item crosses both value cutoffs
+  travel_coverage: The outer band covers {value} percent of destinations
+  action_travel_coverage: Check how coverage of {value} percent varies by shift
+  d6_geo_travel_limit: Travel bands interpolate between sampled junctions
+  open_band: Sampled times do not extend past the last band
+  territory_share: The largest territory covers {value} percent of the area
+  action_territory_share: Check staffing for the {value} percent territory
+  d6_geo_territory_limit: Straight lines ignore road layout and traffic
+  empty_cell: A depot has no territory inside the boundary
+  nps_breakdown: The net promoter score is {value}
+  action_nps_breakdown: Compare the score of {value} with prior surveys
+  d6_text_nps_limit: The score represents survey respondents only
+  missing_band: One or more rating groups have no respondents
+  word_pairs: The top word pair appears in {value} responses
+  action_word_pairs: Read the {value} responses with the top pair
+  d6_text_words_limit: Shared words do not establish the meaning of a response
+  one_community: All retained terms belong to one community
+  carrier_peak: "The dominant frequency is {value} Hz"
+  action_carrier_peak: "Check the peak at {value} Hz"
+  modulation_peak: "The envelope peak is at {value} Hz"
+  action_modulation_peak: "Check fault markers near {value} Hz"
+  burst_time: "The strongest frequency component is at {value} seconds"
+  action_burst_time: "Inspect the signal near {value} seconds"
+  wave_peak: "Wavelet power is highest at {value} Hz"
+  action_wave_peak: "Check edge sensitivity at {value} Hz"
+  peak_coupling: "Coherence at the dominant frequency is {value}"
+  action_peak_coupling: "Check whether coherence stays near {value}"
+  d6_sig_spectrum_limit: "Frequency estimates depend on window and band selection"
+  outside_band: "The spectral peak lies outside the selected band"
+  eye_opening: "The eye opening is {value} V"
+  action_eye_opening: "Check receiver tolerance against {value} V"
+  filter_cutoff: "The half-power cutoff is {value} rad/s"
+  action_filter_cutoff: "Test attenuation near {value} rad/s"
+  d6_sig_eye_limit: "The opening assumes clock alignment and binary signalling"
+  closed_eye: "The eye closes at the sampling instant"
+  beam_width: "The half-power beamwidth is {value} degrees"
+  action_beam_width: "Compare {value} degrees with required coverage"
+  best_match: "The closest impedance match is at {value} Hz"
+  action_best_match: "Refine the sweep around {value} Hz"
+  d6_sig_pattern_limit: "Angle and frequency sweeps are independent"
+  tied_lobes: "Several directions share maximum power"
+  flow_peak: "Peak speed in metres per second is {value}"
+  action_flow_peak: "Verify the peak of {value} m/s"
+  flow_mean: "Mean grid speed in metres per second is {value}"
+  action_flow_mean: "Compare local speeds with {value} m/s"
+  speed_span: "Speed range in metres per second is {value}"
+  action_speed_span: "Check the spread of {value} m/s"
+  slowest_speed: "Minimum speed in metres per second is {value}"
+  action_slowest_speed: "Locate slow regions near {value} m/s"
+  d6_sig_flow_limit: "Velocity estimates depend on grid spacing and boundary differences"
+  edge_flow: "Peak speed occurs at a grid boundary"
+  sweep_shift: "The range of dominant frequencies is {value} Hz"
+  action_sweep_shift: "Check which conditions span {value} Hz"
+  wind_share: "The leading sector accounts for {value} percent of readings"
+  action_wind_share: "Check the sector accounting for {value} percent"
+  d6_sig_sweep_limit: "Spectral peaks are limited by the record length"
+  edge_sweep: "A dominant peak lies at a frequency boundary"
+  loop_margin: "The loop has {value} degrees of phase margin"
+  action_loop_margin: "Compare {value} degrees with the design margin"
+  loop_distance: "Minimum sampled distance to the critical point is {value}"
+  action_loop_distance: "Check the closest approach of {value}"
+  loop_gain: "Peak sampled loop gain is {value} dB"
+  action_loop_gain: "Check the peak of {value} dB against the limit"
+  loop_poles: "Rightmost pole real part under unit feedback is {value}"
+  action_loop_poles: "Trace the branch through real part {value}"
+  plant_poles: "Rightmost open loop pole real part is {value}"
+  action_plant_poles: "Check the open loop pole at real part {value}"
+  d6_ctrl_loop_limit: "Margins describe the first crossings under negative feedback"
+  unstable_feedback: "Unit feedback is not asymptotically stable"
+  step_peak: "Step overshoot is {value} percent"
+  action_step_peak: "Compare {value} percent overshoot with the limit"
+  impulse_peak: "Peak absolute impulse response is {value}"
+  action_impulse_peak: "Check the impulse peak of {value}"
+  phase_decay: "Slowest decay rate per second is {value}"
+  action_phase_decay: "Validate the decay rate of {value} per second"
+  d6_ctrl_transient_limit: "The response assumes linear dynamics and zero initial state"
+  nonmonotone_step: "The step exceeds its final level"
+  subgroup_spread: "The mean subgroup standard deviation is {value}"
+  action_subgroup_spread: "Compare subgroup spreads with {value}"
+  process_width: "The within-group capability index is {value}"
+  action_process_width: "Check the specification margins behind {value}"
+  d6_qual_subgroups_limit: "Capability assumes stable normal variation"
+  unstable_subgroups: "Some subgroup summaries cross control limits"
+  moving_spread: "The mean moving range is {value}"
+  action_moving_spread: "Check successive changes against {value}"
+  smoothed_level: "The final weighted moving average is {value}"
+  action_smoothed_level: "Compare the target with {value}"
+  shift_sums: "The largest absolute standardized cumulative sum is {value}"
+  action_shift_sums: "Inspect the run leading to {value}"
+  joint_distance: "The peak squared joint distance is {value}"
+  action_joint_distance: "Check the measurements at {value}"
+  run_center: "The median individual reading is {value}"
+  action_run_center: "Compare runs around {value}"
+  d6_qual_individuals_limit: "Limits estimated from the monitored run need a stable baseline"
+  joint_alarm: "A joint distance exceeds the upper control limit"
+  defective_share: "The pooled defective fraction is {value}"
+  action_defective_share: "Compare each inspection with {value}"
+  defective_count: "The mean defective count per fixed sample is {value}"
+  action_defective_count: "Review fixed samples around {value}"
+  defect_total: "The mean defect count per fixed area is {value}"
+  action_defect_total: "Review defect counts near {value}"
+  defects_per_unit: "The pooled defect rate per unit is {value}"
+  action_defects_per_unit: "Compare unit rates with {value}"
+  laney_spread: "The Laney dispersion factor is {value}"
+  action_laney_spread: "Review adjusted limits at {value}"
+  d6_qual_attributes_limit: "Different detection rates can distort comparisons"
+  extra_dispersion: "Observed spread exceeds binomial variation"
+  within_piece: "The largest repeat range for one part and operator is {value}"
+  action_within_piece: "Inspect the readings behind {value}"
+  gage_components: "The gage accounts for {value} percent of study variation"
+  action_gage_components: "Check acceptance against the percentage of {value}"
+  operator_gap: "The largest operator gap on one part is {value}"
+  action_operator_gap: "Compare repeat readings behind {value}"
+  d6_qual_gage_limit: "Operator differences may depend on the sampled parts"
+  gage_alert: "Gage variation reaches the acceptance threshold"
+  level_means: "The largest absolute main contrast is {value}"
+  action_level_means: "Review the settings behind {value}"
+  paired_settings: "The largest absolute pairwise interaction is {value}"
+  action_paired_settings: "Inspect the pair with contrast {value}"
+  absolute_contrasts: "The largest absolute factorial contrast is {value}"
+  action_absolute_contrasts: "Check the noise reference against {value}"
+  signed_contrasts: "The strongest signed factorial contrast is {value}"
+  action_signed_contrasts: "Check the direction of {value}"
+  corner_means: "The best observed corner mean is {value}"
+  action_corner_means: "Repeat the setting that averaged {value}"
+  block_wins: "The best overall heat setting ranks first in {value} blocks"
+  action_block_wins: "Compare the margins in those {value} blocks"
+  d6_qual_factorial_limit: "Contrasts apply only to the tested settings"
+  mixed_wins: "The leading heat setting does not win every block"
+  contour_peak: "The maximum fitted strength on the grid is {value}"
+  action_contour_peak: "Confirm the predicted peak of {value}"
+  response_span: "The fitted strength range across settings is {value}"
+  action_response_span: "Compare the settings spanning {value}"
+  operating_window: "The feasible share of grid points is {value}"
+  action_operating_window: "Check sensitivity of the feasible share of {value}"
+  d6_qual_surface_limit: "The fitted grid cannot establish performance beyond the design"
+  no_window: "No grid point meets every limit"
+  site_yield: "The share of passing sites is {value}"
+  action_site_yield: "Check spatial clusters behind the share of {value}"
+  d6_qual_wafer_limit: "One wafer cannot establish lot yield"
+  no_pass: "No site matches the passing bin"
+  process_screen: "The number of processes flagged for review is {value}"
+  action_process_screen: "Review the {value} flagged processes"
+  low_capability: "Some processes miss the capability threshold"
+  weibull_life: "The estimated Weibull scale in hours is {value}"
+  action_weibull_life: "Check failures near the scale of {value} hours"
+  lifetime_hazard: "The final cumulative hazard is {value}"
+  action_lifetime_hazard: "Review late withdrawals behind {value}"
+  conceptual_hazard: "The minimum conceptual hazard per thousand hours is {value}"
+  action_conceptual_hazard: "Compare the conceptual phases around {value}"
+  d6_rel_lifetime_limit: "Lifetime estimates assume independent withdrawals"
+  censored_tail: "The last recorded time is censored"
+  use_life: "The predicted median life in hours at use temperature is {value}"
+  action_use_life: "Validate the predicted life of {value} hours"
+  d6_rel_stress_limit: "The hazard scenario is illustrative and the life model assumes one failure mechanism"
+  nonpositive_energy: "Estimated activation energy is nonpositive"
+  d6_bio_survival_limit: "Late estimates rely on fewer participants"
+  empty_arm: "One arm has no events"
+  all_incidence: "The highest arm incidence at last follow-up is {value}"
+  action_all_incidence: "Check how many remain at risk near incidence {value}"
+  cause_incidence: "The largest final cause-specific incidence is {value}"
+  action_cause_incidence: "Compare the leading incidence of {value} with other causes"
+  accumulated_hazard: "The maximum cumulative hazard is {value}"
+  action_accumulated_hazard: "Review uncertainty around the peak hazard of {value}"
+  survival_fit: "The weighted mean absolute survival prediction gap is {value}"
+  action_survival_fit: "Check which bins explain the gap of {value}"
+  restricted_time: "The restricted mean time in the first arm minus the second is {value}"
+  action_restricted_time: "Check the time difference of {value} at another horizon"
+  d6_bio_safety_limit: "Wald intervals can be inaccurate for rare events"
+  boundary_rate: "A rate lies on the probability boundary"
+  paired_rates: "The mean event rate difference across event types is {value}"
+  action_paired_rates: "Compare the mean gap of {value} with individual events"
+  adverse_rates: "The largest absolute risk difference is {value}"
+  action_adverse_rates: "Review the interval for the largest gap of {value}"
+  d6_bio_response_limit: "Size guides alone cannot classify progression"
+  uneven_visits: "Visit counts differ across patients"
+  patient_course: "The median patient follow-up is {value}"
+  action_patient_course: "Compare follow-up with the median of {value}"
+  lesion_change: "The minimum change from baseline is {value}"
+  action_lesion_change: "Check the visits around the minimum change of {value}"
+  d6_bio_trial_limit: "The fitted model needs external validation"
+  reduced_sample: "Some participants were excluded from the model"
+  trial_flow: "The number of participants analysed is {value}"
+  action_trial_flow: "Check exclusions before interpreting the {value} cases"
+  risk_points: "The predicted probability at maximum total points is {value}"
+  action_risk_points: "Validate the upper prediction of {value} on new data"
+  d6_bio_loci_limit: "Related loci can widen the quantile envelope"
+  tied_loci: "Tied probabilities make the locus ranking ambiguous"
+  locus_scan: "The number of loci passing the Bonferroni cutoff is {value}"
+  action_locus_scan: "Review the {value} loci that passed the cutoff"
+  null_quantiles: "The genomic inflation factor is {value}"
+  action_null_quantiles: "Compare the inflation factor of {value} across cohorts"
+  d6_bio_expression_limit: "Small gene sets limit enrichment precision"
+  tied_contrasts: "Tied contrasts can change the enrichment curve"
+  expression_map: "The final sample merge distance is {value}"
+  action_expression_map: "Compare earlier splits with the final distance of {value}"
+  expression_groups: "The largest absolute difference in mean expression is {value}"
+  action_expression_groups: "Check the spread behind the largest mean gap of {value}"
+  set_enrichment: "The normalized enrichment score is {value}"
+  action_set_enrichment: "Check the genes behind the enrichment score of {value}"
+  alteration_map: "The share of samples with any alteration is {value}"
+  action_alteration_map: "Compare the altered share of {value} across groups"
+  symbol_information: "The peak information in bits is {value}"
+  action_symbol_information: "Check sample depth at the peak of {value} bits"
+  d6_bio_links_limit: "Small samples can overstate conservation and nearby links can overlap"
+  repeated_links: "Repeated coordinates can hide overlapping links"
+  interval_links: "The share of links across chromosomes is {value}"
+  action_interval_links: "Check the links behind the cross chromosome share of {value}"
+  d5_ml_ranking_limit: "Class proportions can change after deployment"
+  worse_brier: "Squared error matches or exceeds a constant probability forecast"
+  roc_eval: "The evaluation set had an ROC area of {value}"
+  action_roc_eval: "Compare future ROC areas with {value}"
+  pr_eval: "Average precision was {value}"
+  action_pr_eval: "Compare average precision of {value} with the positive rate"
+  det_eval: "The two error rates matched at {value}"
+  action_det_eval: "Check whether equal error of {value} meets the cost target"
+  score_calibration: "The weighted calibration gap was {value}"
+  action_score_calibration: "Track the calibration gap of {value} on new cases"
+  ranking_gain: "The top decile accounts for {value} of all positives"
+  action_ranking_gain: "Check whether the top decile still captures {value}"
+  ranking_lift: "Cumulative lift in the top decile was {value}"
+  action_ranking_lift: "Validate the top decile lift of {value} on fresh data"
+  d5_ml_explain_limit: "Some feature combinations may be absent from the sample"
+  collinear: "Linear dependence makes individual coefficients ambiguous"
+  local_force: "The first prediction was {value}"
+  action_local_force: "Check the inputs behind the prediction of {value}"
+  model_driver: "{subject} moved the predicted {label} most, by {value} on average"
+  action_model_driver: "Check {subject} first when a prediction looks wrong. It moves the result by {value} on average"
+  model_contribution: "{subject} moved the predicted {label} by {value} on average"
+  action_model_contribution: "Check {subject} when a prediction looks wrong. It moves the result by {value} on average"
+  model_fit: "The model accounts for {value} of the variation in {label}"
+  action_model_fit: "Test the fit of {value} on rows the model has not seen"
+  decision_paths: "The model predicted {value} on average"
+  action_decision_paths: "Compare individual predictions with the mean of {value}"
+  mean_response: "The range of mean predictions was {value}"
+  action_mean_response: "Check the prediction range of {value} against observed inputs"
+  joint_response: "Varying both inputs gave a prediction range of {value}"
+  action_joint_response: "Check which observed pairs span the range of {value}"
+  individual_response: "The mean at the largest input was {value}"
+  action_individual_response: "Compare individual curves with the endpoint mean of {value}"
+  local_effect: "The range of centered local estimates was {value}"
+  action_local_effect: "Check the local range of {value} in well sampled intervals"
+  d5_ml_inspection_limit: "Model selection and training scores need independent evaluation"
+  low_separation: "Mean silhouette is nonpositive"
+  token_weights: "The largest absolute token weight was {value}"
+  action_token_weights: "Inspect the token with absolute weight {value}"
+  class_regions: "Logistic training accuracy was {value}"
+  action_class_regions: "Compare training accuracy of {value} with a holdout"
+  search_trials: "The best validation accuracy was {value}"
+  action_search_trials: "Check the selected model against the validation score of {value}"
+  cluster_profile: "The mean silhouette score was {value}"
+  action_cluster_profile: "Inspect clusters with scores below the mean of {value}"
+  d5_highdim_structure_limit: "Projection can hide differences between observations"
+  tied_merges: "The last two merges share a distance"
+  component_map: "The first two components account for a variance share of {value}"
+  action_component_map: "Check what the projection omits at a share of {value}"
+  ward_tree: "The last Ward merge was at distance {value}"
+  action_ward_tree: "Compare the final distance of {value} with earlier merges"
+  fourier_profiles: "The curves represent {value} observations"
+  action_fourier_profiles: "Compare the profiles of all {value} observations"
+  radial_map: "The radial view has {value} inputs"
+  action_radial_map: "Check the ordering of all {value} inputs"
+  d5_ts_dependence_limit: "Common cycles can explain correlations across lags"
+  strong_lag: "Lag correlation crosses the reference band"
+  multi_season: "After removing cycles and trend, RMS error was {value}"
+  action_multi_season: "Plan for residual variation of {value}"
+  serial_acf: "Correlation with the previous period was {value}"
+  action_serial_acf: "Check whether first-lag correlation stays near {value}"
+  partial_acf: "First-lag partial correlation was {value}"
+  action_partial_acf: "Compare later lags with the first estimate of {value}"
+  cross_lead: "The strongest cross-correlation was {value}"
+  action_cross_lead: "Verify the timing of the correlation of {value} on new data"
+  d5_ts_breaks_limit: "A shift in the mean alone cannot identify the reason"
+  undercoverage: "Observed coverage falls short of the nominal level"
+  mean_break: "The estimated shift in the mean was {value}"
+  action_mean_break: "Check the operating history for a shift of {value}"
+  error_checks: "The RMS forecast error was {value}"
+  action_error_checks: "Compare the RMS error of {value} with a benchmark forecast"
+  coverage_check: "The largest absolute coverage gap was {value}"
+  action_coverage_check: "Recheck the coverage gap of {value} on future data"
+  d5_causal_panel_limit: "The comparison assumes stable relationships with untreated sites"
+  poor_prefit: "The synthetic control fits the pre-rollout data poorly"
+  raw_trends: "Treated minus control change was {value}"
+  action_raw_trends: "Check pre-rollout trends before interpreting the gap of {value}"
+  synthetic_path: "The pre-rollout RMS gap from synthetic control was {value}"
+  action_synthetic_path: "Check whether alternative weights narrow the gap of {value}"
+  placebo_gap: "The placebo comparison gave a p-value of {value}"
+  action_placebo_gap: "Check how donor selection changes the p-value of {value}"
+  impact_path: "The cumulative gap from the projected path was {value}"
+  action_impact_path: "Check the cumulative gap of {value} against its interval"
+  interrupted_fit: "The fitted level shifted by {value} at rollout"
+  action_interrupted_fit: "Check for concurrent changes around the shift of {value}"
+  d5_causal_robust_limit: "Targeting performance depends on scores from separate data"
+  density_jump: "Density differs across the eligibility cutoff"
+  cutoff_density: "The log density jump at the cutoff was {value}"
+  action_cutoff_density: "Test the jump of {value} with another bandwidth"
+  targeting_gain: "The Qini area versus random targeting was {value}"
+  action_targeting_gain: "Check the Qini area of {value} in a fresh trial"
+  model_choices: "After adjustment, the group difference was {value}"
+  action_model_choices: "Compare the adjusted difference of {value} across models"
+  normal_match: "Normal quantile correlation was {value}"
+  action_normal_match: "Check tail deviations at correlation {value}"
+  sample_match: "The median gap from the benchmark was {value}"
+  action_sample_match: "Compare the median gap of {value} across batches"
+  probability_gap: "The largest normal probability gap was {value}"
+  action_probability_gap: "Inspect the largest probability gap of {value}"
+  probability_fit: "Fitted lifetime quantile correlation was {value}"
+  action_probability_fit: "Recheck the fit correlation of {value} after follow-up"
+  observed_sequence: "Recorded durations averaged {value}"
+  action_observed_sequence: "Check whether the run mean of {value} persists"
+  residual_panel: "The root mean squared residual was {value}"
+  action_residual_panel: "Compare the residual scale of {value} on new observations"
+  count_mosaic: "The largest absolute Pearson residual was {value}"
+  action_count_mosaic: "Review the cell with residual magnitude {value}"
+  count_fit: "Counts averaged {value} per observation"
+  action_count_fit: "Check the count model around the mean of {value}"
+  paired_estimate: "The mean paired change was {value}"
+  action_paired_estimate: "Validate the mean change of {value} on new pairs"
+  raincloud: "The median after revision was {value}"
+  action_raincloud: "Compare the revised median of {value} across batches"
+  paired_change: "The mean after minus before was {value}"
+  action_paired_change: "Check the paired difference of {value} for unusual units"
+  rank_gap: "The critical rank difference was {value}"
+  action_rank_gap: "Compare mean rank gaps with {value}"
+  half_eye: "The highest group median was {value}"
+  action_half_eye: "Review the group with median {value}"
+  pooled_eye: "The pooled median was {value}"
+  action_pooled_eye: "Compare the pooled median of {value} across periods"
+  gradient_bands: "The gap between extreme group medians was {value}"
+  action_gradient_bands: "Check the median gap of {value} on new samples"
+  tail_probability: "The share above the threshold was {value}"
+  action_tail_probability: "Compare the exceedance share of {value} with the plan"
+  curve_depth: "The number of outlying curves was {value}"
+  action_curve_depth: "Verify the outlier count of {value} on the common grid"
+  joint_region: "The pooled reference correlation was {value}"
+  action_joint_region: "Compare the pooled correlation of {value} with each group"
+  d5_unc_curves_limit: "Pooled intervals describe readings rather than independent sites"
+  flagged_curves: "Some curves cross the functional boxplot fences"
+  d5_group_est_limit: "Paired differences describe only the sampled units"
+  tied_blocks: "Tied readings share their average rank"
+  d5_reg_diag_limit: "The count model assumes equal exposure across observations"
+  sparse_mosaic: "Small expected counts make residual colors less reliable"
+  d5_dist_prob_limit: "Only the fitted lifetime model accounts for censoring"
+  censored_times: "Some recorded durations are lower bounds on lifetime"
+  ml_training_limit: "Attention weights alone cannot explain a prediction"
+  loss_rebound: "Final validation loss exceeds the observed minimum"
+  loss_curve: "Validation loss was lowest at epoch {value}"
+  action_loss_curve: "Check the saved weights at epoch {value}"
+  attention: "The strongest token pair has a weight of {value}"
+  action_attention: "Compare the peak weight of {value} across heads"
+  ml_diagnostics_limit: "Gini importance can favor features with many distinct values"
+  parity_gap: "Held-out accuracy varies across groups, so check sampling uncertainty"
+  slice_error: "The highest test error rate across slices was {value}"
+  action_slice_error: "Review errors in the slice with a rate of {value}"
+  group_accuracy: "The group accuracy gap was {value}"
+  action_group_accuracy: "Recheck the accuracy gap of {value} on new records"
+  gini_gain: "The leading feature accounts for {value} of the Gini reduction"
+  action_gini_gain: "Check the leading share of {value} with a new split"
+  decision_nodes: "The fitted tree has {value} leaves"
+  action_decision_nodes: "Inspect the training counts across all {value} leaves"
+  quality_acceptance_limit: "Tool and defect associations can reflect the mix of lots"
+  operating_pass: "A trial failed at the specified voltage and frequency"
+  oc_curve: "Acceptance probability at the rejectable defect rate is {value}"
+  action_oc_curve: "Compare the consumer risk of {value} with the contract"
+  youden: "The lab standard deviation along the diagonal was {value}"
+  action_youden: "Check shared calibration offsets against the spread of {value}"
+  commonality: "The highest defect rate by tool and step was {value}"
+  action_commonality: "Check the lot count behind the peak rate of {value}"
+  shmoo: "The share of settings passing every trial was {value}"
+  action_shmoo: "Retest boundary settings to check the pass share of {value}"
+  signal_limit: "Recurrence depends on the chosen power tolerance"
+  excursions: "Some test samples exceed the golden trace tolerance"
+  constellation: "RMS error vector magnitude was {value}"
+  action_constellation: "Compare the measured EVM of {value} with the radio specification"
+  run_trace: "The test runs have {value} samples outside tolerance"
+  action_run_trace: "Inspect the {value} excursions against process timing"
+  sensor_panel: "Supply current reached {value}"
+  action_sensor_panel: "Check the power trace at the peak current of {value}"
+  recurrence: "The power recurrence rate was {value}"
+  action_recurrence: "Check how a tighter tolerance changes the rate of {value}"
+  reliability_stress_limit: "The fatigue fit excludes runouts and can overstate failure risk"
+  runouts: "Some specimens survived until testing stopped"
+  stress_strength: "The estimated probability that strength exceeds load is {value}"
+  action_stress_strength: "Verify the reliability estimate of {value} with more load tests"
+  fatigue: "The fitted fatigue slope was {value}"
+  action_fatigue: "Compare the slope of {value} with a fit that includes runouts"
+  clinical_meta_limit: "Funnel asymmetry alone cannot establish publication bias"
+  oncology_limit: "Size bands alone cannot establish clinical response or progression"
+  omics_limit: "Gene contrasts pool cell types and depend on their composition"
+  assay_limit: "Detection limits depend on the linear calibration range"
+  outbreak_limit: "Recent onset counts may be incomplete because of reporting delays"
+  heterogeneity: "Study estimates vary beyond the heterogeneity threshold"
+  asymmetry: "Small and large studies may differ systematically"
+  no_hits: "No genes passed the screen for enrichment analysis"
+  control_gap: "Control separation falls below the assay quality threshold"
+  prior_only: "The latest estimate reflects only the prior"
+  meta_forest: "The pooled estimate was {value}"
+  action_meta_forest: "Compare the pooled estimate of {value} with the individual studies"
+  publication: "The Egger test gave a p-value of {value}"
+  action_publication: "Review the studies behind the Egger p-value of {value} for differences in size"
+  institutions: "The number of sites outside the outer limits was {value}"
+  action_institutions: "Review case mix where rates crossed the limits (site count {value})"
+  waterfall: "The shrinkage criterion was met by {value} patients"
+  action_waterfall: "Check follow-up scans for the {value} patients meeting the size criterion"
+  net_benefit: "Model net benefit was {value} at the lowest threshold"
+  action_net_benefit: "Compare the net benefit of {value} with both reference policies"
+  lab_shift: "New lab elevations were seen in {value} patients"
+  action_lab_shift: "Review the paired tests for the {value} new elevations"
+  volcano: "The false discovery screen flagged {value} genes"
+  action_volcano: "Check the {value} flagged genes in a separate sample"
+  ma_plot: "The largest absolute log fold change was {value}"
+  action_ma_plot: "Check the expression level behind the log change of {value}"
+  expression_cells: "Peak mean expression across cell types was {value}"
+  action_expression_cells: "Check how many cells support the peak mean of {value}"
+  pathways: "The leading pathway had a fold enrichment of {value}"
+  action_pathways: "Check the gene count behind the enrichment of {value}"
+  potency: "Half-maximal response was reached at {value}"
+  action_potency: "Repeat the assay near {value} to check the midpoint"
+  calibration_line: "The calibration slope was {value}"
+  action_calibration_line: "Compare the slope of {value} with a fresh set of standards"
+  plate_signal: "Control separation gave a Z-prime of {value}"
+  action_plate_signal: "Check whether control position changes the Z-prime of {value}"
+  incidence: "The peak daily count was {value} cases"
+  action_incidence: "Check the peak of {value} cases against the onset records"
+  reproduction: "The latest reproduction number was {value}"
+  action_reproduction: "Recheck the estimate of {value} after delayed reports arrive"
+  complete_pooling: 'Group variation was consistent with sampling noise'
+  map_stress: 'Map distances may distort the original feature distances'
+  dose_curve: "The adjusted mean at the highest dose was {value}"
+  action_dose_curve: "Check the adjusted mean of {value} against observations near the highest dose"
+  sina_points: "The sample includes {value} observations across groups"
+  action_sina_points: "Check the {value} observations for unusual clusters"
+  letter_values: "The widest group interquartile range was {value}"
+  action_letter_values: "Review the group with an interquartile range of {value}"
+  dose_response_limit: "Adjustment cannot rule out unmeasured confounding"
+  star_profiles: "The closest profiles were {subject} at distance {value}"
+  action_star_profiles: "Check which features account for the distance of {value} between the closest profiles"
+  mds_map: "The distance map had a Kruskal stress of {value}"
+  action_mds_map: "Check the map stress of {value} against the original distances"
+  missing_cells: "The source data had {value} missing feature values"
+  action_missing_cells: "Check the {value} missing values before comparing profiles"
+  profiles_limit: "Feature means fill gaps in the profiles and map only"
+  lag_pairs: "Correlation with the preceding period was {value}"
+  action_lag_pairs: "Recheck the correlation of {value} outside flagged periods"
+  expanding_slope: "The final slope estimate was {value}"
+  action_expanding_slope: "Compare the final slope of {value} with early estimates"
+  impulse_response: "The immediate response to a predictor shock was {value}"
+  action_impulse_response: "Test whether the response of {value} depends on series order"
+  event_history: "Events were recorded in {value} periods"
+  action_event_history: "Check the {value} flagged periods against the event log"
+  structural_limit: "Shock responses depend on the assumed ordering of the series"
+  graded_means: "{subject} had the highest mean {measure} at {value}"
+  action_graded_means: "Check the group mean of {value} against its sample size"
+  mean_band: "The fitted mean at the highest input was {value}"
+  action_mean_band: "Compare the fitted mean of {value} with observations near the highest input"
+  hop_frames: "Each of the {value} panels shows a possible mean curve"
+  action_hop_frames: "Check how the {value} curves differ near the endpoints"
+  sample_paths: "The model shows {value} plausible mean curves"
+  action_sample_paths: "Compare the spread of the {value} curves across the input range"
+  pooled_means: "{subject} had the highest pooled estimate at {value}"
+  action_pooled_means: "Compare the pooled estimate of {value} with the raw group mean"
+  prior_update: "The posterior mean at the average input was {value}"
+  action_prior_update: "Check how the prior influenced the posterior mean of {value}"
+  predictive_check: "The share of simulated means matching or exceeding the sample mean was {value}"
+  action_predictive_check: "Repeat the predictive check and compare the share with {value}"
+  uncertainty_limit: "Intervals assume known noise and pooling uses estimated group variation"
+  small_cells: 'Some survey groups fall below the display threshold'
+  od_matrix: 'The busiest route recorded a volume of {value}'
+  lisa: 'The global Moran index for outbound volume was {value}'
+  spatial_limit: 'Local permutation tests are exploratory and unadjusted'
+  action_od_matrix: 'Verify the volume of {value} on the busiest route against the original records'
+  queue_wait: 'Estimated queue time at current load was {value}'
+  cumulative_flow: 'Work in progress ended at {value} jobs'
+  flow_limit: 'Queue estimates assume a single server with stable rates'
+  action_queue_wait: 'Compare the estimated wait of {value} with recorded queue times'
+  abc_xyz: 'Stable high-value items accounted for {value} of demand value'
+  service_curve: 'Proposed stock was sufficient in {value} of periods'
+  bullwhip: 'Order variance was {value} times demand variance'
+  supply_limit: 'Service estimates assume pooled stock and historical demand'
+  action_service_curve: 'Compare the estimated service level of {value} with the target'
+  action_abc_xyz: 'Review restocking for stable high-value items representing {value} of demand value'
+  word_counts: 'The most common term had {value} mentions'
+  keyness: 'The strongest term contrast had a log odds ratio of {value}'
+  prevalence: 'The leading topic accounted for {value} of the latest documents'
+  topic_words: 'The largest term share within a topic was {value}'
+  sentiment: 'The highest group sentiment score ended at {value}'
+  topics_limit: 'Topic labels and sentiment come from the supplied documents'
+  action_word_counts: 'Check the count of {value} for the most frequent term against the original text'
+  likert: 'The highest net positive rating was {value}'
+  survey_cells: 'The lowest visible group score was {value}'
+  ipa: 'Items with high importance and low ratings totaled {value}'
+  survey_limit: 'Priorities depend on the responding groups'
+  action_likert: 'Compare net positive scores for priority items with the highest score of {value}'
+  band_support: Some score bands contain only one outcome
+  kupiec: The observed breach frequency differs from the VaR model
+  terminal: '{value} of simulations reached the target'
+  scenario_fan: 'The median projected balance was {value}'
+  spider: 'The base value was {value} across all drivers'
+  tornado: 'The widest range across shocks was {value}'
+  migration: 'Risk grades were stable in {value} of loan months'
+  scorecard: 'The largest score band accounted for {value} of loans'
+  credit_scores: 'The share meeting the score cutoff was {value}'
+  roll_rates: 'The highest monthly roll rate was {value}'
+  vintage: 'The highest cohort default rate was {value}'
+  smile: 'Implied volatility reached {value} in the latest quotes'
+  yield_curve: 'The longest maturity had a yield of {value}'
+  backtest: 'Losses exceeded VaR in {value} periods'
+  frontier: 'The least volatile blend had {value} annualized risk'
+  price_band: 'The wealth index moving average ended at {value}'
+  rolling_vol: 'Annualized volatility ended at {value}'
+  monthly_returns: 'The worst monthly return was {value}'
+  tail_returns: 'Tail returns averaged {value}'
+  drawdown: 'The deepest drawdown was {value}'
+  equity: 'Portfolio return was {value} over the full period'
+  scenarios_limit: Resampling assumes independent changes like those in the history
+  sensitivity_limit: Individual shocks omit interactions among drivers
+  credit_limit: Loan performance covers a common follow-up period
+  markets_limit: Quotes describe the observed maturities only
+  portfolio_limit: Historical risk can change with market conditions
+  capability_met: '{index} meets the {value} capability guideline'
+  capability_below: '{index} falls below the {value} capability guideline'
+  disagree: '{method} does not support the main result. Confirm it before acting'
+  partly: '{method} supports the direction but differs on size or certainty'
+  subgroup_count: '{value} subgroups matched the overall direction'
+  subgroup_count_uncertain: '{value} subgroups matched overall, some uncertain'
+  subgroup_count_unclear: '{value} subgroups matched overall, with {unclear} uncertain'
+  subgroups_named: 'Uncertain in {unclear}'
+  subgroup_count_unclear_brief: '{value} subgroups matched overall, some uncertain'
+  subgroup_count_against: '{value} subgroups matched overall, except {against}'
+  subgroup_count_against_brief: '{value} subgroups matched overall, with exceptions'
+  subgroup_count_mixed: '{value} subgroups matched overall, with {against} opposite and {unclear} uncertain'
+  subgroup_count_mixed_brief: '{value} subgroups matched overall, except {against}, and some are uncertain'
+  subgroup_count_few: 'Only {clear} showed a clear difference in {label}, with the other subgroups uncertain'
+  subgroup_count_few_brief: 'Only {clear} showed a clear difference, with the other subgroups uncertain'
+  subgroup_count_few_short: '{value} subgroups matched overall, some uncertain'
+  # Two results of one change that point to different decisions, for the title of a merged summary
+  tradeoff: '{label} was better but {other} worse in {subject}'
+  tradeoff_brief: '{label} was better, {other} worse in {subject}'
+  # The same without a judgment, for a measure nobody said is better high or low
+  tradeoff_moves: '{label} was {move} but {other} {other_move} in {subject}'
+  tradeoff_moves_brief: '{label} was {move}, {other} {other_move} in {subject}'
+  move_increase: 'higher'
+  move_decrease: 'lower'
+  other_move_increase: 'higher'
+  other_move_decrease: 'lower'
+  stretch_label: '{first} to {last}'
+  stretch_trend: 'From {stretch}, {label} changed by {value} per {per}'
+  stretch_trend_increase: 'From {stretch}, {label} rose by {value} per {per}'
+  stretch_trend_decrease: 'From {stretch}, {label} fell by {size} per {per}'
+  stretch_trend_uncertain: '{label} trend from {stretch} was unclear ({value} per {per})'
+  stretch_trend_uncertain_brief: '{label} had no clear trend from {stretch}'
+  # Clear when every row counts as a case, unclear when every period counts as one.
+  stretch_trend_rows_increase: '{stretch}: {label} rose {value} per {per}, unclear by {per}'
+  stretch_trend_rows_increase_brief: 'The {stretch} rise of {value} per {per} is clear by row only'
+  stretch_trend_rows_decrease: '{stretch}: {label} fell {size} per {per}, unclear by {per}'
+  stretch_trend_rows_decrease_brief: 'The {stretch} fall of {size} per {per} is clear by row only'
+  stretch_note: '{stretch} trend was {value} per {per}'
+  stretch_note_unclear: '{stretch} trend was unclear ({value} per {per})'
+  stretch_note_rows: '{stretch} trend was {value} per {per}, clear by row, unclear by {per}'
+  stretch_sides: 'Per {per}: {before} before, {after} after'       # both trends beside the step, their periods stand in the source line
+  stretch_side: '{value}'
+  stretch_side_unclear: '{value} (unclear)'
+  stretch_side_rows: '{value} (unclear by {per})'
+  # The interval a reading rests on stands beside it, with what counts as one case there (D022_T007). From full to short.
+  stretch_side_unclear_full: '{value} (unclear, {interval})'
+  stretch_side_rows_full: '{value} ({interval} by {case}; unclear by {period}, {period_interval})'
+  stretch_side_rows_period: '{value} (unclear by {period}, {period_interval})'
+  stretch_by_period: 'With every {period} as one case the trend is unclear: {value}, {period_interval}'
+  stretch_jump_by_period: 'With every {period} as one case the step is unclear: {value}, {period_interval}'
+  estimate_interval_by: '{value} by {case}: {interval}'
+  interval_by: '{interval} by {case}'
+  stretch_limit: 'The {label} trend from {stretch} ({value} per {per}) is clear when every row counts as a case, but unclear when every {per} counts as one'
+  stretch_jump: 'In {at}, {label} differed by {value} from where the earlier trend pointed'
+  stretch_jump_increase: 'In {at}, {label} was {value} above its earlier trend'
+  stretch_jump_decrease: 'In {at}, {label} was {size} below its earlier trend'
+  stretch_jump_uncertain: 'In {at}, {label} did not clearly leave the earlier trend ({value})'
+  stretch_jump_rows: 'In {at}, {label} differed by {value} from its earlier trend, clear by row, unclear by {per}'
+  stretch_jump_rows_increase: 'In {at}, {label} was {value} above its earlier trend, clear by row, unclear by {per}'
+  stretch_jump_rows_increase_brief: 'The {at} step of {value} is clear by row, unclear by {per}'
+  stretch_jump_rows_decrease: 'In {at}, {label} was {size} below its earlier trend, clear by row, unclear by {per}'
+  stretch_jump_rows_decrease_brief: 'The {at} step of {value} is clear by row, unclear by {per}'
+  goal_label: 'goal of {goal}'
+  limit_label: 'upper limit of {goal}'
+  goal_actual: '{actual} in {subject}'
+  goal_actual_alone: 'actually {actual}'
+  goal_gap: '{label} was {achieved}, {value} from the {goal}'
+  goal_gap_increase: '{label} was {achieved}, {value} above the {goal}'
+  goal_gap_increase_brief: '{subject} was {value} above the {goal}'
+  goal_gap_decrease: '{label} was {achieved}, {size} below the {goal}'
+  goal_gap_decrease_brief: '{subject} was {size} below the {goal}'
+  goal_gap_unclear: '{label} was {achieved}, not clearly different from the {goal} ({value})'
+  goal_gap_unclear_brief: '{achieved} was not clearly different from the {goal}'
+  goal_gap_unclear_short: '{subject} was not clearly different from the {goal} ({value})'
+  level_points: 'The number of lasting level shifts found in {label} was {value}'
+  level_points_brief: 'The number of lasting level shifts was {value}'
+  adjusted_tests: 'After adjustment, {value} tests showed subgroup differences'
+  subgroup_ratio: 'The hazard ratio was {value} in the {segment} group'
+  subgroup_gap: 'In {segment}, {label} differed by {value} ({minus})'
+  subgroup_gap_brief: 'The {segment} gap was {value} ({minus})'
+  subgroup_gap_short: 'The {segment} gap was {value}'
+  subgroup_gap_unclear: 'In {segment}, {label} did not clearly differ ({value}, {minus})'
+  subgroup_gap_unclear_brief: 'The {segment} gap was unclear ({value}, {minus})'
+  subgroup_gap_unclear_short: 'The {segment} gap was unclear ({value})'
+  minus: '{other} minus {base}'
+  default_minus: 'between groups'
+  correlation_increase: '{label} was higher where {x_name} was larger (correlation {value})'
+  correlation_decrease: '{label} was lower where {x_name} was larger (correlation {value})'
+  correlation_uncertain: '{label} showed no clear link with {x_name} (correlation {value})'
+  correlation_uncertain_brief: 'The correlation of {value} showed no clear link'
+  rank_correlation: 'The rank correlation of {label} with {x_name} was {value}'
+  rank_correlation_brief: 'The rank correlation was {value}'
+  # A slope says what one more of the other measure is: "copy per new release", or "unit of x" when nothing tells.
+  step_unit: '{unit} of {x_name}'
+  step_counted: '{unit}'
+  step_plain: 'unit of {x_name}'
+  slope_per_counted: 'slope {interval} per extra {x_step}'
+  # A line that carries an interval keeps the sign of the estimate, so that both read in the same direction (D021_T009)
+  slope_signed: '{label} differed by {value} per extra {x_step} ({interval})'
+  correlation_slope: '{label} differed by {value} per {x_step}'
+  correlation_slope_increase: '{label} was {size} higher per extra {x_step}'
+  correlation_slope_decrease: '{label} was {size} lower per extra {x_step}'
+  correlation_slope_brief: 'The slope was {value} per {x_step}'
+  correlation_slope_increase_brief: 'The slope was {value} per {x_step}'
+  correlation_slope_decrease_brief: 'The slope was {value} per {x_step}'
+  action_correlation: 'Test a change in {x_name} at a few units before relying on its link with {label}'
+  differences_are: 'Differences are {minus}'
+  unequal_spread: 'unequal spread allowed (SD {other} vs {baseline})'
+  separated: 'Survival differed between groups (log-rank statistic {value})'
+  uncertain_separation: 'Survival differences remain uncertain (log-rank statistic {value})'
+  log_survival: 'Parallel curves would support a stable hazard ratio over time'
+  schoenfeld: 'A residual trend would suggest the hazard ratio changes over time'
+  adjusted_survival: 'These curves compare survival after adjusting for patient characteristics'
+  time_auc: 'The score shows how well the model distinguishes risk over time'
+  reliability: 'The Weibull curve shows estimated survival over time'
+  schoenfeld_passed: 'The test showed no evidence that the hazard ratio changed over time'
+  schoenfeld_triggered: 'The test suggests the hazard ratio changed over time'
+  currency_unknown: '(currency unspecified)'
+  difference_ci: 'The interval shows uncertainty around the {value} gap in {label}'
+  cumulative_gap: 'The cumulative {label} gap ended at {value}'
+  forest_null: 'The vertical line represents no difference between groups'
+  forest_overall: 'The vertical line shows the estimate across all groups'
+  anomaly_scores: 'Anomaly scores flagged {value} periods beyond the threshold'
+  rolling_error: 'Across rolling tests, the model missed by {value} {quantity} on average'
+  horizon_errors: 'Across forecast horizons, the model’s holdout error averaged {value} {quantity}'
+  chart_result: '{chart} shows an estimate of {value}'
+  visit_change: 'The first-to-last change in {label} for {series} was {value}'
+  selected_k: 'The highest mean silhouette was at {value} clusters'
+  mean_silhouette: 'Mean silhouette was {value}'
+  neighborhood: 'Neighborhood trustworthiness was {value}'
+  gage_slope: 'Bias changed by {value} per reference unit'
+  gage_share: 'The gage accounted for {value} of study variation'
+  factor_contrast: 'The estimated contrast for {subject} was {value}'
+  incomplete: 'Some subjects lack visits. Check whether missingness could bias the trajectory.'
+  silhouette: 'No candidate partition has positive mean silhouette.'
+  trustworthiness: 'Local neighborhoods are poorly preserved. Interpret the map cautiously.'
+  gage_warning: 'Measurement variation or low resolution warrants a gage review.'
+  uses_pse: 'A saturated design requires approximate Lenth screening. Confirm findings with replicates.'
+  partition: 'Confirm cluster stability on a new sample'
+  local_map: 'Read local neighborhoods only. Cluster sizes and distances can be misleading'
+  independent_rows: 'Each row represents an independent observation'
+  posterior_gap: 'The posterior mean gap in {label} was {value}'
+  did_gap: 'The difference in {label} changes was {value}'
+  local_gap: 'The estimated {label} gap at the cutoff was {value}'
+  ipw_gap: 'After weighting, the {label} gap was {value}'
+  aipw_gap: 'The doubly robust estimate of the {label} gap was {value}'
+  uplift_gap: 'The average predicted {label} gap was {value}'
+  prior_sensitive: 'Results depend on the prior and independent trials'
+  parallel: 'The comparison assumes parallel trends and no anticipation. Pre-period tests may miss differences'
+  local_only: 'The result applies near the cutoff and assumes no sorting around it'
+  unmeasured: 'Unmeasured confounding may distort adjusted differences'
+  explore_uplift: 'Validate exploratory benefit rankings on a new sample'
+  missing_leads: 'Too few prior periods to check parallel trends'
+  lead_warning: 'The groups were already changing differently before treatment'
+  imbalance: 'Covariate imbalance remains after weighting'
+  dispersion: 'Poisson variation is high. Check a negative binomial fit'
+  weak_fit: 'The model did not beat a constant prediction on held-out data'
+  constant_target: 'The observed values are constant, so the coefficient of determination is undefined'
+  model_pattern: 'Contributions explain predictions and cannot establish causality'
+  shared_importance: 'Correlated features may share permutation importance'
+  extreme_weights: 'Scores lack overlap or extreme weights required clipping'
+  reference_context: >-
+    Which process, sequence or relationship in the supplied reference shows how to use the answer
+    to this analysis question? {question}
+    The analysis supplies the numbers. Show the related workflow, including return paths,
+    with the exact short step names from the reference. If unrelated, mark it irrelevant.
+  shared_trend: 'Common trend with a possible level shift'
+  trend_model: 'Common slope around the largest shift'
+  cox: 'Adjustment excludes incomplete records and depends on covariate timing'
+  seasonal: 'Linear trend and fixed seasonality'
+  spikes: 'Spikes excluded from the trend'
+  training: 'Only baselines fill training gaps'
+  lag: 'Lags count retained observations'
+  continuity: 'Forecasts assume past patterns continue without new shocks'
+  partial: 'Incomplete cycles are scaled from observed periods'
+  correlated: 'Correlated errors may make forecast intervals too narrow'
+  skew: 'Strong skew required a bootstrap interval check'
+  abnormal: 'Non-normal measurements limit capability estimates'
+  varying: 'Hazards vary over time, so the ratio averages across follow-up'
+  provisional: 'Few subgroups make the control limits provisional'
+  sparse: 'Few events per term make the hazard ratio imprecise'
+  allocation_failure: 'Unexpected allocation undermines the comparison'
+  no_percent: 'A nonpositive baseline prevents percentage comparison'
+  ordered: 'Moving ranges depend on measurement order'
+  late: 'The requested period follows the observed data'
+  group_default: 'Groups inferred from the data'
+  base_default: 'First group used as the baseline'
+
+  longer: '{label} was longer with {subject} than with {base} (hazard ratio {value})'
+  shorter: '{label} was shorter with {subject} than with {base} (hazard ratio {value})'
+  uncertain: 'The difference in {label} remains uncertain (hazard ratio {value})'
+  logrank: 'The test for survival differences gave a log-rank statistic of {value}'
+  out_of_spec: 'Measurements outside specification totaled {value}'
+  assignment_effect: 'The {label} gap by assignment was {value}'
+  anomaly_count: 'The number of periods outside the expected range was {value}'
+  simulated: 'The average simulated A/A test p-value was {value}'
+  cumulative_ci: 'Interim intervals cannot justify stopping the test early'
+  action_equity: 'Compare the full-period portfolio return of {value} with the benchmark for the same period'
+  action_yield_curve: 'Compare the next long-term yield with {value} before adjusting the hedge'
+  action_vintage: 'Check whether newer cohorts reach the same {value} default rate at the same age'
+  action_tornado: 'Validate the widest range of {value} against observed changes in profit'
+  action_scenario_fan: 'Compare the projected median of {value} with the cash needed at year end'
+  action_visit_change: 'Check whether the first-to-last change of {value} holds in a new sample'
+  action_selected_k: 'Check whether {value} clusters still give the best silhouette on new data'
+  action_mean_silhouette: 'Compare the mean silhouette of {value} with a new sample at the same cluster count'
+  action_neighborhood: 'Rebuild the map on new data and compare trustworthiness with {value}'
+  action_gage_slope: 'Recheck the bias slope of {value} per reference unit with fresh standards'
+  action_gage_share: 'Repeat the gage study and compare its share of variation with {value}'
+  action_factor_contrast: 'Repeat the experiment to check the {subject} contrast of {value}'
+  action_hazard: 'Check the hazard ratio of {value} against follow-up and censoring by arm'
+  action_variance: 'Reconcile {possessive} {value} variance with the {plan} owner'
+  action_variance_part: 'Reconcile {possessive} variance of {value} with the {plan} owner'
+  action_variance_shift: 'Ask the {plan} owner what changed for {subject} from {at}, behind its variance of {value}'
+  action_offset: 'Check whether the {subject} gap of {value} will last, because it offsets part of the total'
+  action_offset_share: 'Check whether the {subject} gap of {value} will last, because it offsets part of the total ({share} of the net gap)'
+  action_stretch_trend: 'Check in the next periods whether the change of {value} per {per} seen from {stretch} continues'
+  action_stretch_jump: 'Find out what else changed in {at}, when the {value} step appeared'
+  action_goal_gap: 'Find out what explains the {value} gap to the {goal} in {subject}'
+  action_goal_gap_decrease: 'Find out what keeps {subject} below the {goal} (gap of {value})'
+  action_goal_gap_increase: 'Find out what keeps {subject} above the {goal} (gap of {value})'
+  action_goal_gap_unclear: 'Collect more data before calling the {goal} met in {subject} (now {value} away)'
+  # On a closing slide: the step whose numbers its title gives already, a trend with what makes it uncertain, and two limits in full words
+  closing_goal_gap: 'Find out what explains the gap to the goal'
+  closing_goal_gap_unclear: 'Collect more data before calling the goal met'
+  closing_trend: 'Check whether the {label} trend from {stretch} ({value} per {per}) continues, as it is unclear when every {per} counts as one case'
+  closing_alike: 'The {label} difference does not clearly vary by {field}: {segment} is where to look first, not a proven exception'
+  closing_random: 'Without random assignment, a difference between groups does not show its cause'
+  action_exception: 'Start with {segment}, where the {value} gap runs against the overall direction'
+  action_departs: 'Do not apply the overall result to {segment}: its {value} gap points the other way and is itself uncertain'
+  action_clear: 'Start with {segment}, where the {value} gap is clear'
+  # A result that is clear in the smaller part of the subgroups only: the step that names the group, and the line beside the picture
+  start_with: '{action}, starting with {segment}'
+  split_lead: '{field} {segment}: {value} ({interval})'
+  split_largest: ', the largest gap'
+  split_unclear: ', unclear in {unclear}'
+  split_alike: ', with no clear difference between these groups'
+  action_unclear: 'Collect more data in {unclear} before reading a difference there'
+  action_level_points: 'Watch the next periods for a lasting level shift ({value} found so far)'
+  action_trend_uncertain: 'Do not plan on a trend yet: the change of {value} per {per} could still be zero'
+  action_missing: 'Fill in the {value} missing results for {label}, then repeat the comparison'
+  action_quality: 'Trace control signals to production batches before relying on Ppk of {value}'
+  action_forecast: 'Plan for {value} {measure} per {per} and adjust orders for stock on hand'
+  action_difference: 'Retest the {value} gap in {label} on a new sample with the same allocation'
+  action_trend: 'Compare the next {per} with the estimated change of {value} per {per}'
+  action_rank: 'Start with {subject}, which has the highest {label} at {value}'
+  action_rank_count: 'Start with {subject}, the largest group with {value} records'
+  action_lead: 'Start with {leaders}, which together account for {value} of {whole}'
+  action_lead_one: 'Start with {leaders}, which accounts for {value} of {whole}'
+  action_lead_short: 'Start with {lead}, the largest of the leading categories that hold {value} of {whole}'
+  action_within: 'Start with {group}, where {part} makes up {value}'
+  action_share: 'Check on new data whether the share of {subject} stays near {value}'
+  action_split: '{action}, then compare it by {column}'     # only by a column the report has not used
+  action_group_mean: 'Check whether the average for {subject} stays near {value} in the next sample'
+  action_distinct_group: 'Check the {value} distinct entries for {subject} against the source records'
+  action_counted_group: 'Check the {value} records for {subject} against the source'
+  action_result: 'Check on new data whether {label} stays near {value}'
+  # A change, a share or a multiple is no level of the measure, so action_result does not fit it (D020_T009)
+  action_F05: 'Check on new data whether the share of the leading categories stays near {value}'
+  action_F07: 'Check on new data whether {subject} stays as far ahead ({value} times the next category)'
+  action_F09: 'Check next period whether the level shift for {subject} holds (so far {value})'
+  action_level: 'Check next period whether the level shift for {subject} holds (so far {value})'
+  action_F16: 'Start with {subject}, whose share changed by {value}'
+  action_F16_increase: 'Start with {subject}, whose share rose by {value}'
+  action_F16_decrease: 'Start with {subject}, whose share fell by {size}'
+  # Two measures that point to different categories, and the other one to look at as well (D021_T004).
+  apart_few_rows: '{label} in {subject} came from {value} of its {rows} cases, while {other} has the highest {other_label}'
+  apart_share: 'Share changed most in {subject}, while {label} changed most in {other}. A share is relative to the total, so the two orders can differ'
+  apart_rank: '{subject} ranks first, while the share changed most in {other}. A rank does not show how much changed'
+  apart: '{subject} has the highest {label} and {other} the highest {other_label}, so where to start depends on the measure'
+  also_F08_increase: 'Also check {subject}, which rose by {value} per {per}'
+  also_F08_decrease: 'Also check {subject}, which fell by {size} per {per}'
+  also_F16_increase: 'Also check {subject}, whose share rose by {value}'
+  also_F16_decrease: 'Also check {subject}, whose share fell by {size}'
+  also_highest: 'Also check {subject}, which has the highest {label} at {value}'
+  start_and_also: 'Start with {subject}, and also check {others}'
+  focus_changed: 'The highlight moves to {subject} for {label}, from {other} for {other_label}'
+  focus_changed_brief: 'Previous focus: {other} ({other_label})'
+  flow_net_title: 'Net inflow at {subject} was {net} ({received} received, {sent} sent)'
+  action_by: 'By {field}, start with {subject}, which accounts for {value}'
+  cutoff: 'The cutoff of {value} behind {label} comes with the data. Another cutoff can change the order'
+  descriptive: 'Totals, shares and ranks show where, not why'
+  rank_change: '{subject} moved past {base} to rank {value}'
+  rank_moved: 'The number of categories that changed rank was {value}'
+  rank_moved_no_change: 'All categories stayed at the same rank'
+  action_rank_change: 'Check how {label} itself changed for {subject} before acting on the rank'
+  action_rank_moved: 'Check how far apart the categories are in {label} before acting on ranks'
+  action_share_total: 'Check on new data whether the {label} share stays near {value}'
+  action_share_total_named: 'Check on new data whether {label} stays near {value}'
+  action_typical_gap: 'Decide how large a single difference may be, then hold the typical {value} against it'
+  action_excluded: 'Repeat the analysis with and without excluded observations to check sensitivity'
+  action_duplicates: 'Reconcile duplicate records ({value}) with the source before the next update'
+  action_stability: 'Separate stable runs and recalculate capability for each run'
+  action_check: 'Investigate the flagged check before acting — {check}'
+  pair_level: 'The mean {label} was {value}'
+  pair_change: '{subject} changed by {value} from {base} on average'
+  pair_change_named: '{pair_name} changed by {value} on average from {base_short}'
+  pair_change_named_increase: '{pair_name} averaged {value} higher than with {base_short}'
+  pair_change_named_decrease: '{pair_name} averaged {size} lower than with {base_short}'
+  pair_change_increase: '{subject} was {value} higher than {base} on average'
+  pair_change_decrease: '{subject} was lower than {base}, with a mean change of {value}'
+  pair_uncertain: 'The mean change in {subject} from {base} is uncertain at {value}'
+  pair_standard: 'The change in {subject} was {value} standard deviations on average'
+  pair_standard_uncertain: 'The change in {subject} is uncertain at {value} standard deviations'
+  pair_typical: 'The typical change in {subject} was {value}'
+  pair_median: 'The median change in {subject} was {value}'
+  pairs_clear: 'The number of pairs with a clear change was {value}'
+  state_stay: 'Overall, {value} of cases stayed in the same state'
+  state_moved: 'Overall, {value} of cases moved to another state'
+  state_up: 'Overall, {value} of cases moved up'
+  state_down: 'Overall, {value} of cases moved down'
+  state_balance_up: 'The share moving up exceeded the share moving down by {value}'
+  state_balance_down: 'The share moving down exceeded the share moving up by {value}'
+  state_balance_uncertain: 'The net direction of moves is uncertain at {value}'
+  state_flow: '{subject} accounted for {value} of cases in the starting state'
+  state_symmetry: 'Moves in opposite directions differed (Bowker statistic {value})'
+  state_symmetry_even: 'Opposite moves showed no clear imbalance (Bowker statistic {value})'
+  state_sizes: 'State sizes changed overall (Stuart-Maxwell statistic {value})'
+  state_sizes_even: 'State sizes showed no clear shift (Stuart-Maxwell statistic {value})'
+  action_pair_level: 'Compare the mean of {value} with the next measurement'
+  action_pair_change: 'Check whether the mean change of {value} holds against a comparison group'
+  action_pair_uncertain: 'Collect more units before relying on the change of {value}'
+  action_pair_standard_uncertain: 'Collect more units before relying on the change of {value} standard deviations'
+  action_state_balance_uncertain: 'Collect more cases before reading a direction into {value}'
+  action_state_symmetry_even: 'Repeat the symmetry test (now {value}) when more moves are recorded'
+  action_state_sizes_even: 'Repeat the test of state sizes (now {value}) when more moves are recorded'
+  action_pair_standard: 'Check whether the change of {value} standard deviations holds in a new sample'
+  action_pair_typical: 'Review the units furthest from the typical change of {value}'
+  action_pair_median: 'Review the units furthest from the median change of {value}'
+  action_pairs_clear: 'Confirm the clear changes ({value}) in a new sample before acting on them'
+  action_state_stay: 'Compare the stable share of {value} with the next period'
+  action_state_moved: 'Review the cases behind the {value} that moved'
+  action_state_up: 'Check what the {value} that moved up have in common'
+  action_state_down: 'Review the {value} that moved down first'
+  action_state_balance_up: 'Check whether the net move up of {value} continues next period'
+  action_state_balance_down: 'Review the cases behind the net move down of {value}'
+  action_state_flow: 'Review the cases behind the largest flow of {value}'
+  action_state_symmetry: 'Review which moves lie behind the statistic of {value}'
+  action_state_sizes: 'Review which states grew or shrank behind the statistic of {value}'
+  pair_no_control: 'Without a comparison group, a before-after change does not show why it happened'
+  pair_one_of_several: 'Read single pairs together with the corrected comparison across pairs'
+  pair_uncorrected: 'Several pairs were compared without a correction for multiple testing'
+  pair_corrected: 'The correction for several pairs applies to p-values, not to the intervals'
+  pair_mixed_units: 'Pairs in different units are compared in standard deviations'
+  pair_left_out: 'A pair with too little data or variation was left out of the comparison'
+  pair_independent: 'Units are independent of each other'
+  pair_repeated: 'Repeated rows of a unit were averaged before pairing'
+  units: units
+  pair_units: '{up} {units} rose and {down} fell'
+  pair_units_same: '{up} {units} rose, {down} fell and {same} stayed the same'
+  unpaired: 'Without linked cases, the difference could not be tested'
+  unpaired_repeat: 'All groups contain the same cases, but results cannot be linked by case, so the difference could not be tested'
+  unpaired_repeat_named: 'The same cases appear under each {group}, but results cannot be linked by case, so the difference could not be tested'
+  action_unpaired: 'Link the results of each case across groups, then test the difference'
+  pair_equal_weight: 'Each unit counts once, so this mean change can differ from the change across all records'
+  pair_equal_weight_named: 'Each {unit} counts once, so this change can differ from the one across all records'
+  pair_unchanged: 'Unchanged units do not count in the signed-rank test'
+  states_unordered: 'The states have no given order, so moves are not read as up or down'
+  states_repeated: 'Units repeat, so moves are described without tests or intervals'
+  states_sparse: 'Few moves between some states make the test p-values approximate'
+  states_untested: 'A symmetry test was left out because the moves are too sparse for it'
+  states_weighted: 'Shares use the row weights, while tests use the number of cases'
+  pair_difference: '{label} differed by {value} on average ({subject} minus {base})'
+  pair_difference_brief: 'The mean gap for {subject} versus {base} was {value}'
+  pair_difference_uncertain: '{label} did not clearly differ between {subject} and {base} ({value})'
+  pair_difference_uncertain_brief: 'No clear difference was found between {subject} and {base} ({value})'
+  typical_gap: '{label} and {paired} typically differed by {value}'
+  typical_gap_brief: 'A typical pair differed by {value} in {label}'
+  lower_limit: 'The lower limit of agreement for {label} was {value}'
+  upper_limit: 'The upper limit of agreement for {label} was {value}'
+  paired_bias: 'The mean difference between {label} and {paired} was {value}'
+  paired_bias_brief: 'The mean paired difference in {label} was {value}'
+  share_total: 'The {label} share was {value}'
+  share_total_named: '{label} was {value}'
+  summary_mean: '{label} averaged {value}'
+  summary_median: '{label} had a median of {value}'
+  summary_median_all: 'All groups together had a median of {value}'
+  whole_total: 'the total'
+  correlation_interval: 'correlation {interval}'
+  estimate_interval: '{value}: {interval}'
+  group_intervals: '{first} {first_interval}, {second} {second_interval}'
+  summary_max: '{label} was {value} at its highest'
+  summary_min: '{label} was {value} at its lowest'
+  unexplained: 'The answer compares groups that nothing explains to a first-time reader: {names}. Say what they are in the reference text'
+  basis_counts: '({part} of {whole})'
+  basis_units: '({part} of {whole} {units})'
+  basis_rows: '{used} of {rows} are compared, {missing} have no result'
+  counted_units: '{value} {units}'
+  counted_rows: '{value} rows'
+  basis_values: '({first} against {second})'
+  basis_range: '(mostly {first} to {second})'
+  basis_lead: '(largest part: {name}, {value})'
+  basis_amounts: '({part} of {whole})'                     # the amounts behind a share of a sum
+  # Which period and which amount the number of a title is about (D021_T003). _brief where the title has less room.
+  basis_total: '(total for {span})'
+  basis_period: '({span})'
+  basis_windows: '(share of {label}, {last_window} against {first_window})'
+  basis_windows_brief: '({last_window} against {first_window})'
+  basis_measure: '(share of {label})'               # where the picture names both periods
+  basis_estimator: '({estimator})'
+  amounts_of: '{label}: {part} of {whole}'
+  against_total: 'against a {plan} of {value}'
+  sample_periods: 'n = {n} {unit}'
+  periods: 'periods'
+  no_category: '{value} rows without {field} excluded'
+  no_category_split: '{value} rows without {field} are left out of the {field} comparison'
+  missing_outcome: '{value} rows without a result for {label} are left out, so the comparison may shift once they are known'
+  missing_outcome_group: '{value} rows without a result for {label} are left out, all in {group}, so the comparison may shift once they are known'
+  missing_where: '{rows} without a result for {label} left out{places}. The comparison may shift'
+  missing_unfinished: '{rows} marked {reason} left out{places}. They are still running, so {label} can look shorter'
+  place_all: ', all in {place}'
+  place_most: ', most of them in {place}'
+  place_period: ' (dated {period})'
+  excluded_rows: '{value} without a result excluded'
+  held_all: 'all {place}'
+  held_most: 'mostly {place}'
+  unit_unknown: 'Shares count {units}, not {others}: no column identifies the {other}, so one may appear in several rows'
+  unit_repeats: 'Shares count {units}, not {others}: one {other} can appear in several rows'
+  missing_outcome_mostly: '{value} rows without a result for {label} are left out, most of them in {group}, so the comparison may shift once they are known'
+  no_category_amount: '{value} rows without {field} ({label}: {amount}) are left out of the {field} split'
+  share_of_net: '{value} of the net gap'
+  offset_of_net: 'offsets {value} of the net gap'
+  described: '{name} was {value}'
+  described_label: '{label} was {value}'
+  significant_pairs: 'After adjustment, {value} pairs were significantly different'
+  group_mean: '{label} averaged {value} for {subject}'
+  group_mean_brief: 'The average for {subject} was {value}'
+  distinct_group: '{subject} had {value} distinct values of {measure}'
+  counted_group: '{subject} had {value} records with {measure}'
+  distinct_total: 'There were {value} distinct values of {measure}'
+  counted_total: 'There were {value} records with {measure}'
+  fallback: 'The estimate for {measure} is {value}'
+  F01: '{subject} reached {value}'
+  F01_count: '{subject} had {value} records'
+  F01_group: '{subject} recorded {value} for {label}'
+  F01_group_brief: '{subject} reached {value}'
+  F01_statistic: '{subject} had a {label} of {value}'      # the label names the statistic ("median waiting time")
+  F01_statistic_range: '{subject} had the highest {label} ({value}), {low} the lowest ({low_value})'
+  F02: 'The difference in {measure} was {value} against {base}'
+  F03: 'The gap for {subject} was {value}'
+  F04: '{subject} accounted for {value} of the total'
+  F04_sum: '{subject} accounted for {value} of {label}'
+  F04_sum_brief: '{subject} accounted for {value} of the total'
+  F04_within: '{part} made up {value} of {label} in {group}'       # a share of one group, not of all rows
+  F04_within_brief: '{part} made up {value} of {group}'
+  F04_within_twin: 'In {group}, it was {value}'       # below a title that names the part
+  F04_gross_above: '{subject} accounted for {value} of gross overruns'
+  F04_gross_below: '{subject} accounted for {value} of gross shortfalls'
+  # A concentration names the categories that hold it. When they do not all fit in the title only the first is named
+  # (_short), and _unnamed is the last resort.
+  F05: '{leaders} together accounted for {value} of {label}'
+  F05_brief: '{leaders} together accounted for {value} of the total'
+  F05_short: '{lead} and other leaders held {value} of the total'
+  F05_unnamed: 'The leading categories accounted for {value} together'
+  F05_one: '{lead} accounted for {value} of {label}'
+  F05_one_brief: '{lead} accounted for {value} of the total'
+  F05_one_unnamed: 'The leading category accounted for {value} of the total'
+  F05_gross_above: '{leaders} together accounted for {value} of gross overruns'
+  F05_gross_above_short: '{lead} and other leaders held {value} of gross overruns'
+  F05_gross_above_unnamed: 'The leading categories accounted for {value} of gross overruns'
+  F05_gross_above_one: '{lead} accounted for {value} of gross overruns'
+  F05_gross_above_one_unnamed: 'The leading category accounted for {value} of gross overruns'
+  F05_gross_below: '{leaders} together accounted for {value} of gross shortfalls'
+  F05_gross_below_short: '{lead} and other leaders held {value} of gross shortfalls'
+  F05_gross_below_unnamed: 'The leading categories accounted for {value} of gross shortfalls'
+  F05_gross_below_one: '{lead} accounted for {value} of gross shortfalls'
+  F05_gross_below_one_unnamed: 'The leading category accounted for {value} of gross shortfalls'
+  first: 'The starting value was {value}'
+  change: 'The first-to-last change was {value}'
+  reference: 'The total for {field} was {value}'
+  accuracy: 'The error was {value} lower than the best baseline'
+  coverage: 'The share inside the forecast interval was {value}'
+  peak: 'Peak demand is projected at {value} {measure}'
+  categories: 'Group by categories in the data'
+  F06: '{subject} had the highest {label} at {value}'
+  F06_brief: '{subject} leads with {value}'
+  F06_count: '{subject} was the largest group with {value} records'
+  F06_other: '{subject} recorded {value} for {label}'
+  F06_other_brief: '{subject} recorded {value}'
+  F12_higher: 'Total {label} for {subject} was {value}, far above the other categories'
+  F12_higher_brief: 'The total for {subject} was {value}, far above the others'
+  F12_lower: 'Total {label} for {subject} was {value}, far below the other categories'
+  F12_lower_brief: 'The total for {subject} was {value}, far below the others'
+  F12_both_ways_higher: '{subject} moved {value} in both directions together, far above the others ({label})'
+  F12_both_ways_higher_brief: '{subject} moved {value} in both directions together'
+  F12_both_ways_lower: '{subject} moved {value} in both directions together, far below the others ({label})'
+  F12_both_ways_lower_brief: '{subject} moved {value} in both directions together'
+  F08: '{subject} changed by {value} per {per}'
+  F08_uncertain: '{subject} showed no clear trend ({value} per {per})'
+  # The trend of one category says what changed, where the measure has a name for the reader.
+  F08_of: '{label} for {subject} changed by {value} per {per}'
+  F08_uncertain_of: '{label} for {subject} showed no clear trend ({value} per {per})'
+  F08_increase_of: '{label} for {subject} rose by {value} per {per}'
+  F08_decrease_of: '{label} for {subject} fell by {size} per {per}'
+  F08_signed_brief: '{subject} changed by {value} per {per} ({interval})'     # below a title that names the measure
+  signed_estimate: '{name}: {value} ({interval})'
+  signed_estimate_in: '{name}: {value} ({interval}), {context}'
+  whole_trend: '{label} across every {field}'      # the trend of all categories together, where the question asks by category
+  whole_trend_plain: 'overall {label}'
+  F09: 'The level shift for {subject} was {value}'
+  F10: 'The seasonal measure for {subject} was {value}'
+  F11: '{subject} reached {value} outside the usual range'
+  F16: 'The share for {subject} changed by {value}'
+  F17: '{subject} accounted for {value} of the gap'
+
+  hazard: 'The hazard ratio for {subject} was {value} against {base}'
+  overall_index: 'Overall capability Ppk was {value}'
+  unstable: 'The process is unstable and overall capability Ppk is {value}'
+  index: '{index} was {value} within subgroups'
+  run: 'The longest run on one side of the center line was {value} subgroups'
+  allocation: '{subject} accounted for {value} of assignments'
+  baseline_name: '{model} baseline'
+  baseline: 'The {model} baseline totals {value} {quantity} over the next {horizon}'
+  error: 'Final holdout error for the {model} averaged {value} {quantity}'
+  forecast: 'Expected {label} averages {value} {quantity} over the next {horizon}'
+  forecast_point: 'The forecast starts at {value} {measure}'
+  total: 'The forecast totals {value} {quantity} over the next {horizon}'
+  gap: 'The total gap against plan was {value}'
+  anomaly: '{measure} reached {value} outside the expected range'
+  level: &level 'From {at}, the {grain} {subject} gap shifted by {value} on average'
+  level_increase: *level
+  strength: 'Seasonal strength was {value} for {measure}'
+  median: 'Median time to the event was {value} for {subject}'
+  share: 'The {label} share was {value} in {subject}'
+  share_named: '{label} was {value} in {subject}'
+  share_brief: '{subject} reached {value}'
+  gross: 'Gross differences totaled {value}'
+  gross_above: 'Amounts above the reference totaled {value} before offsets'
+  gross_below: 'The combined gap below the reference was {value} before offsets'
+  F02_increase: '{label} was {value} higher in {subject} than {base}'
+  F02_decrease: '{label} was {size} lower in {subject} than {base}'
+  F02_share_change_increase: 'Relative to {base}, {label} was {value} higher in {subject}'
+  F02_share_change_decrease: 'Relative to {base}, {label} was {size} lower in {subject}'
+  F08_increase: '{subject} rose by {value} per {per}'
+  F16_increase: 'The share for {subject} rose by {value}'
+  F17_higher: '{subject} exceeded plan by {value}'
+  F03_higher: '{subject} was {value} above the reference'
+  gap_higher: '{label} exceeded plan by {value}'
+  gap_lower: '{label} came in below plan with a gap of {value}'
+  F08_decrease: '{subject} fell by {size} per {per}'
+  F08_no_change: '{subject} stayed flat with a change of {value}'
+  F08_gap: 'The {subject} gap to {plan} changed by {value} per {per}'
+  F08_gap_increase: 'The {subject} gap to {plan} rose by {value} per {per}'
+  F08_gap_decrease: 'The {subject} gap to {plan} fell by {size} per {per}'
+  F16_decrease: 'The share for {subject} fell by {size}'
+  note: '{subject} recorded {value}'
+  short: 'The result was {value}'
+  unavailable: 'The available data cannot answer the question'
+  diagram: 'The source shows how the steps connect'
+  driver: 'These components explain the total'
+  cover: 'What do the data show about {label}?'
+  cover_W4: 'How much {label} should we plan for?'
+  cover_W2: 'How did {label} compare with plan and where was the gap?'
+  timing: 'A shift identifies when the process changed. Its cause remains unknown'
+  interval: '{level} {kind} {low} to {high}'
+  rows: '{raw} rows received · {used} analyzed'
+  removed: 'Exact duplicates removed — {value}'
+  full: 'All supplied records'
+  missing_rows: 'Rows without a recorded result are left out'
+  stretch_rows: 'A trend that is clear row by row is no longer clear when each period counts as one case'
+  stretch_control: 'No group kept the earlier state, so anything else that changed at that date would look the same'
+  stretch_season: 'The record is too short to tell a seasonal pattern from a trend'
+  stretch_lines: 'Each side of the date has its own straight line'
+  stretch_split: 'The date in the question splits the periods in two'
+  not_split: 'Other yes/no outcomes were not used to split the groups'
+  time_order: 'The earlier group is the baseline'
+  random: 'No randomization assumed. Associations only'
+  equal: 'Equal allocation across groups'
+  imputation: 'Unusual periods replaced with expected values'
+  guideline: 'Default capability guideline {value}'
+  autocorrelation: 'Adjacent periods are related. Use the trend estimate adjusted for this dependence'
+  stability: 'Instability makes within-group capability optimistic. Check overall and stable periods separately'
+  subgroup: 'Subgroups are exploratory and may reflect post-treatment differences'
+  explored: 'Patterns found during exploration need independent confirmation'
+  tail: 'Few patients remain at risk near the end of follow-up'
+  split: 'The breakdown locates the gap but cannot explain its cause'
+  scope: 'The findings apply to the observed sample and conditions'
+  missing: 'Unanswered — {question}'
+  part_open: 'the result {left} ({shown})'     # after `missing`: only this part of the question is open
+  part_by: 'by {names}'
+  part_any: ' or '
+  part_all: ' and '
+  part_shown: 'shown {names}'
+  part_together: '{names} together'
+  part_apart: 'each is shown alone'
+  part_stated: 'in words'
+  part_drawn: 'the picture is shown'
+  part_values: 'for {column} {names}'
+  part_count: 'for {n} of {of} values of {column}'
+  part_told: 'shown for {names}'
+  part_others: 'the others are shown'
+  outside_body: 'No main slide is about — {question}'
+  decide_conditional: 'If the minimum worthwhile threshold is below {low}, roll out; if above {high}, hold'
+  decide_above: 'Roll out: even the low end of the interval ({low}) reaches the threshold of {threshold}'
+  decide_between: 'Extend the test: the interval ({low} to {high}) spans the threshold of {threshold}'
+  decide_below: 'Hold: even the high end of the interval ({high}) misses the threshold of {threshold}'
+  decide_uncertain: 'Hold and collect more data: the {value} difference could still be zero'
+  decide_unfavorable: 'Hold and find out what lies behind the unfavorable {value} difference'
+  decide_observed: 'Verify the {value} difference in a controlled pilot before acting on it'
+  decide_observed_unfavorable: 'Find out what lies behind the unfavorable {value} difference before extending the change'
+  decision_note: 'Use the answer to decide {decides}'
+  bridge_measure: 'Next measure: {label}'
+  bridge_drill: 'The same measure by {field}'
+  bridge_time: 'The same measure over time'
+  bridge_whole: 'Back to the whole'
+  zero_mean: 'Mean over all rows, most of them zero'
+  missing_part: 'Part of the change is in rows with a missing category'
+  before_rounding: 'Differences are taken before rounding'
+  single_periods: 'Checks single periods, not a lasting level shift'
+
+  review: 'Resolve the flagged checks before acting on {label}'
+  monitor: 'Track {label} in the next data update'
+  compare: 'Compare the estimate and its interval with the decision threshold'
+  validate: 'Confirm the result on fresh data before extending it'
+  default_base: 'the reference'
+  default_subject: 'the sample'
+  default_per: 'period'
+  method: 'Summarize the supplied observations'
+  source: 'Input data'
+  key: 'Key estimate'
+  value: 'Observed value'
+  sample: 'Sample'
+  difference: 'Difference'
+  period: 'Period'
+  shift: 'Change'
+  guide: 'Reference'
+# What a model sentence may not say of a number and of a category's place among the others (story/wording.py: rank_errors)
+rank_wording:
+  labels_value: '\brank(?:s|ed|ing)?\b\s*(?:(?:is|was|of|at)\s+)?[^\w\s{}]*\s*VALUE'
+  first: '\b(?:highest|largest|biggest|most|leads|(?:ranks?|ranked|comes?|came|is|was) first)\b'
+  later: '\b(?:second|third|fourth|fifth)[\s-]+(?:highest|largest|biggest|most|place|rank)\b|\b(?:ranks?|ranked|comes?|came|is|was) (?:second|third|fourth|fifth)\b|\brunner-up\b'
+  last: '\b(?:lowest|smallest|fewest)\b'
+period_cases: {row: row, day: day, week: week, month: month, quarter: quarter, year: year}     # what counts as one case
+intervals: {confidence: CI, prediction: prediction interval, credible: credible interval, tolerance: tolerance interval, control_limit: control limits}
+plan_names: {budget: budget, target: target, plan: plan}
+# The word of one more of a measure that counts things: "copies per new release" gives "copy per new release" (D021_T003).
+# Only a plural that is told per something is taken for a count, and not one that names money, a rate or a level.
+counted_step:
+  head: '^(?P<noun>[A-Za-z]+s)(?=\s+(?:(?:[a-z]+ed|bought|sold|made|held|kept|sent)\s+)?(?:per|for each|of each|in each|at each)\s)'
+  not_counted: '^(?:series|species|sales|earnings|expenses|prices|costs|fees|rates|shares|scores|levels|temperatures|speeds|weights|heights|lengths|ages|values|averages)$'
+  singular: [['(?<=[mM]ov)ies$', ie], ['(?<=[cC]ook)ies$', ie], ['ies$', y], ['(?<=x)es$', ''], ['(?<=ss)es$', ''], ['(?<=[cs]h)es$', ''], ['(?<![suiSUI])s$', '']]
+# Words that tell two estimates of the same trend apart, by the definition the analysis gives.
+estimators:
+  - {match: 'median of all pairwise slopes', words: median of the slopes between periods}
+  - {match: 'STL, season removed|seasonal pattern is removed', words: trend without the seasonal pattern}
+  - {match: 'least-squares|straight line', words: straight-line fit}
+flag_values: '^(?:yes|no|true|false|y|n|other|none|unknown)$'      # in several columns without a need to say which one
+# A metric card names its number with a noun phrase, and says below it what the number is read against (D014_T002).
+# The keys are those of the templates, with _pct where the value is a percentage. A claim without an entry is split
+# around its number (metric_patterns in registry/text).
+cards:
+  gap_higher: {name: '{plan} overrun', context: '{label}'}
+  gap_lower: {name: 'Gap to {plan}', context: '{label}'}
+  F17_higher: {name: '{subject} overrun', context: 'above {plan}'}
+  F17_lower: {name: '{subject} gap', context: 'to {plan}'}
+  F03_higher: {name: '{subject} overrun', context: 'of {plan}'}
+  F03_lower: {name: '{subject} gap', context: 'of {plan}'}
+  # "gap" in both directions: a longer wait or a higher failure rate is no "lift"
+  F02_increase: {name: '{label} gap', context: '{subject} against {base}'}
+  F02_decrease: {name: '{label} gap', context: '{subject} against {base}'}
+  F02_share_change_increase: {name: 'Relative {label} gap', context: '{subject} against {base}'}
+  F02_share_change_decrease: {name: 'Relative {label} gap', context: '{subject} against {base}'}
+  pair_difference: {name: '{label} gap', context: '{subject} minus {base}'}
+  pair_difference_uncertain: {name: '{label} gap', context: '{subject} minus {base}, not clearly different'}
+  lower_limit: {name: 'Lower limit of agreement', context: '{label} minus {paired}'}
+  upper_limit: {name: 'Upper limit of agreement', context: '{label} minus {paired}'}
+  typical_gap: {name: 'Typical gap in a pair', context: '{label} against {paired}'}
+  paired_bias: {name: 'Mean difference', context: '{label} minus {paired}'}
+  F04: {name: '{subject} share', context: 'of the total'}
+  F04_sum: {name: '{subject} share', context: 'of {label}', context_brief: 'of the total'}
+  F04_within: {name: '{group} · {part}', context: 'of {label} in this group', context_brief: 'of this group'}
+  F04_gross_above: {name: '{subject} share', context: 'of gross overruns'}
+  F04_gross_below: {name: '{subject} share', context: 'of gross shortfalls'}
+  F05: {name: 'Combined share of {leaders}', name_short: 'Combined share of {lead} and other leading categories', name_unnamed: 'Combined share of leading categories', context: 'of {label}', context_brief: 'of the total'}
+  F05_one: {name: '{lead} share', name_unnamed: 'Leading category share', context: 'of {label}', context_brief: 'of the total'}
+  F05_gross_above: {name: 'Combined share of {leaders}', name_short: 'Combined share of {lead} and other leading categories', name_unnamed: 'Combined share of leading categories', context: 'of gross overruns'}
+  F05_gross_above_one: {name: '{lead} share', name_unnamed: 'Leading category share', context: 'of gross overruns'}
+  F05_gross_below: {name: 'Combined share of {leaders}', name_short: 'Combined share of {lead} and other leading categories', name_unnamed: 'Combined share of leading categories', context: 'of gross shortfalls'}
+  F05_gross_below_one: {name: '{lead} share', name_unnamed: 'Leading category share', context: 'of gross shortfalls'}
+  F06: {name: '{subject} · {label}', context: 'largest of all categories'}
+  F06_sum: {name: '{subject} · {label}', context: 'largest category total'}
+  F06_other_sum: {name: '{subject} · {label}', context: 'category total'}
+  F12_sum: {name: '{subject} · {label}', context: 'category total'}
+  F12_both_ways_sum: {name: '{subject} · {label}', context: 'total of both directions'}
+  F01_statistic: {name: '{subject} · {label}', context: ''}
+  F06_count: {name: '{subject}', context: 'records, the largest group'}
+  F06_other: {name: '{subject} · {label}', context: ''}
+  F08: {name: '{subject} trend', context: 'change in {label} per {per}', context_brief: 'change per {per}'}
+  F08_uncertain: {name: '{subject} trend', context: 'change in {label} per {per}, not clearly different from zero', context_brief: 'change per {per}, not clearly different from zero'}
+  F08_increase: {name: '{subject} growth', context: '{label} per {per}', context_brief: 'per {per}'}
+  F08_decrease: {name: '{subject} trend', context: 'change in {label} per {per}', context_brief: 'change per {per}'}
+  F08_gap: {name: '{subject} gap to {plan}', context: 'change per {per}'}
+  F16: {name: '{subject} share change', context: 'as a share of {label}', context_brief: 'as a share of the whole'}
+  rank_change: {name: '{subject} rank', context: '{base} led at the start'}
+  rank_moved: {name: 'Categories that changed rank', context: 'over the whole period'}
+  counted_total: {name: 'Records with {measure}', context: ''}
+  distinct_total: {name: 'Distinct values of {measure}', context: ''}
+  level: {name: '{subject} gap shift', context: '{grain} average from {at}'}
+  gross_above: {name: 'Gross overrun', context: 'before offsets'}
+  gross_below: {name: 'Gross shortfall', context: 'before offsets'}
+  accuracy: {name: 'Error reduction', context: 'against the best baseline'}
+  error: {name: 'Final holdout error', context: '{model} average'}
+  rolling_error: {name: 'Rolling test error', context: '{quantity} on average'}
+  forecast: {name: 'Expected {label}', context: 'average {quantity} over the next {horizon}'}
+  baseline: {name: '{model} baseline total', context: '{quantity} over the next {horizon}'}
+  total: {name: 'Forecast total', context: '{quantity} over the next {horizon}'}
+  state_stay: {name: 'Stay rate', context: 'of cases kept their state'}
+  state_moved: {name: 'Move rate', context: 'of cases changed their state'}
+  state_up: {name: 'Upward move rate', context: 'of all cases'}
+  state_down: {name: 'Downward move rate', context: 'of all cases'}
+  state_balance_up: {name: 'Net upward moves', context: 'share moving up minus share moving down'}
+  state_balance_down: {name: 'Net downward moves', context: 'share moving down minus share moving up'}
+  state_flow: {name: '{subject} share', context: 'of cases in the starting state'}
+  pair_change_named: {name: 'Mean change in {pair_name}', context: 'from {base_short}'}
+  pair_change: {name: 'Mean change in {subject}', context: 'from {base}'}
+  abc_share: {name: 'Class A share', context: 'percent of items'}
+  burst_time: {name: 'Time of the strongest component', context: 'seconds'}
+  component_map: {name: 'Variance share of the leading components', context: 'first two components'}
+  det_eval: {name: 'Equal error rate', context: 'evaluation sample'}
+  fourier_profiles: {name: 'Curves shown', context: 'one per observation'}
+  gage_components: {name: 'Gage share of study variation', context: 'percent'}
+  gage_slope: {name: 'Bias change', context: 'per reference unit'}
+  gini_gain: {name: 'Leading feature importance', context: 'of the Gini reduction'}
+  graded_means: {name: 'Highest mean {measure}', context: '{subject}'}
+  hop_frames: {name: 'Possible mean curves', context: 'one per panel'}
+  ipw_gap: {name: 'Weighted {label} gap', context: ''}
+  keyness: {name: 'Largest log odds ratio', context: 'strongest term contrast'}
+  load_peak: {name: 'Time above capacity', context: 'hours'}
+  loop_margin: {name: 'Phase margin', context: 'degrees'}
+  loss_curve: {name: 'Epoch of lowest validation loss', context: ''}
+  loss_tail: {name: 'Losses above the mean', context: 'percent of losses'}
+  mds_map: {name: 'Distance map stress', context: 'Kruskal stress'}
+  model_choices: {name: 'Adjusted group difference', context: ''}
+  model_contribution: {name: 'Mean contribution of {subject}', context: 'to the predicted {label}'}
+  model_driver: {name: 'Mean contribution of {subject}', context: 'largest driver of the predicted {label}'}
+  model_fit: {name: 'Variation explained by the model', context: 'in {label}'}
+  modulation_peak: {name: 'Envelope peak frequency', context: 'Hz'}
+  multi_season: {name: 'Residual RMS error', context: 'after removing cycles and trend'}
+  od_matrix: {name: 'Busiest route volume', context: ''}
+  out_of_spec: {name: 'Measurements outside specification', context: ''}
+  placebo_gap: {name: 'Placebo comparison p-value', context: ''}
+  potency: {name: 'Half-maximal concentration', context: ''}
+  prevalence: {name: 'Leading topic share', context: 'of the latest documents'}
+  publication: {name: 'Egger test p-value', context: ''}
+  roc_eval: {name: 'ROC area', context: 'evaluation set'}
+  run_trace: {name: 'Samples outside tolerance', context: ''}
+  selected_k: {name: 'Best cluster count', context: 'by mean silhouette'}
+  service_curve: {name: 'Demand coverage of the proposed stock', context: 'of periods'}
+  sina_points: {name: 'Observations in the sample', context: 'across groups'}
+  star_profiles: {name: 'Distance of the closest profiles', context: '{subject}'}
+  subgroup_count: {name: 'Subgroups matching the overall direction', context: ''}
+  subgroup_count_uncertain: {name: 'Subgroups matching the overall direction', context: 'some uncertain'}
+  subgroup_count_unclear: {name: 'Subgroups matching the overall direction', context: '{unclear} uncertain'}
+  subgroup_count_against: {name: 'Subgroups matching the overall direction', context: 'except {against}'}
+  subgroup_count_mixed: {name: 'Subgroups matching the overall direction', context: '{against} opposite, {unclear} uncertain'}
+  subgroup_count_few: {name: 'Subgroups matching the overall direction', context: 'clear only in {clear}'}
+  subgroup_gap: {name: '{label} gap in {segment}', context: '{minus}'}
+  correlation: {name: 'Correlation with {x_name}', context: '{label}'}
+  correlation_uncertain: {name: 'Correlation with {x_name}', context: '{label}, no clear link'}
+  rank_correlation: {name: 'Rank correlation with {x_name}', context: '{label}'}
+  correlation_slope: {name: 'Slope', context: '{label} per extra {x_step}'}
+  subgroup_gap_unclear: {name: '{label} gap in {segment}', context: '{minus}, not clearly different'}
+  stretch_trend: {name: '{label} trend', context: 'per {per}, {stretch}'}
+  stretch_trend_uncertain: {name: '{label} trend', context: 'per {per}, {stretch}, not clearly different from zero'}
+  stretch_trend_rows: {name: '{label} trend', context: 'per {per}, {stretch}, clear by row, unclear by {per}'}
+  stretch_jump: {name: '{label} step', context: 'in {at}, against the earlier trend'}
+  stretch_jump_uncertain: {name: '{label} step', context: 'in {at}, not clearly different from the earlier trend'}
+  stretch_jump_rows: {name: '{label} step', context: 'in {at}, clear by row, unclear by {per}'}
+  goal_gap: {name: 'Gap to the goal', context: '{achieved}, {goal}'}
+  goal_gap_unclear: {name: 'Gap to the goal', context: '{achieved}, {goal}, not clearly different'}
+  level_points: {name: 'Lasting level shifts', context: '{label}'}
+  tail_returns: {name: 'Mean return in the lower tail', context: ''}
+  territory_share: {name: 'Largest territory share', context: 'percent of the area'}
+  travel_coverage: {name: 'Destinations within the outer band', context: 'percent'}
+  volcano: {name: 'Genes flagged', context: 'false discovery screen'}
+  ward_tree: {name: 'Last Ward merge distance', context: ''}
+  waterfall: {name: 'Patients meeting the shrinkage criterion', context: ''}
+  word_counts: {name: 'Mentions of the most common term', context: ''}
+  word_pairs: {name: 'Responses with the top word pair', context: ''}
+  yield_curve: {name: 'Longest maturity yield', context: ''}
+checks:
+  row_independence: "Independent observations"
+  transition_tests: "Independent moves"
+  strong_lag: "Serial dependence"
+  undercoverage: "Forecast coverage"
+  poor_prefit: "Pre-rollout fit"
+  density_jump: "Density continuity"
+  flagged_curves: "Curve outliers"
+  tied_blocks: "Within-unit ties"
+  sparse_mosaic: "Expected cell counts"
+  censored_times: "Right censoring"
+  heterogeneity: "Study heterogeneity"
+  asymmetry: "Funnel asymmetry"
+  no_hits: "Pathway support"
+  control_gap: "Assay control separation"
+  prior_only: "Recent infectiousness"
+  small_cells: 'Survey group size'
+  missing: Missing values
+  duplicate_rows: Duplicate rows
+  identifier_duplicates: Duplicate identifiers
+  value_range: Values out of range
+  time_coverage: Period covered
+  sample_size: Sample size
+  band_support: Score band support
+  kupiec: VaR coverage
+  incomplete: Visit coverage
+  silhouette: Cluster separation
+  trustworthiness: Neighborhood preservation
+  gage_warning: Gage precision
+  uses_pse: Residual degrees of freedom
+  pretrend: 'Pre-treatment trends'
+  balance: 'Covariate balance'
+  predictive_skill: Held-out performance
+  overlap: 'Propensity overlap'
+  excluded: Excluded observations
+  process_stability: Process stability
+  capability_stability: Stability before capability
+  assignment_ratio: Allocation
+  single_exposure: Single assignment
+  events_per_term: Event count
+  follow_up: Follow-up
+  proportional_hazards: Proportional hazards
+  forecast_accuracy: Forecast accuracy
+  history_length: History length
+  capability_normality: Normality
+  capability_sample: Capability sample
+  control_limit_basis: Control limits
+  decomposition_sum: Gap reconciliation
+statistics: {sum: 'total {label}', median: 'median {label}', mean: 'mean {label}'}      # the label where a reader has to be told
+metric_subjects:
+  'Mean ratio per unit of ': 'Mean ratio per unit of {feature}'
+  'Mean absolute contribution of ': 'Mean absolute contribution of {feature}'
+  'RMSE increase after shuffling ': 'RMSE increase after shuffling {feature}'
+  'Accuracy loss after shuffling ': 'Accuracy loss after shuffling {feature}'
+subjects:
+  mean prediction on held-out rows: mean prediction on held-out rows
+  forest mean validation rmse: forest mean validation rmse
+  boosting mean validation rmse: boosting mean validation rmse
+  forest mean validation accuracy: forest mean validation accuracy
+  boosting mean validation accuracy: boosting mean validation accuracy
+  held-out accuracy: held-out accuracy
+  held-out rmse: held-out rmse
+  held-out root mean squared error: held-out root mean squared error
+  held-out mean absolute error: held-out mean absolute error
+  held-out coefficient of determination: held-out coefficient of determination
+  highest prediction in the explained sample: highest prediction in the explained sample
+  variation explained by the first two components: variation explained by the first two components
+  selected penalty strength: selected penalty strength
+  mean validation squared error: mean validation squared error
+  share of positives detected: share of positives detected
+  error cost per case: error cost per case
+  validation score at the largest training size: validation score at the largest training size
+  latest population stability index: latest population stability index
+  treatment: treatment
+  control: control
+  progression-free survival: progression-free survival
+  conversion: conversion
+  order value: order value
+  operating costs: operating costs
+  weekly demand: weekly demand
+  shaft diameter: shaft diameter
+  units: units
+unanswered:
+  mix: 'Change in category mix'
+  reversal: 'Reversal in any subgroup'
+  distribution: 'Broad shift or a few unusual cases'
+  unusual: 'Unusual change'
+  volume: 'Volume versus unit value'
+  concentration: 'Concentration across categories'
+  attributes: 'Largest group differences'
+  difference: 'Size of the difference'
+# Where the catalog names a family of tests: the part whose results the slides state (D019_T008).
+method_names:
+  MTH-023: Bland–Altman limits of agreement
+methods:
+  MTH-008: "Test the mean change of the same units"
+  MTH-009: "Check the paired change with a rank test"
+  MTH-269: "Compare several paired changes with a joint correction"
+  MTH-270: "Trace moves between states and test their symmetry"
+  MTH-229: "Trace recurring cycles and delayed associations"
+  MTH-230: "Check shifts and forecast accuracy"
+  MTH-231: "Compare rollout outcomes with untreated paths"
+  MTH-232: "Check targeting and sensitivity to model choices"
+  MTH-228: "Compare spread and identify atypical curves"
+  MTH-227: "Compare matched measurements and rank alternatives"
+  MTH-226: "Check linear fit and count frequencies"
+  MTH-225: "Compare observed durations with benchmark and fitted distributions"
+  MTH-220: "Select an epoch and inspect attention"
+  MTH-221: "Compare held-out errors and inspect tree splits"
+  MTH-222: "Assess lot acceptance and operating margins"
+  MTH-223: "Compare transmitter traces and symbol errors"
+  MTH-224: "Estimate load reliability and fit fatigue life data"
+  MTH-215: "Pool study estimates and compare site rates"
+  MTH-216: "Review tumour size, net benefit and lab shifts"
+  MTH-217: "Compare gene expression and pathway enrichment"
+  MTH-218: "Estimate potency and check assay calibration"
+  MTH-219: "Compare daily onset counts with transmission estimates"
+  MTH-214: "Estimate adjusted means and compare group distributions"
+  MTH-213: "Compare profiles and check map distortion and data gaps"
+  MTH-212: "Trace dependence and responses to predictor innovations"
+  MTH-211: "Compare group estimates and check posterior predictions"
+  MTH-210: 'Compare outbound totals with neighboring regions'
+  MTH-209: 'Estimate queue delay and track work by stage'
+  MTH-208: 'Compare inventory coverage and order variability'
+  MTH-207: 'Compare smoothed term odds and track topic shares'
+  MTH-206: 'Compare top and bottom ratings and split at item means'
+  MTH-205: Resample past balance changes and compare paths with the target
+  MTH-204: Compare changes in value one driver at a time
+  MTH-203: Compare default rates, bucket transitions and score bands
+  MTH-202: Compare yields over time and volatility across strikes
+  MTH-201: Compound returns and compare losses with prior limits
+  MTH-072: 'Compare conversion probabilities with a beta prior and binomial observations'
+  MTH-073: 'Compare changes since the last untreated period with the untreated group'
+  MTH-074: 'Compare each adoption cohort with never-treated units and weight by cohort size'
+  MTH-075: 'Fit separate local lines with triangular weights on each side of the cutoff'
+  MTH-077: 'Weight each arm by inverse assignment probabilities from logistic regression'
+  MTH-078: 'Combine cross-fitted logistic probabilities and linear outcome predictions'
+  MTH-083: 'Fit separate linear models and compare observed groups by held-out predicted benefit'
+  MTH-031: Fit a log-link generalized linear model and check predictions on held-out rows
+  MTH-038: Test a tree ensemble against a constant prediction on held-out rows
+  MTH-102: Compare forest and boosting scores on the same training folds
+  MTH-105: Compare predictions with held-out values and summarize the errors
+  MTH-106: Shuffle each feature repeatedly and measure the loss in held-out performance
+  MTH-013: Compare complete subjects across visits with repeated-measures ANOVA
+  MTH-033: Estimate adjusted visit means with a random intercept for each subject
+  MTH-088: Compare K-means partitions by mean silhouette on standardized features
+  MTH-090: Map standardized features with t-SNE and check local neighborhoods
+  MTH-100: Estimate repeatability and reproducibility and regress bias on the reference
+  MTH-101: Rank main and pairwise interaction terms by absolute standardized contrast
+  MTH-108: Split the change from the training baseline into feature contributions
+  MTH-035: Choose the ridge or lasso penalty by cross-validation, scaling predictors within each training fold
+  MTH-089: Standardize features and use principal components to show how much variation the first two axes explain
+  MTH-103: Compare held-out scores with observed labels and measure missed cases and false alarms at the chosen threshold
+  MTH-109: Compare training and validation scores by sample size or measure distribution shifts against a reference period
+  MTH-001: Summarize the observed values
+  MTH-012: Compare every pair of group means with simultaneous Games–Howell intervals, which allow unequal spread
+  MTH-080: Fit separate trends before and after the date in the question, with an interval for each
+  MTH-025: Measure how closely two values follow a straight line, with its slope
+  MTH-026: Confirm the link by the ranks of the values, which single extreme cases move less
+  MTH-020: Test whether the mean difference lies within the agreed margin using two one-sided tests
+  MTH-021: Plan the sample size and minimum detectable difference for two equal groups
+  MTH-023: Estimate paired bias and limits of agreement with Bland–Altman analysis
+  MTH-024: Check normality and compare probability plots across distribution shapes and transformations
+  MTH-071: Check results at planned interim analyses using O’Brien–Fleming boundaries
+  MTH-097:mcf: Estimate cumulative repairs per system over time
+  MTH-004: Compare two group means without assuming equal spread
+  MTH-005: Compare two groups by the ranks of their values
+  MTH-007: Estimate uncertainty by resampling the observed data
+  MTH-014: Compare the proportions in both groups
+  MTH-015: Confirm the difference in proportions with an exact test
+  MTH-052: Separate trend, seasonality and what remains
+  MTH-016: Test whether the outcome varies by group
+  MTH-019: Adjust for multiple comparisons
+  MTH-022: Check the allocation against the design
+  MTH-029: Fit a line with robust uncertainty estimates
+  MTH-040: Compare results across subgroups
+  MTH-043: Break down the total gap by category
+  MTH-051: Rank categories by their contribution
+  MTH-053: Estimate the typical slope across pairs of periods
+  MTH-056: Detect shifts in the level over time
+  MTH-057: Identify unusual periods
+  MTH-058: Compare totals across periods
+  MTH-059: Repeat past values as a forecast baseline
+  MTH-063: Fit the trend and repeating seasonal pattern
+  MTH-066: Check forecast errors on held-out periods
+  MTH-068: Compare group outcomes and sample sizes
+  MTH-094: Estimate survival while allowing for incomplete follow-up
+  MTH-095: Compare survival curves
+  MTH-096: Estimate the hazard ratio between groups
+  MTH-097: Estimate reliability from failure or repair histories
+  MTH-098: Check process stability over time
+  MTH-099: Compare process variation with specifications

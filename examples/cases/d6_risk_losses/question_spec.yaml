@@ -1,0 +1,18 @@
+raw: How often do losses exceed the observed mean?
+question_type: W1
+intent: MAGNITUDE
+task_chain:
+- COMPUTE_DERIVED_VALUE
+measures:
+- field: loss
+  aggregation: mean
+  evidence_span: loss
+sub_questions:
+- id: SQ1
+  text: How often do losses exceed the observed mean?
+  question_type: W1
+  task_chain:
+  - COMPUTE_DERIVED_VALUE
+  allowed_fact_types:
+  - F01
+  decides: Which losses require a closer look.

@@ -1,0 +1,6 @@
+rows: 80
+measure: converted
+mean: 0.35
+method: MTH-072
+charts:
+  posterior_dots: CH-1043

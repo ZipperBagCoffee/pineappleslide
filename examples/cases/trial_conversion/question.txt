@@ -1,0 +1,1 @@
+How many customers remain at each step from a visit to a paid account?

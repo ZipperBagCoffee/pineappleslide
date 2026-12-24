@@ -1,0 +1,9 @@
+audience: expert
+row_meaning: Daily simulated cases by onset date in a single closed outbreak, including the initial seed cases.
+domain_design: outbreak
+column_roles: {onset: time, cases: outcome}
+domain_params:
+  serial_interval: [0.10, 0.25, 0.30, 0.20, 0.10, 0.05]
+  window: 7
+  prior_shape: 1.0
+  prior_rate: 0.2

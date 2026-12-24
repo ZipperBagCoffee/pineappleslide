@@ -1,0 +1,5 @@
+measure: customers
+rows: 43
+stage_counts: [16, 12, 9, 6]
+intent: FLOW
+chart: CH-0088

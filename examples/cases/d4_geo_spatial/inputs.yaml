@@ -1,0 +1,5 @@
+audience: expert
+row_meaning: Shipments on one route between two delivery districts in the reporting week.
+domain_design: spatial
+column_roles: {origin: region, destination: group, shipments: outcome}
+boundary_path: districts.geojson

@@ -1,0 +1,13 @@
+raw: How did defaults develop across loan vintages, and which scores carry the most risk?
+question_type: W3
+intent: TREND
+task_chain: [COMPUTE_DERIVED_VALUE]
+measures:
+  - {field: defaulted, aggregation: mean, evidence_span: defaults}
+sub_questions:
+  - id: SQ1
+    text: How do default rates, monthly migrations and application scores compare?
+    question_type: W3
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Which loans need closer monitoring.

@@ -1,0 +1,3 @@
+audience: expert
+domain_design: doe
+column_roles: {heat: factor, pressure: factor, dwell: factor, strength: outcome}

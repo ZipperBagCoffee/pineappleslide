@@ -1,0 +1,5 @@
+audience: expert
+row_meaning: One simulated batch with additive in grams, temperature in Celsius and strength in MPa.
+domain_design: dose_response
+column_roles: {line: group, temperature: covariate, additive: predictor, strength: outcome}
+domain_params: {dose_unit: g, unit: MPa}

@@ -1,0 +1,218 @@
+# Hard rules of the intent path: a candidate that breaks one is removed, whatever its score.
+#
+# Scope (doc 16, section 9.2 item 4): the hard-constraint list of doc 08 section 8 item 3 and
+# section 2.3 step 3, plus the constraints doc 16 confirmed in Draco, CompassQL and Vega-Lite.
+#
+#   stage        candidate = tested on the data shape while candidates are collected;
+#                spec      = tested on the options of the chart about to be drawn.
+#   applies_to   drawing archetypes (draw_function names of the registry), families or chart
+#                ids; `options` narrows the rule to candidates drawn with those options.
+#                Empty lists mean any chart.
+#   when         data-shape conditions that must all hold; empty = whenever the target matches.
+#   when_unexpressed  parts no data-shape variable can test yet.
+#   params       thresholds of a spec-stage check, each with its source in `notes`.
+#   exempt       candidates the rule lets through; with `exempt_requires` only when that
+#                setting is switched on.
+#   proposed     true when a threshold or the mapping to a variable is not from a source.
+
+source: research doc 16 section 9.2 item 4; doc 08 sections 2.3, 7 and 8
+
+rules:
+
+  - id: HR-01
+    name: bar_area_zero_baseline
+    description: The value axis of a bar or area chart starts at zero. A candidate that would need a cut axis is removed (use a dot plot when the differences are too small to see).
+    stage: spec
+    params: {capability: baseline}
+    applies_to:
+      options: {zero_baseline: false}
+    effect: remove
+    source: ['doc 08 section 2.3 step 3 and row A5', 'doc 08 L01 [W-PI][AF-CH][DRACO][LO22]', 'doc 16 section 2.6 [D1-SRC] bar_area_without_zero', 'doc 16 section 2.4 [CQL-SRC] alwaysIncludeZeroInScaleWithBarMark']
+    notes: Range bars (interval_plot) are outside the rule, as in Vega-Lite (doc 16 section 2.5). The lollipop is left out because doc 14 calls its zero baseline recommended, not mandatory.
+
+  - id: HR-02
+    name: bar_area_no_log_scale
+    description: No logarithmic value axis on a bar or area chart.
+    stage: spec
+    params: {capability: baseline}
+    applies_to:
+      options: {log_scale: true}
+    effect: remove
+    source: ['doc 08 section 2.3 step 3 [W-PI]', 'doc 08 L22 [W-PI][W-AX][LO22]', 'doc 16 section 2.6 [D1-SRC] area_bar_with_log', 'doc 16 section 2.4 [CQL-SRC] omitBarAreaForLogScale']
+
+  - id: HR-03
+    name: size_no_negative
+    description: A value that goes below zero is not encoded as a size or an area.
+    stage: candidate
+    params: {capability: area}
+    applies_to: {}
+    when:
+      - {var: has_negative, op: ==, value: true, source: 'doc 16 section 2.6 [D1-SRC] size_negative'}
+    effect: remove
+    source: ['doc 16 section 2.6 [D1-SRC] size_negative', 'doc 16 section 9.2 item 4']
+    notes: The condition concerns the field mapped to size or area. The archetype list is the builder's reading of which general archetypes encode a value as area.
+
+  - id: HR-04
+    name: stack_needs_summable_values
+    description: Only values whose sum means something are stacked. Averages, ratios and other non-additive aggregates are not.
+    stage: candidate
+    params: {capability: stack}
+    applies_to: {}
+    reject_unknown: true
+    when:
+      - {var: sums_to_whole, op: ==, value: false, proposed: true, note: 'builder''s mapping: the sources test for a summative aggregate (count, sum); sums_to_whole (doc 08 section 2.1: is the sum a meaningful whole) is the nearest data-shape variable'}
+    effect: remove
+    source: ['doc 16 section 2.6 [D1-SRC] stack_without_summative_agg', 'doc 16 section 2.4 [CQL-SRC] omitNonSumStack', 'doc 16 section 2.5 [VL-SRC]', 'doc 16 section 9.2 item 4']
+
+  - id: HR-05
+    name: stack_no_mixed_sign
+    description: A stacked bar or area does not mix positive and negative values (use a waterfall for components that add and subtract).
+    stage: candidate
+    params: {capability: stack}
+    applies_to: {}
+    when:
+      - {var: has_negative, op: ==, value: true, source: 'doc 14 section 6.3 [IBCS]; doc 08 row D4 [FT][AF-CH]'}
+    effect: remove
+    source: ['doc 14 section 6.3 [IBCS]', 'doc 08 row D4 [FT][AF-CH]']
+    notes: IBCS allows a stack whose values are all negative; has_negative cannot tell that case apart, so it is removed too.
+
+  - id: HR-06
+    name: pie_max_slices
+    description: No pie or donut with more than 5 slices.
+    stage: candidate
+    applies_to:
+      archetypes: [pie]
+    when:
+      - {var: n_categories, op: '>', value: 5, source: 'doc 08 section 2.3 step 3 [AF-CH][MS-KO]'}
+    effect: remove
+    source: ['doc 08 section 2.3 step 3 [AF-CH][MS-KO]', 'doc 08 L18 [AF-CH][MS-KO][LO22]']
+
+  - id: HR-07
+    name: pie_no_negative
+    description: No pie or donut when a value is negative.
+    stage: candidate
+    applies_to:
+      archetypes: [pie]
+    when:
+      - {var: has_negative, op: ==, value: true, source: 'doc 08 section 2.3 step 3 [AF-CH][MS-KO]'}
+    effect: remove
+    source: ['doc 08 section 2.3 step 3 [AF-CH][MS-KO]', 'doc 08 L18 [AF-CH][MS-KO][LO22]']
+
+  - id: HR-08
+    name: pie_needs_whole
+    description: No pie or donut when the slices do not add up to a meaningful whole.
+    stage: candidate
+    applies_to:
+      archetypes: [pie]
+    reject_unknown: true
+    when:
+      - {var: sums_to_whole, op: ==, value: false, source: 'doc 08 section 2.3 step 3 [AF-CH][MS-KO]'}
+    effect: remove
+    source: ['doc 08 section 2.3 step 3 [AF-CH][MS-KO]', 'doc 08 L18 [AF-CH][MS-KO][LO22]']
+    notes: Doc 16 section 9.1 adds that when it is uncertain whether the sum is a whole, the engine takes the careful side and leaves pies and stacks out.
+
+  - id: HR-09
+    name: pie_single_whole
+    description: No row of pies or donuts to compare several wholes (use 100 % stacked bars).
+    stage: candidate
+    applies_to:
+      archetypes: [pie]
+    when:
+      - {var: n_groups, op: '>=', value: 2, source: 'doc 08 L18 and row D3 [AF-CH]', note: 'n_groups counts the wholes being compared'}
+    effect: remove
+    source: ['doc 08 L18 [AF-CH][MS-KO][LO22]', 'doc 08 row D3 [AF-CH]']
+
+  - id: HR-10
+    name: categorical_colour_cap
+    description: No chart that needs more than 8 categorical colours. The highlight form (one colour, the rest grey) is exempt.
+    stage: candidate
+    params: {capability: colour}
+    applies_to: {}
+    when:
+      - {var: n_series, op: '>', value: 8, source: 'doc 08 L10 [W-CP][AF-C][LO22]'}
+    effect: remove
+    exempt:
+      options: {highlight: one_series}
+    source: ['doc 08 L10 [W-CP][AF-C][LO22]', 'doc 16 section 9.2 item 4']
+    notes: Draco and CompassQL put their hard limit at 20 categorical colours (doc 16 sections 2.4 and 2.6); 8 is the error threshold of doc 08 and the number of categorical colours in the theme. The archetype list is the builder's reading of which archetypes tell series apart by colour.
+
+  - id: HR-11
+    name: grouped_bar_series_cap
+    description: No grouped bar with more than 4 series within a group.
+    stage: candidate
+    applies_to:
+      archetypes: [grouped_bar]
+    when:
+      - {var: n_series, op: '>', value: 4, source: 'doc 08 row A4 [AF-CH]'}
+    effect: remove
+    source: ['doc 08 row A4 and L19 [AF-CH]', 'doc 16 section 9.2 item 4']
+
+  - id: HR-12
+    name: no_3d
+    description: No 3D effect or depth axis on any chart.
+    stage: spec
+    applies_to:
+      options: {three_d: true}
+    effect: remove
+    source: ['doc 08 section 2.3 step 3 [W-3D][AF-CH]', 'doc 08 L03 [W-3D][AF-CH][LO22]']
+
+  - id: HR-13
+    name: line_needs_ordered_x
+    description: No line or area across unordered (nominal) categories.
+    stage: candidate
+    params: {capability: ordered}
+    applies_to: {}
+    when:
+      - {var: category_type, op: ==, value: N, source: doc 08 L20}
+    effect: remove
+    source: ['doc 08 section 2.3 step 3 [FEW-M][FEW-D]', 'doc 08 L20 [FEW-M][FEW-D][LO22]', 'doc 14 section 6.3 [IBCS]']
+
+  - id: HR-14
+    name: line_no_gap_bridging
+    description: A line is not drawn across a stretch of missing values.
+    stage: spec
+    params: {capability: gaps}
+    applies_to:
+      options: {connect_gaps: true}
+    effect: remove
+    source: ['doc 08 row C7 and L30 [AF-CH]', 'doc 08 section 8 item 3']
+
+  - id: HR-15
+    name: small_multiples_shared_scale
+    description: Panels that show the same measure share one scale.
+    stage: spec
+    applies_to:
+      archetypes: [small_multiples]
+      options: {panel_measure: same, value_axes: independent}
+    effect: remove
+    source: ['doc 08 L29 [W-MP][AF-CH]', 'doc 08 section 8 item 3', 'doc 14 CMP-01 [IBCS]']
+    notes: Panels of different measures (split bars GEN-006, multi-tier CMP-06) keep their own scales and must label each one.
+
+  - id: HR-16
+    name: no_dual_axis
+    description: No two independent value scales in one panel. Bars for an amount with a line for a rate are let through only when that exception is switched on.
+    stage: spec
+    applies_to:
+      options: {dual_axis: true}
+    effect: remove
+    exempt:
+      archetypes: [combo_bar_line]
+    exempt_requires: allow_dual_axis_bar_line
+    source: ['doc 08 section 2.3 step 3 [AF-CH][FT]', 'doc 08 L02 [AF-CH][CHARTAB][LO22]', 'doc 08 section 8 item 3']
+    notes: The name of the setting is the builder's; doc 08 only says the exception is an option.
+
+  # HR-17 and HR-18 require rendered contrast and font metrics. The selection
+  # contract carries neither, so these are rendering checks (doc 08 L13-L15).
+  - id: HR-19
+    name: intrinsic_depth
+    description: A depth axis is intrinsic even if the three_d option is absent.
+    stage: spec
+    applies_to: {}
+    params:
+      capability: depth
+      method_exempt:
+        surface_3d: {contour_companion: true}
+        waterfall_3d: {}
+    notes: Method-linked response surfaces need a contour view. Method-linked waterfall spectra use depth for successive observations. HR-12 still bars decorative depth.
+    effect: remove
+    source: [doc 08 L03]

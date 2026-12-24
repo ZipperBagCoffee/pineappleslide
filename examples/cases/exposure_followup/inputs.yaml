@@ -1,0 +1,8 @@
+language: en
+audience: practitioner
+purpose: present
+column_roles:
+  arm: group
+  followup_days: duration
+  event: event
+randomized: true

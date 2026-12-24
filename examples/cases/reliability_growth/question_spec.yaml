@@ -1,0 +1,24 @@
+raw: Does test_hours to failure vary by arm across successive tests?
+question_type: W3
+intent: DEVIATION
+task_chain:
+- COMPUTE_DERIVED_VALUE
+measures:
+- field: test_hours
+  aggregation: median
+  evidence_span: test_hours
+breakdowns:
+- field: arm
+  evidence_span: arm
+comparison:
+  basis: control
+  cardinality: '1:1'
+sub_questions:
+- id: SQ1
+  text: Does test_hours to failure vary by arm across successive tests?
+  question_type: W3
+  task_chain:
+  - COMPUTE_DERIVED_VALUE
+  allowed_fact_types:
+  - F02
+  decides: Which prototype to test further.

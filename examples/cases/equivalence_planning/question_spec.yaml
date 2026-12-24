@@ -1,0 +1,16 @@
+raw: "Are mean delay_hours equivalent by arm, and how large a study would detect a planned difference?"
+question_type: W3
+intent: UNCERTAINTY
+task_chain: [COMPUTE_DERIVED_VALUE]
+measures:
+  - {field: delay_hours, aggregation: mean, evidence_span: delay_hours}
+breakdowns:
+  - {field: arm, evidence_span: arm}
+comparison: {basis: control, cardinality: "1:1"}
+sub_questions:
+  - id: SQ1
+    text: "Are mean delay_hours equivalent by arm, and how large a study would detect a planned difference?"
+    question_type: W3
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F02, F01]
+    decides: "Whether to deploy the trial process and how to size a follow-up study."

@@ -1,0 +1,15 @@
+raw: How has the volume mix shifted between delivery services?
+question_type: W1
+intent: PART_WHOLE
+read_mode: summary
+measures:
+  - {field: parcels, aggregation: sum}
+breakdowns: [{field: service}]
+task_chain: [COMPUTE_DERIVED_VALUE]
+sub_questions:
+  - id: SQ1
+    text: How has the volume mix shifted between delivery services?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01, F04]
+    decides: Which services need more capacity.

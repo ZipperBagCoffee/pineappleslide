@@ -1,0 +1,9 @@
+language: en
+audience: practitioner
+purpose: present
+column_roles:
+  arm: group
+  test_hours: duration
+  failed: event
+  completed: time
+randomized: false

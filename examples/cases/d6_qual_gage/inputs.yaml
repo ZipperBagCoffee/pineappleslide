@@ -1,0 +1,10 @@
+audience: expert
+row_meaning: One simulated repeat measurement by an operator on one part.
+domain_design: d6_qual_gage
+column_roles:
+  piece: part
+  operator: appraiser
+  trial: series
+  reading: outcome
+domain_params:
+  tolerance: 4

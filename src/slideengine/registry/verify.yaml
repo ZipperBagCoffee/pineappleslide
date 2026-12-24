@@ -1,0 +1,47 @@
+# Three-format comparison (html, pdf, pptx): allowed differences, and the measured
+# corrections the text fitting and the html and pptx writers apply.
+# Each value names where it comes from. "parent default" = D001 plan, Values.
+# "measured" = measured on this PC in ticket D001_T002 (2026-12-19; PowerPoint 16.0 build 20625, Chrome headless).
+# "engine default" = chosen in D001_T002 without a source; change freely.
+
+parity:
+  position_px: 1                  # parent default: deck spec box vs shape inside the pptx
+  html_pdf_pixel_share: 0.001     # D002 C1: compare the unrounded fraction of all canvas pixels
+  # measured: how "differ" is counted. Pixel by pixel the two can never agree: the browser draws screen text
+  # hinted and gamma-corrected, the pdf renderer does not, so glyph edges differ (0.27-0.77 % of pixels were
+  # more than 64 levels apart on the English test deck). Both pictures are therefore blurred (Gaussian, radius
+  # 3 px) and a pixel counts as different above 24 of 255 levels. On the two test decks (12 slides) the same
+  # slide then differs in at most 0.075 % of pixels, while a pdf page moved sideways by 2 px differs in
+  # 0.22-1.9 % (English deck, 6 slides; moved by 4 px: 1.0 % or more).
+  html_pdf_blur_px: 3
+  pixel_difference_level: 24
+  # measured (D004_T006/D005_T005): supersample html/pdf at 3x (288 DPI) and downsample to canvas px.
+  # Because 1 pt = 4/3 CSS px, 3x is the smallest integer scale where every whole-point font size and line
+  # pitch maps to exact 4*pt device px (and PDFium 4.0x scale), eliminating both the .6667 CSS px line-2
+  # snap on 39 pt covers and DirectWrite 48-ppem vertical hinting/gamma halo without loosening tolerances.
+  capture_scale: 3
+  figure_brightness_share: 0.02   # parent default: mean brightness difference of a picture area, as a share of full white
+  text_edge_px: 4                 # parent default: edges of the area the letters cover, between formats; also engine vs PowerPoint line width
+  # measured (D023, 3,242 lines wider than 300 px in 65 reports): PowerPoint rounds the letters of small text, so a line comes out up to
+  # 0.49 % narrower, 5 px on a line across the page. The one line drawn in another font was 2.4 % off.
+  text_edge_share: 0.005          # of the width of the text; the larger of the two limits counts
+  outside_box_px: 1               # engine default: letters may reach this far beyond their box (edge smoothing); parent default is "none outside"
+  ink_level: 64                   # engine default: a pixel is text ink when it is this many of 255 levels away from the background colour
+  ink_search_margin_px: 12        # engine default: how far beyond its box a text's ink is looked for
+  pdf_page_size_in: 0.005         # engine default: allowed deviation of a pdf page from 13.333 x 7.5 in
+  sheet_scale: 0.5                # engine default: size of the slides on record/compare/sheet.png
+
+text_placement:
+  # Measured in ticket D001_T002 on PowerPoint 16.0 build 20625 (rendered at 4x, ink rows read from the
+  # pictures): 7 font sizes x 8 line pitches x regular/bold, for the Arial and the Malgun Gothic font sets.
+  # 1. An exact line spacing (a:spcPts) is drawn in whole points: 13.2 pt as 13, 21.6 as 22, 33.6 as 34.
+  # 2. With a pitch above 1.2 x the font size, each baseline sits at 0.75 of the pitch below the line top,
+  #    the same for every font, weight and mixed line measured (256 boxes, largest deviation 0.0 px at 0.25 px resolution).
+  #    At or below 1.2 x the placement depends on the font (pitch minus about 0.22-0.23 of the font size),
+  #    so the engine never uses such a pitch.
+  powerpoint_single_spacing: 1.2
+  baseline_share: 0.75
+  # 3. PowerPoint reported lines up to 0.65 % wider than the font-file widths (sizes 8-48 pt, Arial and
+  #    Malgun Gothic, regular and bold, Latin, Hangul and mixed text; from 11 pt up the range was
+  #    -0.40 % to +0.36 %). Lines are broken this share short of the box width.
+  width_slack_share: 0.007

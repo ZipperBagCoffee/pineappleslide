@@ -1,0 +1,5 @@
+audience: expert
+row_meaning: One well of a simulated receptor activation plate with concentration in nM and fluorescence in RFU.
+domain_design: assay
+column_roles: {plate_row: series, well_column: count, material: group, concentration: predictor, fluorescence: outcome}
+domain_params: {dose_unit: nM, unit: RFU}

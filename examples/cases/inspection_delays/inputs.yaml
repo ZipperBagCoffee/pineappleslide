@@ -1,0 +1,4 @@
+row_meaning: One synthetic observation per inspection delays record
+column_roles: {minutes: outcome}
+table_roles:
+  value: minutes

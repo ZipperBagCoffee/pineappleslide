@@ -1,0 +1,17 @@
+# Pictograms a diagram may put beside a thing it names (ticket D018_T002): name -> what it depicts.
+# Read by slideengine/diagrams/registry.py (load_icons); the shapes are ICONS in draw/diagram.py.
+# A pictogram is chosen by what the label names, never for decoration. One stands for the thing, not for how many there are.
+
+icons:
+  person: a person, for example a patient, customer or worker
+  document: a written record, form or file
+  database: a store of recorded data
+  device: a handheld or implanted electronic device, a machine with a screen
+  gauge: a reading taken with a measuring instrument
+  clock: time of day, waiting time, duration
+  calendar: a date or a period of days
+  book: a book or other library item
+  money: money, a payment or a cost
+  building: a site, branch, hospital or office
+  tool: a repair or maintenance job
+  package: a parcel, product or stock item

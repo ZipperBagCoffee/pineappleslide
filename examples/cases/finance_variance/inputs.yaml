@@ -1,0 +1,12 @@
+# Optional inputs for this case, under the field names of RunInputs.
+# Only what the data cannot tell by itself is given.
+# For the Korean deck, use question_ko.txt and set language to ko.
+language: en
+audience: executive
+purpose: present
+row_meaning: operating cost of one department in one cost category for one month of 2025, budget and actual in USD (these are costs, so actual above budget is unfavorable)
+column_roles:
+  actual_usd: outcome
+  budget_usd: reference
+lower_is_better: [actual_usd]
+targets: []

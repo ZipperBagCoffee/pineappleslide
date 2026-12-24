@@ -1,0 +1,1 @@
+How closely do gauge_mm and probe_mm agree, and is gauge_mm normally distributed?

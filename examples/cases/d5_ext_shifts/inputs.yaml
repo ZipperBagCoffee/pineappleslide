@@ -1,0 +1,6 @@
+row_meaning: Minutes to load one simulated truck.
+column_roles:
+  minutes: outcome
+table_roles:
+  group: shift
+  value: minutes

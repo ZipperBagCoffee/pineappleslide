@@ -1,0 +1,15 @@
+raw: How does diameter bias vary across reference standards?
+question_type: W1
+intent: DEVIATION
+task_chain: [COMPUTE_DERIVED_VALUE]
+measures:
+- field: diameter
+  aggregation: mean
+  evidence_span: diameter
+sub_questions:
+- id: SQ1
+  text: How does diameter bias vary across reference standards?
+  question_type: W1
+  task_chain: [COMPUTE_DERIVED_VALUE]
+  allowed_fact_types: [F02, F03, F15]
+  decides: Whether to recalibrate across the measurement range.

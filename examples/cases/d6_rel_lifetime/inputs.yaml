@@ -1,0 +1,7 @@
+audience: expert
+row_meaning: One simulated failure or withdrawal time in hours.
+domain_design: d6_rel_lifetime
+column_roles:
+  hours: outcome
+  failure: event
+domain_params: {}

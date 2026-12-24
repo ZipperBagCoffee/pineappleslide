@@ -1,0 +1,9 @@
+audience: expert
+row_meaning: One independently sampled store in a week.
+randomized: false
+causal_design: did
+treatment_time: 3
+column_roles:
+  week: period
+  pilot: treatment
+  orders: outcome

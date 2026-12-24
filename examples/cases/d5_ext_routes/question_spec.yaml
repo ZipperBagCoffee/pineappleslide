@@ -1,0 +1,15 @@
+raw: Which routes take the most time in total and per trip?
+question_type: W1
+intent: DISTRIBUTION
+read_mode: summary
+measures:
+  - {field: minutes, aggregation: sum}
+breakdowns: [{field: route}]
+task_chain: [COMPUTE_DERIVED_VALUE]
+sub_questions:
+  - id: SQ1
+    text: Which routes take the most time in total and per trip?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01, F04]
+    decides: Which routes need a larger time allowance.

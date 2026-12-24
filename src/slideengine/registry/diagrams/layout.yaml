@@ -1,0 +1,103 @@
+# Layout values of the diagram templates: element limits, sizes and gaps.
+# Read by slideengine/diagrams/registry.py; used by diagrams/layout.py and diagrams/templates.py.
+#
+# Every value names its source. proposed: true = not a sourced threshold: either the researcher's
+# proposal in the research documents or a default chosen while building ticket D001_T012
+# ("T12 default"). Both are meant to be tuned on real decks.
+# Lengths are in pixels of the slide canvas (1280 x 720); the picture is drawn at that size.
+# Text sizes are not here: nodes use the theme's chart_text and shrink no further than
+# chart_text_min (registry/theme); line labels and notes use chart_text_min.
+# What a node style looks like (fill, border, padding) is in draw/diagram.py (NODE_STYLES),
+# because the drawing code travels inside the generated script.
+
+source: "research doc 11 sections 1 and 4, doc 12 sections 2 and 3; defaults of ticket D001_T012"
+
+operators:                 # sign drawn between the children of a driver tree node
+  sum: "+"
+  product: "×"
+
+slots:                     # slide slot (registry/layouts.yaml: layout, slot) each of the three cases is sized for
+  count_flow: [checks, figure]
+  reference_text: [evidence_wide, figure]
+  driver_tree: [evidence_wide, figure]
+
+common:
+  icon_px: {value: 34, source: "D018_T002 default: side of a pictogram, about two lines of node text", proposed: true}
+  min_nodes: {value: 3, source: "doc 11 section 2.4, J2: 2 elements or fewer are written as a sentence", proposed: true}
+  max_emphasis: {value: 2, source: "doc 11 DR-60: accent on 1 or 2 elements (doc 07 S12)", proposed: false}
+  max_label_lines: {value: 2, source: "doc 11 DR-32: a node name has at most 2 lines", proposed: true}
+  font_step_pt: {value: 1, source: "T12 default: text shrinks in steps of 1 pt, all nodes together (doc 11 DR-33)", proposed: true}
+  width_slack_share: {value: 0.02, source: "T12 default: lines are broken this share short of the box (doc 12 section 6.1 proposes 5-10 % box margin for width prediction error; here the same renderer measures and draws, so less is kept)", proposed: true}
+  margin_px: {value: 8, source: "T12 default: space kept free at the picture's edge (the slide slot already has its own margins)", proposed: true}
+  max_crossings: {value: 2, source: "doc 11 DR-50: more than 2 crossings, split the diagram", proposed: true}
+  max_bends: {value: 2, source: "doc 11 DR-51: at most 2 bends per line", proposed: true}
+  stub_px: {value: 16, source: "T12 default: shortest straight run of a line before its arrow head (arrow head is 10 px, draw/diagram.py)", proposed: true}
+  label_gap_px: {value: 3, source: "T12 default: space between a line and its label", proposed: true}
+  text_gap_px: {value: 6, source: "T12 default: space between a text line and the thing it labels", proposed: true}
+
+templates:
+  process:
+    max_nodes: {value: 7, source: "doc 11 section 1.1, FLOW-1: 3 to 5 steps, at most 7", proposed: true}
+    max_rows: {value: 2, source: "T12 default: steps wrap onto at most 2 rows", proposed: true}
+    max_back_edges: {value: 2, source: "T12 default. doc 11 DR-03 proposes 1 return line per diagram; 2 are allowed so that both return paths of the operations example (examples/cases/operations_forecast/expected.yaml, planted_diagram.loops) can be drawn", proposed: true}
+    gap_x_px: {value: 36, source: "T12 default: gap between steps of a row, holds the arrow (doc 12 section 2.4 uses 40 px in its estimate)", proposed: true}
+    max_box_width_px: {value: 240, source: "T12 default", proposed: true}
+    min_box_width_px: {value: 96, source: "T12 default", proposed: true}
+    lane_gap_px: {value: 8, source: "T12 default: space between return lines running side by side", proposed: true}
+    port_gap_px: {value: 20, source: "T12 default: distance between two lines leaving the same side of a box", proposed: true}
+  driver_tree:
+    max_nodes: {value: 15, source: "doc 11 section 1.3, TREE-3: 12 to 15 nodes", proposed: true}
+    max_depth: {value: 4, source: "doc 11 section 1.3, TREE-3: depth 3 to 4 (levels counted with the root)", proposed: true}
+    max_children: {value: 5, source: "doc 11 DR-22: 2 to 5 branches per parent", proposed: true}
+    min_children: {value: 2, source: "doc 11 DR-22: 2 to 5 branches per parent", proposed: true}
+    gap_x_px: {value: 48, source: "T12 default: gap between levels, holds the connecting lines", proposed: true}
+    sibling_gap_px: {value: 10, source: "T12 default: gap between children of one parent, on top of the operator sign's line (doc 11 DR-12: at least 0.4 of the node height, proposed)", proposed: true}
+    group_gap_px: {value: 28, source: "T12 default: gap between children of different parents; at least twice the gap inside a group (doc 11 DR-12)", proposed: true}
+    max_box_width_px: {value: 260, source: "T12 default", proposed: true}
+    min_box_width_px: {value: 96, source: "T12 default", proposed: true}
+  matrix_2x2:
+    max_nodes: {value: 12, source: "doc 11 section 1.4, MAT-1: 8 to 12 items", proposed: true}
+    max_per_quadrant: {value: 4, source: "doc 12 section 3, template table: 3 to 4 items per quadrant", proposed: true}
+    max_columns: {value: 2, source: "T12 default: items of a quadrant stand in 1 or 2 columns", proposed: true}
+    quadrant_gap_px: {value: 8, source: "T12 default", proposed: true}
+    item_gap_px: {value: 8, source: "T12 default", proposed: true}
+    min_box_width_px: {value: 96, source: "T12 default", proposed: true}
+  timeline:
+    max_nodes: {value: 8, source: "doc 11 section 1.2, TIME-1: 7 to 8 events", proposed: true}
+    max_ticks: {value: 8, source: "T12 default: labels along the time axis (same count as MAX_AXIS_LABELS of the line chart)", proposed: true}
+    box_gap_px: {value: 12, source: "T12 default: gap between event boxes on one side of the axis", proposed: true}
+    leader_px: {value: 22, source: "T12 default: length of the line from the axis to an event box", proposed: true}
+    marker_px: {value: 10, source: "dataviz skill, marks: a visible dot is at least 8 px", proposed: false}
+    marker_inset_px: {value: 14, source: "T12 default: an event's mark stays at least this far inside its box's sides", proposed: true}
+    max_box_width_px: {value: 220, source: "T12 default", proposed: true}
+    min_box_width_px: {value: 96, source: "T12 default", proposed: true}
+  count_flow:
+    max_nodes: {value: 12, source: "doc 11 section 1.7, STUDY-1: 6 boxes in the main flow and 6 exclusion boxes", proposed: true}
+    max_stages: {value: 6, source: "doc 11 section 1.7, STUDY-1: 6 boxes in the main flow", proposed: true}
+    max_excluded: {value: 6, source: "doc 11 section 1.7, STUDY-1: 6 exclusion boxes", proposed: true}
+    main_share: {value: 0.5, source: "T12 default: share of the width the main column takes when there are exclusion boxes", proposed: true}
+    branch_gap_px: {value: 44, source: "T12 default: gap between the main column and the exclusion boxes, holds the branch line", proposed: true}
+    excluded_gap_px: {value: 8, source: "T12 default: gap between exclusion boxes of one stage", proposed: true}
+    max_box_width_px: {value: 300, source: "T12 default", proposed: true}
+    min_box_width_px: {value: 96, source: "T12 default", proposed: true}
+  reference_change:
+    min_nodes: {value: 2, source: "D018_T002: one item as the reference and one judged against it", proposed: true}
+    max_nodes: {value: 5, source: "D018_T001 payload: 2 to 5 items; with more, no positions keep every distance visible", proposed: true}
+    min_gap_share: {value: 0.08, source: "D018_T002 default: smallest distance to a reference, as a share of the panel's height", proposed: true}
+    min_gap_px: {value: 24, source: "D018_T002 default: one and a half times a point, so that the dashed line shows beside it", proposed: true}
+    max_views: {value: 4, source: "D018_T001 payload: 2 to 4 views, compared at one glance", proposed: true}
+    panel_gap_px: {value: 36, source: "D018_T002 default: gap between two views", proposed: true}
+    panel_gap_share: {value: 0.04, source: "D018_T002 default: the gap is no more than this share of the picture's width", proposed: true}
+    min_plot_height_px: {value: 72, source: "D018_T002 default: below this the distances cannot be told apart", proposed: true}
+    max_plot_height_px: {value: 260, source: "D018_T002 default", proposed: true}
+    point_px: {value: 16, source: "D018_T002 default; dataviz skill, marks: a visible dot is at least 8 px", proposed: true}
+  alternatives:
+    max_nodes: {value: 12, source: "D018_T002 default: 4 lanes of 3 steps, or fewer longer lanes; the text size decides the rest (doc 11, FLOW-3 proposes 4 lanes and 10 steps for a swimlane chart)", proposed: true}
+    max_lanes: {value: 4, source: "D018_T001 payload: 2 to 4 ways side by side", proposed: true}
+    gap_x_px: {value: 36, source: "same as process", proposed: true}
+    lane_gap_px: {value: 14, source: "D018_T002 default: smallest gap between two lanes", proposed: true}
+    max_box_width_px: {value: 300, source: "same as count_flow", proposed: true}
+    min_box_width_px: {value: 96, source: "same as process", proposed: true}
+    mark_px: {value: 13, source: "D018_T002 default; dataviz skill, marks: a visible dot is at least 8 px", proposed: true}
+    mark_gap_px: {value: 6, source: "D018_T002 default", proposed: true}
+    max_marks: {value: 10, source: "D018_T002 default: more marks are counted, not seen", proposed: true}

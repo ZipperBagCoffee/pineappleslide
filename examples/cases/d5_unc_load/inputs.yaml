@@ -1,0 +1,5 @@
+audience: expert
+row_meaning: One simulated hourly load in kW with a reference meter reading for the same site and hour.
+domain_design: d5_unc_curves
+column_roles: {site: series, hour: predictor, load: outcome, region: group, meter: reference}
+domain_params: {threshold: 48}

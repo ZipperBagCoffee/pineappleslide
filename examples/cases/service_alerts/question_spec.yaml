@@ -1,0 +1,14 @@
+raw: What is the current alert level for each service?
+question_type: W1
+intent: LOOKUP
+read_mode: value
+measures:
+  - {field: severity, aggregation: max}
+task_chain: [COMPUTE_DERIVED_VALUE]
+sub_questions:
+  - id: SQ1
+    text: What is the current alert level for each service?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Which severity observations deserve closer review.

@@ -1,0 +1,10 @@
+audience: expert
+row_meaning: One day of demand in units.
+domain_design: d6_ops_inventory
+column_roles:
+  units: outcome
+domain_params:
+  order_cost: 100
+  daily_holding_cost: 0.1
+  safety_stock: 45
+  lead_time: 3

@@ -1,0 +1,28 @@
+raw: 배송 순위가 바뀐 거점과 물량이 달라진 거점은 어디이며, 배차는 어디부터 재검토해야 하는가?
+question_type: W1
+intent: RANKING
+read_mode: summary
+measures:
+  - {field: 배송 건수, aggregation: sum}
+breakdowns: [{field: 거점}]
+time: {field: 월, grain: month}
+task_chain: [COMPUTE_DERIVED_VALUE, SORT]
+sub_questions:
+  - id: SQ1
+    text: 물량이 꾸준히 늘거나 줄어든 거점은 어디인가?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE, CORRELATE]
+    allowed_fact_types: [F08, F09]
+    decides: 배차를 먼저 재검토할 거점
+  - id: SQ2
+    text: 거점별 배송 순위는 매달 어떻게 바뀌었는가?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE, SORT]
+    allowed_fact_types: [F06, F01]
+    decides: 순위가 바뀐 거점과 유지된 거점
+  - id: SQ3
+    text: 전체 물량에서 거점별 비중은 어떻게 달라졌는가?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F16]
+    decides: 순위와 별개로 비중이 커진 거점부터 배차를 재검토할지 여부

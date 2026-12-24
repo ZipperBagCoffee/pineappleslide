@@ -1,0 +1,5 @@
+audience: expert
+row_meaning: One simulated participant with last completed stage (zero allocated, one treated, two analysed), predictors and binary outcome.
+domain_design: d6_bio_trial
+column_roles: {arm: group, stage: post, reason: text, burden: predictor, fitness: reference, outcome: outcome}
+domain_params: {}

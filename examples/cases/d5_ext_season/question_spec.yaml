@@ -1,0 +1,15 @@
+raw: How are annual pickups split across the months?
+question_type: W1
+intent: MAGNITUDE
+read_mode: summary
+measures:
+  - {field: pickups, aggregation: sum}
+breakdowns: [{field: month}]
+task_chain: [COMPUTE_DERIVED_VALUE]
+sub_questions:
+  - id: SQ1
+    text: How are annual pickups split across the months?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01, F04]
+    decides: When to staff extra pickup slots.

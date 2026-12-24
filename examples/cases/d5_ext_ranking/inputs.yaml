@@ -1,0 +1,7 @@
+row_meaning: Monthly deliveries at one synthetic depot.
+column_roles:
+  deliveries: outcome
+table_roles:
+  time: month
+  category: depot
+  value: deliveries

@@ -1,0 +1,13 @@
+# Optional inputs for this case, under the field names of RunInputs.
+# Only what the data cannot tell by itself is given.
+language: en
+audience: expert
+purpose: present
+row_meaning: one randomized patient; time_months runs from randomization to disease progression or death (event = 1) or to the last follow-up (event = 0)
+randomized: true
+column_roles:
+  patient_id: unit_id
+  arm: group
+  time_months: duration
+  event: event
+targets: []

@@ -1,0 +1,18 @@
+# 합성 자료. 실제 회사나 물류 거점의 기록이 아니다.
+# 차트 종류는 지정하지 않는다. 아래에는 자료만으로 알 수 없는 열의 뜻만 적는다.
+language: ko
+audience: practitioner
+purpose: read
+row_meaning: 가상의 거점 다섯 곳 사이에서 한 달 동안 한 방향으로 옮긴 팔레트
+column_roles:
+  pallets: outcome
+table_roles:
+  source: origin
+  target: destination
+  value: pallets
+labels:
+  lane: 구간
+  origin: 출발 거점
+  destination: 도착 거점
+  pallets: 이동 물량(팔레트)
+  loads_to_find: 더 구할 복귀 물량(팔레트)

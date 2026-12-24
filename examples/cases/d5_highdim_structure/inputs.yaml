@@ -1,0 +1,5 @@
+audience: expert
+row_meaning: One simulated route with a fleet label and four operating measurements.
+domain_design: d5_highdim_structure
+column_roles: {route: unit_id, fleet: group, speed: feature, load: feature, stops: feature, cost: feature}
+domain_params: {}

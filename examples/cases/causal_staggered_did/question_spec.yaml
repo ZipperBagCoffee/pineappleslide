@@ -1,0 +1,15 @@
+raw: How did sales change after each rollout relative to stores that never joined?
+question_type: W3
+intent: TREND
+task_chain: [COMPUTE_DERIVED_VALUE]
+measures:
+  - {field: sales, aggregation: mean, evidence_span: sales}
+comparison: {basis: control, cardinality: '1:1'}
+sub_questions:
+  - id: SQ1
+    text: How did sales change after each rollout relative to stores that never joined?
+    question_type: W3
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F02]
+    comparison: {basis: control, cardinality: '1:1'}
+    decides: Whether gains persist beyond the launch month.

@@ -1,0 +1,11 @@
+# Optional inputs for this case, under the field names of RunInputs.
+# Only what the data cannot tell by itself is given.
+language: en
+audience: practitioner
+purpose: present
+row_meaning: one user who reached the checkout during the two-week test (2026-10-05 to 2026-10-18)
+randomized: true
+column_roles:
+  user_id: unit_id
+  variant: group
+targets: []

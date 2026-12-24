@@ -1,0 +1,340 @@
+month,department,cost_category,budget_usd,actual_usd
+2025-01-01,Engineering,Cloud infrastructure,210000,217024
+2025-01-01,Marketing,Cloud infrastructure,30000,30534
+2025-01-01,Operations,Cloud infrastructure,45000,47001
+2025-01-01,Sales,Cloud infrastructure,15000,15285
+2025-01-01,Engineering,Contractors,110000,114872
+2025-01-01,Marketing,Contractors,40000,39916
+2025-01-01,Operations,Contractors,30000,28883
+2025-01-01,Sales,Contractors,20000,20384
+2025-01-01,Engineering,Facilities,52500,53064
+2025-01-01,Marketing,Facilities,26250,26467
+2025-01-01,Operations,Facilities,61250,61193
+2025-01-01,Sales,Facilities,35000,35368
+2025-01-01,Engineering,Professional services,18750,18564
+2025-01-01,Marketing,Professional services,31250,30911
+2025-01-01,Operations,Professional services,50000,50293
+2025-01-01,Sales,Professional services,25000,24786
+2025-01-01,Engineering,Salaries and benefits,480000,482291
+2025-01-01,Marketing,Salaries and benefits,180000,182397
+2025-01-01,Operations,Salaries and benefits,240000,239100
+2025-01-01,Sales,Salaries and benefits,300000,302071
+2025-01-01,Engineering,Software licenses,52500,54251
+2025-01-01,Marketing,Software licenses,30000,28564
+2025-01-01,Operations,Software licenses,30000,29429
+2025-01-01,Sales,Software licenses,37500,36234
+2025-01-01,Engineering,Travel and events,10000,8274
+2025-01-01,Marketing,Travel and events,30000,25369
+2025-01-01,Operations,Travel and events,10000,8820
+2025-01-01,Sales,Travel and events,50000,41733
+2025-02-01,Engineering,Cloud infrastructure,210000,226775
+2025-02-01,Marketing,Cloud infrastructure,30000,34304
+2025-02-01,Operations,Cloud infrastructure,45000,48969
+2025-02-01,Sales,Cloud infrastructure,15000,16049
+2025-02-01,Engineering,Contractors,110000,101285
+2025-02-01,Marketing,Contractors,40000,40662
+2025-02-01,Operations,Contractors,30000,29619
+2025-02-01,Sales,Contractors,20000,19509
+2025-02-01,Engineering,Facilities,52500,53185
+2025-02-01,Marketing,Facilities,26250,26158
+2025-02-01,Operations,Facilities,61250,61891
+2025-02-01,Sales,Facilities,35000,35249
+2025-02-01,Engineering,Professional services,18750,19225
+2025-02-01,Marketing,Professional services,31250,31023
+2025-02-01,Operations,Professional services,50000,51523
+2025-02-01,Sales,Professional services,25000,23163
+2025-02-01,Engineering,Salaries and benefits,480000,483940
+2025-02-01,Marketing,Salaries and benefits,180000,181207
+2025-02-01,Operations,Salaries and benefits,240000,243172
+2025-02-01,Sales,Salaries and benefits,300000,301296
+2025-02-01,Engineering,Software licenses,52500,52647
+2025-02-01,Marketing,Software licenses,30000,30827
+2025-02-01,Operations,Software licenses,30000,31667
+2025-02-01,Sales,Software licenses,37500,37627
+2025-02-01,Engineering,Travel and events,10000,8476
+2025-02-01,Marketing,Travel and events,30000,25591
+2025-02-01,Operations,Travel and events,10000,7998
+2025-02-01,Sales,Travel and events,50000,44075
+2025-03-01,Engineering,Cloud infrastructure,210000,236944
+2025-03-01,Marketing,Cloud infrastructure,30000,32332
+2025-03-01,Operations,Cloud infrastructure,45000,46178
+2025-03-01,Sales,Cloud infrastructure,15000,17206
+2025-03-01,Engineering,Contractors,110000,108328
+2025-03-01,Marketing,Contractors,40000,40098
+2025-03-01,Operations,Contractors,30000,29768
+2025-03-01,Sales,Contractors,20000,19624
+2025-03-01,Engineering,Facilities,52500,53003
+2025-03-01,Marketing,Facilities,26250,26413
+2025-03-01,Operations,Facilities,61250,61750
+2025-03-01,Sales,Facilities,35000,35689
+2025-03-01,Engineering,Professional services,18750,18479
+2025-03-01,Marketing,Professional services,31250,31118
+2025-03-01,Operations,Professional services,50000,50295
+2025-03-01,Sales,Professional services,25000,24216
+2025-03-01,Engineering,Salaries and benefits,480000,481989
+2025-03-01,Marketing,Salaries and benefits,180000,180648
+2025-03-01,Operations,Salaries and benefits,240000,239862
+2025-03-01,Sales,Salaries and benefits,300000,300222
+2025-03-01,Engineering,Software licenses,52500,55407
+2025-03-01,Marketing,Software licenses,30000,30395
+2025-03-01,Operations,Software licenses,30000,29032
+2025-03-01,Sales,Software licenses,37500,37343
+2025-03-01,Engineering,Travel and events,10000,8698
+2025-03-01,Marketing,Travel and events,30000,25428
+2025-03-01,Operations,Travel and events,10000,8918
+2025-03-01,Sales,Travel and events,50000,42699
+2025-04-01,,Cloud infrastructure,210000,249880
+2025-04-01,Marketing,Cloud infrastructure,30000,33406
+2025-04-01,Operations,Cloud infrastructure,45000,51685
+2025-04-01,Sales,Cloud infrastructure,15000,17117
+2025-04-01,Engineering,Contractors,110000,112798
+2025-04-01,Marketing,Contractors,40000,40751
+2025-04-01,Operations,Contractors,30000,29882
+2025-04-01,Sales,Contractors,20000,20105
+2025-04-01,Engineering,Facilities,52500,52762
+2025-04-01,Marketing,Facilities,26250,26182
+2025-04-01,Operations,Facilities,61250,61914
+2025-04-01,Operations,Facilities,61250,61914
+2025-04-01,Sales,Facilities,35000,35369
+2025-04-01,Engineering,Professional services,18750,18576
+2025-04-01,Marketing,Professional services,31250,30321
+2025-04-01,Operations,Professional services,50000,51486
+2025-04-01,Sales,Professional services,25000,25505
+2025-04-01,Engineering,Salaries and benefits,480000,479926
+2025-04-01,Marketing,Salaries and benefits,180000,181089
+2025-04-01,Operations,Salaries and benefits,240000,240076
+2025-04-01,Sales,Salaries and benefits,300000,299960
+2025-04-01,,Software licenses,30000,29303
+2025-04-01,Engineering,Software licenses,52500,53754
+2025-04-01,Operations,Software licenses,30000,30043
+2025-04-01,Sales,Software licenses,37500,37069
+2025-04-01,Engineering,Travel and events,10000,8320
+2025-04-01,Marketing,Travel and events,30000,26101
+2025-04-01,Operations,Travel and events,10000,8737
+2025-04-01,Sales,Travel and events,50000,41139
+2025-05-01,Engineering,Cloud infrastructure,210000,247181
+2025-05-01,Marketing,Cloud infrastructure,30000,36461
+2025-05-01,Operations,Cloud infrastructure,45000,51350
+2025-05-01,Sales,Cloud infrastructure,15000,17068
+2025-05-01,Engineering,Contractors,110000,102961
+2025-05-01,Marketing,Contractors,40000,42022
+2025-05-01,Operations,Contractors,30000,31080
+2025-05-01,Sales,Contractors,20000,19939
+2025-05-01,Engineering,Facilities,52500,52575
+2025-05-01,Marketing,Facilities,26250,26159
+2025-05-01,Operations,Facilities,61250,61319
+2025-05-01,Sales,Facilities,35000,35357
+2025-05-01,Engineering,Professional services,18750,19436
+2025-05-01,Marketing,Professional services,31250,32926
+2025-05-01,Operations,Professional services,50000,48274
+2025-05-01,Sales,Professional services,25000,24394
+2025-05-01,Engineering,Salaries and benefits,480000,480935
+2025-05-01,Marketing,Salaries and benefits,180000,180244
+2025-05-01,Operations,Salaries and benefits,240000,242925
+2025-05-01,Sales,Salaries and benefits,300000,300891
+2025-05-01,Engineering,Software licenses,52500,51582
+2025-05-01,Marketing,Software licenses,30000,30129
+2025-05-01,Operations,Software licenses,30000,29615
+2025-05-01,Sales,Software licenses,37500,37915
+2025-05-01,Engineering,Travel and events,10000,9056
+2025-05-01,Marketing,Travel and events,30000,25850
+2025-05-01,Operations,Travel and events,10000,8386
+2025-05-01,Sales,Travel and events,50000,41226
+2025-06-01,Engineering,Cloud infrastructure,210000,241248
+2025-06-01,Marketing,Cloud infrastructure,30000,35047
+2025-06-01,Operations,Cloud infrastructure,45000,53991
+2025-06-01,Sales,Cloud infrastructure,15000,18162
+2025-06-01,Engineering,Contractors,110000,105975
+2025-06-01,Engineering,Contractors,110000,105975
+2025-06-01,Marketing,Contractors,40000,39570
+2025-06-01,Operations,Contractors,30000,32182
+2025-06-01,Sales,Contractors,20000,20813
+2025-06-01,Engineering,Facilities,52500,52430
+2025-06-01,Marketing,Facilities,26250,26407
+2025-06-01,Operations,Facilities,61250,61672
+2025-06-01,Sales,Facilities,35000,35200
+2025-06-01,Engineering,Professional services,18750,17991
+2025-06-01,Marketing,Professional services,31250,30855
+2025-06-01,Operations,Professional services,50000,48421
+2025-06-01,Sales,Professional services,25000,24902
+2025-06-01,,Salaries and benefits,240000,243154
+2025-06-01,Engineering,Salaries and benefits,480000,483750
+2025-06-01,Marketing,Salaries and benefits,180000,179571
+2025-06-01,Sales,Salaries and benefits,300000,301720
+2025-06-01,Engineering,Software licenses,52500,53899
+2025-06-01,Marketing,Software licenses,30000,29545
+2025-06-01,Operations,Software licenses,30000,28912
+2025-06-01,Sales,Software licenses,37500,38628
+2025-06-01,Engineering,Travel and events,10000,8413
+2025-06-01,Marketing,Travel and events,30000,24942
+2025-06-01,Operations,Travel and events,10000,8585
+2025-06-01,Sales,Travel and events,50000,40701
+2025-07-01,Engineering,Cloud infrastructure,210000,259801
+2025-07-01,Marketing,Cloud infrastructure,30000,37234
+2025-07-01,Operations,Cloud infrastructure,45000,56497
+2025-07-01,Sales,Cloud infrastructure,15000,19071
+2025-07-01,Engineering,Contractors,110000,147335
+2025-07-01,Marketing,Contractors,40000,53400
+2025-07-01,Operations,Contractors,30000,41338
+2025-07-01,Sales,Contractors,20000,26585
+2025-07-01,Engineering,Facilities,52500,52732
+2025-07-01,Marketing,Facilities,26250,26427
+2025-07-01,Operations,Facilities,61250,61603
+2025-07-01,Sales,Facilities,35000,34867
+2025-07-01,Engineering,Professional services,18750,19516
+2025-07-01,Marketing,Professional services,31250,31040
+2025-07-01,Operations,Professional services,50000,50712
+2025-07-01,Sales,Professional services,25000,24839
+2025-07-01,Engineering,Salaries and benefits,480000,480130
+2025-07-01,Marketing,Salaries and benefits,180000,182858
+2025-07-01,Operations,Salaries and benefits,240000,239137
+2025-07-01,Sales,Salaries and benefits,300000,303490
+2025-07-01,Engineering,Software licenses,52500,52818
+2025-07-01,Marketing,Software licenses,30000,28132
+2025-07-01,Operations,Software licenses,30000,29910
+2025-07-01,Sales,Software licenses,37500,37649
+2025-07-01,Engineering,Travel and events,10000,8229
+2025-07-01,Marketing,Travel and events,30000,26289
+2025-07-01,Operations,Travel and events,10000,8453
+2025-07-01,Sales,Travel and events,50000,39784
+2025-08-01,Engineering,Cloud infrastructure,210000,249782
+2025-08-01,Marketing,Cloud infrastructure,30000,37956
+2025-08-01,Operations,Cloud infrastructure,45000,59316
+2025-08-01,Sales,Cloud infrastructure,15000,19162
+2025-08-01,Engineering,Contractors,110000,149010
+2025-08-01,Marketing,Contractors,40000,55550
+2025-08-01,Operations,Contractors,30000,41782
+2025-08-01,Sales,Contractors,20000,26591
+2025-08-01,Engineering,Facilities,52500,52543
+2025-08-01,Marketing,Facilities,26250,26118
+2025-08-01,Operations,Facilities,61250,61610
+2025-08-01,Sales,Facilities,35000,35326
+2025-08-01,Engineering,Professional services,18750,19271
+2025-08-01,Marketing,Professional services,31250,29323
+2025-08-01,Operations,Professional services,50000,51178
+2025-08-01,Sales,Professional services,25000,25665
+2025-08-01,Engineering,Salaries and benefits,480000,481735
+2025-08-01,Marketing,Salaries and benefits,180000,181989
+2025-08-01,Operations,Salaries and benefits,240000,240954
+2025-08-01,Operations,Salaries and benefits,240000,240954
+2025-08-01,Sales,Salaries and benefits,300000,299703
+2025-08-01,Engineering,Software licenses,52500,53335
+2025-08-01,Marketing,Software licenses,30000,30095
+2025-08-01,Operations,Software licenses,30000,29966
+2025-08-01,Sales,Software licenses,37500,38696
+2025-08-01,Engineering,Travel and events,10000,8950
+2025-08-01,Marketing,Travel and events,30000,25804
+2025-08-01,Operations,Travel and events,10000,8320
+2025-08-01,Sales,Travel and events,50000,42048
+2025-09-01,Engineering,Cloud infrastructure,210000,277813
+2025-09-01,Marketing,Cloud infrastructure,30000,39205
+2025-09-01,Operations,Cloud infrastructure,45000,58424
+2025-09-01,Sales,Cloud infrastructure,15000,19560
+2025-09-01,Engineering,Contractors,110000,143403
+2025-09-01,Marketing,Contractors,40000,54885
+2025-09-01,Operations,Contractors,30000,40042
+2025-09-01,Sales,Contractors,20000,25639
+2025-09-01,Engineering,Facilities,52500,52618
+2025-09-01,Marketing,Facilities,26250,26474
+2025-09-01,Operations,Facilities,61250,61720
+2025-09-01,Sales,Facilities,35000,35159
+2025-09-01,Engineering,Professional services,18750,17697
+2025-09-01,Marketing,Professional services,31250,32258
+2025-09-01,Operations,Professional services,50000,49170
+2025-09-01,Sales,Professional services,25000,25705
+2025-09-01,Engineering,Salaries and benefits,480000,484468
+2025-09-01,Marketing,Salaries and benefits,180000,179938
+2025-09-01,Operations,Salaries and benefits,240000,241554
+2025-09-01,Sales,Salaries and benefits,300000,300955
+2025-09-01,Engineering,Software licenses,52500,55774
+2025-09-01,Marketing,Software licenses,30000,31181
+2025-09-01,Operations,Software licenses,30000,28971
+2025-09-01,Sales,Software licenses,37500,37606
+2025-09-01,Engineering,Travel and events,10000,8438
+2025-09-01,Marketing,Travel and events,30000,25326
+2025-09-01,Operations,Travel and events,10000,8567
+2025-09-01,Sales,Travel and events,50000,44126
+2025-10-01,Engineering,Cloud infrastructure,210000,284347
+2025-10-01,Marketing,Cloud infrastructure,30000,38212
+2025-10-01,Operations,Cloud infrastructure,45000,62387
+2025-10-01,Sales,Cloud infrastructure,15000,19777
+2025-10-01,Engineering,Contractors,110000,150298
+2025-10-01,Marketing,Contractors,40000,56633
+2025-10-01,Operations,Contractors,30000,39356
+2025-10-01,Sales,Contractors,20000,25385
+2025-10-01,Engineering,Facilities,52500,52518
+2025-10-01,Marketing,Facilities,26250,26475
+2025-10-01,Operations,Facilities,61250,61861
+2025-10-01,Sales,Facilities,35000,35380
+2025-10-01,Engineering,Professional services,18750,18407
+2025-10-01,Marketing,Professional services,31250,30860
+2025-10-01,Operations,Professional services,50000,50035
+2025-10-01,Sales,Professional services,25000,25408
+2025-10-01,Engineering,Salaries and benefits,480000,479589
+2025-10-01,Marketing,Salaries and benefits,180000,181528
+2025-10-01,Operations,Salaries and benefits,240000,242633
+2025-10-01,Sales,Salaries and benefits,300000,298949
+2025-10-01,Engineering,Software licenses,52500,54250
+2025-10-01,Marketing,Software licenses,30000,30435
+2025-10-01,Operations,Software licenses,30000,30592
+2025-10-01,Sales,Software licenses,37500,37563
+2025-10-01,Engineering,Travel and events,10000,8718
+2025-10-01,Marketing,Travel and events,30000,23985
+2025-10-01,Operations,Travel and events,10000,8919
+2025-10-01,Sales,Travel and events,50000,41174
+2025-11-01,Engineering,Cloud infrastructure,210000,279158
+2025-11-01,Marketing,Cloud infrastructure,30000,41454
+2025-11-01,Operations,Cloud infrastructure,45000,62688
+2025-11-01,Sales,Cloud infrastructure,15000,20814
+2025-11-01,Engineering,Contractors,110000,148493
+2025-11-01,Marketing,Contractors,40000,54109
+2025-11-01,Operations,Contractors,30000,41681
+2025-11-01,Sales,Contractors,20000,26583
+2025-11-01,Engineering,Facilities,52500,52867
+2025-11-01,Marketing,Facilities,26250,26254
+2025-11-01,Operations,Facilities,61250,61179
+2025-11-01,Sales,Facilities,35000,35090
+2025-11-01,Engineering,Professional services,18750,19562
+2025-11-01,Marketing,Professional services,31250,30815
+2025-11-01,Operations,Professional services,50000,47924
+2025-11-01,Sales,Professional services,25000,24526
+2025-11-01,,Salaries and benefits,180000,181070
+2025-11-01,Engineering,Salaries and benefits,480000,481329
+2025-11-01,Operations,Salaries and benefits,240000,242091
+2025-11-01,Sales,Salaries and benefits,300000,302217
+2025-11-01,Engineering,Software licenses,52500,51562
+2025-11-01,Marketing,Software licenses,30000,29474
+2025-11-01,Operations,Software licenses,30000,30484
+2025-11-01,Sales,Software licenses,37500,35811
+2025-11-01,Engineering,Travel and events,10000,8512
+2025-11-01,Marketing,Travel and events,30000,25714
+2025-11-01,Operations,Travel and events,10000,7961
+2025-11-01,Sales,Travel and events,50000,40871
+2025-12-01,Engineering,Cloud infrastructure,210000,293280
+2025-12-01,Marketing,Cloud infrastructure,30000,40958
+2025-12-01,Operations,Cloud infrastructure,45000,61019
+2025-12-01,Sales,Cloud infrastructure,15000,21367
+2025-12-01,Engineering,Contractors,110000,152939
+2025-12-01,Marketing,Contractors,40000,53638
+2025-12-01,Operations,Contractors,30000,39995
+2025-12-01,Sales,Contractors,20000,26220
+2025-12-01,Engineering,Facilities,52500,52698
+2025-12-01,Marketing,Facilities,26250,26532
+2025-12-01,Operations,Facilities,61250,61614
+2025-12-01,Sales,Facilities,35000,35225
+2025-12-01,Engineering,Professional services,18750,18172
+2025-12-01,Marketing,Professional services,31250,29978
+2025-12-01,Operations,Professional services,50000,51417
+2025-12-01,Sales,Professional services,25000,25044
+2025-12-01,Engineering,Salaries and benefits,480000,478980
+2025-12-01,Marketing,Salaries and benefits,180000,181557
+2025-12-01,Operations,Salaries and benefits,240000,242088
+2025-12-01,Sales,Salaries and benefits,300000,300430
+2025-12-01,Engineering,Software licenses,52500,51203
+2025-12-01,Marketing,Software licenses,30000,30371
+2025-12-01,Operations,Software licenses,30000,29071
+2025-12-01,Sales,Software licenses,37500,36695
+2025-12-01,Engineering,Travel and events,10000,8382
+2025-12-01,Marketing,Travel and events,30000,25561
+2025-12-01,Operations,Travel and events,10000,8549
+2025-12-01,Sales,Travel and events,50000,43401

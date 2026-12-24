@@ -1,0 +1,12 @@
+audience: expert
+row_meaning: One evaluation time in seconds for the supplied plant model.
+domain_design: d6_ctrl_transient
+column_roles:
+  seconds: outcome
+domain_params:
+  numerator:
+  - 4
+  denominator:
+  - 1
+  - 1.4
+  - 4

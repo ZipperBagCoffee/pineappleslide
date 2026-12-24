@@ -1,0 +1,13 @@
+raw: How did accuracy change over training weeks in each class?
+question_type: W3
+intent: TREND
+task_chain: [COMPUTE_DERIVED_VALUE]
+measures:
+  - {field: accuracy, aggregation: mean, evidence_span: accuracy}
+sub_questions:
+  - id: SQ1
+    text: How did accuracy change over training weeks in each class?
+    question_type: W3
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F02, F01]
+    decides: When to reassess trainees.

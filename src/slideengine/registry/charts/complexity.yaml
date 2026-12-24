@@ -1,0 +1,53 @@
+# What changes for the audience (ticket D001_T010; doc 17 section 8.2, doc 15 section 4.1).
+# No controlled study compares chart vocabularies by audience (doc 17 section 8.1), so everything here is a proposal.
+
+# A chart is unfamiliar to an audience when its familiarity (registry item) is in `substitute` or `explain`.
+#   read        which familiarity field of the item counts for this audience (with `fallback` when it is empty)
+#   substitute  levels at which the chart is replaced by an alternative of the item that passes the rules and can be
+#               filled from the same table: the first one that needs nothing, else the first one that only needs a
+#               how-to-read note (it gets the note). The original becomes an appendix candidate
+#   explain     levels at which the chart stays and gets a how-to-read note; also used when no alternative works
+familiarity:
+  proposed: true
+  source: "doc 15 section 4.1 S1 (a chart of low familiarity for executives does not go into the body as it is: substitute in the body, original in the appendix); ticket D001_T010 AC6 (a how-to-read note for an unfamiliar chart); doc 15 section 1.3 (two familiarity columns: executive and expert)"
+  audiences:
+    executive: {read: familiarity, substitute: [low], explain: [medium]}
+    practitioner: {read: familiarity, substitute: [], explain: [low]}
+    expert: {read: familiarity_expert, fallback: familiarity, substitute: [], explain: [low]}
+
+# How many facts may be annotated on one chart besides the title fact. Never above evidence_slide.max_annotations
+# of registry/limits.yaml (D001 plan, Values).
+annotation_max:
+  value: {executive: 2, practitioner: 3, expert: 3}
+  proposed: true
+  source: "doc 17 section 8.2 (annotations: executive 2 or fewer, others 4 or fewer; a proposal there), capped at 3 by registry/limits.yaml"
+
+# Detailed English speaker notes. Short on-slide instructions by drawing archetype
+# live in chart_guides in the report language's registry/text file.
+how_to_read:
+  proposed: true
+  source: "engine wording; the content follows the `required_elements` of the registry items (docs 14 and 15)"
+  fallback: "{name}: look for {elements}."
+  by_transform:            # a chart whose data step changes what its marks mean
+    mean_difference: "Each dot is one pair of readings; its height is the difference between them. Most pairs lie between the two outer lines, the limits of agreement, so their distance shows how far one pair can differ even when the mean difference is near zero."
+  by_archetype:
+    waterfall: "Read from left to right: the first bar is the starting total, each floating bar adds to or takes from it, and the last bar is the result."
+    diverging_bar: "Each bar is the gap to the reference: bars on one side of the zero line are above it, bars on the other side below; the colour says whether the gap is favourable."
+    bar: "Each bar is one item; its length is the value, measured from zero."
+    pareto: "The bars are sorted from largest to smallest; the line adds them up, so its height at a bar is the share held by that bar and all bars before it."
+    interval_plot: "Each dot is an estimate and the line through it is the range the true value plausibly lies in; a range that crosses the reference line is compatible with no difference."
+    line_band: "The line is the estimate and the shaded band is the range the value is expected to fall in; a point outside the band is unusual."
+    control_chart: "Points are plotted in time order around the centre line; a point outside the dashed limits, or a long run on one side of the centre, means the process has changed."
+    histogram: "Each bar counts the measurements in one range of values; the vertical lines are the limits the values should stay between."
+    km_curve: "Each step line is the share of a group that has not yet had the event; the line that stays higher does better. The table under the axis gives how many are still followed."
+    decomposition_panels: "The top panel is the series as observed; the panels below split it into its long-run trend, its repeating seasonal pattern and what is left."
+    forecast_vs_actual: "The two lines are what was forecast and what happened in the same periods; the gap between them is the forecast error."
+    slope: "Each line joins one item's value at the two points in time: a steep line is a large change, crossing lines are a change of order."
+    dumbbell: "Each row is one item; the two dots are the two values compared and the bar between them is the gap."
+    dot_plot: "Each dot is one item's value on a shared scale; compare positions, not lengths (the axis need not start at zero)."
+    stacked_bar: "Each bar is one whole and its segments are the parts; compare the first segment across bars, since only it shares a baseline."
+    box: "The box holds the middle half of the values and the line inside it is the median; the whiskers reach the usual range and dots beyond them are outliers."
+    scatter: "Each dot is one unit placed by its two values; a cloud that rises to the right means the two move together, which is not proof that one causes the other."
+    heatmap: "Each cell is one combination of the row and the column; darker means a larger value."
+    small_multiples: "Every panel shows the same chart for one group on the same scales; look for the panel that differs from the others."
+    line: "Each line follows one series over time; the labels at the right end name the lines."

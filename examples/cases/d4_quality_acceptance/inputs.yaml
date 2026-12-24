@@ -1,0 +1,14 @@
+audience: expert
+row_meaning: One simulated chip lot with tool history, a lab pair of reference delays in ns and an operating test.
+domain_design: quality_acceptance
+column_roles:
+  lab: unit_id
+  tool: series
+  step: group
+  delay: outcome
+  repeat_delay: paired_measurement
+  bad_lot: event
+  voltage: predictor
+  frequency: reference
+  passed: score
+domain_params: {n: 80, c: 2, aql: 0.01, ltpd: 0.075, voltage: 0.95, frequency: 850}

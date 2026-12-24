@@ -1,0 +1,7 @@
+row_meaning: Parcel volume and margin per parcel for one synthetic service.
+column_roles:
+  parcels: outcome
+table_roles:
+  category: service
+  value: margin
+  width: parcels

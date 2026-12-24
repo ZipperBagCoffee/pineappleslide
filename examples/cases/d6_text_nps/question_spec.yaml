@@ -1,0 +1,18 @@
+raw: What is the net promoter score for this survey?
+question_type: W1
+intent: MAGNITUDE
+task_chain:
+- COMPUTE_DERIVED_VALUE
+measures:
+- field: rating
+  aggregation: mean
+  evidence_span: rating
+sub_questions:
+- id: SQ1
+  text: What is the net promoter score for this survey?
+  question_type: W1
+  task_chain:
+  - COMPUTE_DERIVED_VALUE
+  allowed_fact_types:
+  - F04
+  decides: Whether to investigate low ratings.

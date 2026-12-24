@@ -1,0 +1,7 @@
+language: en
+audience: practitioner
+row_meaning: One repair at the pump's running age in hours, or one blank age if never repaired
+column_roles:
+  pump: system_id
+  repair_hours: event_time
+  retired_hours: end_of_observation

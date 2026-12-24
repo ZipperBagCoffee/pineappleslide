@@ -1,0 +1,17 @@
+audience: expert
+row_meaning: One simulated paired depth and force reading in process order.
+domain_design: d6_qual_individuals
+column_roles:
+  period: visit
+  depth: outcome
+  force: reference
+  note: text
+domain_params:
+  weight: 0.2
+  h: 5
+  k: 0.5
+  no_event: None recorded
+targets:
+- measure: depth
+  kind: target
+  value: 20

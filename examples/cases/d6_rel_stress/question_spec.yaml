@@ -1,0 +1,18 @@
+raw: How many hours of life does the temperature model predict in use?
+question_type: W1
+intent: MAGNITUDE
+task_chain:
+- COMPUTE_DERIVED_VALUE
+measures:
+- field: hours
+  aggregation: mean
+  evidence_span: hours
+sub_questions:
+- id: SQ1
+  text: How many hours of life does the temperature model predict in use?
+  question_type: W1
+  task_chain:
+  - COMPUTE_DERIVED_VALUE
+  allowed_fact_types:
+  - F01
+  decides: Which observations warrant further review.

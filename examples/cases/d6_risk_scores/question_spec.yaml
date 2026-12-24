@@ -1,0 +1,18 @@
+raw: How well do scores separate events from non-events?
+question_type: W1
+intent: MAGNITUDE
+task_chain:
+- COMPUTE_DERIVED_VALUE
+measures:
+- field: event
+  aggregation: mean
+  evidence_span: event
+sub_questions:
+- id: SQ1
+  text: How well do scores separate events from non-events?
+  question_type: W1
+  task_chain:
+  - COMPUTE_DERIVED_VALUE
+  allowed_fact_types:
+  - F01
+  decides: Which score cutoffs warrant validation.

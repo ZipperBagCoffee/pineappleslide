@@ -1,0 +1,5 @@
+audience: expert
+row_meaning: Hourly arrival rate and snapshot of tickets waiting, in progress and completed to date.
+domain_design: flow
+column_roles: {hour: time, arrivals: outcome, backlog: backlog, active: wip, completed: count}
+domain_params: {service_rate: 10, proposed_rate: 7, unit: hours}

@@ -1,0 +1,1 @@
+How many trips connect stops along the route from Ash to West?

@@ -1,0 +1,5 @@
+audience: expert
+row_meaning: One simulated interval link and its aligned string over an artificial alphabet.
+domain_design: d6_bio_links
+column_roles: {chromosome: series, start: count, end: reference, destination: group, position: score, strength: outcome, alignment: text}
+domain_params: {}

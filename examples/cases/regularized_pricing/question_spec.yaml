@@ -1,0 +1,19 @@
+raw: How accurately can area, volume and age predict price when the predictors overlap?
+question_type: W4
+intent: CORRELATION
+task_chain:
+- CORRELATE
+measures:
+- field: price
+  aggregation: mean
+  evidence_span: price
+sub_questions:
+- id: SQ1
+  text: How accurately can area, volume and age predict price when the predictors overlap?
+  question_type: W4
+  task_chain:
+  - CORRELATE
+  allowed_fact_types:
+  - F01
+  - F15
+  decides: Which penalty minimizes prediction error in cross-validation.

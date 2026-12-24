@@ -1,0 +1,13 @@
+raw: How closely does transmitter power follow the golden run and how accurate is the signal in batch Delta?
+question_type: W1
+intent: DEVIATION
+task_chain: [COMPUTE_DERIVED_VALUE]
+measures:
+  - {field: power, aggregation: mean, evidence_span: power}
+sub_questions:
+  - id: SQ1
+    text: How closely does transmitter power follow the golden run and how accurate is the signal in batch Delta?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Whether to repeat the high power test on batch Delta while monitoring supply current.

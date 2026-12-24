@@ -1,0 +1,1 @@
+How does the mean number of repairs per pump change with service hours?

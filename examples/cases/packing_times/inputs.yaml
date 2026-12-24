@@ -1,0 +1,5 @@
+row_meaning: One synthetic observation per packing times record
+column_roles: {minutes: outcome}
+table_roles:
+  group: shift
+  value: minutes

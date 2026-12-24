@@ -1,0 +1,18 @@
+raw: Does depth stay near target as force varies?
+question_type: W1
+intent: MAGNITUDE
+task_chain:
+- COMPUTE_DERIVED_VALUE
+measures:
+- field: depth
+  aggregation: mean
+  evidence_span: depth
+sub_questions:
+- id: SQ1
+  text: Does depth stay near target as force varies?
+  question_type: W1
+  task_chain:
+  - COMPUTE_DERIVED_VALUE
+  allowed_fact_types:
+  - F01
+  decides: Which observations warrant further review.

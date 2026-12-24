@@ -1,0 +1,13 @@
+raw: How often will the sampling plan accept chip lots with an unacceptable delay defect rate?
+question_type: W1
+intent: CORRELATION
+task_chain: [COMPUTE_DERIVED_VALUE]
+measures:
+  - {field: delay, aggregation: mean, evidence_span: delay}
+sub_questions:
+  - id: SQ1
+    text: How often will the sampling plan accept chip lots with an unacceptable delay defect rate?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Whether to revise sampling and which labs, tools and test settings need review.

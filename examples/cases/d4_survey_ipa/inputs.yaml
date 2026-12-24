@@ -1,0 +1,4 @@
+audience: expert
+row_meaning: One shopper rating an item for performance and importance on the same five-point scale.
+domain_design: survey
+column_roles: {item: series, channel: group, rating: outcome, importance: score}

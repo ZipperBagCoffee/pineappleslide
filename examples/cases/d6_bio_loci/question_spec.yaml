@@ -1,0 +1,13 @@
+raw: Which loci pass the probability cutoff?
+question_type: W1
+intent: MAGNITUDE
+task_chain: [COMPUTE_DERIVED_VALUE]
+measures:
+  - {field: probability, aggregation: mean, evidence_span: probability}
+sub_questions:
+  - id: SQ1
+    text: Which loci pass the probability cutoff?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Which loci merit review in a separate sample.

@@ -1,0 +1,145 @@
+# Written by make_data.py in this folder. Do not edit by hand: change the script and run it again.
+# truth = the values the data was generated from; realized = what data.csv actually holds.
+case: "product_experiment"
+format_version: 1
+domain: "product experimentation"
+seed: 20261201
+data:
+  file: "data.csv"
+  rows: 40015
+  columns: ["user_id", "exposure_date", "device", "variant", "converted", "order_value"]
+truth:
+  design: "each user is assigned to control or treatment with probability 0.5, independent of device and date"
+  conversion_rate:
+    control: 0.1
+    treatment: 0.115
+  difference_points: 1.5
+  relative_lift_pct: 15.0
+  device_share:
+    desktop: 0.4
+    mobile: 0.5
+    tablet: 0.1
+  conversion_rate_by_device:
+    desktop:
+      control: 0.125
+      treatment: 0.14
+      difference_points: 1.5
+    mobile:
+      control: 0.082
+      treatment: 0.096
+      difference_points: 1.4
+    tablet:
+      control: 0.09
+      treatment: 0.11
+      difference_points: 2.0
+  average_order_value:
+    control: 62.0
+    treatment: 62.0
+  revenue_per_user:
+    control: 6.2
+    treatment: 7.13
+  not_planted: "no effect of the day of exposure, no novelty effect, no sample ratio mismatch"
+realized:
+  basis: "rows of data.csv after dropping exact duplicate rows; device figures skip rows with no device"
+  users:
+    control: 19993
+    treatment: 20007
+  conversions:
+    control: 1988
+    treatment: 2367
+  conversion_rate:
+    control: 0.099435
+    treatment: 0.118309
+  difference_points: 1.8874
+  relative_lift_pct: 18.9811
+  difference_ci95_points: [1.2772, 2.4976]
+  sample_ratio:
+    designed_share_per_group: 0.5
+    chi_square: 0.0049
+    p_value: 0.944194
+  by_device:
+    desktop:
+      users_control: 8059
+      users_treatment: 8021
+      rate_control: 0.123464
+      rate_treatment: 0.145119
+      difference_points: 2.1655
+    mobile:
+      users_control: 9988
+      users_treatment: 9987
+      rate_control: 0.080897
+      rate_treatment: 0.10013
+      difference_points: 1.9233
+    tablet:
+      users_control: 1922
+      users_treatment: 1983
+      rate_control: 0.095213
+      rate_treatment: 0.100857
+      difference_points: 0.5644
+  revenue_per_user:
+    control: 6.0492
+    treatment: 7.3134
+  average_order_value:
+    control: 60.8363
+    treatment: 61.816
+conclusion:
+  statement: "The new checkout raises conversion from 9.9% to 11.8% of users (+1.9 points), and the gain shows on desktop, mobile and tablet alike."
+  keys:
+    measure: "converted"
+    direction: "increase"
+    winner: "treatment"
+    interval_excludes_zero: true
+    same_direction_on_every_device: true
+    sample_ratio_ok: true
+    causal_wording_allowed: true
+standard_charts:
+  - name: "difference with confidence interval (lift scorecard, forest format)"
+    catalog_id: "SPC-077"
+    source: "research doc 01 section 3 row 1"
+  - name: "effect by segment (device) as a forest"
+    catalog_id: "SPC-080"
+    source: "research doc 01 section 3 row 4"
+planted_facts:
+  - id: "conversion_difference"
+    fact_type: "F02"
+    description: "treatment converts more users than control"
+    where:
+      measure: "converted"
+      breakdown: "variant"
+      focus: "treatment vs control"
+  - id: "device_consistency"
+    fact_type: "F18"
+    description: "the difference is positive on all three devices"
+    where:
+      measure: "converted"
+      breakdown: "device"
+      focus: "desktop, mobile, tablet"
+  - id: "order_value_unchanged"
+    fact_type: "F02"
+    description: "average order value among buyers does not differ by design; revenue per user rises only because more users buy"
+    where:
+      measure: "order_value"
+      breakdown: "variant"
+      focus: "treatment vs control"
+tolerance:
+  proposed: true
+  note: "Proposed by the example author. Rates are fractions, differences are percentage points."
+  match_realized:
+    - value: "realized.conversion_rate.control"
+      abs: 0.0005
+    - value: "realized.conversion_rate.treatment"
+      abs: 0.0005
+    - value: "realized.difference_points"
+      abs: 0.05
+    - value: "realized.difference_ci95_points"
+      abs: 0.1
+  match_realized_basis: "covers rounding, the choice of interval formula for two proportions, and whether the duplicate rows are removed"
+  interval_must_contain_truth: ["truth.difference_points"]
+quality:
+  rows_in_file: 40015
+  duplicate_rows: 15
+  rows_after_removing_duplicates: 40000
+  duplicate_key: "user_id"
+  missing_values_in_file:
+    device: 40
+  note: "duplicates are exact copies of a user's row; a missing device is an empty cell"

@@ -1,0 +1,7 @@
+row_meaning: Daily minimum, maximum and midday temperature in degrees Celsius at one synthetic weather station.
+column_roles: {maximum: outcome}
+table_roles:
+  category: station
+  lower: minimum
+  upper: maximum
+  estimate: midday

@@ -1,0 +1,36 @@
+raw: 어느 지점의 대기 시간이 길고, 15분을 넘긴 시간은 어디부터 줄일까?
+question_type: W1
+intent: DISTRIBUTION
+read_mode: summary
+measures:
+  - {field: 대기 시간 (분), aggregation: median, evidence_span: 대기 시간}      # 고객 한 명이 보통 기다린 시간
+  - {field: 대기 시간 (분), aggregation: sum, evidence_span: 대기 시간}         # 지점에 쌓인 시간
+  - {field: 15분을 넘긴 시간 (분), aggregation: sum, evidence_span: 15분을 넘긴 시간}
+breakdowns:
+  - {field: 지점, evidence_span: 어느 지점}
+task_chain: [CHARACTERIZE_DISTRIBUTION, COMPUTE_DERIVED_VALUE, SORT]
+sub_questions:
+  - id: SQ1
+    text: 15분을 넘긴 시간은 어느 지점에 몰려 있나?
+    source: user
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE, SORT]
+    allowed_fact_types: [F06, F04, F05]
+    measures: [15분을 넘긴 시간 (분)]
+    decides: 긴 대기를 줄이는 일을 먼저 시작할 지점을 정한다.
+  - id: SQ2
+    text: 고객 한 명의 대기 시간은 지점마다 어떻게 퍼져 있나?
+    source: user
+    question_type: W1
+    task_chain: [CHARACTERIZE_DISTRIBUTION]
+    allowed_fact_types: [F01, F13]
+    measures: [대기 시간 (분)]
+    decides: 모든 대기가 조금씩 긴 지점과 일부 대기만 유난히 긴 지점을 가른다.
+  - id: SQ3
+    text: 전체 대기 시간은 어느 지점에 가장 많이 쌓였나?
+    source: user
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE, SORT]
+    allowed_fact_types: [F06, F04]
+    measures: [대기 시간 (분)]
+    decides: 전체 대기 시간만 보고 지점의 순서를 정해도 되는지 본다.

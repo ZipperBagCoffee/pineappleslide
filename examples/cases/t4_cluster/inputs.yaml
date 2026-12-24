@@ -1,0 +1,6 @@
+audience: expert
+domain_design: cluster
+column_roles:
+  length: feature
+  width: feature
+  weight: feature

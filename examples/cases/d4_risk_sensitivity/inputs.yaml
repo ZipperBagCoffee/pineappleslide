@@ -1,0 +1,5 @@
+audience: expert
+row_meaning: One driver shock in percent and resulting operating profit in millions.
+domain_design: sensitivity
+domain_params: {unit: USD m}
+column_roles: {driver: series, shock_pct: reference, profit: outcome}

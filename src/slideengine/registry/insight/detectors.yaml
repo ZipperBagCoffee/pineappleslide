@@ -1,0 +1,48 @@
+# Stats-only fact detectors (ticket D001_T010): what the insight stage looks for in the data beyond
+# what the question asked, and the limit each detector uses.
+# Every value names its source. `proposed: true` marks a value no outside source fixes; such values are
+# meant to be tuned on the examples. "doc 17" = docs/research/17-question-intent-insight-to-chart.md.
+# Limits shared with the analysis stage (season length, change-point segment length, fence width) are
+# read from registry/methods/limits.yaml, not repeated here.
+
+significance_level: {value: 0.05, source: "doc 17 section 4.2 [QUIS]: a trend counts when the Mann-Kendall p-value is below 0.05"}
+confidence_level: {value: 0.95, source: "registry/methods/limits.yaml confidence_level (doc 01 section 4.3)"}
+
+dimensions:
+  levels_min: {value: 2, source: "doc 17 section 5.3 [QI]: a sibling group with one member says nothing"}
+  levels_max: {value: 20, proposed: true, source: "doc 08 section 2.2 row A2 (a bar chart holds up to 20 categories; the number is a proposal there)"}
+
+series_shape:                 # F08 trend or F09 change point of a series over time, whole data and per category
+  enabled: {value: true, source: "doc 17 section 4.3 F08 and F09"}
+  min_periods: {value: 10, proposed: true, source: "registry/methods/limits.yaml time_series.trend_min_periods (engine default)"}
+
+period_outliers:              # F11 periods outside the fences around a straight trend
+  enabled: {value: true, source: "doc 17 section 4.3 F11"}
+  max_season_cycles: {value: 2, proposed: true, source: "engine proposal: with two or more seasonal cycles a straight trend is the wrong expectation; the analysis method MTH-057 covers that case"}
+
+category_extremes:            # F06 order and top item, F07 outstanding first, F04 largest share, F05 concentration
+  enabled: {value: true, source: "doc 17 section 4.3 F04 to F07"}
+  outstanding_ratio: {value: 1.4, source: "doc 17 section 4.2 [QUIS]: first value / second value above 1.4"}
+  concentration_share: {value: 0.5, source: "doc 17 section 4.2 [QUIS]: largest value / sum of at least 0.5"}
+
+category_outliers:            # F12 a category value outside the box-plot fences of all categories
+  enabled: {value: true, source: "doc 17 section 4.3 F12"}
+  iqr_multiplier: {value: 1.5, source: "doc 17 section 4.2 [VODER]: below Q1 - 1.5 IQR or above Q3 + 1.5 IQR"}
+  levels_min: {value: 5, proposed: true, source: "engine proposal: quartiles of fewer than five values are not meaningful"}
+
+mix_shift:                    # F16 a category's share of the total rises or falls over time
+  enabled: {value: true, source: "doc 17 section 4.3 F16"}
+  js_divergence: {value: 0.2, source: "doc 17 section 4.2 [QUIS]: Jensen-Shannon divergence of the two share distributions above 0.2; reported with the fact, not used as the gate"}
+  gate:
+    value: mann_kendall_on_share_series
+    proposed: true
+    source: "engine proposal: the QUIS threshold of 0.2 is never reached by a few points of share change, so the gate is a Mann-Kendall test on each category's share per period at significance_level"
+
+group_difference:             # F02 difference between the two compared groups in numeric columns the question did not name
+  enabled: {value: true, source: "doc 17 section 4.3 F02"}
+  min_group_n: {value: 30, proposed: true, source: "registry/methods/limits.yaml structure.segment_level_n_min (doc 18 section 8.3, proposed 30)"}
+
+effect_scaling:               # within one column, strength = (1 - p) x effect / largest effect among its levels
+  value: true
+  proposed: true
+  source: "engine proposal: doc 17 section 4.2 scores a trend by r^2 x (1 - p) [TOPK]; for the levels of one column the engine uses the size of the change relative to the largest so that the level that moved most leads"

@@ -1,0 +1,13 @@
+raw: How well do shipment size and a count model describe inspection minutes and faults?
+question_type: W1
+intent: DISTRIBUTION
+task_chain: [COMPUTE_DERIVED_VALUE]
+measures:
+  - {field: minutes, aggregation: mean, evidence_span: minutes}
+sub_questions:
+  - id: SQ1
+    text: How well do shipment size and a count model describe inspection minutes and faults?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Whether to review unusual delays and line differences before planning inspection capacity.

@@ -1,0 +1,13 @@
+raw: How much of the service area belongs to the largest territory?
+question_type: W1
+intent: SPATIAL
+task_chain: [COMPUTE_DERIVED_VALUE]
+measures:
+  - {field: latitude, aggregation: mean, evidence_span: latitude}
+sub_questions:
+  - id: SQ1
+    text: How much of the service area belongs to the largest territory?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Which dispatch territories to check for uneven coverage.

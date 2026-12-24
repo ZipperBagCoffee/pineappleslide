@@ -1,0 +1,9 @@
+audience: expert
+row_meaning: One customer eligible for the loyalty program.
+randomized: false
+causal_design: ipw
+column_roles:
+  visits: covariate
+  tenure: covariate
+  enrolled: treatment
+  spend: outcome

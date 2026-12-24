@@ -1,0 +1,7 @@
+row_meaning: Trips shared by one pair of synthetic depots.
+column_roles:
+  trips: outcome
+table_roles:
+  source: depot
+  target: partner
+  weight: trips

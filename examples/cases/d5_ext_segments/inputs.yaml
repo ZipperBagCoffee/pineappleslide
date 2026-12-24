@@ -1,0 +1,8 @@
+row_meaning: Customers in one synthetic service segment.
+column_roles:
+  customers: outcome
+table_roles:
+  stage: channel
+  stage2: plan
+  stage3: pickup
+  value: customers

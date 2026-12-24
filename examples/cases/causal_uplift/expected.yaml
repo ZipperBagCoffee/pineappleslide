@@ -1,0 +1,7 @@
+rows: 180
+measure: margin
+mean: 59.655389
+method: MTH-083
+charts:
+  uplift: CH-1097
+  uplift_cate: CH-1100

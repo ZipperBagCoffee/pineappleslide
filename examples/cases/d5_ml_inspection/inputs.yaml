@@ -1,0 +1,5 @@
+audience: expert
+row_meaning: One simulated review token with signed attribution from a neutral baseline, two embedding coordinates and an alert label.
+domain_design: d5_ml_inspection
+column_roles: {token: series, weight: score, tone: feature, context: feature, alert: outcome}
+domain_params: {}

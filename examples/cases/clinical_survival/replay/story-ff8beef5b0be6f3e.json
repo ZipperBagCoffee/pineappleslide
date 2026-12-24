@@ -1,0 +1,22 @@
+{
+  "task": "story",
+  "prompt_sha256": "ff8beef5b0be6f3e237a976d54af2ec3e1491b4f50c544de71f0ab7662373537",
+  "response": {
+    "conclusion": "The hazard ratio for treatment was {fact:MTH-096.time_months.hazard_ratio} against control",
+    "note/C01/MTH-097.time_months.shape": "The Weibull shape estimate was {fact:MTH-097.time_months.shape}",
+    "note/C04/MTH-094.time_months.median.treatment": "Median time to the event was {fact:MTH-094.time_months.median.treatment} for treatment",
+    "note/C05/MTH-019@subgroup_effects.time_months.remaining": "{fact:MTH-019@subgroup_effects.time_months.remaining} interaction tests were significant after adjustment",
+    "note/C05/MTH-040.time_months.effect.age_group.under_65": "The result was {fact:MTH-040.time_months.effect.age_group.under_65}",
+    "note/C05/MTH-040.time_months.effect.sex.male": "The hazard ratio for male was {fact:MTH-040.time_months.effect.sex.male} against the reference",
+    "title/A01": "The hazard ratio for treatment was {fact:MTH-096.time_months.hazard_ratio} against control",
+    "title/A02": "The hazard ratio for treatment was {fact:MTH-096.time_months.hazard_ratio} against control",
+    "title/A03": "{fact:MTH-040.time_months.same_direction} subgroups matched the overall direction",
+    "title/A04": "The hazard ratio for treatment was {fact:MTH-097.time_months.hazard_ratio} against control",
+    "title/C01": "The hazard ratio for treatment was {fact:MTH-096.time_months.hazard_ratio} against control",
+    "title/C02": "The hazard ratio for treatment was {fact:MTH-096.time_months.hazard_ratio} against control",
+    "title/C03": "The hazard ratio for treatment was {fact:MTH-096.time_months.hazard_ratio} against control",
+    "title/C04": "The log-rank test statistic was {fact:MTH-095.time_months.chi_square}",
+    "title/C05": "{fact:MTH-040.time_months.same_direction} subgroups matched the overall direction"
+  },
+  "origin": "Synthetic replay fixture from the example specification, T12 process fixture and fact templates. No live model."
+}

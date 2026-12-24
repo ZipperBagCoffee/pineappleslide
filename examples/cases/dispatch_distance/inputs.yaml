@@ -1,0 +1,5 @@
+row_meaning: One synthetic observation per dispatch distance record
+column_roles: {minutes: outcome}
+table_roles:
+  x: distance
+  y: minutes

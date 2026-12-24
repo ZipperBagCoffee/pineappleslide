@@ -1,0 +1,18 @@
+{
+  "task": "story",
+  "prompt_sha256": "52d32332407abc5916315cf06d0faf886df3bbcb7214a84669a68578b67e231e",
+  "response": {
+    "conclusion": "West leads with {fact:MTH-051.revenue_usd.value.region.West}",
+    "note/C01/MTH-051.revenue_usd.top.region.2": "The leading categories accounted for {fact:MTH-051.revenue_usd.top.region.2} together",
+    "note/C02/MTH-053.revenue_usd.change_over_range": "The estimated change over the full period was {fact:MTH-053.revenue_usd.change_over_range}",
+    "note/C02/MTH-058.revenue_usd.first_period": "The starting value was {fact:MTH-058.revenue_usd.first_period}",
+    "title/A01": "Revenue rose by {fact:MTH-029-time_trend.revenue_usd.coefficient.one month} per period",
+    "title/A02": "Software rose by {fact:STAT.trend.revenue_usd.product_line.Software} per month",
+    "title/A03": "West rose by {fact:STAT.trend.revenue_usd.region.West} per month",
+    "title/A04": "Hardware leads with {fact:STAT.rank.revenue_usd.product_line}",
+    "title/C01": "West leads with {fact:MTH-051.revenue_usd.value.region.West}",
+    "title/C02": "The first-to-last change was {fact:MTH-058.revenue_usd.change_first_to_last}",
+    "title/C03": "The share for Software rose by {fact:STAT.mix.revenue_usd.product_line.Software}"
+  },
+  "origin": "Synthetic replay fixture from the example specification, T12 process fixture and fact templates. No live model."
+}

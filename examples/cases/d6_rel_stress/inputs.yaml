@@ -1,0 +1,14 @@
+audience: expert
+row_meaning: One simulated complete failure time at a controlled absolute temperature.
+domain_design: d6_rel_stress
+column_roles:
+  kelvin: predictor
+  hours: outcome
+domain_params:
+  use_kelvin: 320
+  points: 101
+  floor: 0.0005
+  early: 0.003
+  decay: 170
+  wear: 0.0025
+  power: 6

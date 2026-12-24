@@ -1,0 +1,18 @@
+raw: What is the voltage test yield and which stations need review?
+question_type: W1
+intent: MAGNITUDE
+task_chain:
+- COMPUTE_DERIVED_VALUE
+measures:
+- field: voltage
+  aggregation: mean
+  evidence_span: voltage
+sub_questions:
+- id: SQ1
+  text: What is the voltage test yield and which stations need review?
+  question_type: W1
+  task_chain:
+  - COMPUTE_DERIVED_VALUE
+  allowed_fact_types:
+  - F01
+  decides: Which observations warrant further review.

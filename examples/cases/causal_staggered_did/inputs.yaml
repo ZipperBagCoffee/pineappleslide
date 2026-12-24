@@ -1,0 +1,9 @@
+audience: expert
+row_meaning: One independently sampled store in a month.
+randomized: false
+causal_design: staggered_did
+column_roles:
+  month: period
+  enrolled: treatment
+  launch: cohort_time  # For never-treated stores (enrolled = 0), launch is unused and coded 0.
+  sales: outcome

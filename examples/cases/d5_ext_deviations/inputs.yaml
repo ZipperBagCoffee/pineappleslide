@@ -1,0 +1,7 @@
+row_meaning: Daily difference from the parcel target at one synthetic depot.
+column_roles:
+  delta: outcome
+table_roles:
+  time: date
+  series: depot
+  value: delta

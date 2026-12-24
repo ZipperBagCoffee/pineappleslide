@@ -1,0 +1,96 @@
+# Gates a fact passes before it may be shown (ticket D001_T010; doc 17 sections 5.3 and 5.4).
+# Each rule has an id that the selection record cites. `proposed: true` = no outside source fixes the value.
+
+trivial:
+  - id: TRV-1
+    name: single_member_group
+    description: A breakdown with one level, or a comparison inside a group of one, is the same as its parent and says nothing.
+    source: "doc 17 section 5.3 [QI] (sibling group with one member)"
+  - id: TRV-2
+    name: dependent_dimension
+    description: A category column that another category column fully determines (one-to-one) repeats that column's facts.
+    source: "doc 17 section 5.3 [QI] (easily inferable insight, forms ID1 and ID2)"
+  - id: TRV-3
+    name: nothing_found
+    description: A count of zero findings (no change point, no anomaly, no seasonal pattern) answers its sub-question in a sentence and is not an exhibit.
+    types: [F09, F10, F11]
+    proposed: true
+    source: "engine proposal from doc 17 section 5.3 rule 2 (facts that are true by definition get a stop list per type)"
+
+  - id: TRV-4
+    name: fragile
+    description: Demote evidence with too few observations, missing data, a single decisive record or an unchanged baseline share.
+    proposed: true
+    source: "doc 17 sections 5.3 and 5.4, R9"
+    min_n: 10
+    missing_max: 0.2
+    # Proposed tolerance of one percentage point for TRV-4 (D002_T002).
+    baseline_share_delta: 0.01
+
+duplicates:
+  - id: DUP-1
+    name: already_in_ledger
+    description: A stats-only fact is not made when the analysis already gave a fact of the same type for the same measure, breakdown and scope.
+    source: "doc 17 section 5.3 (overlap of two facts)"
+  - id: DUP-2
+    name: same_picture
+    description: Two exhibits that would draw the same chart from the same columns become one; the facts of the later one annotate the earlier one.
+    proposed: true
+    source: "engine proposal from doc 17 section 5.3 (overlap of 0.8 or more: put the facts on one slide)"
+  - id: DUP-3
+    name: same_message
+    description: Two body pictures whose lead facts make the same statement (same measure, part of the data, basis, time axis and kind of claim) take one slide. The later one is folded into the first when it shows the same data, and goes to the appendix when it shows other data.
+    proposed: true
+    source: "engine proposal (D013_T002): a reader who meets one sentence twice looks for a difference that is not there"
+  - id: XC-1
+    name: cross_check_supports
+    description: A cross-check or a trust check has no body exhibit of its own; its facts may annotate the result it checks and its own chart is an appendix candidate.
+    proposed: true
+    source: "engine proposal from doc 18 section 4.1 (a cross-check adds a limit sentence, it does not replace the main result)"
+
+multiplicity:
+  id: FDR-1
+  method: benjamini_hochberg
+  description: Only calibrated p-value tests enter the family, including unsuccessful tests; a stats-only fact goes into the body only when its Benjamini-Hochberg adjusted p-value is below the significance level. The others are marked exploratory.
+  source: "doc 17 section 5.4 [ZGR] (multiple comparisons: count the candidates, correct with Benjamini-Hochberg, mark uncorrected findings as exploratory)"
+
+reversal:
+  id: SIMP-1
+  name: simpson_pair
+  description: A trend or a two-group difference whose direction over all rows differs from the average direction inside the levels of a category column is marked and may not be shown alone.
+  fact_types: [F02, F03, F08, F15, F17]
+  levels_min: {value: 2, proposed: true, source: "doc 17 section 5.4 (condition variables with 2 to 8 categories; the range is a proposal there)"}
+  levels_max: {value: 8, proposed: true, source: "doc 17 section 5.4 (condition variables with 2 to 8 categories; the range is a proposal there)"}
+  source: "doc 17 section 5.4 [SIMP] (compare the sign over all rows with the average sign inside the subgroups)"
+
+placement:
+  - id: PLC-1
+    name: sub_question_does_not_decide
+    description: A fact that answers only sub-questions with no decision attached is an appendix candidate, unless no exhibit answers a deciding sub-question.
+    source: "specs/question.py SubQuestion.decides (None = appendix candidate); doc 17 section 2.5"
+  - id: PLC-2
+    name: stats_only_limit
+    description: Facts the question did not ask for take at most stats_only_body_max body exhibits; the rest are appendix candidates.
+    source: "doc 17 section 10.3 R11 (at most one slide, a proposal there)"
+  - id: PLC-6
+    name: major_change_share
+    description: A shift or trend of one category that explains a major share (priority.yaml major_change_share) of the change of the whole goes into the body before the other exhibits compete, and does not count as a fact the question did not ask for.
+    proposed: true
+    source: "engine proposal (D013_T002): the size of a contribution matters to the reader even when the scan's score is low"
+  - id: PLC-3
+    name: body_limit
+    description: The body holds at most body_max exhibits; every deciding sub-question keeps at least one.
+    source: "doc 17 section 5.2 (greedy selection within the body limit, at least one fact per sub-question)"
+  - id: PLC-4
+    name: chart_belongs_in_appendix
+    description: Diagnostic charts are appendix candidates unless directly asked about, intended for experts, or the only chart a main method has for a deciding sub-question. Eligible charts compete for the same body slots.
+    eligible_audiences: [expert]
+    diagnostic_roles: [check, cross_check]
+    primary_roles: [main]
+    evidence_methods: [MTH-270]        # the transition matrix holds the rates its alluvial cannot show; both answer the question
+    source: "D002 Option B and registry/charts/items placement; primary_roles is D011 IA-1 (a main method's own data chart is evidence for every audience); evidence_methods is D012 IA-2"
+  - id: PLC-5
+    name: no_standard_chart
+    description: An exhibit whose method has no standard chart (its facts would be the whole picture) goes into the body only when no charted exhibit answers the same deciding sub-question.
+    proposed: true
+    source: "engine proposal from the D001 plan (an evidence slide is built around one chart; a bare number belongs in a title or an annotation)"

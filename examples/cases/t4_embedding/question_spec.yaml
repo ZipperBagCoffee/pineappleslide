@@ -1,0 +1,15 @@
+raw: How well does a map of acidity, sugar and density preserve local similarities?
+question_type: W1
+intent: CORRELATION
+task_chain: [CORRELATE]
+measures:
+- field: acidity
+  aggregation: mean
+  evidence_span: acidity
+sub_questions:
+- id: SQ1
+  text: How well does a map of acidity, sugar and density preserve local similarities?
+  question_type: W1
+  task_chain: [CORRELATE]
+  allowed_fact_types: [F01, F15]
+  decides: Whether nearby samples on the map are also similar in the laboratory measurements.

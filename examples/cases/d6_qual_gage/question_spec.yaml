@@ -1,0 +1,18 @@
+raw: How much does each reading vary by part and operator?
+question_type: W1
+intent: MAGNITUDE
+task_chain:
+- COMPUTE_DERIVED_VALUE
+measures:
+- field: reading
+  aggregation: mean
+  evidence_span: reading
+sub_questions:
+- id: SQ1
+  text: How much does each reading vary by part and operator?
+  question_type: W1
+  task_chain:
+  - COMPUTE_DERIVED_VALUE
+  allowed_fact_types:
+  - F01
+  decides: Which observations warrant further review.

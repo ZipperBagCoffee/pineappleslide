@@ -1,0 +1,7 @@
+row_meaning: Parcels from one synthetic warehouse to one destination.
+column_roles:
+  parcels: outcome
+table_roles:
+  source: warehouse
+  target: destination
+  value: parcels

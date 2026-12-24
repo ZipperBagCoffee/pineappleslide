@@ -1,0 +1,7 @@
+rows: 64
+measure: points
+mean: 51.19125
+method: MTH-075
+charts:
+  rd_bins: CH-1087
+  binscatter: CH-1089

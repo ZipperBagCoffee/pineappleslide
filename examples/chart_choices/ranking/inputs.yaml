@@ -1,0 +1,7 @@
+row_meaning: 가상 거점 한 곳의 한 달 배송 건수
+column_roles:
+  배송 건수: outcome
+table_roles:
+  time: 월
+  category: 거점
+  value: 배송 건수

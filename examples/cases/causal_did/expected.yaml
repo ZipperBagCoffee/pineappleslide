@@ -1,0 +1,6 @@
+rows: 48
+measure: orders
+mean: 27.5
+method: MTH-073
+charts:
+  did_events: CH-1086

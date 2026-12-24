@@ -1,0 +1,13 @@
+# How facts and tables become exhibits (one picture each) (ticket D001_T010).
+# An exhibit is one table a standard chart of the method is drawn from, or one breakdown of such a table.
+
+dimension_column:
+  value: dimension
+  source: "registry/methods/implemented.yaml: the tables pareto, variance_by_segment, subgroup_effects and adjusted name the breakdown column of each row in `dimension`"
+section_field:
+  value: section
+  source: "registry/charts/archetypes.yaml: an archetype with a `section` field (interval_plot) can list the rows of several breakdowns in one picture; any other chart shows one breakdown, so the table is cut by `dimension`"
+value_match_tolerance:
+  value: 1.0e-9
+  proposed: true
+  source: "engine proposal: a fact belongs to the table that holds its number, compared with this relative tolerance"

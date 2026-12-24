@@ -1,0 +1,159 @@
+# Written by make_data.py in this folder. Do not edit by hand: change the script and run it again.
+# truth = the values the data was generated from; realized = what data.csv actually holds.
+case: "operations_forecast"
+format_version: 1
+domain: "operations, demand forecasting"
+seed: 20261205
+data:
+  file: "data.csv"
+  rows: 157
+  columns: ["week_start", "units"]
+truth:
+  design: "units = level + slope x week index + amplitude x cos(yearly angle) + normal noise, then multiplied by the lift in promotion weeks"
+  level_units: 1200.0
+  slope_units_per_week: 2.5
+  slope_units_per_year: 130.45
+  season_amplitude_units: 180.0
+  season_peak_day_of_year: 340
+  noise_sd_units: 35.0
+  promotion_weeks:
+    - week_start: "2024-04-08"
+      lift_multiplier: 1.35
+    - week_start: "2024-10-07"
+      lift_multiplier: 1.4
+    - week_start: "2025-04-07"
+      lift_multiplier: 1.3
+    - week_start: "2026-01-05"
+      lift_multiplier: 1.45
+    - week_start: "2026-06-08"
+      lift_multiplier: 1.38
+  next_12_weeks:
+    note: "planted mean demand with no promotion; actual weeks would scatter around it by the noise"
+    week_start: ["2026-11-30", "2026-12-07", "2026-12-14", "2026-12-21", "2026-12-28", "2027-01-04", "2027-01-11", "2027-01-18", "2027-01-25", "2027-02-01", "2027-02-08", "2027-02-15"]
+    mean_units: [1769.0, 1772.5, 1773.3, 1771.5, 1767.3, 1760.2, 1751.1, 1739.9, 1726.8, 1712.0, 1695.8, 1678.4]
+    total_units: 20917.8
+    peak_week: "2026-12-14"
+  not_planted: "no change of trend, no change in the size of the season, no promotion in the next 12 weeks"
+realized:
+  basis: "rows of data.csv after dropping exact duplicate rows; fits and means skip weeks with no value; the trend and season fit also skips the five promotion weeks"
+  weeks: 156
+  first_week: "2023-12-04"
+  last_week: "2026-11-23"
+  mean_units_by_year:
+    year_1: 1280.04
+    year_2: 1403.14
+    year_3: 1543.54
+  least_squares_fit:
+    level_units: 1197.98
+    slope_units_per_week: 2.4832
+    season_amplitude_units: 178.32
+    season_peak_day_of_year: 340.9
+    residual_sd_units: 38.01
+  spike_weeks:
+    - week_start: "2024-04-08"
+      units: 1569
+      median_of_neighbours: 1128.0
+      ratio_to_neighbours: 1.391
+    - week_start: "2024-10-07"
+      units: 1937
+      median_of_neighbours: 1402.5
+      ratio_to_neighbours: 1.3811
+    - week_start: "2025-04-07"
+      units: 1667
+      median_of_neighbours: 1307.5
+      ratio_to_neighbours: 1.275
+    - week_start: "2026-01-05"
+      units: 2381
+      median_of_neighbours: 1592.5
+      ratio_to_neighbours: 1.4951
+    - week_start: "2026-06-08"
+      units: 1944
+      median_of_neighbours: 1332.5
+      ratio_to_neighbours: 1.4589
+  last_12_weeks:
+    definition: "the last 12 weeks of data.csv are held out; naive repeats the value of the week before them; seasonal naive uses the value 52 weeks earlier; error = mean absolute error"
+    first_week: "2026-09-07"
+    actual_units: [1521, 1606, 1546, 1646, 1630, 1760, 1660, 1743, 1777, 1735, 1724, 1773]
+    actual_total_units: 20121
+    naive_mean_abs_error: 180.75
+    seasonal_naive_mean_abs_error: 133.42
+conclusion:
+  statement: "Plan for about 1,743 units a week over the next 12 weeks (about 20,918 in total): demand keeps growing by roughly 129 units a year, stays near its seasonal peak through December and then falls back."
+  keys:
+    measure: "units"
+    horizon_weeks: 12
+    trend_direction: "increase"
+    seasonal: true
+    season_peak: "early December"
+    next_12_weeks_shape: "near the seasonal peak through December, then falls"
+    next_12_weeks_peak_week: "2026-12-14"
+    interval_kind: "prediction"
+    beats_naive_forecasts: true
+standard_charts:
+  - name: "forecast line with prediction interval bands after the history (fan chart)"
+    catalog_id: "SPC-042"
+    source: "research doc 05 section 3 row 2"
+  - name: "forecast accuracy against the naive forecast on held-out weeks"
+    catalog_id: "SPC-067"
+    source: "research doc 05 section 3 rows 6 and 8, section 4.2 (baselines)"
+planted_facts:
+  - id: "upward_trend"
+    fact_type: "F08"
+    description: "demand grows steadily over the three years"
+    where:
+      measure: "units"
+      breakdown: "week_start"
+      from: "2023-12-04"
+      to: "2026-11-23"
+  - id: "yearly_season"
+    fact_type: "F10"
+    description: "demand repeats every year, highest in early December and lowest in early June"
+    where:
+      measure: "units"
+      period: "1 year"
+      peak: "early December"
+  - id: "promotion_spikes"
+    fact_type: "F11"
+    description: "five promotion weeks stand far above the weeks around them (planted lift 30 % to 45 %)"
+    where:
+      measure: "units"
+      week_start: ["2024-04-08", "2024-10-07", "2025-04-07", "2026-01-05", "2026-06-08"]
+planted_diagram:
+  source_file: "reference.txt"
+  kind: "process"
+  steps_in_order: ["Update forecast", "Review inventory position", "Calculate order quantity", "Approve order", "Place purchase order", "Receive and check goods"]
+  loops:
+    - from: "Approve order"
+      to: "Calculate order quantity"
+      when: "the order is above the budget limit"
+    - from: "Receive and check goods"
+      to: "Update forecast"
+      when: "the next weekly cycle starts"
+tolerance:
+  proposed: true
+  note: "Proposed by the example author. The future has no realized values, so the forecast is judged against the planted means."
+  forecast_total_next_12_weeks:
+    value: "truth.next_12_weeks.total_units"
+    rel: 0.03
+  forecast_total_basis: "3 % passes a fit of trend plus yearly season and fails repeating the values of 52 weeks earlier, which misses a year of growth and repeats a promotion (both checked in tests/engine/test_examples_data.py)"
+  interval_must_contain_truth: ["truth.next_12_weeks.mean_units (each week, 95 % prediction interval)"]
+  holdout_error_must_be_below: ["realized.last_12_weeks.naive_mean_abs_error", "realized.last_12_weeks.seasonal_naive_mean_abs_error"]
+  match_realized:
+    - value: "realized.last_12_weeks.naive_mean_abs_error"
+      abs: 0.01
+    - value: "realized.last_12_weeks.seasonal_naive_mean_abs_error"
+      abs: 0.01
+    - value: "realized.least_squares_fit.slope_units_per_week"
+      abs: 0.5
+      for: "the engine's trend slope"
+  match_realized_basis: "naive errors are plain arithmetic on the same held-out weeks; 0.5 units a week allows for a different trend estimator"
+  spikes_must_be_found: 5
+quality:
+  rows_in_file: 157
+  duplicate_rows: 1
+  rows_after_removing_duplicates: 156
+  duplicate_key: "week_start"
+  missing_values_in_file:
+    units: 2
+  missing_weeks: ["2024-07-22", "2025-07-07"]
+  note: "the missing weeks are present as rows with an empty units cell; they are placed by hand away from the promotion weeks and the last 12 weeks"

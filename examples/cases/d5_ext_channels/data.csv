@@ -1,0 +1,11 @@
+channels,customers
+App,228
+Web,142
+Desk,89
+Phone,64
+App & Web,127
+App & Desk,73
+Web & Phone,55
+Desk & Phone,46
+App & Web & Desk,38
+Web & Desk & Phone,29

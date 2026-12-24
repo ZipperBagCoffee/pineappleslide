@@ -1,0 +1,13 @@
+raw: Across link strength values, how conserved are symbols and how often do links cross chromosomes?
+question_type: W1
+intent: MAGNITUDE
+task_chain: [COMPUTE_DERIVED_VALUE]
+measures:
+  - {field: strength, aggregation: mean, evidence_span: strength}
+sub_questions:
+  - id: SQ1
+    text: Across link strength values, how conserved are symbols and how often do links cross chromosomes?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Which aligned positions and connections warrant inspection.

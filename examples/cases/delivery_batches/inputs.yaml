@@ -1,0 +1,6 @@
+row_meaning: One synthetic observation per delivery batches record
+column_roles: {parcels: outcome}
+table_roles:
+  x: arrival
+  y: depot
+  size: parcels

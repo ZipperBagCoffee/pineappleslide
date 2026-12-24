@@ -1,0 +1,10 @@
+rows: 80
+measure: renewal
+mean: 0.5625
+charts:
+  MTH-038:
+    tree_importance: CH-1158
+    tree_summary: CH-1161
+    tree_waterfall: CH-1162
+  MTH-102:
+    cv_scores: CH-1185

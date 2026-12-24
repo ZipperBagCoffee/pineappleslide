@@ -1,0 +1,1519 @@
+# Method decision table: research doc 18, section 2 (tables A to H, rules A01 to H08), as data.
+# Ticket D001_T009. The combination and order of the rules is the researcher's proposal (doc 18,
+# section 2 opening); `source` repeats the row's basis column. Rows with `proposed: true` are not
+# in doc 18: the T009 worker added them and says why in `source`.
+#
+# How the engine uses it (analysis/select.py):
+#   For every sub-question and measure it builds the variables below, then walks each table in the
+#   order of `tables`. In a table the first `primary` row whose `when` holds fires (doc 18, section
+#   8.2 step 2: the upper row wins); every `additive` row that holds fires as well. A fired row adds
+#   its `checks` (run first), its `methods` and its `cross_checks`. The same method chosen for several
+#   sub-questions runs once.
+#   `auto: false` rows are kept for completeness: the engine cannot yet tell their condition from the
+#   data and inputs it has (`needs` says what is missing), so they never fire.
+#   Main and cross-check entries may carry `when` (same variables) or `needs`. A cross-check can also specify
+#   `uses` (a table of the main result it works on).
+# The `when` conditions are the T009 worker's translation of each row's condition text into the
+# variables below; the mapping from sub-question fact types to rows is a proposal.
+
+variables:
+  domain_design: "Explicit study design. Only rows naming this variable can run for that study."
+  causal_design: "explicit design on an outcome, null for all other measures"
+  model_tasks: "per-measure tasks from declared roles and design: pca, penalized, scored, history, drift, prediction (explicit model_design) and its companion tasks"
+  normality_check: "measure explicitly marked normality for a distribution check"
+  paired_readings: "a second measurement on each unit of the declared outcome"
+  paired_change: "the measure is a declared before-after pair (RunInputs.pairs, purpose change)"
+  paired_agreement: "the measure is a declared pair of two readings of the same thing (RunInputs.pairs, purpose agreement)"
+  multi_pair: "the measure stands for all declared change pairs together (two or more)"
+  transition: "the measure is a move between two states (column roles state_from and state_to)"
+  equivalence_margin: "positive pre-specified symmetric margin on this outcome"
+  power_plan: "planned effect and common standard deviation supplied for this measure"
+  unpaired_repeat: "every group holds the same units and no column links their rows (stated by the person)"
+  row_values: "the mean or median of a continuous column over single rows, with no group, time axis, reference or design"
+  independent: "no repeated unit identifiers, missing identifiers or declared sampling clusters"
+  intent: "question intent"
+  question_type: "W1 to W5 of the sub-question (doc 17, section 3)"
+  fact_types: "fact types the sub-question allows (doc 17, section 4.3)"
+  basis: "comparison basis of the sub-question"
+  requested_series: "Counts or inferred multi-group means requested directly by the question"
+  outcome_type: "binary (two distinct values) | continuous | count | time_to_event (duration and event roles given)"
+  additive: "true when the measure is aggregated by sum or count"
+  randomized: "true only when the person said the groups were assigned at random"
+  planned_monitoring: "declared cumulative sample sizes and an interim_look column"
+  recurrent_events: "the measure is repair age in a declared system history with observation ends"
+  n_groups: "levels of the group column (role `group`, else the breakdown of a one-to-one comparison); 0 = none"
+  censored: "true when the duration and event column roles are given"
+  subgrouped: "true when a column has the role `subgroup` (rational subgroups of a process)"
+  has_reference: "true when a column has the role `reference` (budget, plan, forecast)"
+  has_spec: "true when a lower or upper specification limit is given for the measure"
+  has_time: "true when there is a time axis"
+  time_grain: "day | week | month | quarter | year | none"
+  n_periods: "distinct periods on the time axis at that grain"
+  period_switch: "true when the question divides the time axis at one date (before or since a date it writes, or a change it names) with enough periods on both sides"
+  season_cycles: "n_periods divided by the periods per seasonal cycle (limits.yaml time_series.season_period); 0 without one"
+  forecast_horizon: "periods the question asks for beyond the last period in the data; 0 = no forecast asked"
+  n_category_dims: "breakdowns of the question, else category columns with few levels"
+  n_segment_dims: "category columns usable as subgroups (not the group, not a role column)"
+  n_covariates: "columns with the role `covariate`"
+  n_predictors: "columns with the role `predictor`, for the outcome they are held against; 0 for every other measure"
+  n_rows: "rows analysed"
+  min_expected_count: "smallest expected count of the outcome-by-group table (binary outcome with groups)"
+
+operators: ["==", "!=", ">=", "<=", ">", "<", in, not_in, any_in, none_in]
+
+tables:
+  - {id: T, name: "Risk, operations, geography and survey studies", source: "D006, doc 15"}
+  - {id: Q, name: "Clinical and genomic studies", source: "D006, doc 15"}
+  - {id: R, name: "Quality and reliability studies", source: "D006, doc 15"}
+  - {id: P, name: "Model and multivariate studies", source: "D005, doc 15"}
+  - {id: O, name: "Time series and intervention studies", source: "D005, doc 15"}
+  - {id: N, name: "Distribution diagnostics and uncertainty", source: "D005, doc 15"}
+  - {id: M, name: "Model diagnostics and engineering studies", source: "D004, doc 15"}
+  - {id: L, name: "Biomedical and assay studies", source: "D004, doc 15"}
+  - {id: K, name: "Statistical inference and diagnostics", source: "D004, doc 15"}
+  - {id: J, name: "Text, surveys, operations and geography", source: "D004, doc 15"}
+  - {id: S, name: "Summary (engine addition)", source: "doc 18 section 8.2 step 3 and section 7.1: MTH-001 is the floor and part of every quick bundle"}
+  - {id: A, name: "Group comparison", source: "doc 18 section 2.2"}
+  - {id: B, name: "Relationship and explanatory models", source: "doc 18 section 2.3"}
+  - {id: C, name: "Explaining a change, decomposition", source: "doc 18 section 2.4"}
+  - {id: D, name: "Time series", source: "doc 18 section 2.5"}
+  - {id: E, name: "Effect estimation", source: "doc 18 section 2.6"}
+  - {id: F, name: "Predictive models and their evaluation", source: "doc 18 section 2.7"}
+  - {id: G, name: "Structure and segmentation", source: "doc 18 section 2.8"}
+  - {id: H, name: "Survival, reliability, quality", source: "doc 18 section 2.9"}
+  - {id: I, name: "Finance and risk", source: "D004, doc 15 finance and credit charts"}
+
+rows:
+  # ---------------------------------------------------------------- S: summary (engine addition)
+  - id: S01
+    table: S
+    question: "How large is the measure (a total, a mean, a rate)?"
+    methods: [MTH-001]
+    when:
+      - {var: model_tasks, op: none_in, value: [scored, history, drift, penalized, pca, prediction]}
+      - {var: recurrent_events, op: "==", value: false}
+      - {var: censored, op: "==", value: false}
+      - {var: fact_types, op: any_in, value: [F01]}
+      - {var: forecast_horizon, op: "==", value: 0}
+    proposed: true
+    source: "not a doc 18 row; doc 18 section 8.2 step 3 makes MTH-001 the floor and section 7.1 puts it in the quick bundles"
+
+  - id: S03
+    table: S
+    proposed: true
+    question: "What are the observed counts or group means?"
+    methods: [MTH-001]
+    when:
+      - {var: requested_series, op: "==", value: true}
+      - {var: fact_types, op: any_in, value: [F01, F02, F04, F05, F06, F08, F09]}
+      - {var: forecast_horizon, op: "==", value: 0}
+    source: "MTH-001 descriptive summary by the requested dimensions"
+
+  - id: S02
+    table: S
+    kind: additive
+    proposed: true
+    auto: true
+    question: "How well does a normal distribution describe the observed values?"
+    methods: [MTH-024]
+    when:
+      - {var: normality_check, op: "==", value: true}
+      - {var: independent, op: "==", value: true}
+      - {var: fact_types, op: any_in, value: [F13, F01]}
+    source: "doc 18 MTH-024 and doc 15 SPC-005/006"
+
+  # ---------------------------------------------------------------- A: group comparison
+  # A pre-specified equivalence question takes precedence over the default difference test.
+  - id: A20
+    table: A
+    auto: true
+    question: "Is the mean difference within the pre-specified margin?"
+    methods: [MTH-020]
+    when:
+      - {var: equivalence_margin, op: "==", value: true}
+      - {var: independent, op: "==", value: true}
+      - {var: n_groups, op: "==", value: 2}
+      - {var: fact_types, op: any_in, value: [F02]}
+    source: "doc 06 U13"
+  - id: A21
+    table: A
+    auto: true
+    kind: additive
+    question: "How closely do the two readings on each unit agree?"
+    methods: [MTH-023]
+    when:
+      - {var: paired_readings, op: "==", value: true}
+      - {var: independent, op: "==", value: true}
+      - {var: fact_types, op: any_in, value: [F02, F13]}
+    source: "doc 18 MTH-023 [C46]"
+  - id: A21a
+    table: A
+    auto: true
+    kind: additive
+    proposed: true
+    question: "How closely do the two readings of a declared agreement pair agree?"
+    methods: [MTH-023]
+    when:
+      - {var: paired_agreement, op: "==", value: true}
+      - {var: independent, op: "==", value: true}
+      - {var: fact_types, op: any_in, value: [F02, F13]}
+    source: "row A21 for the pairs of RunInputs.pairs (ticket D012_T001)"
+  - id: A23
+    table: A
+    auto: true
+    proposed: true
+    question: "Which of several before-after pairs changed, with the comparisons corrected together?"
+    methods: [MTH-269]
+    when:
+      - {var: multi_pair, op: "==", value: true}
+      - {var: fact_types, op: any_in, value: [F01, F02, F03]}
+    source: "row A05 for two or more pairs; correction as in row A19 (ticket D012_T001)"
+  - id: A24
+    table: A
+    auto: true
+    proposed: true
+    question: "How do cases move between states or grades?"
+    methods: [MTH-270]
+    when:
+      - {var: transition, op: "==", value: true}
+      - {var: fact_types, op: any_in, value: [F01, F02, F04, F16]}
+    source: "rows A14 to A16 name Bowker and McNemar type tests for paired categories (ticket D012_T001)"
+  - id: A24b
+    table: A
+    auto: true
+    proposed: true
+    question: "Which moves between states are the most common?"
+    note: "The largest moves do not explain a change, so a W2 question about a cause is left unanswered."
+    methods: [MTH-270]
+    when:
+      - {var: transition, op: "==", value: true}
+      - {var: fact_types, op: any_in, value: [F06]}
+      - {var: question_type, op: "!=", value: W2}
+    source: "as row A24"
+  - {id: A01, table: A, question: "Continuous outcome, one group against a reference value", methods: [MTH-002], cross_checks: [MTH-007],
+     auto: false, needs: "a reference value to test a single mean against", source: "[C01]"}
+  - id: A02
+    table: A
+    question: "Continuous outcome, two independent groups (default: Welch)"
+    methods: [MTH-004]
+    cross_checks: [MTH-005]
+    note: "doc 18 names MTH-005 or MTH-007 as the cross-check; MTH-007 is added by diagnostic DX-01 when the measure is skewed for its sample size"
+    when:
+      - {var: model_tasks, op: none_in, value: [prediction]}
+      - {var: causal_design, op: "==", value: null}
+      - {var: independent, op: "==", value: true}
+      - {var: outcome_type, op: "==", value: continuous}
+      - {var: n_groups, op: "==", value: 2}
+      - {var: fact_types, op: any_in, value: [F02]}
+      - {var: has_reference, op: "==", value: false}
+    source: "Welch as the default [C33]; the UCLA table lists the t-test [C01]"
+  - {id: A03, table: A, question: "Continuous outcome, two independent groups, strong skew, extreme outliers or small groups",
+     methods: [MTH-004, MTH-007, MTH-005], cross_checks: [MTH-006],
+     auto: false, needs: "nothing: the engine reaches this row through diagnostic DX-01 on A02 (doc 18 section 4.1 rule 3: add, do not switch)",
+     source: "[D01 §4.3]"}
+  - {id: A04, table: A, question: "Ordinal outcome, two independent groups", methods: [MTH-005], cross_checks: [MTH-006],
+     auto: false, needs: "which columns are ordinal (doc 18 section 5.2 Q8)", source: "[C01][C03]"}
+  - {id: A05, table: A, question: "Continuous outcome, the same units under two conditions (paired)", methods: [MTH-008],
+     cross_checks: [MTH-009, {id: MTH-007, needs: a resampling scheme that keeps the pairs}],
+     auto: true, when: [{var: paired_change, op: "==", value: true}, {var: fact_types, op: any_in, value: [F01, F02, F03]}],
+     source: "[C01][D04 §3]"}
+  - {id: A06, table: A, question: "Ordinal outcome, paired two conditions", methods: [MTH-009], cross_checks: [MTH-006],
+     auto: false, needs: "a paired structure and an ordinal outcome", source: "[C01]"}
+  - {id: A07, table: A, auto: true, question: "Continuous outcome, three or more independent groups", methods: [MTH-010, MTH-012], cross_checks: [MTH-011],
+     when: [{var: model_tasks, op: none_in, value: [prediction]},
+            {var: causal_design, op: "==", value: null},
+            {var: independent, op: "==", value: true}, {var: outcome_type, op: "==", value: continuous}, {var: n_groups, op: ">=", value: 3}, {var: fact_types, op: any_in, value: [F02]}, {var: has_reference, op: "==", value: false}],
+     source: "SciPy f_oneway(equal_var=False) is Welch ANOVA [C21]"}
+  - {id: A08, table: A, question: "Continuous outcome, three or more groups, one of them a reference group", methods: [MTH-012],
+     auto: false, needs: "which group is the reference group for Dunnett comparisons", source: "[C21], doc 06 section 2"}
+  - {id: A09, table: A, question: "Ordinal outcome (or A03 conditions), three or more independent groups, 5 or more per group", methods: [MTH-011, MTH-012], cross_checks: [MTH-006],
+     auto: false, needs: "which columns are ordinal", source: "5 or more per group [C21]"}
+  - {id: A10, table: A, question: "Continuous outcome, the same units under three or more conditions, complete data", methods: [MTH-013],
+     cross_checks: [{id: MTH-033, needs: explicit mixed design}],
+     auto: true, when: [{var: domain_design, op: "==", value: repeated}], source: "[C01]; with missing data MTH-033 [제안]"}
+  - {id: A11, table: A, question: "Binary outcome, one group against a reference value", methods: [MTH-003],
+     auto: false, needs: "a reference share to compare a single proportion with", source: "[C01][C47]"}
+  - id: A12
+    table: A
+    question: "Binary outcome, two independent groups, every expected count 5 or more"
+    methods: [MTH-014]
+    cross_checks: [MTH-015]
+    when:
+      - {var: model_tasks, op: none_in, value: [prediction]}
+      - {var: causal_design, op: "==", value: null}
+      - {var: independent, op: "==", value: true}
+      - {var: outcome_type, op: "==", value: binary}
+      - {var: n_groups, op: "==", value: 2}
+      - {var: fact_types, op: any_in, value: [F02]}
+      - {var: min_expected_count, op: ">=", value: {limit: two_groups.expected_count_min}}
+    source: "[C21][C57]"
+  - id: A13
+    table: A
+    question: "Binary outcome, two independent groups, an expected count below 5 or a small total"
+    methods: [MTH-015]
+    cross_checks: [MTH-006]
+    when:
+      - {var: model_tasks, op: none_in, value: [prediction]}
+      - {var: causal_design, op: "==", value: null}
+      - {var: independent, op: "==", value: true}
+      - {var: outcome_type, op: "==", value: binary}
+      - {var: n_groups, op: "==", value: 2}
+      - {var: fact_types, op: any_in, value: [F02]}
+      - {var: min_expected_count, op: "<", value: {limit: two_groups.expected_count_min}}
+    source: "small samples: Fisher [C57]; SciPy recommends permutation or Monte Carlo [C21]"
+  - id: A25
+    table: A
+    auto: true
+    proposed: true
+    question: "Binary outcome, the same units under two conditions, without a column that pairs them"
+    methods: [MTH-014]
+    when: [{var: unpaired_repeat, op: "==", value: true}, {var: model_tasks, op: none_in, value: [prediction]},
+           {var: causal_design, op: "==", value: null}, {var: outcome_type, op: "==", value: binary},
+           {var: n_groups, op: "==", value: 2}, {var: fact_types, op: any_in, value: [F01, F02]}]
+    source: "row A14 without its pairing key: the rates and their difference are known, McNemar's test needs the pairs (D015_T003)"
+  - id: A26
+    table: A
+    auto: true
+    proposed: true
+    question: "Continuous outcome, the same units under two conditions, without a column that pairs them"
+    methods: [MTH-004]
+    when: [{var: unpaired_repeat, op: "==", value: true}, {var: model_tasks, op: none_in, value: [prediction]},
+           {var: causal_design, op: "==", value: null}, {var: outcome_type, op: "==", value: continuous},
+           {var: n_groups, op: "==", value: 2}, {var: fact_types, op: any_in, value: [F01, F02]},
+           {var: has_reference, op: "==", value: false}]
+    source: "row A05 without its pairing key: the means and their difference are known, a paired interval needs the pairs (D015_T003)"
+  - id: A28
+    table: A
+    auto: true
+    proposed: true
+    question: "The same units under three or more conditions, without a column that pairs them"
+    methods: [MTH-001]
+    when: [{var: unpaired_repeat, op: "==", value: true}, {var: model_tasks, op: none_in, value: [prediction]},
+           {var: causal_design, op: "==", value: null}, {var: outcome_type, op: in, value: [binary, continuous]},
+           {var: n_groups, op: ">", value: 2}, {var: fact_types, op: any_in, value: [F02]},
+           {var: has_reference, op: "==", value: false}]
+    source: "rows A25 and A26 for more than two groups: each group's own value is known, a test needs the pairs (D016_T002)"
+  - {id: A14, table: A, question: "Binary outcome, paired two conditions", methods: [MTH-017],
+     auto: false, needs: "a paired structure", source: "[C01]"}
+  - {id: A15, table: A, question: "Binary outcome, paired three or more conditions", methods: [MTH-017], cross_checks: [MTH-034],
+     auto: false, needs: "a repeated-measures structure", source: "[C01]"}
+  - {id: A16, table: A, question: "Nominal outcome with several categories, two or more groups, expected counts 5 or more", methods: [MTH-016], cross_checks: [MTH-006],
+     auto: false, needs: "a nominal outcome with more than two categories as the measure", source: "[C01][C21]"}
+  - {id: A17, table: A, question: "Count outcome with a log exposure offset", methods: [MTH-031], cross_checks: [{id: MTH-007, needs: a separate group comparison}],
+     auto: true, proposed: true, when: [{var: model_tasks, op: any_in, value: [count_exposure]},
+            {var: independent, op: "==", value: true}], source: "[C22]"}
+  - id: A18a
+    table: A
+    question: "Compare survival in more than two groups"
+    methods: [MTH-094, MTH-095]
+    when:
+      - {var: independent, op: "==", value: true}
+      - {var: censored, op: "==", value: true}
+      - {var: n_groups, op: ">", value: 2}
+      - {var: fact_types, op: any_in, value: [F02]}
+    proposed: true
+    source: "Review #20, omnibus log-rank comparison"
+
+  - id: A18
+    table: A
+    question: "Time to event, two groups, with censoring"
+    methods: [MTH-094, MTH-095, MTH-096]
+    cross_checks: [MTH-097]
+    when:
+      - {var: independent, op: "==", value: true}
+      - {var: outcome_type, op: "==", value: time_to_event}
+      - {var: n_groups, op: "==", value: 2}
+      - {var: fact_types, op: any_in, value: [F02]}
+    source: "[C46][D04 §3]"
+  - {id: A19, table: A, kind: additive, question: "Any outcome, m >= 2 comparisons (measures, segments, pairs)", methods: [MTH-019],
+     auto: false, needs: "nothing as a separate row: the engine applies MTH-019 as the cross-check of B13, where it makes several comparisons at once", source: "doc 06 B4"}
+  - {id: A22, table: A, question: "Units nested in clusters, or rows finer than the unit of analysis", methods: [MTH-033],
+     cross_checks: [{id: MTH-034, needs: generalized estimating equation design}],
+     auto: true, when: [{var: domain_design, op: "==", value: mixed}], source: "[C02], doc 06 B10"}
+
+  # ---------------------------------------------------------------- B: relationship and explanatory models
+  # Doc 18 names both coefficients. The one its standard chart (points with a fitted line) shows is the result, the rank
+  # correlation checks it. A regression (MTH-029) of one predictor tests the same thing again, so it needs a request.
+  - id: B01
+    table: B
+    question: "Continuous outcome, one continuous explanatory variable, independent rows"
+    methods: [MTH-025]
+    cross_checks: [MTH-026, {id: MTH-029, needs: covariates to adjust for}]
+    auto: true
+    when:
+      - {var: causal_design, op: "==", value: null}
+      - {var: model_tasks, op: none_in, value: [penalized, prediction]}
+      - {var: independent, op: "==", value: true}
+      - {var: outcome_type, op: "==", value: continuous}
+      - {var: n_predictors, op: "==", value: 1}
+    source: "[C03][C06]"
+  - {id: B02, table: B, question: "Many variables of mixed types, all pairs", methods: [MTH-027],
+     auto: false, needs: "a question about associations among all columns", source: "[C06][C07]"}
+  - id: B03
+    table: B
+    question: "Continuous outcome, several explanatory variables, independent rows (HC3 robust errors)"
+    methods: [MTH-029]
+    cross_checks: [MTH-036, MTH-037]
+    when:
+      - {var: causal_design, op: "==", value: null}
+      - {var: model_tasks, op: none_in, value: [penalized, prediction]}
+      - {var: independent, op: "==", value: true}
+      - {var: outcome_type, op: "==", value: continuous}
+      - {var: n_covariates, op: ">=", value: 1}
+      - {var: fact_types, op: any_in, value: [F15]}
+    source: "[C22]"
+  - {id: B04, table: B, question: "Binary outcome, several explanatory variables", methods: [MTH-030], cross_checks: [{id: MTH-038, needs: explicit tree design}],
+     when: [{var: model_tasks, op: none_in, value: [prediction]},
+            {var: causal_design, op: "==", value: null},
+            {var: independent, op: "==", value: true}, {var: outcome_type, op: "==", value: binary}, {var: n_covariates, op: ">=", value: 1}, {var: fact_types, op: any_in, value: [F15]}],
+     source: "[C01]"}
+  - {id: B05, table: B, question: "Count outcome, several explanatory variables", methods: [MTH-031],
+     auto: true, proposed: true, when: [{var: model_tasks, op: any_in, value: [count_glm]},
+            {var: independent, op: "==", value: true}], source: "[C45]"}
+  - {id: B06, table: B, question: "Positive, right-skewed continuous outcome, several explanatory variables", methods: [MTH-031, {id: MTH-029, needs: log-transformed response}], cross_checks: [{id: MTH-036, needs: linear fit}],
+     note: "doc 18: a Gamma model with log link (MTH-031), or MTH-029 on the log of the outcome",
+     auto: true, proposed: true, when: [{var: model_tasks, op: any_in, value: [gamma]},
+            {var: independent, op: "==", value: true}], source: "[C22]"}
+  - {id: B07, table: B, question: "Ordinal or multi-category outcome, several explanatory variables", methods: [MTH-032],
+     auto: false, needs: "an ordinal or nominal outcome", source: "[C01]"}
+  - {id: B08, table: B, question: "Repeated measures or clusters", methods: [MTH-033],
+     cross_checks: [{id: MTH-034, needs: generalized estimating equation design}],
+     auto: true, when: [{var: domain_design, op: "==", value: mixed}], source: "[C22]"}
+  - {id: B09, table: B, question: "Many predictors relative to n, or highly correlated predictors (VIF > 5)", methods: [MTH-035], cross_checks: [{id: MTH-038, needs: explicit tree design}],
+     auto: true, proposed: true, source: "doc 18 B09, VIF > 5 [C22] or a declared penalized model",
+     when: [{var: model_tasks, op: none_in, value: [prediction]},
+            {var: model_tasks, op: any_in, value: [penalized]}, {var: independent, op: "==", value: true},
+            {var: question_type, op: "!=", value: W4}]}
+  - {id: B10, table: B, question: "Suspected non-linearity (curved residuals against fitted values)", methods: [MTH-037], cross_checks: [MTH-038, MTH-107],
+     auto: false, needs: "a residual diagnosis of a fitted regression", source: "[C49]"}
+  - {id: B11, table: B, question: "Many interactions and non-linearities, pattern search rather than explanation, enough n", methods: [MTH-038],
+     checks: [{id: MTH-107, needs: partial dependence}],
+     cross_checks: [{id: MTH-029, needs: linear fit}, {id: MTH-030, needs: logistic fit}],
+     auto: true, proposed: true, when: [{var: model_tasks, op: any_in, value: [tree]},
+            {var: independent, op: "==", value: true}, {var: question_type, op: "!=", value: W4}], source: "doc 06 section 5"}
+  - {id: B12, table: B, question: "Continuous outcome, one category factor plus a continuous covariate", methods: [MTH-039], cross_checks: [MTH-029],
+     when: [{var: model_tasks, op: none_in, value: [prediction]},
+            {var: causal_design, op: "==", value: null},
+            {var: outcome_type, op: "==", value: continuous}, {var: n_groups, op: ">=", value: 2}, {var: n_covariates, op: ">=", value: 1}, {var: fact_types, op: any_in, value: [F02]}],
+     source: "[C01]"}
+  - id: B13
+    table: B
+    question: "Does the effect differ between segments?"
+    methods: [MTH-040]
+    cross_checks: [{id: MTH-019, uses: subgroup_effects}]
+    note: "the engine compares two groups inside each segment; three or more groups are not covered yet"
+    when:
+      - {var: causal_design, op: "==", value: null}
+      - {var: independent, op: "==", value: true}
+      - {var: n_groups, op: "==", value: 2}
+      - {var: n_segment_dims, op: ">=", value: 1}
+      - {var: outcome_type, op: in, value: [binary, continuous, time_to_event]}
+      - {var: fact_types, op: any_in, value: [F18]}
+    source: "multiplicity of subgroup tests [D04 §4.3]"
+  - {id: B14, table: B, question: "Continuous outcome and one continuous variable, controlling for a third", methods: [MTH-028], cross_checks: [MTH-029],
+     auto: false, needs: "which variables to relate and which to control for", source: "[C23]"}
+
+  # ---------------------------------------------------------------- C: explaining a change, decomposition
+  - {id: C01, table: C, question: "Revenue = price x volume by item, two points in time or plan and actual", methods: [MTH-041], cross_checks: [MTH-045],
+     auto: false, needs: "price and quantity columns per item", source: "[D02 §2.2]"}
+  - {id: C02, table: C, question: "A mean or rate metric by segment, numerator and denominator at two points in time", methods: [MTH-042], cross_checks: [MTH-045],
+     auto: false, needs: "numerator and denominator columns", source: "[D01 §2.4]"}
+  - id: C03
+    table: C
+    question: "A total by one or more dimensions, at two points in time or as plan and actual"
+    methods: [MTH-043]
+    cross_checks: [{id: MTH-051, variant: of_gap, uses: variance_by_segment}]
+    note: "fires on the plan-and-actual form (a reference column); two points in time need a period pair the question spec does not carry yet"
+    when:
+      - {var: has_reference, op: "==", value: true}
+      - {var: additive, op: "==", value: true}
+      - {var: basis, op: in, value: [plan, target]}
+      - {var: fact_types, op: any_in, value: [F03, F06]}
+    source: "[D01 §2.4]"
+  - {id: C04, table: C, question: "A chain of products and ratios (revenue = visits x conversion x order value)", methods: [MTH-044], cross_checks: [MTH-045],
+     auto: false, needs: "the metric's formula and its component columns", source: "[D01 §2.4]"}
+  - {id: C05, table: C, question: "Three or more components, interaction terms shared fairly", methods: [MTH-045], cross_checks: [MTH-044],
+     auto: false, needs: "the metric's formula", source: "[기억]", proposed: true}
+  - {id: C06, table: C, question: "Mean gap between two groups split into 'different characteristics' and 'different returns'", methods: [MTH-047], cross_checks: [MTH-029],
+     auto: false, needs: "a decomposition question about a group gap, with covariates", source: "[C22]"}
+  - {id: C07, table: C, question: "Sources of variation (between and within groups, by factor)", methods: [MTH-046], cross_checks: [MTH-033],
+     auto: false, needs: "the factor structure", source: "[C56][D03 §4.4]"}
+  - {id: C08, table: C, question: "Retention and cumulative value by start cohort", methods: [MTH-048], cross_checks: [MTH-094],
+     auto: false, needs: "a start time per unit and activity per period", source: "[D01 §4.13]"}
+  - {id: C09, table: C, question: "Conversion between ordered stages", methods: [MTH-049], cross_checks: [MTH-014],
+     auto: false, needs: "stage columns in order", source: "[D01 §3]"}
+  - {id: C10, table: C, question: "Change in active units or recurring revenue", methods: [MTH-050], cross_checks: [MTH-048],
+     auto: false, needs: "activity per unit and period", source: "[D01 §4.13]"}
+  - id: C11
+    table: C
+    question: "Do a few categories dominate the total?"
+    methods: [MTH-051]
+    when:
+      - {var: additive, op: "==", value: true}
+      - {var: n_category_dims, op: ">=", value: 1}
+      - {var: fact_types, op: any_in, value: [F04, F05]}
+    source: "[D03 §6.1]"
+
+  # ---------------------------------------------------------------- D: time series
+  - id: D06a
+    table: D
+    kind: additive
+    question: "How does each category's gap against plan evolve?"
+    methods: [{id: MTH-058, variant: variance_trend}]
+    when:
+      - {var: has_reference, op: "==", value: true}
+      - {var: additive, op: "==", value: true}
+      - {var: n_category_dims, op: ">", value: 0}
+      - {var: fact_types, op: any_in, value: [F17]}
+      - {var: n_periods, op: ">=", value: {limit: time_series.trend_min_periods}}
+    proposed: true
+    source: "Review #20, budget gap over time"
+  - id: D06b
+    table: D
+    kind: additive
+    question: "How did each share change between cycles?"
+    methods: [{id: MTH-058, variant: share_change}]
+    when:
+      - {var: intent, op: "==", value: PART_WHOLE}
+      - {var: additive, op: "==", value: true}
+      - {var: fact_types, op: any_in, value: [F04]}
+      - {var: n_category_dims, op: ">", value: 0}
+      - {var: season_cycles, op: ">=", value: {limit: time_series.min_cycles}}
+    proposed: true
+    source: "Review #20, changes in category shares"
+  # A mixed forecast and trend request needs the forecast variant first.
+  - id: D07
+    table: D
+    question: "Forecast, one series, at most one seasonality (monthly, quarterly, yearly)"
+    methods: [MTH-059, {id: MTH-063, variant: forecast}]
+    cross_checks: [MTH-066]
+    note: "Use the implemented harmonic forecast and compare it with naive forecasts."
+    when:
+      - {var: n_periods, op: ">=", value: {limit: time_series.trend_min_periods}}
+      - {var: forecast_horizon, op: ">", value: 0}
+      - {var: fact_types, op: any_in, value: [F01]}
+      - {var: time_grain, op: in, value: [month, quarter, year]}
+    source: "a method that does not beat the baselines is not worth considering [D05 §4.2]"
+  - id: D08
+    table: D
+    question: "Daily forecast with weekly and annual seasons"
+    methods: [MTH-059, {id: MTH-063, variant: forecast}]
+    cross_checks: [MTH-066]
+    when:
+      - {var: n_periods, op: ">=", value: {limit: time_series.trend_min_periods}}
+      - {var: forecast_horizon, op: ">", value: 0}
+      - {var: fact_types, op: any_in, value: [F01]}
+      - {var: time_grain, op: "==", value: day}
+    source: "[C16][C15]"
+  - id: D09
+    table: D
+    question: "Forecast, weekly data (period 52.18)"
+    methods: [MTH-059, {id: MTH-063, variant: forecast}]
+    cross_checks: [MTH-066]
+    note: "doc 18 offers an STL-based forecast or MTH-063; the engine takes MTH-063 (harmonic terms handle the non-integer period)"
+    when:
+      - {var: n_periods, op: ">=", value: {limit: time_series.trend_min_periods}}
+      - {var: forecast_horizon, op: ">", value: 0}
+      - {var: fact_types, op: any_in, value: [F01]}
+      - {var: time_grain, op: "==", value: week}
+    source: "[C16]"
+  - id: D01a
+    table: D
+    question: "Trend, season and remainder with only a few seasonal cycles (or a non-integer period, as in weekly data)"
+    methods: [MTH-063]
+    cross_checks: [MTH-058]
+    when:
+      - {var: has_time, op: "==", value: true}
+      - {var: fact_types, op: any_in, value: [F10]}
+      - {var: season_cycles, op: ">=", value: {limit: time_series.min_cycles}}
+      - {var: season_cycles, op: "<", value: {limit: time_series.stl_min_cycles}}
+    proposed: true
+    source: "not a doc 18 row. Doc 18 section 1.5 names dynamic harmonic regression as the alternative to STL for weekly data [C16]; the cycle limit is the engine's (limits.yaml time_series.stl_min_cycles)"
+  - id: D01
+    table: D
+    question: "Split into trend, season and remainder (regular spacing, two or more seasonal cycles)"
+    methods: [MTH-052]
+    cross_checks: [MTH-058]
+    when:
+      - {var: has_time, op: "==", value: true}
+      - {var: fact_types, op: any_in, value: [F10]}
+      - {var: season_cycles, op: ">=", value: {limit: time_series.stl_min_cycles}}
+    source: "classical decomposition is not recommended; STL is additive only [C10]"
+  - id: D02a
+    table: D
+    auto: true
+    proposed: true
+    question: "How did the course run before and after the date the question names?"
+    methods: [MTH-080]
+    cross_checks: [{id: MTH-056, variant: detrended}]
+    when:
+      - {var: has_time, op: "==", value: true}
+      - {var: fact_types, op: any_in, value: [F08, F09]}
+      - {var: period_switch, op: "==", value: true}
+    source: "doc 18 MTH-080 and row E12 (one series, a known time, no control series) [C45]; read as a description, not as an effect. One line over the whole axis cannot say what happened on either side of the date"
+  - id: D02
+    table: D
+    question: "Is there a trend?"
+    methods: [MTH-053]
+    cross_checks: [{id: MTH-052, when: [{var: season_cycles, op: ">=", value: {limit: time_series.stl_min_cycles}}]}, {id: MTH-029, variant: time_trend}]
+    when:
+      - {var: has_time, op: "==", value: true}
+      - {var: fact_types, op: any_in, value: [F08]}
+      - {var: n_periods, op: ">=", value: {limit: time_series.trend_min_periods}}
+    source: "[C51][C11]"
+  - {id: D03, table: D, question: "Is there seasonality? (seasonal strength, ACF)", methods: [MTH-054], cross_checks: [MTH-052],
+     auto: false, needs: "nothing as a separate row: a seasonality sub-question is answered by D01a or D01, which report the seasonal strength", source: "F_S definition [C11]"}
+  - id: D04
+    table: D
+    question: "When did the level or the trend change?"
+    methods: [{id: MTH-056, variant: detrended}]
+    cross_checks: [{id: MTH-052, when: [{var: season_cycles, op: ">=", value: {limit: time_series.stl_min_cycles}}]}, {id: MTH-080, needs: "the time of a known intervention"}]
+    when:
+      - {var: has_time, op: "==", value: true}
+      - {var: fact_types, op: any_in, value: [F09]}
+      - {var: n_periods, op: ">=", value: {limit: time_series.trend_min_periods}}
+    source: "[C40]"
+  - id: D05
+    table: D
+    question: "Which points in time are unusual?"
+    methods: [MTH-057]
+    cross_checks: [{id: MTH-098, needs: "a stable process with no trend or season"}]
+    note: "doc 18 takes the STL remainder; the engine takes the remainder of the harmonic regression, which gave far fewer false alarms when measured (analysis/methods/timeseries.py _expected)"
+    when:
+      - {var: has_time, op: "==", value: true}
+      - {var: fact_types, op: any_in, value: [F11]}
+      - {var: n_periods, op: ">=", value: {limit: time_series.trend_min_periods}}
+    source: "[C16]"
+  - id: D06
+    table: D
+    question: "Against the previous period or the same period a year earlier"
+    methods: [MTH-058]
+    when:
+      - {var: has_time, op: "==", value: true}
+      - {var: basis, op: in, value: [prev_period, yoy]}
+      - {var: fact_types, op: any_in, value: [F02]}
+      - {var: n_periods, op: ">=", value: 2}
+      - {var: forecast_horizon, op: "==", value: 0}
+    source: "doc 06 A5"
+  - {id: D10, table: D, question: "Forecast with outside variables whose future values are known", methods: [MTH-063], cross_checks: [MTH-064],
+     auto: false, needs: "future values of the explanatory variables", source: "[C16]"}
+  - {id: D11, table: D, question: "Forecast for many similar series", methods: [MTH-064], cross_checks: [MTH-059, MTH-060],
+     auto: false, needs: "a series key column", source: "[기억]", proposed: true}
+  - {id: D12, table: D, question: "Forecast of intermittent demand (many zeros)", methods: [MTH-065], cross_checks: [MTH-059],
+     auto: false, needs: "a rule for 'intermittent' (share of zero periods)", source: "Croston is biased and has no interval [C16]"}
+  - {id: D13, table: D, question: "Forecast of a very short series (no hold-out possible)", methods: [MTH-059, MTH-060, MTH-061],
+     auto: false, needs: "a rule for 'too short to hold out'", source: "[C16]"}
+  - id: D14
+    table: D
+    kind: additive
+    question: "Every forecast: accuracy against baselines on held-out periods, and a prediction interval"
+    methods: [MTH-066]
+    when:
+      - {var: n_periods, op: ">=", value: {limit: time_series.trend_min_periods}}
+      - {var: forecast_horizon, op: ">", value: 0}
+      - {var: fact_types, op: any_in, value: [F01]}
+    source: "[D05 §4.2~4.3]"
+
+  # ---------------------------------------------------------------- E: effect estimation
+  - id: E16
+    table: E
+    kind: additive
+    proposed: true
+    auto: true
+    question: "How many units per arm are needed to detect the planned effect?"
+    methods: [MTH-021]
+    when:
+      - {var: power_plan, op: "==", value: true}
+      - {var: fact_types, op: any_in, value: [F01, F02, F15]}
+    source: "doc 18 MTH-021 and doc 15 SPC-020/083"
+  - id: E01
+    table: E
+    question: "Units assigned at random, a unit-level metric"
+    methods: [MTH-068]
+    checks: [MTH-022]
+    cross_checks: [{id: MTH-069, when: [{var: n_covariates, op: ">=", value: 1}]}]
+    note: "MTH-068 holds the design checks; the estimate itself comes from the table A row that fires for the same sub-question (doc 18 MTH-068: the estimate is MTH-004 or MTH-014)"
+    when:
+      - {var: causal_design, op: "==", value: null}
+      - {var: randomized, op: "==", value: true}
+      - {var: n_groups, op: ">=", value: 2}
+      - {var: fact_types, op: any_in, value: [F02]}
+    source: "[D01 §4.3, §4.6]"
+  - {id: E02, table: E, question: "Random assignment and the same metric measured before the experiment", methods: [MTH-069], cross_checks: [MTH-068],
+     auto: false, needs: "which column holds the pre-experiment value of the metric", source: "[C26]"}
+  - {id: E03, table: E, question: "Unit of assignment differs from the unit of analysis, or cluster assignment", methods: [MTH-070], cross_checks: [MTH-007],
+     auto: false, needs: "the unit of assignment", source: "[D01 §4.3][C55]"}
+  - id: E04
+    table: E
+    kind: additive
+    auto: true
+    question: "Random assignment with several interim looks"
+    methods: [MTH-071]
+    when:
+      - {var: causal_design, op: "==", value: null}
+      - {var: randomized, op: "==", value: true}
+      - {var: planned_monitoring, op: "==", value: true}
+      - {var: independent, op: "==", value: true}
+      - {var: n_groups, op: "==", value: 2}
+      - {var: outcome_type, op: in, value: [binary, continuous]}
+      - {var: fact_types, op: any_in, value: [F02]}
+    source: "[D01 §4.7] Run the planned monitoring alongside E01 assignment checks."
+  # Independent observations. For DiD each period samples a fresh cross section.
+  - id: E05
+    table: E
+    auto: true
+    question: "What is the posterior probability of a better outcome under treatment?"
+    methods: [MTH-072]
+    cross_checks: [{id: MTH-068, needs: "a separate group-based comparison"}]
+    when:
+      - {var: causal_design, op: "==", value: bayesian_ab}
+      - {var: randomized, op: "==", value: true}
+      - {var: independent, op: "==", value: true}
+      - {var: fact_types, op: any_in, value: [F02]}
+    source: "[D01 §4.5]"
+  - id: E06
+    table: E
+    auto: true
+    question: "Treated and comparison groups, before and after, all treated at the same time"
+    methods: [MTH-073]
+    checks: [MTH-082]
+    cross_checks: [MTH-079, MTH-081]
+    when:
+      - {var: causal_design, op: "==", value: did}
+      - {var: independent, op: "==", value: true}
+      - {var: fact_types, op: any_in, value: [F02]}
+    source: "[C27]"
+  - id: E07
+    table: E
+    auto: true
+    question: "Treatment starts at different times for different units"
+    methods: [MTH-074]
+    checks: [MTH-082]
+    cross_checks: [{id: MTH-073, needs: "a common intervention time"}]
+    when:
+      - {var: causal_design, op: "==", value: staggered_did}
+      - {var: independent, op: "==", value: true}
+      - {var: fact_types, op: any_in, value: [F02]}
+    source: "[C27]"
+  - id: E08
+    table: E
+    auto: true
+    question: "Treatment set by a cutoff on a continuous score"
+    methods: [MTH-075]
+    checks: [MTH-082]
+    when:
+      - {var: causal_design, op: "==", value: rd}
+      - {var: independent, op: "==", value: true}
+      - {var: fact_types, op: any_in, value: [F02]}
+    source: "[C28]"
+  - {id: E09, table: E, question: "An instrument that moves the treatment and affects the outcome only through it", methods: [MTH-076], checks: [MTH-082], cross_checks: [MTH-029],
+     auto: false, needs: "the instrument column", source: "[C29]"}
+  - {id: E10, table: E, question: "One (or a few) treated units, a long pre-period, several untreated comparison units", methods: [MTH-079], checks: [MTH-082], cross_checks: [MTH-081, MTH-073],
+     auto: false, needs: "the treated unit and the intervention time", source: "[C54]"}
+  - {id: E11, table: E, question: "A treated series and control series the treatment did not touch, a clear intervention time", methods: [MTH-081], checks: [MTH-082], cross_checks: [MTH-080, MTH-079],
+     auto: false, needs: "the intervention time and the control series", source: "[C34]"}
+  - {id: E12, table: E, question: "One series, a clear intervention time, no control series", methods: [MTH-080], checks: [MTH-082], cross_checks: [MTH-056],
+     auto: false, needs: "a causal question with its intervention time; a date the question names is served by D02a", source: "[C45]"}
+  - id: E13
+    table: E
+    auto: true
+    question: "How does treatment compare with control after adjusting for measured confounders?"
+    methods:
+      - {id: MTH-077, when: [{var: causal_design, op: "==", value: ipw}]}
+      - {id: MTH-078, when: [{var: causal_design, op: "==", value: aipw}]}
+    checks: [MTH-082]
+    cross_checks: [{id: MTH-029, needs: "an explicit outcome regression comparison"}]
+    when:
+      - {var: causal_design, op: in, value: [ipw, aipw]}
+      - {var: independent, op: "==", value: true}
+      - {var: fact_types, op: any_in, value: [F02]}
+    source: "[C30][C36][C37]"
+  - {id: E14, table: E, kind: additive, question: "Every quasi-experimental estimate (E06 to E13): sensitivity and refutation", methods: [MTH-082],
+     auto: false, needs: "nothing as a separate row: listed as the check of E06 to E13", source: "[C36][C31]"}
+  - id: E15
+    table: E
+    auto: true
+    question: "For whom is the effect larger?"
+    methods: [MTH-083]
+    cross_checks: [{id: MTH-040, needs: "a prespecified group and segment analysis"}]
+    when:
+      - {var: causal_design, op: "==", value: uplift}
+      - {var: independent, op: "==", value: true}
+      - {var: fact_types, op: any_in, value: [F02, F18]}
+    source: "[C37]"
+
+  # ---------------------------------------------------------------- F: predictive models and evaluation
+  - id: F01
+    table: F
+    question: "How well do supplied scores identify held-out positives?"
+    methods: [MTH-103, {id: MTH-030, needs: training data}, {id: MTH-038, needs: training data}]
+    checks: [{id: MTH-102, needs: training data}, MTH-104]
+    auto: true
+    proposed: true
+    when: [{var: model_tasks, op: none_in, value: [prediction]},
+            {var: model_tasks, op: any_in, value: [scored]}, {var: independent, op: "==", value: true}]
+    source: "[C20], doc 06 section 5, evaluation of an already scored sample"
+  - id: F02
+    table: F
+    question: "Predict a continuous outcome with regularization"
+    methods: [MTH-035, {id: MTH-029, needs: an unpenalized fit request}, {id: MTH-038, needs: explicit tree design}]
+    checks: [{id: MTH-102, needs: tree comparison}, {id: MTH-105, needs: held-out predictions}]
+    auto: true
+    proposed: true
+    when: [{var: model_tasks, op: none_in, value: [prediction]},
+            {var: model_tasks, op: any_in, value: [penalized]}, {var: independent, op: "==", value: true},
+           {var: question_type, op: "==", value: W4}]
+    source: "doc 06 section 5"
+  - {id: F02a, table: F, question: "Compare candidates on the training folds", methods: [MTH-102],
+     auto: true, proposed: true, kind: additive, when: [{var: model_tasks, op: any_in, value: [tree]},
+            {var: independent, op: "==", value: true}], source: "doc 18 MTH-102"}
+  - {id: F03, table: F, question: "Predict independent held-out rows with a tree ensemble", methods: [MTH-038],
+     auto: true, proposed: true, when: [{var: model_tasks, op: any_in, value: [tree]},
+            {var: independent, op: "==", value: true}, {var: question_type, op: "==", value: W4}], source: "[C25]"}
+  - {id: F03a, table: F, question: "Evaluate held-out continuous predictions", methods: [MTH-105],
+     auto: true, proposed: true, kind: additive, when: [{var: model_tasks, op: any_in, value: [regression_metrics]},
+            {var: independent, op: "==", value: true}], source: "doc 18 MTH-105"}
+  - {id: F04, table: F, question: "Prediction with a time order", methods: [MTH-064], checks: [MTH-102, MTH-066],
+     auto: false, needs: "a request to predict individual rows", source: "[C25], doc 06 B8"}
+  - {id: F05, table: F, question: "Explain a fitted model", methods: [MTH-106, {id: MTH-107, needs: partial dependence}, MTH-108],
+     auto: true, proposed: true, kind: additive, when: [{var: model_tasks, op: any_in, value: [explain]},
+            {var: independent, op: "==", value: true}], source: "doc 06 section 5.1"}
+  - {id: F06, table: F, question: "Check a deployed model", methods: [MTH-109],
+     auto: true, proposed: true, kind: additive, when: [{var: model_tasks, op: any_in, value: [history, drift]}],
+     source: "doc 06 section 5.1, monitoring can accompany scored evaluation"}
+
+  # ---------------------------------------------------------------- G: structure and segmentation
+  - {id: G01, table: G, question: "Segments explainable by business rules, a few key metrics", methods: [MTH-092],
+     auto: false, needs: "a segmentation question", source: "[기억]", proposed: true}
+  - {id: G02, table: G, question: "Convex clusters of similar size, not many clusters", methods: [MTH-084], cross_checks: [MTH-085, MTH-088],
+     auto: false, needs: "a segmentation question", source: "[C25]"}
+  - {id: G02a, table: G, kind: additive, question: "Which cluster count gives the best silhouette?", methods: [MTH-088],
+     auto: true, when: [{var: domain_design, op: "==", value: cluster}], source: "doc 18 MTH-088", proposed: true}
+  - {id: G03, table: G, question: "A cluster hierarchy or dendrogram is wanted", methods: [MTH-085], cross_checks: [MTH-088],
+     auto: false, needs: "a segmentation question", source: "[C25]"}
+  - {id: G04, table: G, question: "Irregular shapes, noise points to drop", methods: [MTH-086], cross_checks: [MTH-088],
+     auto: false, needs: "a segmentation question", source: "[C25]"}
+  - {id: G05, table: G, question: "Cluster membership as a probability", methods: [MTH-087], cross_checks: [MTH-084],
+     auto: false, needs: "a segmentation question", source: "[C25]"}
+  - {id: G06, table: G, question: "Many variables, summary axes wanted", methods: [MTH-089], cross_checks: [MTH-091],
+     auto: true, proposed: true, when: [{var: model_tasks, op: any_in, value: [pca]}], source: "[C01]"}
+  - {id: G07, table: G, question: "A two-dimensional map of the structure (exploration only)", methods: [MTH-090],
+     cross_checks: [{id: MTH-089, needs: separate principal component analysis}],
+     auto: true, when: [{var: domain_design, op: "==", value: embedding}], source: "[기억]", proposed: true}
+  - {id: G08, table: G, question: "Items that occur together", methods: [MTH-093], cross_checks: [MTH-016],
+     auto: false, needs: "a transaction-by-item table", source: "[C50]"}
+
+  # ---------------------------------------------------------------- H: survival, reliability, quality
+  - id: H01
+    table: H
+    question: "How many remain as time passes?"
+    methods: [MTH-094]
+    cross_checks: [{id: MTH-048, needs: "a start date per unit, for a cohort table"}]
+    when:
+      - {var: independent, op: "==", value: true}
+      - {var: censored, op: "==", value: true}
+      - {var: fact_types, op: any_in, value: [F13]}
+    source: "[D04 §3]"
+  - id: H02
+    table: H
+    question: "Does survival differ between groups?"
+    methods: [MTH-095, MTH-096]
+    cross_checks: [MTH-097]
+    when:
+      - {var: independent, op: "==", value: true}
+      - {var: censored, op: "==", value: true}
+      - {var: n_groups, op: "==", value: 2}
+      - {var: fact_types, op: any_in, value: [F02]}
+    source: "[C46][D04 §4.1]"
+  - id: H02a
+    table: H
+    kind: additive
+    question: "How does exploratory adjustment for available segments change the hazard ratio?"
+    methods: [{id: MTH-096, variant: sensitivity}]
+    when:
+      - {var: independent, op: "==", value: true}
+      - {var: censored, op: "==", value: true}
+      - {var: n_groups, op: "==", value: 2}
+      - {var: fact_types, op: any_in, value: [F02]}
+      - {var: randomized, op: "==", value: true}
+      - {var: n_covariates, op: "==", value: 0}
+      - {var: n_segment_dims, op: ">", value: 0}
+    proposed: true
+    source: "Second analysis review, finding 3. Conditional and marginal hazard ratios target different effects."
+  - {id: H03, table: H, question: "Which factors raise the hazard?", methods: [MTH-096], cross_checks: [MTH-097],
+     when: [{var: independent, op: "==", value: true}, {var: censored, op: "==", value: true}, {var: n_covariates, op: ">=", value: 1}, {var: fact_types, op: any_in, value: [F15]}],
+     source: "[C39]"}
+  - {id: H04, table: H, question: "Life distribution and failure rate", methods: [MTH-097], cross_checks: [MTH-094],
+     auto: false, needs: "a reliability question about the life distribution", source: "[D03 §4.5]"}
+  - id: H04a
+    table: H
+    question: "How many repairs accumulate per system as it ages?"
+    methods: [{id: MTH-097, variant: mcf}]
+    when:
+      - {var: recurrent_events, op: "==", value: true}
+      - {var: fact_types, op: any_in, value: [F01, F08, F13]}
+    proposed: true
+    source: "Doc 15 SPC-222, recurrent repairs on systems with explicit observation ends"
+  - id: H05
+    table: H
+    question: "Is the process stable?"
+    methods: [MTH-098]
+    cross_checks: [MTH-056]
+    note: "fires on rational subgroups (Xbar-R); individual values, attribute and count charts are not built yet"
+    when:
+      - {var: subgrouped, op: "==", value: true}
+      - {var: outcome_type, op: "==", value: continuous}
+      - {var: fact_types, op: any_in, value: [F08, F09, F11]}
+    source: "[D03 §4.1]"
+  - id: H06
+    table: H
+    question: "Can the process hold the specification?"
+    methods: [MTH-099]
+    note: "doc 18 asks for a stable process and n >= 50; an unstable process is handled by diagnostic DX-03, a non-normal one by DX-04 (percentile-based indices)"
+    when:
+      - {var: has_spec, op: "==", value: true}
+      - {var: outcome_type, op: "==", value: continuous}
+      - {var: fact_types, op: any_in, value: [F03]}
+      - {var: n_rows, op: ">=", value: {limit: capability.n_min}}
+    source: "[D03 §4.3]"
+  - {id: H07, table: H, question: "Can the measurement be trusted? (parts x appraisers x repeats)", methods: [MTH-100],
+     auto: true, when: [{var: domain_design, op: "==", value: gage}], source: "[D03 §4.4]"}
+  - {id: H08, table: H, question: "Which factors change the response? (designed experiment)", methods: [MTH-101],
+     cross_checks: [{id: MTH-029, needs: separate regression diagnostics}],
+     auto: true, when: [{var: domain_design, op: "==", value: doe}], source: "[D03 §3.3]"}
+  - id: I01
+    table: I
+    question: "Compound returns and compare losses with prior limits"
+    methods: [MTH-201]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: portfolio}]
+    source: "Doc 15, SPC-258, SPC-259, SPC-260, SPC-261, SPC-262, SPC-263, SPC-264, SPC-279"
+  - id: I02
+    table: I
+    question: "Compare yields over time and volatility across strikes"
+    methods: [MTH-202]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: markets}]
+    source: "Doc 15, SPC-265, SPC-266"
+  - id: I03
+    table: I
+    question: "Compare default rates, bucket transitions and score bands"
+    methods: [MTH-203]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: credit}]
+    source: "Doc 15, SPC-267, SPC-268, SPC-271, SPC-272, SPC-273"
+  - id: I04
+    table: I
+    question: "Compare changes in value one driver at a time"
+    methods: [MTH-204]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: sensitivity}]
+    source: "Doc 15, SPC-274, SPC-275"
+  - id: I05
+    table: I
+    question: "Resample past balance changes and compare paths with the target"
+    methods: [MTH-205]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: scenarios}]
+    source: "Doc 15, SPC-277, SPC-278"
+  - id: J01
+    table: J
+    question: "Compare top and bottom ratings and split at item means"
+    methods: [MTH-206]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: survey}]
+    source: "Doc 15, SPC-315, SPC-324, SPC-325"
+  - id: J02
+    table: J
+    question: "Compare smoothed term odds and track topic shares"
+    methods: [MTH-207]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: topics}]
+    source: "Doc 15, SPC-317, SPC-319, SPC-320, SPC-321, SPC-322"
+  - id: J03
+    table: J
+    question: "Compare inventory coverage and order variability"
+    methods: [MTH-208]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: supply}]
+    source: "Doc 15, SPC-284, SPC-286, SPC-288"
+  - id: J04
+    table: J
+    question: "Estimate queue delay and track work by stage"
+    methods: [MTH-209]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: flow}]
+    source: "Doc 15, SPC-283, SPC-287"
+  - id: J05
+    table: J
+    question: "Compare outbound totals with neighboring regions"
+    methods: [MTH-210]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: spatial}]
+    source: "Doc 15, SPC-295, SPC-297"
+  - id: K01
+    table: K
+    question: "Compare group estimates and check posterior predictions"
+    methods: [MTH-211]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: uncertainty}]
+    source: "Doc 15, SPC-040, SPC-041, SPC-048, SPC-049, SPC-051, SPC-052, SPC-053"
+  - id: K02
+    table: K
+    question: "Trace dependence and responses to predictor innovations"
+    methods: [MTH-212]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: structural}]
+    source: "Doc 15, SPC-061, SPC-074, SPC-075, SPC-076"
+  - id: K03
+    table: K
+    question: "Compare profiles and check map distortion and data gaps"
+    methods: [MTH-213]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: profiles}]
+    source: "Doc 15, SPC-311, SPC-312, SPC-313"
+  - id: K04
+    table: K
+    question: "Estimate adjusted means and compare group distributions"
+    methods: [MTH-214]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: dose_response}]
+    source: "Doc 15, SPC-098, SPC-024, SPC-027"
+  - id: L01
+    table: L
+    question: "Pool study estimates and compare site rates"
+    methods: [MTH-215]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: clinical_meta}]
+    source: "Doc 15, SPC-109, SPC-110, SPC-111"
+  - id: L02
+    table: L
+    question: "Review tumour size, net benefit and lab shifts"
+    methods: [MTH-216]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: oncology}]
+    source: "Doc 15, SPC-113, SPC-121, SPC-126"
+  - id: L03
+    table: L
+    question: "Compare gene expression and pathway enrichment"
+    methods: [MTH-217]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: omics}]
+    source: "Doc 15, SPC-128, SPC-129, SPC-138, SPC-140"
+  - id: L04
+    table: L
+    question: "Estimate potency and check assay calibration"
+    methods: [MTH-218]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: assay}]
+    source: "Doc 15, SPC-136, SPC-137, SPC-144"
+  - id: L05
+    table: L
+    question: "Compare daily onset counts with transmission estimates"
+    methods: [MTH-219]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: outbreak}]
+    source: "Doc 15, SPC-117, SPC-118"
+  - id: M01
+    table: M
+    question: "Select an epoch and inspect attention"
+    methods: [MTH-220]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: ml_training}]
+    source: "Doc 15, SPC-156, SPC-174"
+  - id: M02
+    table: M
+    question: "Compare held-out errors and inspect tree splits"
+    methods: [MTH-221]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: ml_diagnostics}]
+    source: "Doc 15, SPC-176, SPC-177, SPC-159, SPC-179"
+  - id: M03
+    table: M
+    question: "Assess lot acceptance and operating margins"
+    methods: [MTH-222]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: quality_acceptance}]
+    source: "Doc 15, SPC-227, SPC-215, SPC-226, SPC-228"
+  - id: M04
+    table: M
+    question: "Compare transmitter traces and symbol errors"
+    methods: [MTH-223]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: signal}]
+    source: "Doc 15, SPC-244, SPC-252, SPC-253, SPC-256"
+  - id: M05
+    table: M
+    question: "Estimate load reliability and fit fatigue life data"
+    methods: [MTH-224]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: reliability_stress}]
+    source: "Doc 15, SPC-223, SPC-224"
+
+  - id: N01
+    table: N
+    question: Compare observed durations with benchmark and fitted distributions
+    methods: [MTH-225]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: d5_dist_prob}]
+    source: "Doc 15, SPC-001, SPC-002, SPC-003, SPC-004, SPC-033"
+
+  - id: N02
+    table: N
+    question: Check linear fit and count frequencies
+    methods: [MTH-226]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: d5_reg_diag}]
+    source: "Doc 15, SPC-010, SPC-032, SPC-038"
+
+  - id: N03
+    table: N
+    question: Compare matched measurements and rank alternatives
+    methods: [MTH-227]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: d5_group_est}]
+    source: "Doc 15, SPC-018, SPC-022, SPC-035, SPC-036"
+
+  - id: N04
+    table: N
+    question: Compare spread and identify atypical curves
+    methods: [MTH-228]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: d5_unc_curves}]
+    source: "Doc 15, SPC-044, SPC-045, SPC-046, SPC-047, SPC-050, SPC-054"
+
+  - id: O01
+    table: O
+    question: Trace recurring cycles and delayed associations
+    methods: [MTH-229]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: d5_ts_dependence}]
+    source: "Doc 15, SPC-057, SPC-062, SPC-063, SPC-064"
+
+  - id: O02
+    table: O
+    question: Check shifts and forecast accuracy
+    methods: [MTH-230]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: d5_ts_breaks}]
+    source: "Doc 15, SPC-065, SPC-068, SPC-071"
+
+  - id: O03
+    table: O
+    question: Compare rollout outcomes with untreated paths
+    methods: [MTH-231]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: d5_causal_panel}]
+    source: "Doc 15, SPC-085, SPC-090, SPC-091, SPC-092, SPC-093"
+
+  - id: O04
+    table: O
+    question: Check targeting and sensitivity to model choices
+    methods: [MTH-232]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: d5_causal_robust}]
+    source: "Doc 15, SPC-088, SPC-096, SPC-099"
+
+  - id: P01
+    table: P
+    question: Evaluate ranking and probability calibration
+    methods: [MTH-233]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: d5_ml_ranking}]
+    source: "Doc 15, SPC-146, SPC-147, SPC-148, SPC-149, SPC-151, SPC-152"
+
+  - id: P02
+    table: P
+    question: Explain linear predictions across observed inputs
+    methods: [MTH-234]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: d5_ml_explain}]
+    source: "Doc 15, SPC-163, SPC-165, SPC-167, SPC-168, SPC-169, SPC-170"
+
+  - id: P03
+    table: P
+    question: Inspect token scores and classification patterns
+    methods: [MTH-235]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: d5_ml_inspection}]
+    source: "Doc 15, SPC-175, SPC-178, SPC-181, SPC-182"
+
+  - id: P04
+    table: P
+    question: Compare structure across feature projections
+    methods: [MTH-236]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: d5_highdim_structure}]
+    source: "Doc 15, SPC-300, SPC-301, SPC-309, SPC-310"
+
+  - id: Q01
+    table: Q
+    question: Compare event risks and survival
+    methods: [MTH-237]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: d6_bio_survival}]
+    source: "Doc 15, SPC-102, SPC-103, SPC-104, SPC-122, SPC-124"
+
+  - id: Q02
+    table: Q
+    question: Compare adverse event rates
+    methods: [MTH-238]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: d6_bio_safety}]
+    source: "Doc 15, SPC-112, SPC-125"
+
+  - id: Q03
+    table: Q
+    question: Track lesion size and response duration
+    methods: [MTH-239]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: d6_bio_response}]
+    source: "Doc 15, SPC-114, SPC-115"
+
+  - id: Q04
+    table: Q
+    question: Review trial retention and predicted risk
+    methods: [MTH-240]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: d6_bio_trial}]
+    source: "Doc 15, SPC-119, SPC-120"
+
+  - id: Q05
+    table: Q
+    question: Screen locus probabilities
+    methods: [MTH-241]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: d6_bio_loci}]
+    source: "Doc 15, SPC-130, SPC-131"
+
+  - id: Q06
+    table: Q
+    question: Compare expression and alterations
+    methods: [MTH-242]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: d6_bio_expression}]
+    source: "Doc 15, SPC-132, SPC-139, SPC-141, SPC-142"
+
+  - id: Q07
+    table: Q
+    question: Measure symbol conservation and summarize interval links
+    methods: [MTH-243]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: d6_bio_links}]
+    source: "Doc 15, SPC-143, SPC-145"
+
+  - id: R01
+    table: R
+    question: Monitor subgroup dispersion and capability
+    methods: [MTH-244]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: d6_qual_subgroups}]
+    source: "Doc 15, SPC-187, SPC-199"
+
+  - id: R02
+    table: R
+    question: Track individual readings and joint shifts
+    methods: [MTH-245]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: d6_qual_individuals}]
+    source: "Doc 15, SPC-188, SPC-194, SPC-195, SPC-196, SPC-197"
+
+  - id: R03
+    table: R
+    question: Compare defective counts and defect rates
+    methods: [MTH-246]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: d6_qual_attributes}]
+    source: "Doc 15, SPC-189, SPC-190, SPC-191, SPC-192, SPC-193"
+
+  - id: R04
+    table: R
+    question: Partition variation in repeated measurements
+    methods: [MTH-247]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: d6_qual_gage}]
+    source: "Doc 15, SPC-201, SPC-202, SPC-203"
+
+  - id: R05
+    table: R
+    question: Compare blocked factorial settings
+    methods: [MTH-248]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: d6_qual_factorial}]
+    source: "Doc 15, SPC-205, SPC-206, SPC-208, SPC-209, SPC-213, SPC-214"
+
+  - id: R06
+    table: R
+    question: Locate a feasible response region
+    methods: [MTH-249]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: d6_qual_surface}]
+    source: "Doc 15, SPC-210, SPC-211, SPC-212"
+
+  - id: R07
+    table: R
+    question: Map wafer yield and screen station capability
+    methods: [MTH-250]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: d6_qual_wafer}]
+    source: "Doc 15, SPC-225, SPC-229"
+
+  - id: R08
+    table: R
+    question: Fit censored lifetimes and estimate cumulative hazard
+    methods: [MTH-251]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: d6_rel_lifetime}]
+    source: "Doc 15, SPC-216, SPC-217"
+
+  - id: R09
+    table: R
+    question: Estimate use life from accelerated tests
+    methods: [MTH-252]
+    proposed: true
+    auto: true
+    when: [{var: domain_design, op: "==", value: d6_rel_stress}]
+    source: "Doc 15, SPC-220, SPC-218"
+  - id: S04
+    table: S
+    question: Which frequencies dominate the vibration record?
+    methods:
+    - MTH-253
+    proposed: true
+    auto: true
+    when:
+    - var: domain_design
+      op: ==
+      value: d6_sig_spectrum
+    source: Doc 15, SPC-230, SPC-231, SPC-232, SPC-233, SPC-234
+  - id: S05
+    table: S
+    question: How open is the receiver eye and where is the filter cutoff?
+    methods:
+    - MTH-254
+    proposed: true
+    auto: true
+    when:
+    - var: domain_design
+      op: ==
+      value: d6_sig_eye
+    source: Doc 15, SPC-243, SPC-254
+  - id: S06
+    table: S
+    question: How wide is the beam and where is the best match?
+    methods:
+    - MTH-255
+    proposed: true
+    auto: true
+    when:
+    - var: domain_design
+      op: ==
+      value: d6_sig_pattern
+    source: Doc 15, SPC-245, SPC-246
+  - id: S07
+    table: S
+    question: Where does the flow reach its fastest speed?
+    methods:
+    - MTH-256
+    proposed: true
+    auto: true
+    when:
+    - var: domain_design
+      op: ==
+      value: d6_sig_flow
+    source: Doc 15, SPC-247, SPC-248, SPC-249, SPC-250
+  - id: S08
+    table: S
+    question: How do turbine vibration peaks and wind direction vary?
+    methods:
+    - MTH-257
+    proposed: true
+    auto: true
+    when:
+    - var: domain_design
+      op: ==
+      value: d6_sig_sweep
+    source: Doc 15, SPC-251, SPC-255
+  - id: S09
+    table: S
+    question: How much phase margin does the loop have?
+    methods:
+    - MTH-258
+    proposed: true
+    auto: true
+    when:
+    - var: domain_design
+      op: ==
+      value: d6_ctrl_loop
+    source: Doc 15, SPC-235, SPC-236, SPC-237, SPC-238, SPC-239
+  - id: S10
+    table: S
+    question: How much does the step response overshoot?
+    methods:
+    - MTH-259
+    proposed: true
+    auto: true
+    when:
+    - var: domain_design
+      op: ==
+      value: d6_ctrl_transient
+    source: Doc 15, SPC-240, SPC-241, SPC-242
+  - id: T01
+    table: T
+    question: How well do scores separate events from non-events?
+    methods:
+    - MTH-260
+    proposed: true
+    auto: true
+    when:
+    - var: domain_design
+      op: ==
+      value: d6_risk_scores
+    source: Doc 15, SPC-269, SPC-270
+  - id: T02
+    table: T
+    question: How often do losses exceed the observed mean?
+    methods:
+    - MTH-261
+    proposed: true
+    auto: true
+    when:
+    - var: domain_design
+      op: ==
+      value: d6_risk_losses
+    source: Doc 15, SPC-280
+  - id: T03
+    table: T
+    question: How many hours exceed installed capacity?
+    methods:
+    - MTH-262
+    proposed: true
+    auto: true
+    when:
+    - var: domain_design
+      op: ==
+      value: d6_ops_load
+    source: Doc 15, SPC-281
+  - id: T04
+    table: T
+    question: How many units should each replenishment order contain?
+    methods:
+    - MTH-263
+    proposed: true
+    auto: true
+    when:
+    - var: domain_design
+      op: ==
+      value: d6_ops_inventory
+    source: Doc 15, SPC-282
+  - id: T05
+    table: T
+    question: What share of items accounts for class A value?
+    methods:
+    - MTH-264
+    proposed: true
+    auto: true
+    when:
+    - var: domain_design
+      op: ==
+      value: d6_ops_abc
+    source: Doc 15, SPC-285
+  - id: T06
+    table: T
+    question: What share of destinations falls inside the longest drive time band?
+    methods:
+    - MTH-265
+    proposed: true
+    auto: true
+    when:
+    - var: domain_design
+      op: ==
+      value: d6_geo_travel
+    source: Doc 15, SPC-293
+  - id: T07
+    table: T
+    question: How much of the service area belongs to the largest territory?
+    methods:
+    - MTH-266
+    proposed: true
+    auto: true
+    when:
+    - var: domain_design
+      op: ==
+      value: d6_geo_territory
+    source: Doc 15, SPC-296
+  - id: T08
+    table: T
+    question: What is the net promoter score for this survey?
+    methods:
+    - MTH-267
+    proposed: true
+    auto: true
+    when:
+    - var: domain_design
+      op: ==
+      value: d6_text_nps
+    source: Doc 15, SPC-316
+  - id: T09
+    table: T
+    question: How many responses contain the most frequent word pair?
+    methods:
+    - MTH-268
+    proposed: true
+    auto: true
+    when:
+    - var: domain_design
+      op: ==
+      value: d6_text_words
+    source: Doc 15, SPC-323

@@ -1,0 +1,13 @@
+raw: How stable is the daily demand outcome and how well do forecasts cover it?
+question_type: W1
+intent: TREND
+task_chain: [COMPUTE_DERIVED_VALUE]
+measures:
+  - {field: outcome, aggregation: mean, evidence_span: outcome}
+sub_questions:
+  - id: SQ1
+    text: How stable is the daily demand outcome and how well do forecasts cover it?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Whether to recalibrate forecast intervals after a shift in demand.

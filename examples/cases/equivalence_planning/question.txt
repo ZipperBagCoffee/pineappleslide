@@ -1,0 +1,1 @@
+Are mean delay_hours equivalent by arm, and how large a study would detect a planned difference?

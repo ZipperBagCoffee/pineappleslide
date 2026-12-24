@@ -1,0 +1,50 @@
+# How a sub-question the person wrote is closed (ticket D012_T001).
+# A sub-question needs a task chain, one to three fact types and a comparison (doc 17, section 2.5).
+# Each frame takes them from a standard sub-question of sub_question_templates.yaml (`template`) and may
+# name its own `task_chain` or `fact_types`. The person picks a frame with `intent`; without one the
+# cues below read it from the words, and `declared` corrects it for declared pairs and state moves.
+proposed: true
+source: "engine proposal from doc 17 sections 1.2 (intent to fact types), 2.5 and 3.2 (standard sub-questions, cue words)"
+
+frames:
+  # question types (specs/question.py QuestionType)
+  W1: {template: W1.1}
+  W2: {template: W2.2}
+  W3: {template: W3.1}
+  W4: {template: W4.2}
+  W5: {template: W5.2}
+  # message intents (specs/base.py Intent)
+  MAGNITUDE: {template: W1.1, fact_types: [F01, F02]}
+  RANKING: {template: W1.3, fact_types: [F06, F07, F05]}
+  TREND: {template: W1.2, fact_types: [F08, F09, F10]}
+  PART_WHOLE: {template: W1.3, fact_types: [F04, F05, F16]}
+  DEVIATION: {template: W1.1, fact_types: [F03, F17, F02]}
+  DISTRIBUTION: {template: W3.2, task_chain: [CHARACTERIZE_DISTRIBUTION], fact_types: [F13, F12, F14]}
+  CORRELATION: {template: W3.1, task_chain: [CORRELATE], fact_types: [F15]}
+  FLOW: {template: W1.3, fact_types: [F04, F06, F02]}
+  SPATIAL: {template: W1.3, fact_types: [F04, F06]}
+  UNCERTAINTY: {template: W3.1, task_chain: [DETERMINE_RANGE], fact_types: [F02, F03]}
+  LOOKUP: {template: W1.1, task_chain: [RETRIEVE_VALUE], fact_types: [F01]}
+  SINGLE_VALUE: {template: W1.1, task_chain: [RETRIEVE_VALUE], fact_types: [F01]}
+
+# Read from top to bottom after the question types whose cue words are in frames.yaml (type_cues) and which
+# come first here; the first frame with a cue wins. `words` match whole words, `phrases` match anywhere.
+cues:
+  - {frame: W5}
+  - {frame: W2}
+  - {frame: W4}
+  - {frame: CORRELATION, words: [correlate, correlated, correlation, association], phrases: ["related to", 상관, 관계, 연관]}
+  - {frame: DISTRIBUTION, words: [distribution, spread, variability, outlier, outliers], phrases: [분포, 산포, 이상치]}
+  - {frame: DEVIATION, words: [target, budget, plan], phrases: [목표, 예산, 계획]}
+  - {frame: TREND, words: [trend, trends, seasonal, seasonality], phrases: ["over time", 추세, 추이, 계절]}
+  - {frame: PART_WHOLE, words: [share, proportion, percentage, mix], phrases: ["what percent", 비중, 비율, 구성비]}
+  - {frame: RANKING, words: [rank, ranking, top, most, least, highest, lowest, largest, smallest, best, worst],
+     phrases: [순위, 가장, 상위, 하위, 최고, 최저]}
+  - {frame: W3}
+default: W1
+
+# Declared pairs and moves are answered by one kind of analysis. A frame read from the words that such an
+# analysis can answer in its own fact types is replaced; the others stay, and stay unanswered if nothing fits.
+declared:
+  pairs: {frame: W3, fact_types: [F02, F01, F03], instead_of: [W1, W3, MAGNITUDE, RANKING, TREND, DEVIATION]}
+  transition: {frame: FLOW, instead_of: [W1, W3, MAGNITUDE, RANKING, TREND, PART_WHOLE]}

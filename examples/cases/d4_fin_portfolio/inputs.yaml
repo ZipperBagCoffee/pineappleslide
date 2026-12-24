@@ -1,0 +1,5 @@
+audience: expert
+row_meaning: One monthly portfolio return, benchmark return and prior lower VaR limit in percent.
+domain_design: portfolio
+domain_params: {window: 12, periods_per_year: 12}
+column_roles: {month: time, fund: outcome, index_return: reference, limit: lower}

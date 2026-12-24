@@ -1,0 +1,1 @@
+How much variation in length, width, mass and density do two principal components explain?

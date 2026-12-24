@@ -1,0 +1,13 @@
+raw: Which genes and pathways differ in expression after stimulation?
+question_type: W1
+intent: RANKING
+task_chain: [COMPUTE_DERIVED_VALUE]
+measures:
+  - {field: expression, aggregation: mean, evidence_span: expression}
+sub_questions:
+  - id: SQ1
+    text: Which genes and pathways differ in expression after stimulation?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Which pathways and cell types to examine in a follow-up experiment.

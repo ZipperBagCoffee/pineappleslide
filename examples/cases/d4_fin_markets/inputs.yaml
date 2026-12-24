@@ -1,0 +1,5 @@
+audience: expert
+row_meaning: One option quote by date, years to maturity and strike with yield and volatility in percent.
+domain_design: markets
+domain_params: {}
+column_roles: {as_of: time, years: maturity, strike: strike, yield_rate: reference, implied_vol: outcome}

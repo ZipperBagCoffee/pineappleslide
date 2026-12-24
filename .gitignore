@@ -1,0 +1,19 @@
+# environments and caches
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.pytest-*/
+*.bak
+
+# generated outputs
+examples/out/
+gallery/
+
+# project working documents and local agent rules (kept local)
+.crabshell/
+AGENTS.md
+CLAUDE.md
+
+resources/
+docs/research/

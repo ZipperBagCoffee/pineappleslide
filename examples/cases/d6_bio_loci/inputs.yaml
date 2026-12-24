@@ -1,0 +1,5 @@
+audience: expert
+row_meaning: One simulated locus with its position and association probability.
+domain_design: d6_bio_loci
+column_roles: {chromosome: series, locus: gene, position: count, probability: outcome}
+domain_params: {}

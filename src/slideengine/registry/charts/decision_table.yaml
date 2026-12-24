@@ -1,0 +1,843 @@
+# Decision table of the intent path: the 59 rows of research doc 08, section 2.2.
+#
+# Format (doc 16, section 9.2 item 3): {id, intent, when, recommend, alternative, forbid, source}.
+# Every chart is a registry id (CH-####). Hit policy "collect": every row whose intent and
+# conditions match adds its recommended (grade 0) and alternative (grade 1) charts.
+#
+#   when                  conditions that must all hold.
+#   when_any              an "or" in the source row: at least one must hold.
+#   when_unexpressed      parts of the source condition that no data-shape variable can test
+#   when_any_unexpressed  yet (question properties, missing variables, thresholds without a number).
+#   recommend/alternative chart, optional `panel` (the chart placed inside a composite form),
+#                         `options` the row asks for, `when` for that entry only, `note`.
+#   forbid                a chart, a way of drawing (`practice`), or both.
+#   unmapped              chart names of the source row that have no registry item.
+# A condition is `proposed: true` when doc 08 marks the number as a proposal, or when the
+# builder derived it from the row's wording (the note says so); otherwise `source` names the row.
+
+source: research doc 08 (chart selection and visual design), section 2.2
+hit_policy: collect
+rows:
+
+  - id: A1
+    intent: MAGNITUDE
+    when_text: 'One nominal field x one quantity, 2 to 7 categories, short labels.'
+    when:
+      - {var: n_measures, op: ==, value: 1, proposed: true, note: 'builder''s reading of the source wording: one quantity'}
+      - {var: n_categories, op: between, value: [2, 7], source: 'doc 08 A1 [FT][W-AMT][AF-CH][DRACO]'}
+    when_unexpressed:
+      - one nominal field
+      - labels are short (no number)
+    recommend:
+      - {chart: CH-0001, options: {sort: desc, zero_baseline: true}, note: 'sorted by value, zero baseline'}
+    alternative:
+      - {chart: CH-0002}
+      - {chart: CH-0008}
+    forbid:
+      - {chart: CH-0047}
+      - {practice: 3D}
+      - {practice: bars on a non-zero baseline}
+      - {practice: a different colour for every category}
+    source: ['[FT]', '[W-AMT]', '[AF-CH]', '[DRACO]']
+
+  - id: A2
+    intent: MAGNITUDE
+    when_text: '8 to 20 categories (proposed), or long labels.'
+    when_any:
+      - {var: n_categories, op: between, value: [8, 20], proposed: true, source: doc 08 A2 (marked as a proposal)}
+    when_any_unexpressed:
+      - labels are long (no number)
+    recommend:
+      - {chart: CH-0002, options: {sort: desc}, note: sorted by value}
+    alternative:
+      - {chart: CH-0007, note: when there are many items}
+      - {chart: CH-0008}
+    forbid:
+      - {chart: CH-0001, practice: vertical bars with rotated labels}
+    source: ['[W-AMT]', '[AF-CH]', '[D2V-ST]', '[VOY]']
+
+  - id: A3
+    intent: MAGNITUDE
+    when_text: More than 20 categories (proposed).
+    when:
+      - {var: n_categories, op: '>', value: 20, proposed: true, source: doc 08 A3 (marked as a proposal)}
+    recommend:
+      - {chart: CH-0003, note: top N plus 'Others' as horizontal bars}
+      - {chart: CH-0112}
+    alternative:
+      - {chart: CH-0007}
+      - {chart: CH-0101, note: rough sizes only}
+    forbid:
+      - {practice: telling every category apart by colour}
+    source: ['[W-CP]']
+    notes: '[W-CP]: direct labels beyond 8 categories. The value of N is a proposal.'
+
+  - id: A4
+    intent: MAGNITUDE
+    when_text: 'Two nominal fields x one quantity, at most 4 series within a group (best with 2).'
+    when:
+      - {var: n_measures, op: ==, value: 1, proposed: true, note: 'builder''s reading of the source wording: one quantity'}
+      - {var: n_series, op: <=, value: 4, source: 'doc 08 A4 [AF-CH][FT][W-DIR][D2V-CAV]', note: series within a group; best with 2}
+    when_unexpressed:
+      - two nominal fields
+    recommend:
+      - {chart: CH-0004}
+    alternative:
+      - {chart: CH-0009, when: [{var: n_series, op: ==, value: 2, proposed: true, note: 'builder''s reading of the source wording: two groups'}], note: with two groups}
+      - {chart: CH-0122}
+      - {chart: CH-0080, note: when there are many categories}
+    forbid:
+      - {chart: CH-0004, practice: more than 4 series within a group}
+      - {chart: CH-0050, practice: comparing individual values with a stacked bar}
+    source: ['[AF-CH]', '[FT]', '[W-DIR]', '[D2V-CAV]']
+
+  - id: A5
+    intent: MAGNITUDE
+    when_text: Value differences so small that they cannot be seen from a zero baseline.
+    when:
+      - {var: n_categories, op: '>=', value: 2, proposed: true, note: 'builder''s reading of the source wording: a difference needs at least two values'}
+      - {var: n_rows, op: '>=', value: 2, proposed: true, note: 'builder''s reading of the source wording: a difference needs at least two values'}
+    when_unexpressed:
+      - value differences are too small to see from a zero baseline (no data-shape variable or number)
+    recommend:
+      - {chart: CH-0008, options: {zero_baseline: false}, note: need not start at zero}
+    alternative:
+      - {chart: CH-0057, options: {transform: difference_to_reference}, note: variance bars after converting to the difference from a reference}
+    forbid:
+      - {practice: cutting the axis of a bar chart}
+    source: ['[AF-CH]', '[FEW-M]', '[FT]']
+    notes: 'The alternative is mapped to the diverging bar (GEN-057), whose data shape in doc 14 includes ''converted to the difference from a reference''; the variance bar with an explicit reference column is GEN-060 (builder''s reading).'
+
+  - id: A6
+    intent: MAGNITUDE
+    when_text: range_ratio of several tens or more.
+    when:
+      - {var: n_categories, op: '>=', value: 2, proposed: true, note: 'builder''s reading of the source wording: a ratio needs at least two values'}
+    when_unexpressed:
+      - range_ratio of several tens or more (no exact number)
+    recommend:
+      - {chart: CH-0002, options: {value_labels: true}, note: 'value labels, with a table alongside (composite CMP-02)'}
+      - {chart: CH-0123, panel: CH-0002, note: the bar chart with value labels plus a table}
+    alternative:
+      - {chart: CH-0008, options: {log_scale: true}, note: 'log scale, when the values are ratios'}
+      - {chart: CH-0014, note: rough comparison}
+    forbid:
+      - {chart: CH-0002, options: {log_scale: true}, practice: amounts on a log-scale bar}
+    source: ['[W-PI]', '[FT]', '[AF-T]']
+    notes: Doc 08 recommends one design (labelled horizontal bars with a table); it is listed both as the bar and as the chart-plus-table composite.
+
+  - id: A7
+    intent: MAGNITUDE
+    when_text: Several items x several measures.
+    when:
+      - {var: n_measures, op: '>=', value: 2, proposed: true, note: 'builder''s reading of the source wording: ''several measures'' read as 2 or more'}
+    when_unexpressed:
+      - several items
+    recommend:
+      - {chart: CH-0122, panel: CH-0002, note: small multiples of bars (doc 14 registers the split-bar form as GEN-006)}
+      - {chart: CH-0113}
+    alternative:
+      - {chart: CH-0018}
+      - {chart: CH-0015, note: mind the order of the variables}
+    forbid:
+      - {practice: measures in different units drawn on one axis}
+    source: ['[FT]', '[D2V-ST]']
+
+  - id: B1
+    intent: RANKING
+    when_text: One point in time.
+    when_unexpressed:
+      - one point in time
+    recommend:
+      - {chart: CH-0002, options: {sort: desc}, note: sorted}
+    alternative:
+      - {chart: CH-0007}
+      - {chart: CH-0008}
+    forbid:
+      - {practice: unsorted bars}
+      - {practice: alphabetical order}
+    source: ['[FT]', '[AF-CH]', '[W-AMT]']
+
+  - id: B2
+    intent: RANKING
+    when_text: Change of rank between two points in time.
+    when:
+      - {var: n_time_points, op: ==, value: 2, source: 'doc 08 B2 [FT][AF-CH][FEW-M][DW-GUIDE]'}
+    recommend:
+      - {chart: CH-0022}
+    alternative:
+      - {chart: CH-0023, note: several time points}
+      - {chart: CH-0010, note: when space is short}
+    forbid:
+      - {chart: CH-0004}
+    source: ['[FT]', '[AF-CH]', '[FEW-M]', '[DW-GUIDE]']
+
+  - id: B3
+    intent: RANKING
+    when_text: One specific item is the protagonist.
+    when_unexpressed:
+      - 'one specific item is the protagonist (a question property, not a data shape)'
+    recommend:
+      - {chart: CH-0002, options: {sort: desc, highlight: one_item}, note: 'sorted bars, one highlight colour, the rest grey'}
+    forbid:
+      - {practice: colour on every bar}
+    source: ['[FT]', '[AF-C]']
+
+  - id: C1
+    intent: TREND
+    when_text: 'One series, many time points (8 or more, proposed).'
+    when:
+      - {var: n_series, op: ==, value: 1, source: 'doc 08 C1 [FT][TAB-SM][AF-CH]'}
+      - {var: n_time_points, op: '>=', value: 8, proposed: true, source: doc 08 C1 (marked as a proposal)}
+    recommend:
+      - {chart: CH-0025}
+    alternative:
+      - {chart: CH-0028, note: to stress the total}
+    forbid:
+      - {chart: CH-0047}
+      - {practice: too many markers}
+    source: ['[FT]', '[TAB-SM]', '[AF-CH]']
+
+  - id: C2
+    intent: TREND
+    when_text: 'One series, few time points (7 or fewer, proposed), individual values stressed, even spacing.'
+    when:
+      - {var: n_series, op: ==, value: 1, source: 'doc 08 C2 [FT][AF-CH][FEW-M][ABELA·memory]'}
+      - {var: n_time_points, op: <=, value: 7, proposed: true, source: doc 08 C2 (marked as a proposal)}
+      - {var: regular_interval, op: ==, value: true, source: 'doc 08 C2 [FT][AF-CH][FEW-M][ABELA·memory]'}
+    when_unexpressed:
+      - individual values are stressed
+    recommend:
+      - {chart: CH-0001}
+    alternative:
+      - {chart: CH-0025, options: {markers: true}, note: line with markers}
+    forbid:
+      - {chart: CH-0002, practice: time belongs on the horizontal axis}
+      - {chart: CH-0001, practice: bars at uneven intervals}
+    source: ['[FT]', '[AF-CH]', '[FEW-M]', '[ABELA·memory]']
+
+  - id: C3
+    intent: TREND
+    when_text: 2 to 4 series.
+    when:
+      - {var: n_series, op: between, value: [2, 4], source: 'doc 08 C3 [AF-CH]'}
+    recommend:
+      - {chart: CH-0026, options: {direct_labels: true}, note: direct labels at the line ends}
+    forbid:
+      - {chart: CH-0004, practice: a multi-series time series as grouped bars}
+    source: ['[AF-CH]']
+
+  - id: C4
+    intent: TREND
+    when_text: 5 or more series.
+    when:
+      - {var: n_series, op: '>=', value: 5, source: 'doc 08 C4 [AF-CH][AF-C][D2V-CAV][DW-GUIDE][W-CP]'}
+    recommend:
+      - {chart: CH-0026, options: {highlight: one_series}, note: 'highlight chart: one protagonist colour, the rest light grey'}
+      - {chart: CH-0122, panel: CH-0025, note: small multiples of lines}
+    alternative:
+      - {chart: CH-0022, note: start and end only}
+    forbid:
+      - {chart: CH-0026, practice: spaghetti lines}
+      - {practice: a legend of 8 colours}
+    source: ['[AF-CH]', '[AF-C]', '[D2V-CAV]', '[DW-GUIDE]', '[W-CP]']
+
+  - id: C5
+    intent: TREND
+    when_text: Only two points in time.
+    when:
+      - {var: n_time_points, op: ==, value: 2, source: 'doc 08 C5 [FT][AF-CH]'}
+    recommend:
+      - {chart: CH-0022}
+    alternative:
+      - {chart: CH-0004, when: [{var: n_categories, op: <=, value: 4, source: 'doc 08 C5 [FT][AF-CH]'}], note: 4 or fewer categories}
+      - {chart: CH-0009}
+    source: ['[FT]', '[AF-CH]']
+
+  - id: C6
+    intent: TREND
+    when_text: Irregular spacing.
+    when:
+      - {var: regular_interval, op: ==, value: false, source: 'doc 08 C6 [FT][FEW-M][AF-CH]'}
+    recommend:
+      - {chart: CH-0025, options: {markers: true}, note: line with markers}
+      - {chart: CH-0025, options: {markers: true, connect: false}, note: points only}
+    forbid:
+      - {chart: CH-0001, practice: bars}
+    source: ['[FT]', '[FEW-M]', '[AF-CH]']
+
+  - id: C7
+    intent: TREND
+    when_text: Missing values or a break in the series.
+    when_unexpressed:
+      - missing values or a break in the series (needs a gap flag)
+    recommend:
+      - {chart: CH-0025, options: {break_at_gaps: true, annotate_gaps: true}, note: break the line and annotate the gap}
+    alternative:
+      - {chart: CH-0025, options: {markers: true, connect: false}, note: points only}
+    forbid:
+      - {chart: CH-0025, options: {connect_gaps: true}, practice: joining the gap with a solid or dashed line}
+    source: ['[AF-CH]']
+
+  - id: C8
+    intent: TREND
+    when_text: An amount and a rate together.
+    when:
+      - {var: n_units, op: ==, value: 2, proposed: true, note: 'builder''s reading of the source wording: an amount and a rate are two units (doc 14 GEN-032 uses n_units = 2)'}
+    when_unexpressed:
+      - one measure is an amount and the other a rate (needs is_rate)
+    recommend:
+      - {chart: CH-0127, note: two stacked panels sharing the horizontal axis}
+    alternative:
+      - {chart: CH-0032, note: the combination FT accepts; an opt-in exception}
+      - {chart: CH-0033}
+    forbid:
+      - {options: {dual_axis: true}, practice: two lines on dual axes}
+    source: ['[FT]', '[AF-CH]', '[FEW-D]', '[DW-DUAL]']
+
+  - id: C9
+    intent: TREND
+    when_text: Do two series in different units move together.
+    when:
+      - {var: n_series, op: ==, value: 2, source: 'doc 08 C9 [DW-DUAL][FEW-D][AF-CH]'}
+      - {var: n_units, op: '>=', value: 2, proposed: true, note: 'builder''s reading of the source wording: different units'}
+    recommend:
+      - {chart: CH-0127, note: two charts side by side (doc 14 section 3.3 maps this to the multi-tier form)}
+    alternative:
+      - {chart: CH-0033, note: 'indexed, base period = 100'}
+      - {chart: CH-0042}
+    forbid:
+      - {options: {dual_axis: true}, practice: dual axis}
+    source: ['[DW-DUAL]', '[FEW-D]', '[AF-CH]']
+
+  - id: C10
+    intent: TREND
+    when_text: 'Composition changing over time, with the total as the subject.'
+    when_unexpressed:
+      - 'composition over time, with the total as the subject'
+    recommend:
+      - {chart: CH-0029}
+    alternative:
+      - {chart: CH-0051, options: {orientation: v}, note: 100 % stacked columns when there are few time points}
+      - {chart: CH-0122, note: 'small multiples, one panel per component'}
+    forbid:
+      - {chart: CH-0029, practice: making readers read the trend of individual components from a stacked area}
+    source: ['[FT]', '[W-DIR]', '[DW-GUIDE]']
+
+  - id: C11
+    intent: TREND
+    when_text: A cyclical pattern such as weekday or month.
+    when_unexpressed:
+      - a cyclical pattern such as weekday or month (needs period_len)
+    recommend:
+      - {chart: CH-0040}
+    alternative:
+      - {chart: CH-0038, note: overlaid lines per cycle}
+    source: ['[FT]', '[AF-CH]']
+
+  - id: C12
+    intent: TREND
+    when_text: A forecast with its uncertainty.
+    when:
+      - {var: has_interval, op: ==, value: true, proposed: true, note: 'builder''s reading of the source wording: an uncertainty interval exists'}
+    when_unexpressed:
+      - a forecast is included
+    recommend:
+      - {chart: CH-0035, note: line with a confidence band (fan chart)}
+    forbid:
+      - {chart: CH-0025, practice: forecast drawn with the same solid line as the actual}
+    source: ['[FT]', '[W-DIR]']
+
+  - id: C13
+    intent: TREND
+    when_text: A distribution changing over time.
+    when_unexpressed:
+      - a distribution observed at successive time points
+    recommend:
+      - {chart: CH-0065, options: {orientation: v, sort: none}, note: vertical box plots in time order}
+    alternative:
+      - {chart: CH-0074}
+    source: ['[FEW-M]', '[W-DIR]']
+
+  - id: C14
+    intent: TREND
+    when_text: 'Hundreds of time points or more, high volatility.'
+    when_unexpressed:
+      - hundreds of time points or more (no exact number)
+      - high volatility
+    recommend:
+      - {chart: CH-0036, note: line with a smoothed trend line}
+    alternative:
+      - {chart: CH-0025, options: {transform: aggregate_by_period}, note: line after aggregating by period}
+    forbid:
+      - {practice: showing markers}
+      - {practice: enlarging the volatile stretch}
+    source: ['[W-DIR]', '[AF-CH]']
+
+  - id: D1
+    intent: PART_WHOLE
+    when_text: 'One whole, 2 to 5 slices, a dominant slice, a meaningful sum, no negatives.'
+    when:
+      - {var: n_groups, op: ==, value: 1, proposed: true, note: 'builder''s reading of the source wording: one whole'}
+      - {var: n_categories, op: between, value: [2, 5], source: 'doc 08 D1 [AF-CH][W-PROP][FEW-P][MS-KO]'}
+      - {var: sums_to_whole, op: ==, value: true, source: 'doc 08 D1 [AF-CH][W-PROP][FEW-P][MS-KO]'}
+      - {var: has_negative, op: ==, value: false, source: 'doc 08 D1 [AF-CH][W-PROP][FEW-P][MS-KO]'}
+    when_unexpressed:
+      - a dominant slice exists (no number)
+    recommend:
+      - {chart: CH-0002, options: {sort: desc, value_axis: percent}, note: sorted bars on a % axis}
+      - {chart: CH-0047}
+      - {chart: CH-0048}
+    alternative:
+      - {chart: CH-0052}
+    forbid:
+      - {practice: 6 or more slices}
+      - {practice: slices of similar size}
+      - {practice: negative values}
+      - {practice: 3D}
+      - {practice: leaving slices out}
+    source: ['[AF-CH]', '[W-PROP]', '[FEW-P]', '[MS-KO]']
+
+  - id: D2
+    intent: PART_WHOLE
+    when_text: '6 or more slices, or slices of similar size.'
+    when_any:
+      - {var: n_categories, op: '>=', value: 6, source: 'doc 08 D2 [AF-CH][FEW-P]'}
+    when_any_unexpressed:
+      - slices are of similar size (no number)
+    recommend:
+      - {chart: CH-0002, options: {sort: desc, value_axis: percent}, note: sorted horizontal bars labelled in %}
+    alternative:
+      - {chart: CH-0101}
+    forbid:
+      - {chart: CH-0047}
+    source: ['[AF-CH]', '[FEW-P]']
+
+  - id: D3
+    intent: PART_WHOLE
+    when_text: Several wholes (comparing groups or time points).
+    when:
+      - {var: n_groups, op: '>=', value: 2, proposed: true, note: 'builder''s reading of the source wording: several wholes'}
+    recommend:
+      - {chart: CH-0051, options: {sort: desc, sort_by: first_segment}, when: [{var: n_series, op: <=, value: 4, source: 'doc 08 D3 [AF-CH][W-DIR]'}], note: at most 4 segments; important segment first and bars sorted by its value}
+    alternative:
+      - {chart: CH-0122}
+      - {chart: CH-0004, note: when the number of conditions is moderate}
+    forbid:
+      - {chart: CH-0047, practice: several pies side by side}
+    source: ['[AF-CH]', '[W-DIR]']
+
+  - id: D4
+    intent: PART_WHOLE
+    when_text: Components that increase and decrease (negatives included).
+    when:
+      - {var: has_negative, op: ==, value: true, source: 'doc 08 D4 [FT][AF-CH]'}
+    recommend:
+      - {chart: CH-0087}
+    forbid:
+      - {chart: CH-0047}
+      - {chart: CH-0050, practice: a stacked bar with negative values}
+    source: ['[FT]', '[AF-CH]']
+
+  - id: D5
+    intent: PART_WHOLE
+    when_text: A hierarchy.
+    when:
+      - {var: n_levels, op: '>=', value: 2, proposed: true, note: 'builder''s reading of the source wording: a hierarchy has at least two levels'}
+    recommend:
+      - {chart: CH-0101}
+    alternative:
+      - {chart: CH-0002, options: {level: top_only}, note: bars for the top level only}
+    forbid:
+      - {chart: CH-0101, practice: a treemap with many small pieces}
+    source: ['[FT]', '[W-DIR]']
+
+  - id: D6
+    intent: PART_WHOLE
+    when_text: Two grouping variables crossed.
+    when_unexpressed:
+      - two grouping variables crossed
+    recommend:
+      - {chart: CH-0054, note: mosaic / Marimekko}
+    alternative:
+      - {chart: CH-0050}
+    source: ['[W-DIR]', '[FT]']
+
+  - id: D7
+    intent: PART_WHOLE
+    when_text: A single ratio (e.g. 67 %).
+    when_unexpressed:
+      - a single ratio
+    recommend:
+      - {chart: CH-0137, panel: CH-0048, note: big number with a supporting donut}
+      - {chart: CH-0137, panel: CH-0119, note: big number with a supporting progress bar}
+      - {chart: CH-0137, panel: CH-0053, note: big number with a supporting grid (waffle)}
+    forbid:
+      - {practice: a chart with axes for a single number}
+    source: ['[FT]', '[KNAF·memory]']
+    notes: '[KNAF] (big number) is cited from memory in doc 08.'
+
+  - id: D8
+    intent: PART_WHOLE
+    when_text: Likert survey responses.
+    when_unexpressed:
+      - Likert survey responses (ordered response levels)
+    recommend:
+      - {chart: CH-0058}
+    alternative:
+      - {chart: CH-0050, options: {transform: collapse_to_three_levels}, note: stacked bar after collapsing to positive / neutral / negative}
+    forbid:
+      - {practice: relying on a legend of 5 or more colours}
+    source: ['[FT]', '[AF-CH]']
+
+  - id: E1
+    intent: DEVIATION
+    when_text: Positive and negative values by category.
+    when:
+      - {var: has_negative, op: ==, value: true, source: 'doc 08 E1 [FT][AF-CH]'}
+    recommend:
+      - {chart: CH-0057, note: 'zero baseline, two colours for positive and negative'}
+    alternative:
+      - {chart: CH-0008}
+    source: ['[FT]', '[AF-CH]']
+
+  - id: E2
+    intent: DEVIATION
+    when_text: 'Against a target, budget or average.'
+    when:
+      - {var: has_target, op: ==, value: true, source: 'doc 08 E2 [AF-CH][TAB-WHAT-KO][FEW-M]', note: 'a target, budget or average to compare with'}
+    recommend:
+      - {chart: CH-0012, note: bars with a reference line}
+    alternative:
+      - {chart: CH-0011}
+      - {chart: CH-0060, note: bars of the difference}
+    forbid:
+      - {practice: leaving out the reference point}
+    source: ['[AF-CH]', '[TAB-WHAT-KO]', '[FEW-M]']
+
+  - id: E3
+    intent: DEVIATION
+    when_text: Deviation over time.
+    when_unexpressed:
+      - a deviation observed over time
+    recommend:
+      - {chart: CH-0034, note: line against a reference with the difference shaded}
+    alternative:
+      - {chart: CH-0060, options: {orientation: v}, note: variance columns}
+    source: ['[FT]', '[FEW-M]']
+
+  - id: E4
+    intent: DEVIATION
+    when_text: Difference between two time points or two groups.
+    when_unexpressed:
+      - the difference between two time points or two groups
+    recommend:
+      - {chart: CH-0009}
+      - {chart: CH-0010}
+    alternative:
+      - {chart: CH-0022}
+    forbid:
+      - {chart: CH-0004, practice: making readers work out the difference from grouped bars}
+    source: ['[D2V-CAV]', '[DW-GUIDE]']
+
+  - id: F1
+    intent: DISTRIBUTION
+    when_text: 'One quantity, enough observations (30 or more, proposed).'
+    when:
+      - {var: n_measures, op: ==, value: 1, proposed: true, note: 'builder''s reading of the source wording: one quantity'}
+      - {var: n_rows, op: '>=', value: 30, proposed: true, source: doc 08 F1 (marked as a proposal)}
+    recommend:
+      - {chart: CH-0063, note: narrow gaps between bars; try several bin widths}
+    alternative:
+      - {chart: CH-0064}
+      - {chart: CH-0072}
+    forbid:
+      - {chart: CH-0063, practice: wide gaps between bars}
+      - {chart: CH-0063, practice: unequal bin widths}
+    source: ['[FT]', '[W-DIR]', '[D2V-CAV]', '[AF-CH]']
+
+  - id: F2
+    intent: DISTRIBUTION
+    when_text: 'Few observations (fewer than 30, proposed).'
+    when:
+      - {var: n_rows, op: <, value: 30, proposed: true, source: doc 08 F2 (marked as a proposal)}
+    recommend:
+      - {chart: CH-0067, note: individual points (strip or dot plot)}
+    alternative:
+      - {chart: CH-0065, options: {overlay_points: true}, note: box plot with the points overlaid}
+    forbid:
+      - {chart: CH-0065, practice: a box plot that hides the sample size}
+      - {chart: CH-0064, practice: a density that hides the sample size}
+    source: ['[FEW-M]', '[FT]', '[D2V-CAV]']
+    notes: Doc 14 section 3.6 also offers the stacked dot plot (GEN-069) for this case.
+
+  - id: F3
+    intent: DISTRIBUTION
+    when_text: 2 to 4 groups.
+    when:
+      - {var: n_groups, op: between, value: [2, 4], source: 'doc 08 F3 [W-DIR][FEW-M]'}
+    recommend:
+      - {chart: CH-0064, options: {overlay_groups: true}, note: overlaid densities}
+      - {chart: CH-0063, options: {mark: polygon, overlay_groups: true}, note: overlaid frequency polygons}
+      - {chart: CH-0122, panel: CH-0063, note: small multiples of histograms}
+    alternative:
+      - {chart: CH-0065}
+    forbid:
+      - {chart: CH-0063, options: {stack: stacked}, practice: stacked histogram}
+    source: ['[W-DIR]', '[FEW-M]']
+
+  - id: F4
+    intent: DISTRIBUTION
+    when_text: 5 or more groups.
+    when:
+      - {var: n_groups, op: '>=', value: 5, source: 'doc 08 F4 [W-DIR][D2V-CAV]'}
+    recommend:
+      - {chart: CH-0065}
+      - {chart: CH-0066}
+      - {chart: CH-0074}
+    alternative:
+      - {chart: CH-0067}
+    forbid:
+      - {chart: CH-0063, options: {overlay_groups: true}, practice: overlaid histograms}
+    source: ['[W-DIR]', '[D2V-CAV]']
+
+  - id: F5
+    intent: DISTRIBUTION
+    when_text: Concentration or inequality.
+    when_unexpressed:
+      - concentration or inequality is the message (a question property)
+    recommend:
+      - {chart: CH-0072}
+    alternative:
+      - {chart: CH-0073}
+    source: ['[FT]', '[TAB-WHAT-KO]']
+
+  - id: F6
+    intent: DISTRIBUTION
+    when_text: Two groups mirrored (age x sex).
+    when_unexpressed:
+      - two groups over ordered bands (age x sex)
+    recommend:
+      - {chart: CH-0071}
+    source: ['[FT]', '[AF-CH]']
+
+  - id: F7
+    intent: DISTRIBUTION
+    when_text: Only the mean and its error are available.
+    when:
+      - {var: has_interval, op: ==, value: true, source: 'doc 08 F7 [D2V-CAV][W-DIR]', note: an estimate with its error}
+    when_unexpressed:
+      - 'only summary values (mean and error) are available, not the raw observations'
+    recommend:
+      - {chart: CH-0075}
+    forbid:
+      - {chart: CH-0075, options: {mark: bar}, practice: 'bars with error bars: use with care'}
+    source: ['[D2V-CAV]', '[W-DIR]']
+
+  - id: G1
+    intent: CORRELATION
+    when_text: 'Two quantities, a few hundred points or fewer.'
+    when:
+      - {var: n_measures, op: ==, value: 2, source: 'doc 08 G1 [FT][W-DIR][SAKET]'}
+    when_unexpressed:
+      - a few hundred points or fewer (no exact number)
+    recommend:
+      - {chart: CH-0076}
+    alternative:
+      - {chart: CH-0077, note: with a trend line}
+    forbid:
+      - {options: {dual_axis: true}, practice: two lines on dual axes}
+      - {chart: CH-0112}
+      - {chart: CH-0047}
+    source: ['[FT]', '[W-DIR]', '[SAKET]']
+
+  - id: G2
+    intent: CORRELATION
+    when_text: 'Thousands of points or more, or heavy overplotting.'
+    when_any_unexpressed:
+      - thousands of points or more (no exact number)
+      - heavy overplotting (no data-shape variable)
+    recommend:
+      - {chart: CH-0076, options: {opacity: reduced}, note: 'first step: transparency'}
+      - {chart: CH-0076, options: {jitter: true}, note: 'second step: jitter'}
+      - {chart: CH-0082, note: 'third step: 2D bins, hexbins or contours'}
+    alternative:
+      - {chart: CH-0076, options: {transform: sample}, note: a random sample of the points}
+    forbid:
+      - {chart: CH-0076, practice: an opaque blob of points}
+    source: ['[W-OV]']
+    notes: Doc 08 gives the three recommendations as an escalation order.
+
+  - id: G3
+    intent: CORRELATION
+    when_text: 'Two quantities plus one nominal field (5 or fewer categories, proposed).'
+    when:
+      - {var: n_measures, op: ==, value: 2, source: 'doc 08 G3 [KIM][VOY][W-CP]'}
+      - {var: n_categories, op: <=, value: 5, proposed: true, source: doc 08 G3 (marked as a proposal)}
+    recommend:
+      - {chart: CH-0076, options: {color_by: category}, note: points coloured by category (when comparing individual values)}
+    alternative:
+      - {chart: CH-0122, panel: CH-0076, note: 'small multiples (many categories, or comparing aggregates)'}
+    forbid:
+      - {practice: 'colour, shape and size all at once'}
+    source: ['[KIM]', '[VOY]', '[W-CP]']
+
+  - id: G4
+    intent: CORRELATION
+    when_text: Three quantities.
+    when:
+      - {var: n_measures, op: ==, value: 3, source: 'doc 08 G4 [FT][W-DIR][KIM]'}
+    recommend:
+      - {chart: CH-0078}
+    alternative:
+      - {chart: CH-0076, options: {color_by: third_measure}, note: third variable as a sequential colour}
+    forbid:
+      - {practice: 'caution: the size encoding can get in the way of reading the main variables'}
+    source: ['[FT]', '[W-DIR]', '[KIM]']
+
+  - id: G5
+    intent: CORRELATION
+    when_text: Several quantities.
+    when:
+      - {var: n_measures, op: '>=', value: 4, proposed: true, source: doc 08 G5 (marked as a proposal), note: doc 08 says 'several'; 4 follows doc 14 GEN-081 (proposed there)}
+    recommend:
+      - {chart: CH-0081, note: correlogram}
+    alternative:
+      - {chart: CH-0083}
+    source: ['[W-DIR]', '[D2V-ST]']
+
+  - id: G6
+    intent: CORRELATION
+    when_text: How the relation between two time series changes.
+    when_unexpressed:
+      - two time series whose relation changes over time
+    recommend:
+      - {chart: CH-0042, note: when the progression pattern is clear}
+    alternative:
+      - {chart: CH-0127, panel: CH-0025, note: two line charts side by side}
+    forbid:
+      - {options: {dual_axis: true}, practice: dual axis}
+    source: ['[FT]', '[W-DIR]', '[DW-DUAL]']
+
+  - id: G7
+    intent: CORRELATION
+    when_text: Category x category -> quantity.
+    when_unexpressed:
+      - 'two categorical fields crossed, with one quantity'
+    recommend:
+      - {chart: CH-0080}
+    alternative:
+      - {chart: CH-0004}
+    forbid:
+      - {chart: CH-0080, practice: making readers read fine differences in amount from colour}
+    source: ['[FT]', '[W-DIR]']
+
+  - id: G8
+    intent: CORRELATION
+    when_text: Paired data (before and after in the same unit).
+    when_unexpressed:
+      - paired before/after values in the same unit
+    recommend:
+      - {chart: CH-0076, options: {reference_lines: [diagonal]}, note: scatter with the x = y line}
+      - {chart: CH-0022}
+    source: ['[W-DIR]']
+
+  - id: H1
+    intent: FLOW
+    when_text: Amounts moving between states.
+    when_unexpressed:
+      - amounts moving between states (needs is_edge_list)
+    recommend:
+      - {chart: CH-0085}
+    source: ['[FT]', '[AF-CH]']
+
+  - id: H2
+    intent: FLOW
+    when_text: Start value -> increases and decreases -> end value.
+    when_unexpressed:
+      - 'a start value, signed changes and an end value'
+    recommend:
+      - {chart: CH-0087}
+    source: ['[FT]']
+
+  - id: H3
+    intent: FLOW
+    when_text: A two-way flow matrix or a network.
+    when_unexpressed:
+      - a two-way flow matrix or a network (needs is_edge_list)
+    recommend:
+      - {chart: CH-0089}
+      - {chart: CH-0109}
+    alternative:
+      - {chart: CH-0080, note: 'proposal in doc 08: simpler for internal presentations'}
+    source: ['[FT]']
+
+  - id: I1
+    intent: SPATIAL
+    when_text: A rate by region.
+    when:
+      - {var: has_geo, op: ==, value: true, source: 'doc 08 I1 [FT]', note: values by region}
+    when_unexpressed:
+      - the value is a rate or ratio (needs is_rate)
+    recommend:
+      - {chart: CH-0091}
+    alternative:
+      - {chart: CH-0002, options: {sort: desc}, note: 'sorted bars, if the geographic pattern is not the point'}
+    forbid:
+      - {chart: CH-0091, practice: a choropleth of totals}
+    source: ['[FT]']
+
+  - id: I2
+    intent: SPATIAL
+    when_text: A total by region.
+    when:
+      - {var: has_geo, op: ==, value: true, source: 'doc 08 I2 [FT]', note: values by region}
+    when_unexpressed:
+      - the value is a total (needs is_rate)
+    recommend:
+      - {chart: CH-0092}
+    alternative:
+      - {chart: CH-0002, options: {sort: desc}, note: sorted bars}
+    forbid:
+      - {chart: CH-0092, practice: reading small differences}
+    source: ['[FT]']
+
+  - id: J1
+    intent: UNCERTAINTY
+    when_text: An estimate with its interval.
+    when:
+      - {var: has_interval, op: ==, value: true, source: 'doc 08 J1 [W-DIR]', note: an estimate with its interval}
+    recommend:
+      - {chart: CH-0075}
+      - {chart: CH-0075, options: {graded: true}, note: graded error bars}
+    alternative:
+      - {chart: CH-0069, options: {layout: stacked, transform: quantiles}, note: the distribution itself as a quantile dot plot (a variant of GEN-069 in doc 14)}
+    forbid:
+      - {practice: interval definition not stated}
+    unmapped:
+      - half-eye plot (doc 08 alternative; not among the general charts of doc 14)
+    source: ['[W-DIR]']
+
+  - id: K1
+    intent: LOOKUP
+    when_text: 'Comparing exact values; values, percentages and summary statistics side by side; values that differ widely in number of digits.'
+    when_unexpressed:
+      - exact values are to be compared or looked up (a question property)
+    recommend:
+      - {chart: CH-0112}
+    alternative:
+      - {chart: CH-0123}
+    forbid:
+      - {practice: making readers read exact values from a chart}
+    source: ['[AF-T]', '[SAKET]']
+
+  - id: K2
+    intent: SINGLE_VALUE
+    when_text: One or two numbers.
+    when:
+      - {var: n_measures, op: between, value: [1, 2], proposed: true, note: 'builder''s reading of the source wording: one or two key numbers (as GEN-116 in doc 14)'}
+    recommend:
+      - {chart: CH-0116, note: big number with one line of context}
+    forbid:
+      - {practice: a chart}
+    source: ['[KNAF·memory]']

@@ -1,0 +1,5 @@
+audience: expert
+row_meaning: One simulated bracket batch with an independent load reading, a static coupon and a fatigue coupon in MPa.
+domain_design: reliability_stress
+column_roles: {strength: outcome, load: reference, amplitude: predictor, cycles: duration, failed: event}
+domain_params: {unit: MPa}

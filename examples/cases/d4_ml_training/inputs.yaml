@@ -1,0 +1,5 @@
+audience: expert
+row_meaning: One query and key pair for a fixed payment complaint at one epoch of a simulated routing model, with unnormalized attention weights and epoch losses.
+domain_design: ml_training
+column_roles: {epoch: count, train_loss: reference, validation_loss: score, query: series, key: group, attention: outcome}
+domain_params: {layer: Final layer, head: Routing head}

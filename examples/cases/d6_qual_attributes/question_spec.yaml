@@ -1,0 +1,18 @@
+raw: How do rejects and defect rates vary across inspections?
+question_type: W1
+intent: MAGNITUDE
+task_chain:
+- COMPUTE_DERIVED_VALUE
+measures:
+- field: rejects
+  aggregation: mean
+  evidence_span: rejects
+sub_questions:
+- id: SQ1
+  text: How do rejects and defect rates vary across inspections?
+  question_type: W1
+  task_chain:
+  - COMPUTE_DERIVED_VALUE
+  allowed_fact_types:
+  - F01
+  decides: Which observations warrant further review.

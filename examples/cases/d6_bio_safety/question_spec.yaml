@@ -1,0 +1,13 @@
+raw: How do the shares of participants affected by each event differ between arms?
+question_type: W1
+intent: MAGNITUDE
+task_chain: [COMPUTE_DERIVED_VALUE]
+measures:
+  - {field: affected, aggregation: mean, evidence_span: affected}
+sub_questions:
+  - id: SQ1
+    text: How do the shares of participants affected by each event differ between arms?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Which event types warrant a closer comparison.

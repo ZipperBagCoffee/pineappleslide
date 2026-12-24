@@ -1,0 +1,15 @@
+raw: How do customers split across channels, plans and pickup options?
+question_type: W1
+intent: PART_WHOLE
+read_mode: summary
+measures:
+  - {field: customers, aggregation: sum}
+breakdowns: [{field: channel}]
+task_chain: [COMPUTE_DERIVED_VALUE]
+sub_questions:
+  - id: SQ1
+    text: How do customers split across channels, plans and pickup options?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01, F04]
+    decides: Which pickup options to offer by plan.

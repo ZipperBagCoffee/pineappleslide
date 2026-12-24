@@ -1,0 +1,5 @@
+audience: expert
+row_meaning: One simulated payment complaint with its contact channel, account segment, retry count, wait in minutes, word count and observed escalation status.
+domain_design: ml_diagnostics
+column_roles: {partition: group, channel: series, account: subgroup, retries: feature, minutes: feature, words: feature, escalation: outcome}
+domain_params: {max_depth: 2}

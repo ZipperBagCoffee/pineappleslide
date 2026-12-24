@@ -1,0 +1,68 @@
+# Default theme. Every value here can be changed without touching code.
+# Each block names where its values come from.
+
+name: default
+
+canvas:            # research doc 09, section 10.1
+  width_px: 1280
+  height_px: 720
+  width_in: 13.333
+  height_in: 7.5
+
+figure:
+  dpi: 300         # engine default
+
+fonts:             # engine default: both ship with Windows and Office
+  by_language:
+    en: [Arial, Malgun Gothic]          # second entry is the fallback for Korean characters
+    ko: [Malgun Gothic, Arial]
+  default: [Arial, Malgun Gothic]       # for a language without its own entry
+
+font_sizes_pt:     # title:body = 1.4 (research doc 07, section 2.4 row 19: 1.25-1.5)
+  cover_title: 40
+  cover_subtitle: 20
+  title: 28
+  kicker: 16       # one-line section name above the title; structural, so below the 18pt floor
+  subtitle: 18
+  kpi_value: 33    # 44 px: display sizes stay on whole screen pixels (render/textfit.py)
+  kpi_label: 14    # name and context inside a metric card
+  table_header: 14
+  table_cell: 14
+  body: 20
+  action: 20       # a thing to do: its number is checked, its verbs are not read as a finding (verify/numbers.py)
+  bullets: 20
+  annotation: 18   # presenting minimum 18pt (doc 07, section 2.4 row 15)
+  label: 18
+  status: 18
+  source: 11       # footers are below the 18pt floor on purpose (doc 07, section 2.4 row 16)
+  page_number: 11
+  chart_text: 14   # text inside chart pictures, in slide points
+  chart_text_min: 12
+
+line_height: 1.2   # engine default
+
+colors:            # D010 editorial palette
+  surface: "#FFFFFF"
+  panel: "#F5F7FA"
+  border: "#DFE6EE"
+  cover_bg: "#102A43"
+  cover_accent: "#3B82C4"
+  text_primary: "#14202E"
+  text_secondary: "#526377"
+  axis: "#788A9E"
+  grid: "#E7EDF3"
+  context: "#C5D0DC"         # fills (bars, areas) that stay in the background
+  context_line: "#8595A7"    # thin lines in the background: 3.0:1 on the surface (WCAG 2.2, 1.4.11)
+  accent: "#1B5299"
+  categorical: ["#1B5299", "#D96B27", "#1B8A6B", "#A67800", "#7B4F9D", "#C84648", "#2E8BC0", "#64748B"]
+  sequential: ["#EBF2FA", "#C8DEF4", "#98C1EB", "#63A0DE", "#357AC6", "#1B5299", "#103261"]
+  diverging: {negative: "#C84648", neutral: "#EEF2F6", positive: "#1B5299"}
+  status: {good: "#1B8A6B", warning: "#D99B26", serious: "#D96B27", critical: "#C84648"}
+
+text_layout:       # how text boxes are set; engine defaults (ticket D001_T002) unless a source is named
+  shrink_step_pt: 1          # font size steps tried when a text does not fit its box
+  bullet_char: "\u2022"
+  bullet_font: Arial         # one bullet shape in every language
+  bullet_indent_em: 1.0      # hanging indent of a bullet paragraph
+  paragraph_gap_em: 0.5      # space before the 2nd and later bullet paragraphs
+  shape_outline_px: 1        # outline width of a rect shape

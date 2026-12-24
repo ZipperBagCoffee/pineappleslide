@@ -1,0 +1,6 @@
+rows: 61
+measure: throughput
+mean: 65.58852459
+charts:
+  MTH-033:
+    mixed_trajectory: CH-1127

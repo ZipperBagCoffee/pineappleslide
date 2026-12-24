@@ -1,0 +1,463 @@
+source_id,registry_id,action,merged_with,reason,memo
+GEN-001,CH-0001,kept,,,doc 14 section 2; doc 08 row(s) cited for it: A1 C2
+GEN-002,CH-0002,kept,,,doc 14 section 2; doc 08 row(s) cited for it: A2
+GEN-003,CH-0003,kept,,,doc 14 section 2; doc 08 row(s) cited for it: A3
+GEN-004,CH-0004,kept,,,doc 14 section 2; doc 08 row(s) cited for it: A4
+GEN-005,CH-0005,kept,,,doc 14 section 2
+GEN-006,CH-0006,kept,,,doc 14 section 2
+GEN-007,CH-0007,kept,,,doc 14 section 2; doc 08 row(s) cited for it: A2
+GEN-008,CH-0008,kept,,,doc 14 section 2; doc 08 row(s) cited for it: A5
+GEN-009,CH-0009,kept,,,doc 14 section 2
+GEN-010,CH-0010,kept,,,doc 14 section 2
+GEN-011,CH-0011,kept,,,doc 14 section 2
+GEN-012,CH-0012,kept,,,doc 14 section 2; doc 08 row(s) cited for it: E2
+GEN-013,CH-0013,kept,,,doc 14 section 2
+GEN-014,CH-0014,kept,,,doc 14 section 2; doc 08 row(s) cited for it: A6
+GEN-015,CH-0015,kept,,,doc 14 section 2
+GEN-016,CH-0016,kept,,,doc 14 section 2
+GEN-017,CH-0017,kept,,,doc 14 section 2
+GEN-018,CH-0018,kept,,,doc 14 section 2; absorbed SPC-298
+GEN-019,CH-0019,kept,,,doc 14 section 2; absorbed SPC-318
+GEN-020,CH-0020,kept,,,doc 14 section 2
+GEN-021,CH-0021,kept,,,doc 14 section 2
+GEN-022,CH-0022,kept,,,doc 14 section 2
+GEN-023,CH-0023,kept,,,doc 14 section 2
+GEN-024,CH-0024,kept,,,doc 14 section 2
+GEN-025,CH-0025,kept,,,doc 14 section 2; doc 08 row(s) cited for it: C1
+GEN-026,CH-0026,kept,,,doc 14 section 2; doc 08 row(s) cited for it: C3
+GEN-027,CH-0027,kept,,,doc 14 section 2
+GEN-028,CH-0028,kept,,,doc 14 section 2
+GEN-029,CH-0029,kept,,,doc 14 section 2
+GEN-030,CH-0030,kept,,,doc 14 section 2
+GEN-031,CH-0031,kept,,,doc 14 section 2
+GEN-032,CH-0032,kept,,,doc 14 section 2
+GEN-033,CH-0033,kept,,,doc 14 section 2; doc 08 row(s) cited for it: C9
+GEN-034,CH-0034,kept,,,doc 14 section 2
+GEN-035,CH-0035,kept,,,doc 14 section 2; doc 08 row(s) cited for it: C12; absorbed SPC-042
+GEN-036,CH-0036,kept,,,doc 14 section 2; doc 08 row(s) cited for it: C14
+GEN-037,CH-0037,kept,,,doc 14 section 2
+GEN-038,CH-0038,kept,,,doc 14 section 2; doc 08 row(s) cited for it: C11; absorbed SPC-058
+GEN-039,CH-0039,kept,,,doc 14 section 2; absorbed SPC-059
+GEN-040,CH-0040,kept,,,doc 14 section 2
+GEN-041,CH-0041,kept,,,doc 14 section 2; absorbed SPC-072
+GEN-042,CH-0042,kept,,,doc 14 section 2
+GEN-043,CH-0043,kept,,,doc 14 section 2; absorbed SPC-257
+GEN-044,CH-0044,kept,,,doc 14 section 2
+GEN-045,CH-0045,kept,,,doc 14 section 2
+GEN-046,CH-0046,kept,,,doc 14 section 2
+GEN-047,CH-0047,kept,,,doc 14 section 2; doc 08 row(s) cited for it: D1
+GEN-048,CH-0048,kept,,,doc 14 section 2
+GEN-049,CH-0049,kept,,,doc 14 section 2
+GEN-050,CH-0050,kept,,,doc 14 section 2
+GEN-051,CH-0051,kept,,,doc 14 section 2; doc 08 row(s) cited for it: D3
+GEN-052,CH-0052,kept,,,doc 14 section 2; doc 08 row(s) cited for it: D1
+GEN-053,CH-0053,kept,,,doc 14 section 2; absorbed SPC-055
+GEN-054,CH-0054,kept,,,doc 14 section 2
+GEN-055,CH-0055,kept,,,doc 14 section 2; absorbed SPC-307
+GEN-056,CH-0056,kept,,,doc 14 section 2; absorbed SPC-306
+GEN-057,CH-0057,kept,,,doc 14 section 2
+GEN-058,CH-0058,kept,,,doc 14 section 2; doc 08 row(s) cited for it: D8; absorbed SPC-314
+GEN-059,CH-0059,kept,,,doc 14 section 2
+GEN-060,CH-0060,kept,,,doc 14 section 2; doc 08 row(s) cited for it: E2
+GEN-061,CH-0061,kept,,,doc 14 section 2
+GEN-062,CH-0062,kept,,,doc 14 section 2; absorbed SPC-276
+GEN-063,CH-0063,kept,,,doc 14 section 2; doc 08 row(s) cited for it: F1
+GEN-064,CH-0064,kept,,,doc 14 section 2; doc 08 row(s) cited for it: F3
+GEN-065,CH-0065,kept,,,doc 14 section 2
+GEN-066,CH-0066,kept,,,doc 14 section 2; absorbed SPC-026
+GEN-067,CH-0067,kept,,,doc 14 section 2; doc 08 row(s) cited for it: F2
+GEN-068,CH-0068,kept,,,doc 14 section 2; absorbed SPC-023
+GEN-069,CH-0069,kept,,,doc 14 section 2
+GEN-070,CH-0070,kept,,,doc 14 section 2
+GEN-071,CH-0071,kept,,,doc 14 section 2
+GEN-072,CH-0072,kept,,,doc 14 section 2; absorbed SPC-007
+GEN-073,CH-0073,kept,,,doc 14 section 2; absorbed SPC-200
+GEN-074,CH-0074,kept,,,doc 14 section 2; absorbed SPC-025
+GEN-075,CH-0075,kept,,,doc 14 section 2; doc 08 row(s) cited for it: F7; absorbed SPC-039
+GEN-076,CH-0076,kept,,,doc 14 section 2; doc 08 row(s) cited for it: G1
+GEN-077,CH-0077,kept,,,doc 14 section 2; absorbed SPC-030
+GEN-078,CH-0078,kept,,,doc 14 section 2
+GEN-079,CH-0079,kept,,,doc 14 section 2
+GEN-080,CH-0080,kept,,,doc 14 section 2
+GEN-081,CH-0081,kept,,,doc 14 section 2; absorbed SPC-029
+GEN-082,CH-0082,kept,,,doc 14 section 2; doc 08 row(s) cited for it: G2
+GEN-083,CH-0083,kept,,,doc 14 section 2; absorbed SPC-299
+GEN-084,CH-0084,kept,,,doc 14 section 2
+GEN-085,CH-0085,kept,,,doc 14 section 2
+GEN-086,CH-0086,kept,,,doc 14 section 2; absorbed SPC-305
+GEN-087,CH-0087,kept,,,doc 14 section 2
+GEN-088,CH-0088,kept,,,doc 14 section 2
+GEN-089,CH-0089,kept,,,doc 14 section 2; absorbed SPC-303
+GEN-090,CH-0090,kept,,,doc 14 section 2
+GEN-091,CH-0091,kept,,,doc 14 section 2
+GEN-092,CH-0092,kept,,,doc 14 section 2
+GEN-093,CH-0093,kept,,,doc 14 section 2
+GEN-094,CH-0094,kept,,,doc 14 section 2
+GEN-095,CH-0095,kept,,,doc 14 section 2; absorbed SPC-289
+GEN-096,CH-0096,kept,,,doc 14 section 2; absorbed SPC-292
+GEN-097,CH-0097,kept,,,doc 14 section 2; absorbed SPC-291
+GEN-098,CH-0098,kept,,,doc 14 section 2; absorbed SPC-290 SPC-294
+GEN-099,CH-0099,kept,,,doc 14 section 2
+GEN-100,CH-0100,kept,,,doc 14 section 2
+GEN-101,CH-0101,kept,,,doc 14 section 2
+GEN-102,CH-0102,kept,,,doc 14 section 2
+GEN-103,CH-0103,kept,,,doc 14 section 2
+GEN-104,CH-0104,kept,,,doc 14 section 2
+GEN-105,CH-0105,kept,,,doc 14 section 2
+GEN-106,CH-0106,kept,,,doc 14 section 2
+GEN-107,CH-0107,kept,,,doc 14 section 2
+GEN-108,CH-0108,kept,,,doc 14 section 2
+GEN-109,CH-0109,kept,,,doc 14 section 2; absorbed SPC-308
+GEN-110,CH-0110,kept,,,doc 14 section 2; absorbed SPC-304
+GEN-111,CH-0111,kept,,,doc 14 section 2; absorbed SPC-302
+GEN-112,CH-0112,kept,,,doc 14 section 2; doc 08 row(s) cited for it: K1
+GEN-113,CH-0113,kept,,,doc 14 section 2
+GEN-114,CH-0114,kept,,,doc 14 section 2
+GEN-115,CH-0115,kept,,,doc 14 section 2
+GEN-116,CH-0116,kept,,,doc 14 section 2; doc 08 row(s) cited for it: K2
+GEN-117,CH-0117,kept,,,doc 14 section 2
+GEN-118,CH-0118,kept,,,doc 14 section 2
+GEN-119,CH-0119,kept,,,doc 14 section 2
+GEN-120,CH-0120,kept,,,doc 14 section 2
+GEN-121,CH-0121,kept,,,doc 14 section 2
+CMP-01,CH-0122,kept,,,doc 14 section 4 (composite form)
+CMP-02,CH-0123,kept,,,doc 14 section 4 (composite form)
+CMP-03,CH-0124,kept,,,doc 14 section 4 (composite form)
+CMP-04,CH-0125,kept,,,doc 14 section 4 (composite form)
+CMP-05,CH-0126,kept,,,doc 14 section 4 (composite form)
+CMP-06,CH-0127,kept,,,doc 14 section 4 (composite form); doc 08 row(s) cited for it: C8
+CMP-07,CH-0128,kept,,,doc 14 section 4 (composite form)
+CMP-08,CH-0129,kept,,,doc 14 section 4 (composite form)
+CMP-09,CH-0130,kept,,,doc 14 section 4 (composite form); absorbed SPC-031
+CMP-10,CH-0131,kept,,,doc 14 section 4 (composite form)
+CMP-11,CH-0132,kept,,,doc 14 section 4 (composite form)
+CMP-12,CH-0133,kept,,,doc 14 section 4 (composite form)
+CMP-13,CH-0134,kept,,,doc 14 section 4 (composite form)
+CMP-14,CH-0135,kept,,,doc 14 section 4 (composite form)
+CMP-15,CH-0136,kept,,,doc 14 section 4 (composite form)
+CMP-16,CH-0137,kept,,,doc 14 section 4 (composite form); doc 08 row(s) cited for it: D7
+SPC-001,CH-1001,kept,,,
+SPC-002,CH-1002,kept,,,
+SPC-003,CH-1003,kept,,,
+SPC-004,CH-1004,kept,,,
+SPC-005,CH-1005,kept,,,
+SPC-006,CH-1006,kept,,,
+SPC-007,CH-0072,merged,GEN-072,same chart: doc 14 GEN-072 is the cumulative curve / ECDF; same encoding (cumulative share against the value) and the same one-quantity table,flagged by the registry worker as a possible duplicate
+SPC-008,CH-1008,kept,,,
+SPC-009,CH-1009,kept,,,
+SPC-010,CH-1010,kept,,,
+SPC-011,CH-1011,kept,,,
+SPC-012,CH-1012,kept,,,
+SPC-013,CH-1013,kept,,,
+SPC-014,CH-1014,kept,,,
+SPC-015,CH-1015,kept,,,
+SPC-016,CH-1016,kept,,,
+SPC-017,CH-1017,kept,,,
+SPC-018,CH-1018,kept,,,
+SPC-019,CH-1019,kept,,,
+SPC-020,CH-1020,kept,,,
+SPC-021,CH-1021,kept,,,
+SPC-022,CH-1022,kept,,,
+SPC-023,CH-0068,merged,GEN-068,"same chart: beeswarm in both documents; one dot per observation, moved sideways to avoid overlap",flagged by the registry worker as a possible duplicate
+SPC-024,CH-1024,kept,,,
+SPC-025,CH-0074,merged,GEN-074,same chart: ridgeline in both documents; one density per group on a shared axis,flagged by the registry worker as a possible duplicate
+SPC-026,CH-0066,merged,GEN-066,same chart: violin plot; the split violin of doc 15 is an option of the same drawing,flagged by the registry worker as a possible duplicate
+SPC-027,CH-1027,kept,,,
+SPC-028,CH-1028,kept,,,
+SPC-029,CH-0081,merged,GEN-081,same chart: correlation matrix drawn as a heatmap; ordering and annotation are options,flagged by the registry worker as a possible duplicate
+SPC-030,CH-0077,merged,GEN-077,same chart: scatter with a fitted line; the confidence band of doc 15 is an option,flagged by the registry worker as a possible duplicate
+SPC-031,CH-0130,merged,CMP-09,same chart: scatter with marginal distributions (joint plot),flagged by the registry worker as a possible duplicate
+SPC-032,CH-1032,kept,,"flagged as a possible duplicate of GEN-054; kept: specialist variant: the tiles are shaded by the residual from an independence model, which needs a fitted model; same archetype (mekko) with shading: residual",
+SPC-033,CH-1033,kept,,,
+SPC-034,CH-1034,kept,,,
+SPC-035,CH-1035,kept,,flagged as a possible duplicate of GEN-022; kept: specialist variant: one line per individual unit of a paired design with a difference-and-interval summary; same archetype (slope),
+SPC-036,CH-1036,kept,,,
+SPC-037,CH-1037,kept,,,
+SPC-038,CH-1038,kept,,,
+SPC-039,CH-0075,merged,GEN-075,same chart: point estimate with error bars,flagged by the registry worker as a possible duplicate
+SPC-040,CH-1040,kept,,,
+SPC-041,CH-1041,kept,,"flagged as a possible duplicate of GEN-035; kept: not the same chart: a band around a fitted curve over any x, not a time projection with an actual/forecast divide; same archetype (line_band)",
+SPC-042,CH-0035,merged,GEN-035,same chart: fan chart; doc 14 GEN-035 already allows 1 to 3 pairs of bounds,flagged by the registry worker as a possible duplicate
+SPC-043,CH-1043,kept,,"looked at against GEN-069 (Wilkinson dot plot): dots are quantiles of a predictive distribution, not observations; kept, same archetype (strip)",
+SPC-044,CH-1044,kept,,,
+SPC-045,CH-1045,kept,,,
+SPC-046,CH-1046,kept,,,
+SPC-047,CH-1047,kept,,,
+SPC-048,CH-1048,kept,,,
+SPC-049,CH-1049,kept,,,
+SPC-050,CH-1050,kept,,,
+SPC-051,CH-1051,kept,,,
+SPC-052,CH-1052,kept,,,
+SPC-053,CH-1053,kept,,,
+SPC-054,CH-1054,kept,,,
+SPC-055,CH-0053,merged,GEN-053,same chart: doc 14 GEN-053 names the icon array among its names; a grid of units coloured by share,flagged by the registry worker as a possible duplicate
+SPC-056,CH-1056,kept,,,
+SPC-057,CH-1057,kept,,,
+SPC-058,CH-0038,merged,GEN-038,same chart: seasonal plot = lines overlaid by cycle (year-over-year line),flagged by the registry worker as a possible duplicate
+SPC-059,CH-0039,merged,GEN-039,same chart: cycle plot / seasonal subseries plot,flagged by the registry worker as a possible duplicate
+SPC-060,CH-1060,kept,,,
+SPC-061,CH-1061,kept,,,
+SPC-062,CH-1062,kept,,,
+SPC-063,CH-1063,kept,,,
+SPC-064,CH-1064,kept,,,
+SPC-065,CH-1065,kept,,,
+SPC-066,CH-1066,kept,,,
+SPC-067,CH-1067,kept,,,
+SPC-068,CH-1068,kept,,,
+SPC-069,CH-1069,kept,,,
+SPC-070,CH-1070,kept,,,
+SPC-071,CH-1071,kept,,,
+SPC-072,CH-0041,merged,GEN-041,same chart: horizon chart,flagged by the registry worker as a possible duplicate
+SPC-073,CH-1073,kept,,,
+SPC-074,CH-1074,kept,,,
+SPC-075,CH-1075,kept,,,
+SPC-076,CH-1076,kept,,"flagged as a possible duplicate of CMP-03; kept: not the same unit: CMP-03 is a layer that can go on any base chart, SPC-076 is a line chart with its own fields and shaded periods",
+SPC-077,CH-1077,kept,,,
+SPC-078,CH-1078,kept,,,
+SPC-079,CH-1079,kept,,,
+SPC-080,CH-1080,kept,,,
+SPC-081,CH-1081,kept,,,
+SPC-082,CH-1082,kept,,,
+SPC-083,CH-1083,kept,,,
+SPC-084,CH-1084,kept,,,
+SPC-085,CH-1085,kept,,,
+SPC-086,CH-1086,kept,,,
+SPC-087,CH-1087,kept,,,
+SPC-088,CH-1088,kept,,,
+SPC-089,CH-1089,kept,,"flagged as a possible duplicate of GEN-082; kept: different encoding: points at the mean of y per quantile bin of x with a fitted line, not cell colour by count",
+SPC-090,CH-1090,kept,,,
+SPC-091,CH-1091,kept,,,
+SPC-092,CH-1092,kept,,,
+SPC-093,CH-1093,kept,,,
+SPC-094,CH-1094,kept,,,
+SPC-095,CH-1095,kept,,,
+SPC-096,CH-1096,kept,,,
+SPC-097,CH-1097,kept,,,
+SPC-098,CH-1098,kept,,,
+SPC-099,CH-1099,kept,,,
+SPC-100,CH-1100,kept,,,
+SPC-101,CH-1101,kept,,,
+SPC-102,CH-1102,kept,,,
+SPC-103,CH-1103,kept,,,
+SPC-104,CH-1104,kept,,,
+SPC-105,CH-1105,kept,,,
+SPC-106,CH-1106,kept,,,
+SPC-107,CH-1107,kept,,,
+SPC-108,CH-1108,kept,,,
+SPC-109,CH-1109,kept,,,
+SPC-110,CH-1110,kept,,,
+SPC-111,CH-1111,kept,,,
+SPC-112,CH-1112,kept,,,
+SPC-113,CH-1113,kept,,,
+SPC-114,CH-1114,kept,,,
+SPC-115,CH-1115,kept,,,
+SPC-116,CH-1116,kept,,,
+SPC-117,CH-1117,kept,,,
+SPC-118,CH-1118,kept,,,
+SPC-119,CH-1119,kept,,,
+SPC-120,CH-1120,kept,,,
+SPC-121,CH-1121,kept,,,
+SPC-122,CH-1122,kept,,,
+SPC-123,CH-1123,kept,,,
+SPC-124,CH-1124,kept,,,
+SPC-125,CH-1125,kept,,,
+SPC-126,CH-1126,kept,,,
+SPC-127,CH-1127,kept,,,
+SPC-128,CH-1128,kept,,,
+SPC-129,CH-1129,kept,,,
+SPC-130,CH-1130,kept,,,
+SPC-131,CH-1131,kept,,,
+SPC-132,CH-1132,kept,,,
+SPC-133,CH-1133,kept,,,
+SPC-134,CH-1134,kept,,,
+SPC-135,CH-1135,kept,,,absorbed SPC-173
+SPC-136,CH-1136,kept,,,
+SPC-137,CH-1137,kept,,,
+SPC-138,CH-1138,kept,,"flagged as a possible duplicate of GEN-084; kept: domain application with two mandatory encodings (size = fraction expressing, colour = mean expression) and gene grouping; same archetype (bubble)",
+SPC-139,CH-1139,kept,,,
+SPC-140,CH-1140,kept,,,
+SPC-141,CH-1141,kept,,,
+SPC-142,CH-1142,kept,,,
+SPC-143,CH-1143,kept,,,
+SPC-144,CH-1144,kept,,,
+SPC-145,CH-1145,kept,,,
+SPC-146,CH-1146,kept,,,
+SPC-147,CH-1147,kept,,,
+SPC-148,CH-1148,kept,,,
+SPC-149,CH-1149,kept,,,
+SPC-150,CH-1150,kept,,,
+SPC-151,CH-1151,kept,,,
+SPC-152,CH-1152,kept,,,
+SPC-153,CH-1153,kept,,,
+SPC-154,CH-1154,kept,,,
+SPC-155,CH-1155,kept,,,
+SPC-156,CH-1156,kept,,,
+SPC-157,CH-1157,kept,,,
+SPC-158,CH-1158,kept,,,
+SPC-159,CH-1159,kept,,,
+SPC-160,CH-1160,kept,,,
+SPC-161,CH-1161,kept,,,
+SPC-162,CH-1162,kept,,,
+SPC-163,CH-1163,kept,,,
+SPC-164,CH-1164,kept,,,
+SPC-165,CH-1165,kept,,,
+SPC-166,CH-1166,kept,,,
+SPC-167,CH-1167,kept,,,
+SPC-168,CH-1168,kept,,,
+SPC-169,CH-1169,kept,,,
+SPC-170,CH-1170,kept,,,
+SPC-171,CH-1171,kept,,,
+SPC-172,CH-1172,kept,,,
+SPC-173,CH-1135,merged,SPC-135,same chart listed in two sections of doc 15 (omics 2.F and ML 2.G): t-SNE / UMAP embedding scatter coloured by group or label,not flagged; found at unification
+SPC-174,CH-1174,kept,,,
+SPC-175,CH-1175,kept,,,
+SPC-176,CH-1176,kept,,,
+SPC-177,CH-1177,kept,,,
+SPC-178,CH-1178,kept,,,
+SPC-179,CH-1179,kept,,flagged as a possible duplicate of GEN-105; kept: specialist variant: nodes carry split conditions and sample counts of a fitted tree model; same archetype (tree),
+SPC-180,CH-1180,kept,,,
+SPC-181,CH-1181,kept,,flagged as a possible duplicate of GEN-018; kept: domain application: search trials coloured by score with log-scaled parameter axes; same archetype (parallel_coordinates),
+SPC-182,CH-1182,kept,,,
+SPC-183,CH-1183,kept,,,
+SPC-184,CH-1184,kept,,,
+SPC-185,CH-1185,kept,,,
+SPC-186,CH-2001,kept,,,
+SPC-187,CH-2002,kept,,,
+SPC-188,CH-2003,kept,,,
+SPC-189,CH-2004,kept,,,
+SPC-190,CH-2005,kept,,,
+SPC-191,CH-2006,kept,,,
+SPC-192,CH-2007,kept,,,
+SPC-193,CH-2008,kept,,,
+SPC-194,CH-2009,kept,,,
+SPC-195,CH-2010,kept,,,
+SPC-196,CH-2011,kept,,,
+SPC-197,CH-2012,kept,,,
+SPC-198,CH-2013,kept,,,
+SPC-199,CH-2014,kept,,,
+SPC-200,CH-0073,merged,GEN-073,same chart: Pareto chart (sorted bars with a cumulative-share line),flagged by the registry worker as a possible duplicate
+SPC-201,CH-2016,kept,,,
+SPC-202,CH-2017,kept,,,
+SPC-203,CH-2018,kept,,,
+SPC-204,CH-2019,kept,,,
+SPC-205,CH-2020,kept,,,
+SPC-206,CH-2021,kept,,,
+SPC-207,CH-2022,kept,,,
+SPC-208,CH-2023,kept,,,
+SPC-209,CH-2024,kept,,,
+SPC-210,CH-2025,kept,,,
+SPC-211,CH-2026,kept,,,
+SPC-212,CH-2027,kept,,,
+SPC-213,CH-2028,kept,,,
+SPC-214,CH-2029,kept,,,
+SPC-215,CH-2030,kept,,,
+SPC-216,CH-2031,kept,,"looked at against SPC-004 (probability plot by distribution): the reliability form with censoring and Weibull parameters; kept, same archetype (qq_plot)",
+SPC-217,CH-2032,kept,,,
+SPC-218,CH-2033,kept,,,
+SPC-219,CH-2034,kept,,,
+SPC-220,CH-2035,kept,,,
+SPC-221,CH-2036,kept,,,
+SPC-222,CH-2037,kept,,,
+SPC-223,CH-2038,kept,,,
+SPC-224,CH-2039,kept,,,
+SPC-225,CH-2040,kept,,,
+SPC-226,CH-2041,kept,,,
+SPC-227,CH-2042,kept,,,
+SPC-228,CH-2043,kept,,,
+SPC-229,CH-2044,kept,,"flagged as a possible duplicate of GEN-079; kept: domain application at another scale: hundreds to thousands of process parameters, only the problem region labelled; same archetype (scatter)",
+SPC-230,CH-2045,kept,,,
+SPC-231,CH-2046,kept,,,
+SPC-232,CH-2047,kept,,,
+SPC-233,CH-2048,kept,,,
+SPC-234,CH-2049,kept,,,
+SPC-235,CH-2050,kept,,,
+SPC-236,CH-2051,kept,,,
+SPC-237,CH-2052,kept,,,
+SPC-238,CH-2053,kept,,,
+SPC-239,CH-2054,kept,,,
+SPC-240,CH-2055,kept,,,
+SPC-241,CH-2056,kept,,,
+SPC-242,CH-2057,kept,,,
+SPC-243,CH-2058,kept,,,
+SPC-244,CH-2059,kept,,,
+SPC-245,CH-2060,kept,,,
+SPC-246,CH-2061,kept,,,
+SPC-247,CH-2062,kept,,,
+SPC-248,CH-2063,kept,,,
+SPC-249,CH-2064,kept,,,
+SPC-250,CH-2065,kept,,,
+SPC-251,CH-2066,kept,,,
+SPC-252,CH-2067,kept,,"flagged as a possible duplicate of GEN-026; kept: domain application: tens to hundreds of muted runs with process-step boundaries, abnormal runs accented; same archetype (line)",
+SPC-253,CH-2068,kept,,"looked at against CMP-06 (multi-tier chart): CMP-06 is a layout rule for any base chart, SPC-253 is a concrete stack of line panels; kept",
+SPC-254,CH-2069,kept,,,
+SPC-255,CH-2070,kept,,,
+SPC-256,CH-2071,kept,,,
+SPC-257,CH-0043,merged,GEN-043,same chart: candlestick / OHLC; the volume panel and moving average of doc 15 are options,flagged by the registry worker as a possible duplicate
+SPC-258,CH-2073,kept,,"flagged as a possible duplicate of GEN-033; kept: different transform: cumulative product of returns against a benchmark, not division by a base period; same archetype (line)",
+SPC-259,CH-2074,kept,,,
+SPC-260,CH-2075,kept,,,
+SPC-261,CH-2076,kept,,,
+SPC-262,CH-2077,kept,,,
+SPC-263,CH-2078,kept,,,
+SPC-264,CH-2079,kept,,,
+SPC-265,CH-2080,kept,,,
+SPC-266,CH-2081,kept,,,
+SPC-267,CH-2082,kept,,,
+SPC-268,CH-2083,kept,,,
+SPC-269,CH-2084,kept,,,
+SPC-270,CH-2085,kept,,"looked at against SPC-151 (cumulative gains): the CAP curve adds the perfect-model line and the accuracy ratio and is the credit-risk standard; kept, same archetype (cumulative_gain_curve)",
+SPC-271,CH-2086,kept,,,
+SPC-272,CH-2087,kept,,,
+SPC-273,CH-2088,kept,,,
+SPC-274,CH-2089,kept,,"flagged as a possible duplicate of GEN-059; kept: doc 14 leaves the sensitivity tornado to the specialist catalogue; different table (low, base and high result per variable, sorted by range); same archetype (diverging_bar)",
+SPC-275,CH-2090,kept,,,
+SPC-276,CH-0062,merged,GEN-062,same chart: doc 14 GEN-062 names the football field as its variant (range bar per method with a reference line); same low/high table,flagged by the registry worker as a possible duplicate
+SPC-277,CH-2092,kept,,"looked at against GEN-035 (fan chart), which names three scenario lines as a variant: different table (one line per named scenario, no interval); kept, same archetype (line_band)",
+SPC-278,CH-2093,kept,,,
+SPC-279,CH-2094,kept,,,
+SPC-280,CH-2095,kept,,,
+SPC-281,CH-2096,kept,,,
+SPC-282,CH-2097,kept,,,
+SPC-283,CH-2098,kept,,,
+SPC-284,CH-2099,kept,,,
+SPC-285,CH-2100,kept,,flagged as a possible duplicate of GEN-072; kept: domain application of the Lorenz form with A/B/C class boundaries; the worker could not tell GEN-072 from GEN-073 as the target; same archetype (ecdf),
+SPC-286,CH-2101,kept,,,
+SPC-287,CH-2102,kept,,"flagged as a possible duplicate of GEN-029; kept: domain application: cumulative counts per workflow state in a fixed state order, read for work in progress and lead time; same archetype (stacked_area)",
+SPC-288,CH-2103,kept,,,
+SPC-289,CH-0095,merged,GEN-095,same chart: flow map of origin-destination volumes,flagged by the registry worker as a possible duplicate
+SPC-290,CH-0098,merged,GEN-098,same chart: doc 14 GEN-098 names the hexbin map as its variant (binned point density on a map),flagged by the registry worker as a possible duplicate
+SPC-291,CH-0097,merged,GEN-097,same chart: value-scaled cartogram,flagged by the registry worker as a possible duplicate
+SPC-292,CH-0096,merged,GEN-096,same chart: tile grid map,flagged by the registry worker as a possible duplicate
+SPC-293,CH-2108,kept,,,
+SPC-294,CH-0098,merged,GEN-098,same chart: doc 14 GEN-098 names kernel density as its variant (point density on a map),flagged by the registry worker as a possible duplicate
+SPC-295,CH-2110,kept,,,
+SPC-296,CH-2111,kept,,,
+SPC-297,CH-2112,kept,,,
+SPC-298,CH-0018,merged,GEN-018,same chart: parallel coordinates; the group colour of doc 15 is an optional field,flagged by the registry worker as a possible duplicate
+SPC-299,CH-0083,merged,GEN-083,same chart: scatterplot matrix,flagged by the registry worker as a possible duplicate
+SPC-300,CH-2115,kept,,,
+SPC-301,CH-2116,kept,,flagged as a possible duplicate of GEN-105; kept: doc 14 leaves the cluster dendrogram to the specialist catalogue; it is computed from a distance matrix and its merge heights are read on an axis; own archetype (dendrogram),
+SPC-302,CH-0111,merged,GEN-111,same chart: adjacency matrix drawn as a heatmap,flagged by the registry worker as a possible duplicate
+SPC-303,CH-0089,merged,GEN-089,same chart: chord diagram,flagged by the registry worker as a possible duplicate
+SPC-304,CH-0110,merged,GEN-110,same chart: arc diagram,flagged by the registry worker as a possible duplicate
+SPC-305,CH-0086,merged,GEN-086,"same chart: alluvial diagram; doc 15 treats parallel sets (GEN-090) as the same form, GEN-090 stays a separate row of doc 14",flagged by the registry worker as a possible duplicate
+SPC-306,CH-0056,merged,GEN-056,same chart: UpSet plot,flagged by the registry worker as a possible duplicate
+SPC-307,CH-0055,merged,GEN-055,same chart: Venn diagram; area-proportional drawing is an option,flagged by the registry worker as a possible duplicate
+SPC-308,CH-0109,merged,GEN-109,same chart: node-link network diagram,flagged by the registry worker as a possible duplicate
+SPC-309,CH-2124,kept,,,
+SPC-310,CH-2125,kept,,,
+SPC-311,CH-2126,kept,,"looked at against GEN-015 (radar): one unfilled radar per observation in small multiples; kept, same archetype (radar)",
+SPC-312,CH-2127,kept,,,
+SPC-313,CH-2128,kept,,,
+SPC-314,CH-0058,merged,GEN-058,same chart: diverging stacked bar for Likert responses,flagged by the registry worker as a possible duplicate
+SPC-315,CH-2130,kept,,,
+SPC-316,CH-2131,kept,,,
+SPC-317,CH-2132,kept,,"flagged as a possible duplicate of GEN-002; kept: domain application of the horizontal bar with its own required elements (stop-word and normalisation basis, document count); same archetype (bar)",
+SPC-318,CH-0019,merged,GEN-019,same chart: word cloud,flagged by the registry worker as a possible duplicate
+SPC-319,CH-2134,kept,,,
+SPC-320,CH-2135,kept,,,
+SPC-321,CH-2136,kept,,,
+SPC-322,CH-2137,kept,,,
+SPC-323,CH-2138,kept,,,
+SPC-324,CH-2139,kept,,,
+SPC-325,CH-2140,kept,,flagged as a possible duplicate of GEN-079; kept: domain application: the standard output of importance-performance analysis with its own misuse rules; same archetype (scatter),

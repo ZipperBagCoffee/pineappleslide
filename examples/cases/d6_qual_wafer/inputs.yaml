@@ -1,0 +1,19 @@
+audience: expert
+row_meaning: One simulated die with coordinates, test bin and voltage.
+domain_design: d6_qual_wafer
+column_roles:
+  column: predictor
+  row: reference
+  grade: series
+  wafer: group
+  lot: text
+  voltage: outcome
+  station: unit_id
+  sequence: visit
+domain_params:
+  pass_bin: Pass
+  ratio: 1.3
+  cpk: 1.0
+targets:
+- {measure: voltage, kind: lower_spec, value: 2.5}
+- {measure: voltage, kind: upper_spec, value: 3.5}

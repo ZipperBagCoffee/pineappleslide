@@ -1,0 +1,81 @@
+participant,arm,stage,reason,burden,fitness,outcome
+T1,A,0,Declined,2,7,0
+T2,B,0,Declined,3,1,0
+T3,A,0,Declined,3,3,0
+T4,B,0,Declined,9,9,1
+T5,A,0,Declined,1,2,1
+T6,B,1,Lost contact,8,8,0
+T7,A,1,Lost contact,8,3,1
+T8,B,1,Lost contact,7,7,1
+T9,A,1,Lost contact,6,3,1
+T10,B,1,Lost contact,5,1,1
+T11,A,1,Lost contact,3,5,0
+T12,B,1,Lost contact,3,4,0
+T13,A,2,Complete,6,7,1
+T14,B,2,Complete,7,3,1
+T15,A,2,Complete,3,8,0
+T16,B,2,Complete,6,4,0
+T17,A,2,Complete,8,4,1
+T18,B,2,Complete,2,3,0
+T19,A,2,Complete,8,6,1
+T20,B,2,Complete,9,5,1
+T21,A,2,Complete,1,8,0
+T22,B,2,Complete,9,7,1
+T23,A,2,Complete,9,1,1
+T24,B,2,Complete,8,8,0
+T25,A,2,Complete,4,5,0
+T26,B,2,Complete,8,7,1
+T27,A,2,Complete,2,3,1
+T28,B,2,Complete,3,7,1
+T29,A,2,Complete,4,4,1
+T30,B,2,Complete,1,9,0
+T31,A,2,Complete,5,6,1
+T32,B,2,Complete,8,6,1
+T33,A,2,Complete,8,5,0
+T34,B,2,Complete,5,6,1
+T35,A,2,Complete,3,1,1
+T36,B,2,Complete,8,2,1
+T37,A,2,Complete,9,3,1
+T38,B,2,Complete,4,4,1
+T39,A,2,Complete,4,8,0
+T40,B,2,Complete,5,3,1
+T41,A,2,Complete,5,1,0
+T42,B,2,Complete,5,8,0
+T43,A,2,Complete,6,6,1
+T44,B,2,Complete,5,4,1
+T45,A,2,Complete,6,7,0
+T46,B,2,Complete,8,9,0
+T47,A,2,Complete,1,9,0
+T48,B,2,Complete,4,3,0
+T49,A,2,Complete,5,7,0
+T50,B,2,Complete,3,6,0
+T51,A,2,Complete,5,8,1
+T52,B,2,Complete,8,5,1
+T53,A,2,Complete,3,6,1
+T54,B,2,Complete,2,7,1
+T55,A,2,Complete,3,9,0
+T56,B,2,Complete,5,8,0
+T57,A,2,Complete,9,8,0
+T58,B,2,Complete,4,2,1
+T59,A,2,Complete,9,2,1
+T60,B,2,Complete,1,3,1
+T61,A,2,Complete,6,2,1
+T62,B,2,Complete,1,2,0
+T63,A,2,Complete,5,8,0
+T64,B,2,Complete,7,1,1
+T65,A,2,Complete,1,5,0
+T66,B,2,Complete,5,4,0
+T67,A,2,Complete,4,4,1
+T68,B,2,Complete,4,7,0
+T69,A,2,Complete,5,2,0
+T70,B,2,Complete,6,3,0
+T71,A,2,Complete,3,2,0
+T72,B,2,Complete,1,5,0
+T73,A,2,Complete,3,3,0
+T74,B,2,Complete,6,2,1
+T75,A,2,Complete,3,8,0
+T76,B,2,Complete,4,4,0
+T77,A,2,Complete,6,5,0
+T78,B,2,Complete,3,6,0
+T79,A,2,Complete,6,5,1
+T80,B,2,Complete,9,3,1

@@ -1,0 +1,80 @@
+# Question spec written by hand for ticket D001_T009 (analysis), while the question stage (T008)
+# was still being built. It has the form the question stage produces: the closed frame of
+# specs/question.py and the standard sub-questions of registry/question/sub_question_templates.yaml
+# (source: template), plus at most two more (source: llm). Use it with --question-spec / llm: none.
+
+raw: Did the new checkout page raise conversion compared with the old one?
+question_type: W3
+intent: DEVIATION
+read_mode: summary
+task_chain:
+- COMPUTE_DERIVED_VALUE
+measures:
+- field: converted
+  aggregation: rate
+  match_type: implicit
+  evidence_span: conversion
+  alternatives: []
+breakdowns:
+- field: variant
+  match_type: implicit
+  evidence_span: the new checkout page
+filters: []
+time: null
+comparison:
+  basis: control
+  cardinality: '1:1'
+focus:
+- field: variant
+  value: treatment
+requested_chart: null
+audience: practitioner
+mode: present
+interpretations: []
+chosen_interpretation_reason: null
+assumption_log: []
+sub_questions:
+- id: SQ1
+  parent_id: null
+  text: How large is the difference in the rate of converted by variant?
+  question_type: W3
+  task_chain:
+  - COMPUTE_DERIVED_VALUE
+  allowed_fact_types:
+  - F02
+  comparison:
+    basis: control
+    cardinality: '1:1'
+  decides: Whether the groups differ enough to treat them differently.
+  source: template
+- id: SQ2
+  parent_id: null
+  text: Is the difference a shift of the whole distribution or the effect of a few cases?
+  question_type: W3
+  task_chain:
+  - CHARACTERIZE_DISTRIBUTION
+  - FIND_ANOMALIES
+  allowed_fact_types:
+  - F13
+  - F12
+  comparison:
+    basis: control
+    cardinality: '1:1'
+  decides: Whether the difference applies to most cases or only to a few.
+  source: template
+- id: SQ3
+  parent_id: null
+  text: On which attributes do the groups differ most?
+  question_type: W3
+  task_chain:
+  - COMPUTE_DERIVED_VALUE
+  - SORT
+  allowed_fact_types:
+  - F02
+  - F06
+  - F18
+  comparison:
+    basis: control
+    cardinality: '1:1'
+  decides: Which attribute to look into next.
+  source: template

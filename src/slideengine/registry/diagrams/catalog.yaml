@@ -1,0 +1,689 @@
+# Diagram catalog: the 35 diagram kinds of research doc 11 (docs/research/11-diagram-types-design-rules.md),
+# section 1, one item per row of its tables. Read by slideengine/diagrams/registry.py.
+#
+# status     implemented = a layout template of the engine draws it; not_yet = listed, not drawable yet
+# template   the layout template that draws it (specs.figure.DiagramTemplate); null when not_yet
+# limit      the per-slide element limit of doc 11. limit_proposed: true = the researcher's proposal
+#            (doc 11 section 0: nearly all of these numbers are proposals, to be tested on real decks)
+# input_shape / input_fields   doc 11 section 2.3. Kinds that section 2.3 does not list carry
+#            input_source: "T12 worker's reading" (a guess, not from the research).
+# sources    the source tags of the "근거" column of doc 11, as written there.
+
+source: "research doc 11, section 1 (35 kinds in 8 families)"
+
+items:
+  # ---------------------------------------------------------------- 1.1 order and flow
+  - id: FLOW-1
+    name_en: Linear process flow (chevron)
+    name_ko: 선형 프로세스 흐름
+    family: flow
+    conveys: An order of steps without branches
+    use_when: The steps really follow one another
+    input_shape: ordered_list
+    input_fields: "steps[{id, name, note?, owner?, count?}]"
+    input_source: "doc 11 section 2.3"
+    required_elements: [step names, direction of progress]
+    convention: First step a pentagon, then chevrons; a row of aligned text boxes below
+    limit: "3 to 5 steps, at most 7"
+    limit_proposed: true
+    misuse: [items without an order joined by arrows, process and result mixed on one slide]
+    status: implemented
+    template: process
+    sources: ["R44", "R28", "07:S24", "07:S05"]
+
+  - id: FLOW-2
+    name_en: Flowchart
+    name_ko: 순서도
+    family: flow
+    conveys: A procedure with branches and loops, decision logic
+    use_when: The path splits on conditions
+    input_shape: graph
+    input_fields: "nodes[{id, name, role?, group?}], edges[{from, to, label?, kind?, polarity?}]"
+    input_source: "doc 11 section 2.3"
+    required_elements: [start and end, process steps, decisions with condition labels, flow lines]
+    convention: "Rectangle = process, diamond = decision; top to bottom and left to right; ANSI/ISO 5807 (1985)"
+    limit: "10 to 12 nodes"
+    limit_proposed: true
+    misuse: [branches without condition labels, a flow without an end, every retry and exception drawn, start or end left out]
+    status: not_yet
+    template: null
+    sources: ["R54", "R55", "R11"]
+
+  - id: FLOW-3
+    name_en: Swimlane (cross-functional flowchart)
+    name_ko: 스윔레인
+    family: flow
+    conveys: Order, owner and hand-over
+    use_when: Who does it and the hand-over between units is the point
+    input_shape: ordered_list
+    input_fields: "steps[{id, name, note?, owner?, count?}]"
+    input_source: "doc 11 section 2.3"
+    required_elements: [lane names (roles), steps, arrows that cross lanes]
+    convention: Horizontal lanes with a left-to-right flow suit a screen; BPMN pool and lane, UML activity partitions
+    limit: "4 lanes, 10 steps"
+    limit_proposed: true
+    misuse: [used when the owner is not the point, crossing lines between lanes]
+    status: not_yet
+    template: null
+    sources: ["R56", "R11", "R08"]
+
+  - id: FLOW-4
+    name_en: Cycle
+    name_ko: 순환도
+    family: flow
+    conveys: A process that repeats without end
+    use_when: The last step really leads back to the first
+    input_shape: ordered_list
+    input_fields: "steps[{id, name, note?, owner?, count?}]"
+    input_source: "doc 11 section 2.3"
+    required_elements: [steps, direction of rotation, start mark]
+    convention: Circular placement with arrows in one direction
+    limit: "3 to 6 steps"
+    limit_proposed: true
+    misuse: [a process with a clear start and end drawn as a cycle]
+    status: not_yet
+    template: null
+    sources: ["R28", "R69"]
+
+  - id: FLOW-5
+    name_en: Funnel diagram
+    name_ko: 퍼널 도식
+    family: flow
+    conveys: A population that shrinks step by step
+    use_when: Explaining the idea without numbers; with numbers use a chart
+    input_shape: ordered_list
+    input_fields: "steps[{id, name, note?, owner?, count?}]"
+    input_source: "doc 11 section 2.3"
+    required_elements: [steps, step definitions, values when there are any]
+    convention: The area of a funnel picture stands for the share of the value
+    limit: "3 to 6 steps"
+    limit_proposed: true
+    misuse: [a funnel whose area has nothing to do with the values, steps that are not successive subsets]
+    status: not_yet
+    template: null
+    sources: ["R65"]
+
+  - id: FLOW-6
+    name_en: Value chain
+    name_ko: 가치사슬
+    family: flow
+    conveys: The chain of activities that create value
+    use_when: Cost and value contribution are told apart by activity
+    input_shape: ordered_list
+    input_fields: "primary activities in order, support activities"
+    input_source: "T12 worker's reading"
+    required_elements: [primary activities left to right, support activities as horizontal bands]
+    convention: "Porter (1985): 5 primary and 4 support activities"
+    limit: "5 + 4, fixed"
+    limit_proposed: true
+    misuse: [an ordinary work procedure put into the value chain shape]
+    status: not_yet
+    template: null
+    sources: ["R64"]
+
+  - id: FLOW-7
+    name_en: SIPOC
+    name_ko: SIPOC
+    family: flow
+    conveys: "The scope of one process: suppliers, inputs, process, outputs, customers"
+    use_when: The scope of an improvement project is agreed at the start
+    input_shape: grid
+    input_fields: "five columns S, I, P, O, C with their entries"
+    input_source: "T12 worker's reading"
+    required_elements: [the five columns S I P O C]
+    convention: A table; the process at a high level, not single steps; used in the Six Sigma Define phase
+    limit: "4 to 7 process steps"
+    limit_proposed: true
+    misuse: [detail steps written in until it reads like a flowchart]
+    status: not_yet
+    template: null
+    sources: ["R51", "Q11"]
+
+  - id: FLOW-8
+    name_en: Value stream map
+    name_ko: 가치 흐름도
+    family: flow
+    conveys: Material flow, information flow and time
+    use_when: Waste and lead time are the point
+    input_shape: graph
+    input_fields: "processes, inventories, information flows, times"
+    input_source: "T12 worker's reading"
+    required_elements: [processes, inventory, information flow, time line, current-state and future-state pair]
+    convention: From Toyota's material and information flow diagram; current state first, future state after
+    limit: "8 to 10 processes"
+    limit_proposed: true
+    misuse: [the shop-floor original put on a slide where it cannot be read]
+    status: not_yet
+    template: null
+    sources: ["R52", "R53", "Q12"]
+
+  - id: FLOW-9
+    name_en: State diagram
+    name_ko: 상태도
+    family: flow
+    conveys: The states a thing can be in and the transitions between them
+    use_when: The thing moves between a finite set of states
+    input_shape: graph
+    input_fields: "nodes[{id, name, role?, group?}], edges[{from, to, label?, kind?, polarity?}]"
+    input_source: "doc 11 section 2.3"
+    required_elements: [states, transition arrows, event label on each transition, start state]
+    convention: "State = circle, start = arrow without origin, accepting (final) state = double circle"
+    limit: "7 states"
+    limit_proposed: true
+    misuse: [activities (verbs) drawn as states, confusion with a flowchart]
+    status: not_yet
+    template: null
+    sources: ["R62"]
+
+  # ---------------------------------------------------------------- 1.2 time
+  - id: TIME-1
+    name_en: Timeline
+    name_ko: 타임라인
+    family: time
+    conveys: The order of events in time
+    use_when: Events that have dates
+    input_shape: time
+    input_fields: "items[{name, start, end?, stream?, kind}]"
+    input_source: "doc 11 section 2.3"
+    required_elements: [evenly scaled time axis, event marks, dates, labels]
+    convention: Horizontal, linear, in date order
+    limit: "7 to 8 events"
+    limit_proposed: true
+    misuse: [too dense, uneven time scale, parallel activities on one line, tactical detail]
+    status: implemented
+    template: timeline
+    sources: ["R36", "R67"]
+
+  - id: TIME-2
+    name_en: Roadmap
+    name_ko: 로드맵
+    family: time
+    conveys: The broad plan towards a goal
+    use_when: Recommendations and next steps are laid over time
+    input_shape: time
+    input_fields: "items[{name, start, end?, stream?, kind}]"
+    input_source: "doc 11 section 2.3"
+    required_elements: [time axis, milestones, activities, goal, current position]
+    convention: Activities grouped into workstreams and told apart by colour; done and remaining told apart
+    limit: "3 to 5 workstreams, 12 bars"
+    limit_proposed: true
+    misuse: [a level of detail that does not fit the audience]
+    status: not_yet
+    template: null
+    sources: ["R35"]
+
+  - id: TIME-3
+    name_en: Gantt chart
+    name_ko: 간트
+    family: time
+    conveys: Duration and precedence of tasks
+    use_when: The detailed execution plan, mostly in the appendix
+    input_shape: time
+    input_fields: "items[{name, start, end?, stream?, kind}]"
+    input_source: "doc 11 section 2.3"
+    required_elements: [tasks down, time across, bars for duration, milestones, today line]
+    convention: Row label columns, calendar scale, group brackets; dependency lines clutter quickly
+    limit: "12 to 15 rows"
+    limit_proposed: true
+    misuse: [a screenshot of the planning tool, too many dependency lines]
+    status: not_yet
+    template: null
+    sources: ["R66", "R43"]
+
+  # ---------------------------------------------------------------- 1.3 hierarchy and decomposition
+  - id: TREE-1
+    name_en: Issue tree (logic tree)
+    name_ko: 이슈 트리·로직 트리
+    family: tree
+    conveys: A question split into sub-questions without gaps or overlaps
+    use_when: Structuring a problem when there is too little information for a hypothesis
+    input_shape: hierarchy
+    input_fields: "nodes[{id, parent, name, value?, formula?, status?}]"
+    input_source: "doc 11 section 2.3"
+    required_elements: [key question (root), sub-questions, MECE split]
+    convention: More detail to the right; consistently why or how; open questions
+    limit: "2 to 5 per parent, depth 3"
+    limit_proposed: true
+    misuse: [why and how mixed, overlapping branches, mechanical split without insight]
+    status: not_yet
+    template: null
+    sources: ["R42", "R37", "R41"]
+
+  - id: TREE-2
+    name_en: Hypothesis tree
+    name_ko: 가설 트리
+    family: tree
+    conveys: A claim split into testable sub-hypotheses
+    use_when: There is an initial hypothesis
+    input_shape: hierarchy
+    input_fields: "nodes[{id, parent, name, value?, formula?, status?}]"
+    input_source: "doc 11 section 2.3"
+    required_elements: [root question, hypotheses (testable claims), test status]
+    convention: "A good hypothesis is testable, debatable, changes the result, leads to action, is not obvious"
+    limit: "2 to 5 per parent, depth 3"
+    limit_proposed: true
+    misuse: [statements of fact set as hypotheses, shown like conclusions without a test status]
+    status: not_yet
+    template: null
+    sources: ["R37"]
+
+  - id: TREE-3
+    name_en: Driver tree (metric tree)
+    name_ko: 동인 트리·지표 트리
+    family: tree
+    conveys: A metric split into its components and drivers
+    use_when: Showing where a change of the metric comes from
+    input_shape: hierarchy
+    input_fields: "nodes[{id, parent, name, value?, formula?, status?}]"
+    input_source: "doc 11 section 2.3"
+    required_elements: [top metric, sub-metrics, "relation type (composition = formula, or influence)", value on each node]
+    convention: "North-star metric, then L1, L2, L3 input metrics; node = metric, line = driver or influence"
+    limit: "12 to 15 nodes, depth 3 to 4"
+    limit_proposed: true
+    misuse: [a split whose formula does not hold, an influence drawn like a formula]
+    status: implemented
+    template: driver_tree
+    sources: ["R47", "R48", "research doc 01"]
+
+  - id: TREE-4
+    name_en: Decision tree (decision analysis)
+    name_ko: 의사결정 트리
+    family: tree
+    conveys: Choices, uncertainty and outcomes
+    use_when: The expected outcomes of alternatives are compared
+    input_shape: hierarchy
+    input_fields: "nodes[{id, parent, name, value?, formula?, status?}]"
+    input_source: "doc 11 section 2.3"
+    required_elements: [decision nodes, chance nodes, outcomes, probability and value on branches]
+    convention: "Square = decision, circle = chance, triangle = end; left to right; branches split and never merge"
+    limit: "8 end nodes"
+    limit_proposed: true
+    misuse: [used instead of a flowchart, confused with a classification tree from a model]
+    status: not_yet
+    template: null
+    sources: ["R58", "R59"]
+
+  - id: TREE-5
+    name_en: Organizational chart
+    name_ko: 조직도
+    family: tree
+    conveys: Reporting lines and membership
+    use_when: The structure of the organization is the point
+    input_shape: hierarchy
+    input_fields: "nodes[{id, parent, name, value?, formula?, status?}]"
+    input_source: "doc 11 section 2.3"
+    required_elements: [boxes for positions and units, reporting lines]
+    convention: No fixed standard; top of the organization at the top; vacant or planned posts with a dashed border
+    limit: "15 boxes, depth 3"
+    limit_proposed: true
+    misuse: [the whole organization on one slide, size and colour varied without meaning]
+    status: not_yet
+    template: null
+    sources: ["R63"]
+
+  - id: TREE-6
+    name_en: Pyramid
+    name_ko: 피라미드
+    family: tree
+    conveys: Layers (base to top) or proportion
+    use_when: The lower layer carries the upper one, or the largest part sits at the bottom or top
+    input_shape: hierarchy
+    input_fields: "nodes[{id, parent, name, value?, formula?, status?}]"
+    input_source: "doc 11 section 2.3"
+    required_elements: [layer names, the reason for the layer order]
+    convention: The largest component at the top or the bottom
+    limit: "3 to 5 layers"
+    limit_proposed: true
+    misuse: [items without a layer order stacked up]
+    status: not_yet
+    template: null
+    sources: ["R28"]
+
+  # ---------------------------------------------------------------- 1.4 classification and comparison
+  - id: MAT-1
+    name_en: 2x2 matrix
+    name_ko: 2x2 매트릭스
+    family: matrix
+    conveys: A classification by two criteria
+    use_when: Each quadrant calls for a different action
+    input_shape: grid
+    input_fields: "items[{name, x, y}] with two axes"
+    input_source: "doc 11 section 2.3"
+    required_elements: [two axis names, labels at both ends of each axis, quadrant names (actions), items]
+    convention: "Priority matrix: impact by ease; quadrants named by action (do first, review, do not do)"
+    limit: "8 to 12 items"
+    limit_proposed: true
+    misuse: [no axis names, two correlated axes, continuous values with many points (a scatter plot fits)]
+    status: implemented
+    template: matrix_2x2
+    sources: ["R37", "R28", "Q07"]
+
+  - id: MAT-2
+    name_en: n x m matrix (risk heat map)
+    name_ko: n×m 매트릭스
+    family: matrix
+    conveys: The crossing of two ranked criteria
+    use_when: Two scales of three or more levels, such as impact by likelihood
+    input_shape: grid
+    input_fields: "rows[], cols[], cells[{row, col, level}]"
+    input_source: "doc 11 section 2.3"
+    required_elements: [axis names, level definitions, meaning of a cell (colour steps), items]
+    convention: Cell colour shows severity
+    limit: "3x3 to 5x5"
+    limit_proposed: true
+    misuse: [levels multiplied and treated as numbers, colour steps without a legend]
+    status: not_yet
+    template: null
+    sources: ["R69"]
+
+  - id: MAT-3
+    name_en: Harvey ball or check table
+    name_ko: Harvey ball·체크 표
+    family: matrix
+    conveys: A qualitative rating of items by criteria
+    use_when: Comparing properties that are hard to sum up in a number, such as quality or fit
+    input_shape: grid
+    input_fields: "rows[], cols[], cells[{row, col, level}]"
+    input_source: "doc 11 section 2.3"
+    required_elements: [row and column names, legend of fill levels, symbols of one size and alignment]
+    convention: "Circles filled 0, 1/4, 1/2, 3/4, 1; presence shown by a check mark"
+    limit: "7 rows, 5 columns"
+    limit_proposed: true
+    misuse: [quantities shown as Harvey balls, no legend, overuse]
+    status: not_yet
+    template: null
+    sources: ["R45", "R46", "Q13"]
+
+  - id: MAT-4
+    name_en: Venn or Euler diagram
+    name_ko: 벤·오일러 다이어그램
+    family: matrix
+    conveys: Overlap and inclusion of sets
+    use_when: Two or three sets really overlap
+    input_shape: sets
+    input_fields: "sets[{name}], overlaps[{sets[], label}]"
+    input_source: "doc 11 section 2.3"
+    required_elements: [set names, meaning of the overlapping areas]
+    convention: "Venn = every possible overlap, Euler = only the relations that exist; inclusion as a circle inside a circle"
+    limit: "2 to 3 sets"
+    limit_proposed: true
+    misuse: [four or more sets, a decorative three-circle picture without real overlap, area read as size]
+    status: not_yet
+    template: null
+    sources: ["R60", "R61", "R28"]
+
+  - id: MAT-5
+    name_en: Before and after diagram (as-is, to-be)
+    name_ko: 전후 대비 도식
+    family: matrix
+    conveys: A change of structure
+    use_when: One to three changed things are the point
+    input_shape: graph
+    input_fields: "the same structure twice (before, after), changed elements"
+    input_source: "T12 worker's reading"
+    required_elements: [two panels of the same structure, emphasis on the changed elements]
+    convention: "Left = before, right = after"
+    limit: "5 elements per panel, 3 changes"
+    limit_proposed: true
+    misuse: [panels that differ in structure or order so the match is lost]
+    status: not_yet
+    template: null
+    sources: ["R02"]
+
+  - id: MAT-6
+    name_en: Concept map
+    name_ko: 개념 지도
+    family: matrix
+    conveys: Named relations between concepts
+    use_when: Explaining a concept structure with non-hierarchical relations
+    input_shape: graph
+    input_fields: "nodes[{id, name, role?, group?}], edges[{from, to, label?, kind?, polarity?}]"
+    input_source: "doc 11 section 2.3"
+    required_elements: [focus question, concept nodes (nouns), lines with linking words, cross links]
+    convention: The most general concept at the top; no sentences inside boxes
+    limit: "9 to 12 concepts"
+    limit_proposed: true
+    misuse: [lines without linking words, sentences in boxes, a map that is one long string]
+    status: not_yet
+    template: null
+    sources: ["R27"]
+
+  # ---------------------------------------------------------------- 1.5 cause
+  - id: CAUS-1
+    name_en: Causal chain
+    name_ko: 인과 사슬
+    family: causal
+    conveys: Cause to effect in one direction
+    use_when: The analysis supports every link
+    input_shape: graph
+    input_fields: "nodes[{id, name, role?, group?}], edges[{from, to, label?, kind?, polarity?}]"
+    input_source: "doc 11 section 2.3"
+    required_elements: [3 to 5 nodes, arrows, evidence for each link]
+    convention: Left to right
+    limit: "5 nodes"
+    limit_proposed: true
+    misuse: [a correlation drawn as a cause, a link without evidence]
+    status: not_yet
+    template: null
+    sources: ["R02", "research doc 07 C16"]
+
+  - id: CAUS-2
+    name_en: Causal loop diagram
+    name_ko: 인과 고리
+    family: causal
+    conveys: Causation with feedback
+    use_when: Reinforcing or balancing loops really exist
+    input_shape: graph
+    input_fields: "nodes[{id, name, role?, group?}], edges[{from, to, label?, kind?, polarity?}]"
+    input_source: "doc 11 section 2.3"
+    required_elements: [variables, arrows with polarity (+ or -), loop labels (R1, B1 and a name), delay marks]
+    convention: "+ = change in the same direction, - = opposite; an even number of negative links is a reinforcing loop"
+    limit: "8 to 10 variables, 3 loops"
+    limit_proposed: true
+    misuse: [used for one-way causation, polarity left out, grown to variables beside the topic]
+    status: not_yet
+    template: null
+    sources: ["R26", "R25", "Q05"]
+
+  - id: CAUS-3
+    name_en: Causal DAG
+    name_ko: 인과 DAG
+    family: causal
+    conveys: The causal assumptions of an analysis and why the adjustment variables were chosen
+    use_when: An effect was estimated from observational data
+    input_shape: graph
+    input_fields: "nodes[{id, name, role?, group?}], edges[{from, to, label?, kind?, polarity?}]"
+    input_source: "doc 11 section 2.3"
+    required_elements: [exposure, outcome, confounders and mediators, unobserved variables, estimand, adjustment set]
+    convention: All arrows run one way; leaving an arrow out claims the effect is exactly zero
+    limit: "8 to 10 nodes"
+    limit_proposed: true
+    misuse: [plausible arrows left out, unobserved variables missing, mixed directions, arrows without stated grounds]
+    status: not_yet
+    template: null
+    sources: ["R15", "R16"]
+
+  - id: CAUS-4
+    name_en: Ishikawa (fishbone) diagram
+    name_ko: 특성요인도
+    family: causal
+    conveys: All possible causes of one problem
+    use_when: Ordering the search for causes
+    input_shape: hierarchy
+    input_fields: "nodes[{id, parent, name, value?, formula?, status?}]"
+    input_source: "doc 11 section 2.3"
+    required_elements: [head = problem, large bones = cause categories, small bones = causes, sub-causes]
+    convention: "Category frames such as 5M (manufacturing) or 8P (marketing); ask why again for sub-causes"
+    limit: "4 to 6 categories, 4 causes per category"
+    limit_proposed: true
+    misuse: [causes shown as settled without a test, the problem worded as a solution]
+    status: not_yet
+    template: null
+    sources: ["R49", "R50", "research doc 03"]
+
+  # ---------------------------------------------------------------- 1.6 structure and system
+  - id: SYS-1
+    name_en: Architecture diagram
+    name_ko: 구조도·아키텍처
+    family: system
+    conveys: Components and their connections
+    use_when: The connections between elements are the point
+    input_shape: graph
+    input_fields: "nodes[{id, name, role?, group?}], edges[{from, to, label?, kind?, polarity?}]"
+    input_source: "doc 11 section 2.3"
+    required_elements: ["title (kind and scope)", "element name, type and one-line description", labelled one-way lines, legend]
+    convention: "C4 model: context, container, component, code, one level per slide; a legend is required"
+    limit: "9 to 12 boxes"
+    limit_proposed: true
+    misuse: [levels mixed, lines without labels, one-word labels such as uses, unexplained abbreviations]
+    status: not_yet
+    template: null
+    sources: ["R23", "R24"]
+
+  - id: SYS-2
+    name_en: Data-flow diagram
+    name_ko: 자료 흐름도
+    family: system
+    conveys: Where data comes from and where it goes
+    use_when: "Data source, transformation and storage are the point"
+    input_shape: graph
+    input_fields: "nodes[{id, name, role?, group?}], edges[{from, to, label?, kind?, polarity?}]"
+    input_source: "doc 11 section 2.3"
+    required_elements: [processes, data stores, external entities, named flow arrows]
+    convention: Process symbol depends on the notation; decomposed from a context diagram downwards
+    limit: "7 processes per level"
+    limit_proposed: true
+    misuse: [confused with control flow, flows without names]
+    status: not_yet
+    template: null
+    sources: ["R57", "Q14"]
+
+  - id: SYS-3
+    name_en: Analysis or ML pipeline diagram
+    name_ko: 분석 파이프라인 도식
+    family: system
+    conveys: "The analysis procedure: input, processing, output"
+    use_when: Explaining the method (one body slide or the appendix)
+    input_shape: ordered_list
+    input_fields: "steps[{id, name, note?, owner?, count?}]"
+    input_source: "doc 11 section 2.3"
+    required_elements: [overall input and output, steps with concrete names, output or sample size of each step]
+    convention: One kind of arrow; conventional shapes; readable without the body text
+    limit: "5 to 7 steps"
+    limit_proposed: true
+    misuse: [a list of tool names, implementation detail, abstract step names]
+    status: not_yet
+    template: null
+    sources: ["R22"]
+
+  - id: SYS-4
+    name_en: Model architecture diagram
+    name_ko: 모형 구조도
+    family: system
+    conveys: The inner structure of a model
+    use_when: Only when the model structure itself is the point (mostly the appendix)
+    input_shape: graph
+    input_fields: "modules, inputs and outputs, information flow"
+    input_source: "T12 worker's reading"
+    required_elements: [input and output, layers or modules, information flow]
+    convention: Conventional notation; colour only for grouping
+    limit: "8 modules"
+    limit_proposed: true
+    misuse: [decorative colour, several kinds of arrows, abstract names]
+    status: not_yet
+    template: null
+    sources: ["R22"]
+
+  # ---------------------------------------------------------------- 1.7 study design and sample
+  - id: STUDY-1
+    name_en: Sample or participant flow diagram
+    name_ko: 표본·환자 흐름도
+    family: study
+    conveys: Who entered the analysis and where rows or people dropped out
+    use_when: Every analysis that selects or loses part of its sample
+    input_shape: flow_counts
+    input_fields: "stages[{name, n, excluded[{reason, n}]}], arms[]"
+    input_source: "doc 11 section 2.3"
+    required_elements: [count at each stage, excluded and lost counts with reasons, split by arm when there are arms]
+    convention: "CONSORT: enrolment, allocation, follow-up, analysis; PRISMA 2020 for reviews"
+    limit: "6 boxes in the main flow, 6 exclusion boxes"
+    limit_proposed: true
+    misuse: [totals that do not add up, numbers without a reason, no split by arm]
+    status: implemented
+    template: count_flow
+    sources: ["R17", "R18", "R19", "research doc 04"]
+
+  - id: STUDY-2
+    name_en: Study or experiment design diagram
+    name_ko: 연구·실험 설계 도식
+    family: study
+    conveys: "The structure of allocation, arms, time points and measurements"
+    use_when: The method slide
+    input_shape: time
+    input_fields: "arms, allocation, time points and windows, outcome"
+    input_source: "T12 worker's reading"
+    required_elements: [index date, arms, allocation method (ratio), assessment windows and time points, outcome]
+    convention: "Observational data: the Schneeweiss frame; animal experiments: NC3Rs EDA"
+    limit: "4 arms, 6 windows or time points"
+    limit_proposed: true
+    misuse: [a design without a time axis, allocation method left out]
+    status: not_yet
+    template: null
+    sources: ["R20", "R21", "research doc 04"]
+
+  # ---------------------------------------------------------------- 1.8 picture based
+  - id: IMG-1
+    name_en: Annotated screenshot or photo
+    name_ko: 주석 달린 스크린샷·사진
+    family: image
+    conveys: A particular part of a real screen or object
+    use_when: Evidence that is hard to put into words
+    input_shape: image
+    input_fields: "image, callouts[{region, label}]"
+    input_source: "doc 11 section 2.3"
+    required_elements: [image cropped to the needed part, numbered callout lines, emphasis frame, caption and alt text]
+    convention: Crop to the relevant information; cover personal data with a solid patch
+    limit: "4 callouts"
+    limit_proposed: true
+    misuse: [the whole screen as it is, personal data shown, too many arrows]
+    status: not_yet
+    template: null
+    sources: ["R34"]
+
+# Kinds the engine added after the research document (discussion D018): drawings that explain a principle.
+additions:
+  - id: ILL-1
+    name_en: The same items judged against a changing reference
+    name_ko: 기준을 바꿔 본 같은 대상
+    family: illustration
+    conveys: Why the same items look different when another of them is taken as the reference
+    use_when: A reader would have to picture several choices of reference to follow the reasoning
+    input_shape: views
+    input_fields: "items[{id, name, level?}], views[{basis, judged, label, result?}], gap?, axis?"
+    input_source: "D018_T001 payload v1"
+    required_elements: [the same items in every view, the reference of each view, the distance to it, a note that the positions are invented]
+    convention: Small multiples with identical points; the reference solid, the distance dashed
+    limit: "5 items, 4 views"
+    limit_proposed: true
+    misuse: [invented positions shown as measurements, a line drawn where the text names none, items moved between views]
+    status: implemented
+    template: reference_change
+    sources: ["D018_T002"]
+
+  - id: ILL-2
+    name_en: Alternatives from a shared start
+    name_ko: 같은 출발점에서 갈라지는 방법
+    family: illustration
+    conveys: What several ways of working share, where they part, and what each result rests on
+    use_when: Some results are recorded, others recalculated, simulated or not checked, and the reader has to keep them apart
+    input_shape: graph
+    input_fields: "steps[{id, name, lane}], lanes[{id, name, status?}], missing[]"
+    input_source: "D018_T001 payload v1"
+    required_elements: [shared start, one lane per way, the status of each lane in words, missing steps as empty places]
+    convention: Lanes side by side from one start; a missing step is an empty dashed box
+    limit: "4 lanes, 12 steps"
+    limit_proposed: true
+    misuse: [a simulation shown as recorded, a missing check left out, a pictogram read as a count]
+    status: implemented
+    template: alternatives
+    sources: ["D018_T002"]

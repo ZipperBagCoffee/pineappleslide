@@ -1,0 +1,165 @@
+{
+  "task": "diagram_structure",
+  "prompt_sha256": "1ecc96be32c669b367ef351f66d49ce78c883c832f53f6c847c077404a6b28c8",
+  "response": {
+    "relevant": true,
+    "reason": "The question is about planning replenishment orders, and the text states the six ordered steps of that process.",
+    "conveys": "procedure",
+    "nodes": [
+      {
+        "id": "n1",
+        "label": "Update forecast",
+        "group": null,
+        "claim_status": "observed",
+        "evidence": {
+          "kind": "text_span",
+          "ref": "reference_text",
+          "quote": "Step 1 is Update forecast."
+        }
+      },
+      {
+        "id": "n2",
+        "label": "Review inventory position",
+        "group": null,
+        "claim_status": "observed",
+        "evidence": {
+          "kind": "text_span",
+          "ref": "reference_text",
+          "quote": "Step 2 is Review inventory position."
+        }
+      },
+      {
+        "id": "n3",
+        "label": "Calculate order quantity",
+        "group": null,
+        "claim_status": "observed",
+        "evidence": {
+          "kind": "text_span",
+          "ref": "reference_text",
+          "quote": "Step 3 is Calculate order quantity."
+        }
+      },
+      {
+        "id": "n4",
+        "label": "Approve order",
+        "group": null,
+        "claim_status": "observed",
+        "evidence": {
+          "kind": "text_span",
+          "ref": "reference_text",
+          "quote": "Step 4 is Approve order."
+        }
+      },
+      {
+        "id": "n5",
+        "label": "Place purchase order",
+        "group": null,
+        "claim_status": "observed",
+        "evidence": {
+          "kind": "text_span",
+          "ref": "reference_text",
+          "quote": "Step 5 is Place purchase order."
+        }
+      },
+      {
+        "id": "n6",
+        "label": "Receive and check goods",
+        "group": null,
+        "claim_status": "observed",
+        "evidence": {
+          "kind": "text_span",
+          "ref": "reference_text",
+          "quote": "Step 6 is Receive and check goods."
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "n1",
+        "target": "n2",
+        "kind": "sequence",
+        "label": null,
+        "claim_status": "observed",
+        "evidence": {
+          "kind": "text_span",
+          "ref": "reference_text",
+          "quote": "After the forecast is updated, the demand planner compares the stock on hand"
+        }
+      },
+      {
+        "source": "n2",
+        "target": "n3",
+        "kind": "sequence",
+        "label": null,
+        "claim_status": "observed",
+        "evidence": {
+          "kind": "text_span",
+          "ref": "reference_text",
+          "quote": "Using the inventory position, the demand planner calculates the order quantity"
+        }
+      },
+      {
+        "source": "n3",
+        "target": "n4",
+        "kind": "sequence",
+        "label": null,
+        "claim_status": "observed",
+        "evidence": {
+          "kind": "text_span",
+          "ref": "reference_text",
+          "quote": "The supply manager approves the calculated order quantity."
+        }
+      },
+      {
+        "source": "n4",
+        "target": "n5",
+        "kind": "sequence",
+        "label": null,
+        "claim_status": "observed",
+        "evidence": {
+          "kind": "text_span",
+          "ref": "reference_text",
+          "quote": "Once the order is approved, the buyer places the purchase order with the supplier."
+        }
+      },
+      {
+        "source": "n5",
+        "target": "n6",
+        "kind": "sequence",
+        "label": null,
+        "claim_status": "observed",
+        "evidence": {
+          "kind": "text_span",
+          "ref": "reference_text",
+          "quote": "When the delivery arrives, the warehouse team receives the goods"
+        }
+      },
+      {
+        "source": "n4",
+        "target": "n3",
+        "kind": "sequence",
+        "label": "above the budget limit",
+        "claim_status": "observed",
+        "evidence": {
+          "kind": "text_span",
+          "ref": "reference_text",
+          "quote": "If the order is above the budget limit, it goes back to step 3, Calculate order quantity, to be revised."
+        }
+      },
+      {
+        "source": "n6",
+        "target": "n1",
+        "kind": "sequence",
+        "label": "next weekly cycle",
+        "claim_status": "observed",
+        "evidence": {
+          "kind": "text_span",
+          "ref": "reference_text",
+          "quote": "The recorded stock and the latest sales then feed step 1, Update forecast, of the next weekly cycle."
+        }
+      }
+    ],
+    "options": {}
+  },
+  "origin": "Synthetic replay fixture from the example specification, T12 process fixture and fact templates. No live model."
+}

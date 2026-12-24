@@ -1,0 +1,26 @@
+# Supplement to the archetype contract. Infer capabilities from declared
+# fields/options, tagging visual encodings that have no contractual field.
+source: "doc 08 L01, L03, L10, L20, L30 and doc 16 section 9.2"
+proposed: true
+capabilities:
+  baseline:
+    options: [zero_baseline]
+    exclude: [dot_plot]
+    tags: [bullet, acf_bar, polar_bar, waterfall, pareto, histogram, mekko, area, stacked_area]
+  area:
+    fields: [area]
+    tags: [bubble, packed_circles, treemap, sunburst, symbol_map, sankey, waffle, mekko, polar_bar, funnel, cartogram, word_cloud, venn]
+  stack:
+    tags: [stacked_bar, stacked_area, mekko]
+    # Only mekko variants with a series stack segments (archetypes.yaml).
+    requires_field: {mekko: series}
+  colour:
+    fields: [series, group]
+    tags: [dot_plot, slope, bump, radar, parallel_coordinates, symbol_map]
+  depth:
+    suffixes: [_3d]
+  ordered:
+    tags: [line, step_line, area, stacked_area, line_band]
+  gaps:
+    options: [connect_gaps]
+    tags: [line, step_line, area, stacked_area]

@@ -1,0 +1,13 @@
+raw: How does best change in tumour size vary in the toxicity monitoring cohort?
+question_type: W1
+intent: MAGNITUDE
+task_chain: [COMPUTE_DERIVED_VALUE]
+measures:
+  - {field: best_change, aggregation: mean, evidence_span: best change}
+sub_questions:
+  - id: SQ1
+    text: How does best change in tumour size vary in the toxicity monitoring cohort?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Which size changes, risk thresholds and liver enzyme shifts need follow-up review.

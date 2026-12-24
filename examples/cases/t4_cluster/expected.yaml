@@ -1,0 +1,6 @@
+rows: 48
+measure: length
+mean: 45.665708
+charts:
+  MTH-088:
+    cluster_validation: CH-1183

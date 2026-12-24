@@ -1,0 +1,13 @@
+market,service,parcels
+Bay,Economy,210
+Bay,Express,180
+Bay,Standard,210
+Park,Economy,165
+Park,Express,85
+Park,Standard,250
+Lake,Economy,280
+Lake,Express,200
+Lake,Standard,320
+Hill,Economy,130
+Hill,Express,150
+Hill,Standard,120

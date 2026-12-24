@@ -1,0 +1,7 @@
+row_meaning: Parcel transfers on one directed pair of synthetic hubs, including empty lanes.
+column_roles:
+  parcels: outcome
+table_roles:
+  source: origin
+  target: destination
+  value: parcels

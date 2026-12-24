@@ -1,0 +1,5 @@
+audience: expert
+row_meaning: One simulated participant with a cause of failure and predicted survival at twelve months.
+domain_design: d6_bio_survival
+column_roles: {arm: group, months: outcome, event: event, cause: series, prediction: score}
+domain_params: {tau: 12}

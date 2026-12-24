@@ -1,0 +1,12 @@
+depot,partner,trips
+Bay,Elm,52
+Bay,Oak,31
+Bay,Lake,26
+Bay,Port,48
+Oak,Hill,28
+Hill,Elm,24
+Port,Lake,59
+Lake,Park,35
+Elm,Lake,32
+Park,Hill,21
+Oak,Port,15

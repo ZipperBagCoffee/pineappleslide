@@ -1,0 +1,16 @@
+rows: 80
+measure: minutes
+mean: 75.935
+charts:
+  MTH-102:
+    cv_scores: CH-1185
+  MTH-105:
+    regression_predictions: CH-1157
+  MTH-106:
+    permutation_scores: CH-1158
+  MTH-108:
+    shap_global: CH-1160
+    shap_summary: CH-1161
+    shap_waterfall: CH-1162
+    shap_dependence: CH-1164
+    shap_heatmap: CH-1166

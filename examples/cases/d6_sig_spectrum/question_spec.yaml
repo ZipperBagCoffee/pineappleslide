@@ -1,0 +1,18 @@
+raw: Which frequencies dominate the vibration record?
+question_type: W1
+intent: MAGNITUDE
+task_chain:
+- COMPUTE_DERIVED_VALUE
+measures:
+- field: vibration
+  aggregation: mean
+  evidence_span: vibration
+sub_questions:
+- id: SQ1
+  text: Which frequencies dominate the vibration record?
+  question_type: W1
+  task_chain:
+  - COMPUTE_DERIVED_VALUE
+  allowed_fact_types:
+  - F01
+  decides: Which observations warrant further review.

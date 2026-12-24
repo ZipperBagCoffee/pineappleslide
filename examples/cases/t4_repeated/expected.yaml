@@ -1,0 +1,6 @@
+rows: 80
+measure: accuracy
+mean: 69.28
+charts:
+  MTH-013:
+    rm_trajectory: CH-1127

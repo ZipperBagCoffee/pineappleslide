@@ -1,0 +1,7 @@
+rows: 180
+measure: spend
+mean: 58.604889
+method: MTH-077
+charts:
+  balance: CH-1094
+  overlap: CH-1095

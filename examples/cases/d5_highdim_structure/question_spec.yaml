@@ -1,0 +1,13 @@
+raw: Which fleets have similar speed and operating profiles?
+question_type: W1
+intent: MAGNITUDE
+task_chain: [COMPUTE_DERIVED_VALUE]
+measures:
+  - {field: speed, aggregation: mean, evidence_span: speed}
+sub_questions:
+  - id: SQ1
+    text: Which fleets have similar speed and operating profiles?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Which routes to compare in a fleet review.

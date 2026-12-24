@@ -1,0 +1,7 @@
+audience: expert
+row_meaning: One simulated stream function value on a planar grid in metres.
+domain_design: d6_sig_flow
+column_roles:
+  east: predictor
+  north: reference
+  stream: outcome

@@ -1,0 +1,19 @@
+{
+  "task": "story",
+  "prompt_sha256": "ea93ee3d5b642cac5391ba1c1b10ef830dd30a8743146c03822244eed31d6e87",
+  "response": {
+    "conclusion": "Hardware accounted for {fact:MTH-051.revenue_usd.share.product_line.Hardware} of the total",
+    "note/C01/MTH-051.revenue_usd.top.product_line.2": "The leading categories accounted for {fact:MTH-051.revenue_usd.top.product_line.2} together",
+    "note/C01/MTH-051.revenue_usd.value.product_line.Hardware": "Hardware leads with {fact:MTH-051.revenue_usd.value.product_line.Hardware}",
+    "note/C03/MTH-053.revenue_usd.change_over_range": "The estimated change over the full period was {fact:MTH-053.revenue_usd.change_over_range}",
+    "note/C03/MTH-058.revenue_usd.first_period": "The starting value was {fact:MTH-058.revenue_usd.first_period}",
+    "title/A01": "Revenue rose by {fact:MTH-029-time_trend.revenue_usd.coefficient.one month} per period",
+    "title/A02": "Software rose by {fact:STAT.trend.revenue_usd.product_line.Software} per month",
+    "title/A03": "West rose by {fact:STAT.trend.revenue_usd.region.West} per month",
+    "title/A04": "West accounted for {fact:STAT.share.revenue_usd.region} of the total",
+    "title/C01": "Hardware accounted for {fact:MTH-051.revenue_usd.share.product_line.Hardware} of the total",
+    "title/C02": "The share for Software rose by {fact:STAT.mix.revenue_usd.product_line.Software}",
+    "title/C03": "The first-to-last change was {fact:MTH-058.revenue_usd.change_first_to_last}"
+  },
+  "origin": "Synthetic replay fixture from the example specification, T12 process fixture and fact templates. No live model."
+}

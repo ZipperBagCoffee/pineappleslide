@@ -1,0 +1,9 @@
+audience: expert
+row_meaning: One customer randomly assigned to a trial arm.
+randomized: true
+causal_design: uplift
+column_roles:
+  visits: covariate
+  tenure: covariate
+  enrolled: treatment
+  margin: outcome

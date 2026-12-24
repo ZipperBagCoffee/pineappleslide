@@ -1,0 +1,1 @@
+How do shifts compare in loading time per truck and total minutes?

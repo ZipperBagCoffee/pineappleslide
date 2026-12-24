@@ -1,0 +1,12 @@
+audience: expert
+row_meaning: One simulated turbine vibration sample with synchronous wind speed and bearing.
+domain_design: d6_sig_sweep
+column_roles:
+  load: series
+  seconds: visit
+  vibration: outcome
+  degrees: predictor
+  speed: reference
+domain_params:
+  sectors: 16
+  threshold: 7

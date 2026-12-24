@@ -1,0 +1,80 @@
+# Rules for checking a diagram's elements against their evidence (ticket D001_T012).
+# Read by slideengine/diagrams/registry.py; applied by diagrams/ground.py.
+# Sources: research doc 13 (docs/research/13-diagram-auto-generation-grounding.md) sections 4.2
+# (quoted words checked by string match), 4.6 (claim status and line style) and 6.3 (numbers only
+# from facts; conservation of counts); research I002 synthesis 4 and 5. The research proposes the
+# rules; the concrete normalisation below is a default of ticket D001_T012 (proposed).
+
+quote_match:
+  # A text_span quote must be found in the reference text character for character, after both
+  # are normalised as follows. Nothing else is forgiven: no dropped words, no "..." joins.
+  collapse_whitespace: true       # any run of spaces, tabs and line breaks counts as one space
+  ignore_case: true               # compared case-folded
+  replace:                        # typographic variants written as their plain form
+    "‘": "'"
+    "’": "'"
+    "“": "\""
+    "”": "\""
+    "–": "-"
+    "—": "-"
+  proposed: true
+
+profile_counts:
+  # A data evidence ref that starts with "@" names a row count of the data profile instead of a column.
+  # The number shown in such a node is that count.
+  "@rows_in_file": "rows as read from the file (DataProfile.n_rows_in_file)"
+  "@rows_analysed": "rows analysed (DataProfile.n_rows)"
+  "@rows_removed": "rows removed before the analysis (n_rows_in_file minus n_rows; exact duplicate rows, D001 plan Values)"
+
+claim_status:
+  dashed: [hypothesis]            # doc 13 section 4.6: a hypothesised line is drawn dashed
+  cause_edge:
+    # A line of kind "cause" may carry a status other than hypothesis only when all three hold;
+    # otherwise it is lowered to `lowered_to`. A status is never raised (doc 13 section 4.6).
+    needs_randomized: true                 # RunInputs.randomized is true
+    needs_evidence_kind: fact              # backed by a fact of the ledger, not by a quote
+    needs_fact_causal_language: true       # that fact has causal_language_allowed
+    lowered_to: hypothesis
+
+# Words by which a text says where a result comes from (ticket D018_T002). A lane whose quote names only another
+# status than the one it is given is refused: a simulation must not be shown as something that was recorded. A lane
+# whose quote names no status, or several that could each be meant, is drawn without one.
+status_words:
+  recorded: '\brecord|\bmeasured\b|\bobserved\b|\bactual\b|실측|기록|관측|측정'
+  recalculated: 're-?calculat|re-?comput|re-?rank|re-?analy[sz]|재계산|다시 계산|재분석'
+  simulated: 'simulat|모의|시뮬'
+  untested: 'untested|unverified|unchecked|not (?:been |yet |yet been )?(?:tested|checked|verified|tried)|미검증|검증하지|검증되지|확인되지|확인하지'
+
+# A denied word is no support: "not recorded", "기록되지 않은". Read directly before and directly after the word.
+denied_before: '\b(?:not|never|no|without)\s+(?:been\s+|yet\s+|a\s+|any\s+)*$'
+denied_after: '^[가-힣]*\s?(?:지\s*(?:않|못)|없)'
+
+# A drawing that runs a line through two items needs a text that speaks of one.
+line_words: '\blines?\b|\bslopes?\b|\btrends?\b|\bfit(?:s|ted)?\b|직선|기준선|추세|기울기|(?<![가-힣])선(?=[을이은의과에 ])'
+
+# Words of a view's result that say on which side of the reference the judged item looks to be, whatever is measured.
+above_words: '\bhigh|\babove\b|\blarger\b|\bbigger\b|높'
+below_words: '\blow(?:er|est)?\b|\bbelow\b|\bsmaller\b|낮'
+# Opposites whose side depends on what is measured: the fastest refund is the lowest point on a scale of days. They only
+# say that the two lie on different sides. Beside a named axis nothing tells which is up, so the axis name is left out
+# unless the items carry levels.
+opposite_words:
+  - '\bfast|\bquick|\bearl(?:y|ier|iest)\b|\bahead\b|\bbetter\b|빠르|빨라|빠른|앞서|일찍|이르|좋'
+  - '\bslow|\blate(?:r|st)?\b|\bbehind\b|\bworse\b|느리|느려|느린|늦|뒤처|나쁘|나빠'
+
+# How a text writes a small number out, so that a count in a drawing can be held against its quote.
+number_words:
+  1: 'one|single|한|하나'
+  2: 'two|pairs?|both|두|둘|쌍'
+  3: 'three|세(?= |개|번|곳|명|건|점)|셋'
+  4: 'four|네(?= |개|번|곳|명|건|점)|넷'
+  5: 'five|다섯'
+  6: 'six|여섯'
+  7: 'seven|일곱'
+  8: 'eight|여덟'
+  9: 'nine|아홉'
+  10: 'ten|열(?= |개|번|곳|명|건)'
+
+proposal:
+  max_format_retries: 1           # T12 default: a model answer that breaks the format is asked for once more
+  evidence_ref: reference_text    # the ref written on quotes from the reference text

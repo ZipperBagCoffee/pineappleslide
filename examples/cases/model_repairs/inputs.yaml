@@ -1,0 +1,6 @@
+audience: expert
+column_roles:
+  age: predictor
+  hours: exposure
+  repairs: outcome
+model_design: poisson

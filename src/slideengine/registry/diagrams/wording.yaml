@@ -1,0 +1,28 @@
+# Fixed wording the engine itself puts into diagrams, by language (ticket D001_T012).
+# Read by slideengine/diagrams/registry.py. Labels of a diagram drawn from a reference text come
+# from that text, not from here.
+
+en:
+  count_flow:
+    rows_in_file: "Rows in the file"
+    rows_removed: "Exact duplicate rows removed"
+    rows_analysed: "Rows analysed"
+  hypothesis_note: "Dashed line: a hypothesis, not tested by this analysis"
+  # printed by the engine itself inside every drawing whose positions are invented; it cannot be switched off
+  illustration_note: "Drawing to explain the idea: invented positions, not measured data"
+  no_scale: "{axis} (no scale)"
+  missing: "Not shown by these data"
+  status: {recorded: Recorded, recalculated: Recalculated, simulated: Simulated, untested: Not tested}
+  marks: {used: used, maybe: used in some cases, unused: not used}
+
+ko:
+  count_flow:
+    rows_in_file: "파일의 행"
+    rows_removed: "완전히 같은 중복 행 제외"
+    rows_analysed: "분석한 행"
+  hypothesis_note: "점선: 가설이며 이 분석으로 검증하지 않음"
+  illustration_note: "원리를 설명하는 그림: 위치는 지어낸 예시이며 측정값이 아님"
+  no_scale: "{axis} (눈금 없음)"
+  missing: "이 자료로 확인되지 않음"
+  status: {recorded: 실제 기록, recalculated: 재계산, simulated: 모의실험, untested: 미검증}
+  marks: {used: 사용, maybe: 경우에 따라 사용, unused: 사용 안 함}

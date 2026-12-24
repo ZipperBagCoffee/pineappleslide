@@ -1,0 +1,153 @@
+# Diagram selection table: what is to be conveyed x the shape of the input -> diagram kind.
+# Research doc 11 (docs/research/11-diagram-types-design-rules.md), section 2: 30 rows (2.2),
+# the order of judgement (2.1) and the 6 reject and demote rules (2.4).
+# Read by slideengine/diagrams/registry.py.
+#
+# The whole table is the researcher's proposal (doc 11 section 2: "전부 [제안]"). Rows are applied
+# from the top; the first one that fits is used.
+#
+# conveys      the closed key of a row. The language model names one of these keys for a reference
+#              text; the engine, not the model, turns the key into a diagram kind through this table.
+# diagram      catalog id (catalog.yaml). null = the row sends the content to a chart.
+# variants     the row's own exceptions written inside its "-> diagram" cell.
+# otherwise    what the row says to do when its condition does not hold.
+# enforced_by  (reject rules) where the engine applies the rule today; null = not applied by code yet.
+
+source: "research doc 11, section 2"
+proposed: true
+
+order:                                   # doc 11 section 2.1
+  - "The title sentence states a numeric relation (size, trend, distribution, composition, correlation): use a chart, not a diagram."
+  - "The title sentence states a non-numeric relation: classify it (order, repetition, time, decomposition, classification or rating, overlap, change, cause, structure, sample selection, study design, real object)."
+  - "Check that the input holds structured material that supports the relation (the input shapes of section 2.3). If not, apply the reject rules."
+  - "Decide the kind with the table below."
+  - "If the element count is above the limit: group, then split into overview and detail, then move to an appendix table."
+
+rows:
+  - {n: 1, conveys: procedure, conveys_en: "A procedure, steps", conveys_ko: "절차·단계",
+     input_shape: ordered_list, input_en: "An ordered list of steps without branches",
+     diagram: FLOW-1, otherwise: "More than 7 steps: group into 3 to 5 phases and put the detail in a table"}
+  - {n: 2, conveys: procedure_with_branches, conveys_en: "A procedure with branches", conveys_ko: "절차 + 분기",
+     input_shape: graph, input_en: "Steps with conditions and branches",
+     diagram: FLOW-2, otherwise: "4 or more branches: a decision table (conditions by results)"}
+  - {n: 3, conveys: procedure_with_owners, conveys_en: "A procedure with owners", conveys_ko: "절차 + 담당",
+     input_shape: ordered_list, input_en: "Steps with owners (2 or more); the hand-over is the point",
+     diagram: FLOW-3, otherwise: "The owner is not the point: FLOW-1 with the owner written under each step"}
+  - {n: 4, conveys: stepwise_decrease, conveys_en: "A decrease step by step", conveys_ko: "단계별 감소",
+     input_shape: flow_counts, input_en: "Steps with a count at each step",
+     diagram: null, chart: "funnel bar chart when the steps are successive subsets (research doc 08)",
+     variants: [{when: "reasons for exclusion are given", diagram: STUDY-1}],
+     otherwise: "No counts: FLOW-5"}
+  - {n: 5, conveys: repeating_process, conveys_en: "A repeating process", conveys_ko: "반복 과정",
+     input_shape: ordered_list, input_en: "A list of steps whose last step leads to the first",
+     diagram: FLOW-4, otherwise: "There is an end: FLOW-1"}
+  - {n: 6, conveys: feedback, conveys_en: "Feedback", conveys_ko: "되먹임",
+     input_shape: graph, input_en: "Cause and effect pairs with polarity, with a loop",
+     diagram: CAUS-2, otherwise: "No loop: CAUS-1"}
+  - {n: 7, conveys: state_change, conveys_en: "Changes of state", conveys_ko: "상태 변화",
+     input_shape: graph, input_en: "A list of states with transitions (events)",
+     diagram: FLOW-9, otherwise: "Transition probability or count is the point: a transition matrix table or a Sankey chart"}
+  - {n: 8, conveys: past_events, conveys_en: "Past events", conveys_ko: "지난 사건",
+     input_shape: time, input_en: "Events with a date and a label",
+     diagram: TIME-1, otherwise: "More than 8 events: group into periods. A numeric series exists: an annotated time series chart"}
+  - {n: 9, conveys: future_plan, conveys_en: "A plan ahead", conveys_ko: "앞으로의 계획",
+     input_shape: time, input_en: "Activities with start, end and workstream, in broad units",
+     diagram: TIME-2, otherwise: "No dates: FLOW-1 (phases)"}
+  - {n: 10, conveys: detailed_schedule, conveys_en: "A detailed execution schedule", conveys_ko: "실행 일정 상세",
+     input_shape: time, input_en: "Tasks with start, end, owner and precedence",
+     diagram: TIME-3, otherwise: "More than 15 rows: split by workstream"}
+  - {n: 11, conveys: problem_structure, conveys_en: "The structure of a problem", conveys_ko: "문제의 구조",
+     input_shape: hierarchy, input_en: "A parent-child hierarchy of questions, without values",
+     diagram: TREE-1, otherwise: "Only one level: a list"}
+  - {n: 12, conveys: hypothesis_structure, conveys_en: "The structure of a hypothesis", conveys_ko: "가설의 구조",
+     input_shape: hierarchy, input_en: "A hierarchy of claims with a test status",
+     diagram: TREE-2, otherwise: null}
+  - {n: 13, conveys: metric_decomposition, conveys_en: "The decomposition of a metric", conveys_ko: "지표의 분해",
+     input_shape: hierarchy, input_en: "A hierarchy with a formula and a value on each node",
+     diagram: TREE-3, otherwise: "An additive split where the contribution to a change is the point: a waterfall chart"}
+  - {n: 14, conveys: choice_under_uncertainty, conveys_en: "Choices and uncertainty", conveys_ko: "선택과 불확실성",
+     input_shape: hierarchy, input_en: "Alternatives with probabilities and outcome values",
+     diagram: TREE-4, otherwise: "No probabilities: a comparison table of the alternatives (MAT-3)"}
+  - {n: 15, conveys: reporting_lines, conveys_en: "Reporting lines", conveys_ko: "보고 관계",
+     input_shape: hierarchy, input_en: "Parent-child relations of people and units",
+     diagram: TREE-5, otherwise: null}
+  - {n: 16, conveys: layers, conveys_en: "Layers", conveys_ko: "층위",
+     input_shape: hierarchy, input_en: "Ordered layers with a stated reason, without values",
+     diagram: TREE-6, otherwise: "No reason for the layer order: a list"}
+  - {n: 17, conveys: two_criteria_classification, conveys_en: "A classification by two criteria", conveys_ko: "두 기준 분류",
+     input_shape: grid, input_en: "Items with two categorical or ranked scores",
+     diagram: MAT-1, variants: [{when: "a criterion has 3 or more levels", diagram: MAT-2}],
+     otherwise: "Continuous scores and more than 12 items: a scatter plot with reference lines"}
+  - {n: 18, conveys: multi_criteria_rating, conveys_en: "A rating by several criteria", conveys_ko: "다기준 평가",
+     input_shape: grid, input_en: "A ranked rating of items by criteria",
+     diagram: MAT-3, otherwise: "Quantities: a table, heat map or bars"}
+  - {n: 19, conveys: overlap, conveys_en: "Overlap and inclusion", conveys_ko: "겹침·포함",
+     input_shape: sets, input_en: "2 or 3 sets with their overlaps",
+     diagram: MAT-4, otherwise: "4 or more sets: a set chart (research doc 08)"}
+  - {n: 20, conveys: structure_change, conveys_en: "A change of structure", conveys_ko: "구조의 변화",
+     input_shape: graph, input_en: "The same frame before and after",
+     diagram: MAT-5, otherwise: "A numeric before and after: a chart"}
+  - {n: 21, conveys: concept_relations, conveys_en: "Relations between concepts", conveys_ko: "개념 관계",
+     input_shape: graph, input_en: "Concepts with named, non-hierarchical relations",
+     diagram: MAT-6, otherwise: "Only a hierarchy: the TREE family"}
+  - {n: 22, conveys: cause_effect, conveys_en: "Cause to effect", conveys_ko: "원인 → 결과",
+     input_shape: graph, input_en: "Cause and effect pairs without a loop, in a chain",
+     diagram: CAUS-1, otherwise: "Many branches: CAUS-3 or TREE-3"}
+  - {n: 23, conveys: causal_assumptions, conveys_en: "The causal assumptions of an analysis", conveys_ko: "분석의 인과 가정",
+     input_shape: graph, input_en: "Exposure, outcome, covariates and their roles",
+     diagram: CAUS-3, otherwise: null}
+  - {n: 24, conveys: cause_candidates, conveys_en: "All candidate causes", conveys_ko: "원인 후보 망라",
+     input_shape: hierarchy, input_en: "A problem with causes by category",
+     diagram: CAUS-4, otherwise: "A frequency for each cause exists: a Pareto chart (research doc 03)"}
+  - {n: 25, conveys: components_and_connections, conveys_en: "Components and connections", conveys_ko: "구성과 연결",
+     input_shape: graph, input_en: "Components with their connections",
+     diagram: SYS-1, otherwise: null}
+  - {n: 26, conveys: data_movement, conveys_en: "The movement of data", conveys_ko: "데이터 이동",
+     input_shape: graph, input_en: "Sources, processes, stores and flows",
+     diagram: SYS-2, otherwise: null}
+  - {n: 27, conveys: analysis_method, conveys_en: "The analysis method", conveys_ko: "분석 방법",
+     input_shape: ordered_list, input_en: "Analysis steps with inputs and outputs",
+     diagram: SYS-3, otherwise: null}
+  - {n: 28, conveys: sample_selection, conveys_en: "The selection of the sample", conveys_ko: "표본 선별",
+     input_shape: flow_counts, input_en: "A count at each stage with the reasons for exclusion",
+     diagram: STUDY-1, otherwise: null}
+  - {n: 29, conveys: study_design, conveys_en: "The study design", conveys_ko: "연구 설계",
+     input_shape: time, input_en: "Arms, allocation, time points and windows",
+     diagram: STUDY-2, otherwise: null}
+  - {n: 30, conveys: real_object, conveys_en: "Evidence from a real object", conveys_ko: "실물 근거",
+     input_shape: image, input_en: "An image with the regions to point at",
+     diagram: IMG-1, otherwise: null}
+
+additions:                               # not in research doc 11: kinds that explain a relation of a report (D018_T001, T002)
+  - {n: 31, conveys: reference_dependence, conveys_en: "The same things judged against another reference", conveys_ko: "기준에 따라 달라지는 판단",
+     input_shape: graph, input_en: "A few things and the choices of reference they are held against",
+     diagram: ILL-1, otherwise: "Measured values against a reference: a chart"}
+  - {n: 32, conveys: parallel_alternatives, conveys_en: "Ways of working that start alike and then part", conveys_ko: "공통 출발점에서 갈라지는 대안",
+     input_shape: graph, input_en: "Two or more ways with their steps, and how the result of each came about",
+     diagram: ILL-2, otherwise: "Only their results differ: a chart"}
+
+reject_rules:                            # doc 11 section 2.4
+  - id: J1
+    condition: "The grounds of a relation (order, parent, line) are not in the input; only the language model's inference gives them"
+    action: "Make no diagram; use a list or table. If an inferred line must be used, mark it as an assumption (dashed) and put it on the list for the person to confirm"
+    enforced_by: "diagrams/ground.py: every node, line and labelled option needs evidence found in the reference text, the fact ledger or the data profile; one element without it stops the diagram"
+  - id: J2
+    condition: "2 elements or fewer"
+    action: "Write a sentence instead"
+    enforced_by: "diagrams/structure.py: a structure with fewer than limits.min_nodes nodes is rejected"
+  - id: J3
+    condition: "Above the limit and nothing to group by"
+    action: "Turn it into a table in the appendix"
+    enforced_by: "diagrams/layout.py: a structure above the template's limits, or one that does not fit at the smallest text size, is not drawn and is reported (the table itself is not made by this code)"
+  - id: J4
+    condition: "The numbers are the point but a diagram came up as candidate"
+    action: "Send it back to a chart (the 'otherwise' column of the table)"
+    enforced_by: null
+  - id: J5
+    condition: "The relation that arrows, a cycle or a pyramid shape imply is not in the input"
+    action: "Forbid that shape; use an unrelated list (card grid)"
+    enforced_by: "diagrams/structure.py: each template checks that the structure it implies is present (ordered chain, single-root tree, quadrants, dates, stage counts)"
+  - id: J6
+    condition: "Causal wording, but the analysis does not support causation"
+    action: "A plain line instead of an arrow; the label lowered to 'move together'"
+    enforced_by: "diagrams/ground.py: a cause line is lowered to hypothesis (drawn dashed, with a note) unless the groups were assigned at random and a fact that allows causal wording backs it. The line keeps its arrow head; replacing it by a plain line is not done"

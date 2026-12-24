@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "slideengine"
+version = "0.2.1"
+description = "A question and data files in, a report that explains the answer out (html, pdf, pptx, xlsx, py scripts)."
+requires-python = ">=3.11"
+dependencies = [
+    "numpy",          # calculation
+    "pandas",         # calculation, reading csv/xlsx
+    "scipy",          # analysis methods
+    "statsmodels",    # analysis methods
+    "scikit-learn",   # analysis methods (model evaluation)
+    "matplotlib",     # every chart and diagram picture
+    "Pillow",         # text width measurement, image comparison
+    "python-pptx",    # pptx writer
+    "XlsxWriter",     # xlsx writer
+    "openpyxl",       # xlsx reader (used by the generated script too)
+    "pypdfium2",      # pdf pages to images for the three-format comparison
+    "PyYAML",         # rule and registry data files
+    "pydantic>=2",    # data format validation between stages
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+pineappleslide = "slideengine.cli:main"
+slideengine = "slideengine.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+slideengine = ["registry/**/*.yaml", "registry/**/*.json", "registry/**/*.csv"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

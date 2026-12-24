@@ -1,0 +1,21 @@
+raw: How well do held-out risk scores identify incidents, and how far have scores shifted since launch?
+question_type: W4
+intent: DEVIATION
+task_chain:
+- COMPUTE_DERIVED_VALUE
+- CHARACTERIZE_DISTRIBUTION
+measures:
+- field: risk
+  aggregation: mean
+  evidence_span: risk
+sub_questions:
+- id: SQ1
+  text: How well do held-out risk scores identify incidents, and how far have scores shifted since launch?
+  question_type: W4
+  task_chain:
+  - COMPUTE_DERIVED_VALUE
+  - CHARACTERIZE_DISTRIBUTION
+  allowed_fact_types:
+  - F01
+  - F13
+  decides: Whether to revisit the decision threshold or investigate a change in the population.

@@ -1,0 +1,13 @@
+raw: How well do token features predict an alert?
+question_type: W1
+intent: MAGNITUDE
+task_chain: [COMPUTE_DERIVED_VALUE]
+measures:
+  - {field: alert, aggregation: mean, evidence_span: alert}
+sub_questions:
+  - id: SQ1
+    text: How well do token features predict an alert?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Whether to validate a token classifier on more reviews.

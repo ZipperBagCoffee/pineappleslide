@@ -1,0 +1,6 @@
+row_meaning: One synthetic branch's actual and planned shipments for the month.
+column_roles: {shipments: outcome}
+table_roles:
+  category: branch
+  value: shipments
+  reference: plan

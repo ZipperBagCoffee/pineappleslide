@@ -1,0 +1,13 @@
+raw: How does expression vary across sample groups?
+question_type: W1
+intent: MAGNITUDE
+task_chain: [COMPUTE_DERIVED_VALUE]
+measures:
+  - {field: expression, aggregation: mean, evidence_span: expression}
+sub_questions:
+  - id: SQ1
+    text: How does expression vary across sample groups?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Which group differences to check in another sample.

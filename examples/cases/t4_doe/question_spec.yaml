@@ -1,0 +1,15 @@
+raw: Which process settings show the largest contrasts in strength?
+question_type: W1
+intent: RANKING
+task_chain: [SORT]
+measures:
+- field: strength
+  aggregation: mean
+  evidence_span: strength
+sub_questions:
+- id: SQ1
+  text: Which process settings show the largest contrasts in strength?
+  question_type: W1
+  task_chain: [SORT]
+  allowed_fact_types: [F02, F03, F15]
+  decides: Which settings warrant a confirmation run.

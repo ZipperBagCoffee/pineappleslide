@@ -1,0 +1,8 @@
+audience: expert
+row_meaning: One active depot in the service region.
+domain_design: d6_geo_territory
+column_roles:
+  depot: series
+  longitude: reference
+  latitude: outcome
+boundary_path: service_area.geojson

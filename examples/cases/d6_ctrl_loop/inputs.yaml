@@ -1,0 +1,14 @@
+audience: expert
+row_meaning: One evaluation frequency in radians per second for the supplied loop model.
+domain_design: d6_ctrl_loop
+column_roles:
+  radians: outcome
+domain_params:
+  numerator:
+  - 2
+  - 24
+  denominator:
+  - 1
+  - 6
+  - 11
+  - 6

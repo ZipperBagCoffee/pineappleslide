@@ -1,0 +1,103 @@
+,atb_year,core_metric_key,core_metric_parameter,core_metric_case,tax_credit_case,crpyears,technology,technology_alias,techdetail,techdetail2,resourcedetail,display_name,default,scale,maturity,scenario,core_metric_variable,units,value
+58602,2024,175693,CF,R&D,,20,LandbasedWind,Land-Based Wind,Class1,Wind Turbine Technology 1,Class1,Land-Based Wind - Class 1 - Technology 1,0,Utility,Y,Moderate,2030,,0.53259
+58605,2024,175696,CF,R&D,,20,LandbasedWind,Land-Based Wind,Class2,Wind Turbine Technology 1,Class2,Land-Based Wind - Class 2 - Technology 1,0,Utility,Y,Moderate,2030,,0.499681999999999
+58608,2024,175699,CF,R&D,,20,LandbasedWind,Land-Based Wind,Class3,Wind Turbine Technology 1,Class3,Land-Based Wind - Class 3 - Technology 1,0,Utility,Y,Moderate,2030,,0.488423999999999
+58612,2024,175702,CF,R&D,,20,LandbasedWind,Land-Based Wind,Class4,Wind Turbine Technology 1,Class4,Land-Based Wind - Class 4 - Technology 1,1,Utility,Y,Moderate,2030,,0.475434
+58615,2024,175705,CF,R&D,,20,LandbasedWind,Land-Based Wind,Class5,Wind Turbine Technology 1,Class5,Land-Based Wind - Class 5 - Technology 1,0,Utility,Y,Moderate,2030,,0.459846
+58618,2024,175708,CF,R&D,,20,LandbasedWind,Land-Based Wind,Class6,Wind Turbine Technology 1,Class6,Land-Based Wind - Class 6 - Technology 1,0,Utility,Y,Moderate,2030,,0.435598
+58622,2024,175711,CF,R&D,,20,LandbasedWind,Land-Based Wind,Class7,Wind Turbine Technology 1,Class7,Land-Based Wind - Class 7 - Technology 1,0,Utility,Y,Moderate,2030,,0.401824
+58625,2024,175714,CF,R&D,,20,LandbasedWind,Land-Based Wind,Class8,Wind Turbine Technology 2,Class8,Land-Based Wind - Class 8 - Technology 2,0,Utility,Y,Moderate,2030,,0.362854
+58628,2024,175717,CF,R&D,,20,LandbasedWind,Land-Based Wind,Class9,Wind Turbine Technology 3,Class9,Land-Based Wind - Class 9 - Technology 3,0,Utility,Y,Moderate,2030,,0.35073
+58632,2024,175720,CF,R&D,,20,LandbasedWind,Land-Based Wind,Class10,Wind Turbine Technology 4,Class10,Land-Based Wind - Class 10 - Technology 4,0,Utility,Y,Moderate,2030,,0.276254
+58701,2024,175783,Fixed O&M,R&D,,20,LandbasedWind,Land-Based Wind,Class1,Wind Turbine Technology 1,Class1,Land-Based Wind - Class 1 - Technology 1,0,Utility,Y,Moderate,2030,$/kW-yr,29.2637731474106
+58704,2024,175786,Fixed O&M,R&D,,20,LandbasedWind,Land-Based Wind,Class2,Wind Turbine Technology 1,Class2,Land-Based Wind - Class 2 - Technology 1,0,Utility,Y,Moderate,2030,$/kW-yr,29.2637731474106
+58707,2024,175789,Fixed O&M,R&D,,20,LandbasedWind,Land-Based Wind,Class3,Wind Turbine Technology 1,Class3,Land-Based Wind - Class 3 - Technology 1,0,Utility,Y,Moderate,2030,$/kW-yr,29.2637731474106
+58711,2024,175792,Fixed O&M,R&D,,20,LandbasedWind,Land-Based Wind,Class4,Wind Turbine Technology 1,Class4,Land-Based Wind - Class 4 - Technology 1,1,Utility,Y,Moderate,2030,$/kW-yr,29.2637731474106
+58714,2024,175795,Fixed O&M,R&D,,20,LandbasedWind,Land-Based Wind,Class5,Wind Turbine Technology 1,Class5,Land-Based Wind - Class 5 - Technology 1,0,Utility,Y,Moderate,2030,$/kW-yr,29.2637731474106
+58717,2024,175798,Fixed O&M,R&D,,20,LandbasedWind,Land-Based Wind,Class6,Wind Turbine Technology 1,Class6,Land-Based Wind - Class 6 - Technology 1,0,Utility,Y,Moderate,2030,$/kW-yr,29.2637731474106
+58721,2024,175801,Fixed O&M,R&D,,20,LandbasedWind,Land-Based Wind,Class7,Wind Turbine Technology 1,Class7,Land-Based Wind - Class 7 - Technology 1,0,Utility,Y,Moderate,2030,$/kW-yr,29.2637731474106
+58724,2024,175804,Fixed O&M,R&D,,20,LandbasedWind,Land-Based Wind,Class8,Wind Turbine Technology 2,Class8,Land-Based Wind - Class 8 - Technology 2,0,Utility,Y,Moderate,2030,$/kW-yr,26.6625488676408
+58727,2024,175807,Fixed O&M,R&D,,20,LandbasedWind,Land-Based Wind,Class9,Wind Turbine Technology 3,Class9,Land-Based Wind - Class 9 - Technology 3,0,Utility,Y,Moderate,2030,$/kW-yr,38.0429050916338
+58731,2024,175810,Fixed O&M,R&D,,20,LandbasedWind,Land-Based Wind,Class10,Wind Turbine Technology 4,Class10,Land-Based Wind - Class 10 - Technology 4,0,Utility,Y,Moderate,2030,$/kW-yr,29.2637731474106
+58770,2024,175873,LCOE,R&D,,20,LandbasedWind,Land-Based Wind,Class1,Wind Turbine Technology 1,Class1,Land-Based Wind - Class 1 - Technology 1,0,Utility,Y,Moderate,2030,$/MWh,28.95030136161101
+58773,2024,175876,LCOE,R&D,,20,LandbasedWind,Land-Based Wind,Class2,Wind Turbine Technology 1,Class2,Land-Based Wind - Class 2 - Technology 1,0,Utility,Y,Moderate,2030,$/MWh,30.85690699721111
+58776,2024,175879,LCOE,R&D,,20,LandbasedWind,Land-Based Wind,Class3,Wind Turbine Technology 1,Class3,Land-Based Wind - Class 3 - Technology 1,0,Utility,Y,Moderate,2030,$/MWh,31.568147761331225
+58780,2024,175882,LCOE,R&D,,20,LandbasedWind,Land-Based Wind,Class4,Wind Turbine Technology 1,Class4,Land-Based Wind - Class 4 - Technology 1,1,Utility,Y,Moderate,2030,$/MWh,32.43066545972818
+58783,2024,175885,LCOE,R&D,,20,LandbasedWind,Land-Based Wind,Class5,Wind Turbine Technology 1,Class5,Land-Based Wind - Class 5 - Technology 1,0,Utility,Y,Moderate,2030,$/MWh,33.530010051583375
+58786,2024,175888,LCOE,R&D,,20,LandbasedWind,Land-Based Wind,Class6,Wind Turbine Technology 1,Class6,Land-Based Wind - Class 6 - Technology 1,0,Utility,Y,Moderate,2030,$/MWh,35.39649172443494
+58790,2024,175891,LCOE,R&D,,20,LandbasedWind,Land-Based Wind,Class7,Wind Turbine Technology 1,Class7,Land-Based Wind - Class 7 - Technology 1,0,Utility,Y,Moderate,2030,$/MWh,39.7571210778135
+58793,2024,175894,LCOE,R&D,,20,LandbasedWind,Land-Based Wind,Class8,Wind Turbine Technology 2,Class8,Land-Based Wind - Class 8 - Technology 2,0,Utility,Y,Moderate,2030,$/MWh,44.719312549363494
+58796,2024,175897,LCOE,R&D,,20,LandbasedWind,Land-Based Wind,Class9,Wind Turbine Technology 3,Class9,Land-Based Wind - Class 9 - Technology 3,0,Utility,Y,Moderate,2030,$/MWh,49.9448118711659
+58800,2024,175900,LCOE,R&D,,20,LandbasedWind,Land-Based Wind,Class10,Wind Turbine Technology 4,Class10,Land-Based Wind - Class 10 - Technology 4,0,Utility,Y,Moderate,2030,$/MWh,69.3620439448629
+58803,2024,175903,CAPEX,R&D,,20,LandbasedWind,Land-Based Wind,Class1,Wind Turbine Technology 1,Class1,Land-Based Wind - Class 1 - Technology 1,0,Utility,Y,Moderate,2030,$/kW,1407.9532235867798
+58806,2024,175906,CAPEX,R&D,,20,LandbasedWind,Land-Based Wind,Class2,Wind Turbine Technology 1,Class2,Land-Based Wind - Class 2 - Technology 1,0,Utility,Y,Moderate,2030,$/kW,1407.9532235867798
+58809,2024,175909,CAPEX,R&D,,20,LandbasedWind,Land-Based Wind,Class3,Wind Turbine Technology 1,Class3,Land-Based Wind - Class 3 - Technology 1,0,Utility,Y,Moderate,2030,$/kW,1407.9532235867798
+58813,2024,175912,CAPEX,R&D,,20,LandbasedWind,Land-Based Wind,Class4,Wind Turbine Technology 1,Class4,Land-Based Wind - Class 4 - Technology 1,1,Utility,Y,Moderate,2030,$/kW,1407.9532235867798
+58816,2024,175915,CAPEX,R&D,,20,LandbasedWind,Land-Based Wind,Class5,Wind Turbine Technology 1,Class5,Land-Based Wind - Class 5 - Technology 1,0,Utility,Y,Moderate,2030,$/kW,1407.9532235867798
+58819,2024,175918,CAPEX,R&D,,20,LandbasedWind,Land-Based Wind,Class6,Wind Turbine Technology 1,Class6,Land-Based Wind - Class 6 - Technology 1,0,Utility,Y,Moderate,2030,$/kW,1407.9532235867798
+58823,2024,175921,CAPEX,R&D,,20,LandbasedWind,Land-Based Wind,Class7,Wind Turbine Technology 1,Class7,Land-Based Wind - Class 7 - Technology 1,0,Utility,Y,Moderate,2030,$/kW,1472.8513975886283
+58826,2024,175924,CAPEX,R&D,,20,LandbasedWind,Land-Based Wind,Class8,Wind Turbine Technology 2,Class8,Land-Based Wind - Class 8 - Technology 2,0,Utility,Y,Moderate,2030,$/kW,1536.7511381443007
+58829,2024,175927,CAPEX,R&D,,20,LandbasedWind,Land-Based Wind,Class9,Wind Turbine Technology 3,Class9,Land-Based Wind - Class 9 - Technology 3,0,Utility,Y,Moderate,2030,$/kW,1535.7527046981145
+58833,2024,175930,CAPEX,R&D,,20,LandbasedWind,Land-Based Wind,Class10,Wind Turbine Technology 4,Class10,Land-Based Wind - Class 10 - Technology 4,0,Utility,Y,Moderate,2030,$/kW,1844.268639568459
+59052,2024,176233,CF,R&D,,30,LandbasedWind,Land-Based Wind,Class1,Wind Turbine Technology 1,Class1,Land-Based Wind - Class 1 - Technology 1,0,Utility,Y,Moderate,2030,,0.53259
+59055,2024,176236,CF,R&D,,30,LandbasedWind,Land-Based Wind,Class2,Wind Turbine Technology 1,Class2,Land-Based Wind - Class 2 - Technology 1,0,Utility,Y,Moderate,2030,,0.499681999999999
+59058,2024,176239,CF,R&D,,30,LandbasedWind,Land-Based Wind,Class3,Wind Turbine Technology 1,Class3,Land-Based Wind - Class 3 - Technology 1,0,Utility,Y,Moderate,2030,,0.488423999999999
+59061,2024,176242,CF,R&D,,30,LandbasedWind,Land-Based Wind,Class4,Wind Turbine Technology 1,Class4,Land-Based Wind - Class 4 - Technology 1,1,Utility,Y,Moderate,2030,,0.475434
+59064,2024,176245,CF,R&D,,30,LandbasedWind,Land-Based Wind,Class5,Wind Turbine Technology 1,Class5,Land-Based Wind - Class 5 - Technology 1,0,Utility,Y,Moderate,2030,,0.459846
+59067,2024,176248,CF,R&D,,30,LandbasedWind,Land-Based Wind,Class6,Wind Turbine Technology 1,Class6,Land-Based Wind - Class 6 - Technology 1,0,Utility,Y,Moderate,2030,,0.435598
+59071,2024,176251,CF,R&D,,30,LandbasedWind,Land-Based Wind,Class7,Wind Turbine Technology 1,Class7,Land-Based Wind - Class 7 - Technology 1,0,Utility,Y,Moderate,2030,,0.401824
+59074,2024,176254,CF,R&D,,30,LandbasedWind,Land-Based Wind,Class8,Wind Turbine Technology 2,Class8,Land-Based Wind - Class 8 - Technology 2,0,Utility,Y,Moderate,2030,,0.362854
+59077,2024,176257,CF,R&D,,30,LandbasedWind,Land-Based Wind,Class9,Wind Turbine Technology 3,Class9,Land-Based Wind - Class 9 - Technology 3,0,Utility,Y,Moderate,2030,,0.35073
+59081,2024,176260,CF,R&D,,30,LandbasedWind,Land-Based Wind,Class10,Wind Turbine Technology 4,Class10,Land-Based Wind - Class 10 - Technology 4,0,Utility,Y,Moderate,2030,,0.276254
+59150,2024,176323,Fixed O&M,R&D,,30,LandbasedWind,Land-Based Wind,Class1,Wind Turbine Technology 1,Class1,Land-Based Wind - Class 1 - Technology 1,0,Utility,Y,Moderate,2030,$/kW-yr,29.2637731474106
+59153,2024,176326,Fixed O&M,R&D,,30,LandbasedWind,Land-Based Wind,Class2,Wind Turbine Technology 1,Class2,Land-Based Wind - Class 2 - Technology 1,0,Utility,Y,Moderate,2030,$/kW-yr,29.2637731474106
+59156,2024,176329,Fixed O&M,R&D,,30,LandbasedWind,Land-Based Wind,Class3,Wind Turbine Technology 1,Class3,Land-Based Wind - Class 3 - Technology 1,0,Utility,Y,Moderate,2030,$/kW-yr,29.2637731474106
+59160,2024,176332,Fixed O&M,R&D,,30,LandbasedWind,Land-Based Wind,Class4,Wind Turbine Technology 1,Class4,Land-Based Wind - Class 4 - Technology 1,1,Utility,Y,Moderate,2030,$/kW-yr,29.2637731474106
+59163,2024,176335,Fixed O&M,R&D,,30,LandbasedWind,Land-Based Wind,Class5,Wind Turbine Technology 1,Class5,Land-Based Wind - Class 5 - Technology 1,0,Utility,Y,Moderate,2030,$/kW-yr,29.2637731474106
+59166,2024,176338,Fixed O&M,R&D,,30,LandbasedWind,Land-Based Wind,Class6,Wind Turbine Technology 1,Class6,Land-Based Wind - Class 6 - Technology 1,0,Utility,Y,Moderate,2030,$/kW-yr,29.2637731474106
+59170,2024,176341,Fixed O&M,R&D,,30,LandbasedWind,Land-Based Wind,Class7,Wind Turbine Technology 1,Class7,Land-Based Wind - Class 7 - Technology 1,0,Utility,Y,Moderate,2030,$/kW-yr,29.2637731474106
+59173,2024,176344,Fixed O&M,R&D,,30,LandbasedWind,Land-Based Wind,Class8,Wind Turbine Technology 2,Class8,Land-Based Wind - Class 8 - Technology 2,0,Utility,Y,Moderate,2030,$/kW-yr,26.6625488676408
+59176,2024,176347,Fixed O&M,R&D,,30,LandbasedWind,Land-Based Wind,Class9,Wind Turbine Technology 3,Class9,Land-Based Wind - Class 9 - Technology 3,0,Utility,Y,Moderate,2030,$/kW-yr,38.0429050916338
+59180,2024,176350,Fixed O&M,R&D,,30,LandbasedWind,Land-Based Wind,Class10,Wind Turbine Technology 4,Class10,Land-Based Wind - Class 10 - Technology 4,0,Utility,Y,Moderate,2030,$/kW-yr,29.2637731474106
+59220,2024,176413,LCOE,R&D,,30,LandbasedWind,Land-Based Wind,Class1,Wind Turbine Technology 1,Class1,Land-Based Wind - Class 1 - Technology 1,0,Utility,Y,Moderate,2030,$/MWh,23.89231931083443
+59223,2024,176416,LCOE,R&D,,30,LandbasedWind,Land-Based Wind,Class2,Wind Turbine Technology 1,Class2,Land-Based Wind - Class 2 - Technology 1,0,Utility,Y,Moderate,2030,$/MWh,25.465816943090477
+59226,2024,176419,LCOE,R&D,,30,LandbasedWind,Land-Based Wind,Class3,Wind Turbine Technology 1,Class3,Land-Based Wind - Class 3 - Technology 1,0,Utility,Y,Moderate,2030,$/MWh,26.05279499319717
+59230,2024,176422,LCOE,R&D,,30,LandbasedWind,Land-Based Wind,Class4,Wind Turbine Technology 1,Class4,Land-Based Wind - Class 4 - Technology 1,1,Utility,Y,Moderate,2030,$/MWh,26.764619993011248
+59233,2024,176425,LCOE,R&D,,30,LandbasedWind,Land-Based Wind,Class5,Wind Turbine Technology 1,Class5,Land-Based Wind - Class 5 - Technology 1,0,Utility,Y,Moderate,2030,$/MWh,27.67189524701163
+59236,2024,176428,LCOE,R&D,,30,LandbasedWind,Land-Based Wind,Class6,Wind Turbine Technology 1,Class6,Land-Based Wind - Class 6 - Technology 1,0,Utility,Y,Moderate,2030,$/MWh,29.212279077859197
+59240,2024,176431,LCOE,R&D,,30,LandbasedWind,Land-Based Wind,Class7,Wind Turbine Technology 1,Class7,Land-Based Wind - Class 7 - Technology 1,0,Utility,Y,Moderate,2030,$/MWh,32.74410032989911
+59243,2024,176434,LCOE,R&D,,30,LandbasedWind,Land-Based Wind,Class8,Wind Turbine Technology 2,Class8,Land-Based Wind - Class 8 - Technology 2,0,Utility,Y,Moderate,2030,$/MWh,36.61616599645003
+59246,2024,176437,LCOE,R&D,,30,LandbasedWind,Land-Based Wind,Class9,Wind Turbine Technology 3,Class9,Land-Based Wind - Class 9 - Technology 3,0,Utility,Y,Moderate,2030,$/MWh,41.567003183500475
+59250,2024,176440,LCOE,R&D,,30,LandbasedWind,Land-Based Wind,Class10,Wind Turbine Technology 4,Class10,Land-Based Wind - Class 10 - Technology 4,0,Utility,Y,Moderate,2030,$/MWh,56.58890396721931
+59253,2024,176443,CAPEX,R&D,,30,LandbasedWind,Land-Based Wind,Class1,Wind Turbine Technology 1,Class1,Land-Based Wind - Class 1 - Technology 1,0,Utility,Y,Moderate,2030,$/kW,1407.9532235867798
+59256,2024,176446,CAPEX,R&D,,30,LandbasedWind,Land-Based Wind,Class2,Wind Turbine Technology 1,Class2,Land-Based Wind - Class 2 - Technology 1,0,Utility,Y,Moderate,2030,$/kW,1407.9532235867798
+59259,2024,176449,CAPEX,R&D,,30,LandbasedWind,Land-Based Wind,Class3,Wind Turbine Technology 1,Class3,Land-Based Wind - Class 3 - Technology 1,0,Utility,Y,Moderate,2030,$/kW,1407.9532235867798
+59263,2024,176452,CAPEX,R&D,,30,LandbasedWind,Land-Based Wind,Class4,Wind Turbine Technology 1,Class4,Land-Based Wind - Class 4 - Technology 1,1,Utility,Y,Moderate,2030,$/kW,1407.9532235867798
+59266,2024,176455,CAPEX,R&D,,30,LandbasedWind,Land-Based Wind,Class5,Wind Turbine Technology 1,Class5,Land-Based Wind - Class 5 - Technology 1,0,Utility,Y,Moderate,2030,$/kW,1407.9532235867798
+59269,2024,176458,CAPEX,R&D,,30,LandbasedWind,Land-Based Wind,Class6,Wind Turbine Technology 1,Class6,Land-Based Wind - Class 6 - Technology 1,0,Utility,Y,Moderate,2030,$/kW,1407.9532235867798
+59273,2024,176461,CAPEX,R&D,,30,LandbasedWind,Land-Based Wind,Class7,Wind Turbine Technology 1,Class7,Land-Based Wind - Class 7 - Technology 1,0,Utility,Y,Moderate,2030,$/kW,1472.8513975886283
+59276,2024,176464,CAPEX,R&D,,30,LandbasedWind,Land-Based Wind,Class8,Wind Turbine Technology 2,Class8,Land-Based Wind - Class 8 - Technology 2,0,Utility,Y,Moderate,2030,$/kW,1536.7511381443007
+59279,2024,176467,CAPEX,R&D,,30,LandbasedWind,Land-Based Wind,Class9,Wind Turbine Technology 3,Class9,Land-Based Wind - Class 9 - Technology 3,0,Utility,Y,Moderate,2030,$/kW,1535.7527046981145
+59283,2024,176470,CAPEX,R&D,,30,LandbasedWind,Land-Based Wind,Class10,Wind Turbine Technology 4,Class10,Land-Based Wind - Class 10 - Technology 4,0,Utility,Y,Moderate,2030,$/kW,1844.268639568459
+467023,2024,175689,FCR,R&D,,20,LandbasedWind,Land-Based Wind,Class1,Wind Turbine Technology 1,Class1,Land-Based Wind - Class 1 - Technology 1,0,Utility,Y,Moderate,2030,,0.07514704342389585
+467024,2024,175689,FCR,R&D,,20,LandbasedWind,Land-Based Wind,Class2,Wind Turbine Technology 1,Class2,Land-Based Wind - Class 2 - Technology 1,0,Utility,Y,Moderate,2030,,0.07514704342389585
+467025,2024,175689,FCR,R&D,,20,LandbasedWind,Land-Based Wind,Class3,Wind Turbine Technology 1,Class3,Land-Based Wind - Class 3 - Technology 1,0,Utility,Y,Moderate,2030,,0.07514704342389585
+467026,2024,175689,FCR,R&D,,20,LandbasedWind,Land-Based Wind,Class4,Wind Turbine Technology 1,Class4,Land-Based Wind - Class 4 - Technology 1,1,Utility,Y,Moderate,2030,,0.07514704342389585
+467027,2024,175689,FCR,R&D,,20,LandbasedWind,Land-Based Wind,Class5,Wind Turbine Technology 1,Class5,Land-Based Wind - Class 5 - Technology 1,0,Utility,Y,Moderate,2030,,0.07514704342389585
+467028,2024,175689,FCR,R&D,,20,LandbasedWind,Land-Based Wind,Class6,Wind Turbine Technology 1,Class6,Land-Based Wind - Class 6 - Technology 1,0,Utility,Y,Moderate,2030,,0.07514704342389585
+467029,2024,175689,FCR,R&D,,20,LandbasedWind,Land-Based Wind,Class7,Wind Turbine Technology 1,Class7,Land-Based Wind - Class 7 - Technology 1,0,Utility,Y,Moderate,2030,,0.07514704342389585
+467030,2024,175689,FCR,R&D,,20,LandbasedWind,Land-Based Wind,Class8,Wind Turbine Technology 2,Class8,Land-Based Wind - Class 8 - Technology 2,0,Utility,Y,Moderate,2030,,0.07514704342389585
+467031,2024,175689,FCR,R&D,,20,LandbasedWind,Land-Based Wind,Class9,Wind Turbine Technology 3,Class9,Land-Based Wind - Class 9 - Technology 3,0,Utility,Y,Moderate,2030,,0.07514704342389585
+467032,2024,175689,FCR,R&D,,20,LandbasedWind,Land-Based Wind,Class10,Wind Turbine Technology 4,Class10,Land-Based Wind - Class 10 - Technology 4,0,Utility,Y,Moderate,2030,,0.07514704342389585
+467083,2024,176229,FCR,R&D,,30,LandbasedWind,Land-Based Wind,Class1,Wind Turbine Technology 1,Class1,Land-Based Wind - Class 1 - Technology 1,0,Utility,Y,Moderate,2030,,0.0583865742620083
+467084,2024,176229,FCR,R&D,,30,LandbasedWind,Land-Based Wind,Class2,Wind Turbine Technology 1,Class2,Land-Based Wind - Class 2 - Technology 1,0,Utility,Y,Moderate,2030,,0.0583865742620083
+467085,2024,176229,FCR,R&D,,30,LandbasedWind,Land-Based Wind,Class3,Wind Turbine Technology 1,Class3,Land-Based Wind - Class 3 - Technology 1,0,Utility,Y,Moderate,2030,,0.0583865742620083
+467086,2024,176229,FCR,R&D,,30,LandbasedWind,Land-Based Wind,Class4,Wind Turbine Technology 1,Class4,Land-Based Wind - Class 4 - Technology 1,1,Utility,Y,Moderate,2030,,0.0583865742620083
+467087,2024,176229,FCR,R&D,,30,LandbasedWind,Land-Based Wind,Class5,Wind Turbine Technology 1,Class5,Land-Based Wind - Class 5 - Technology 1,0,Utility,Y,Moderate,2030,,0.0583865742620083
+467088,2024,176229,FCR,R&D,,30,LandbasedWind,Land-Based Wind,Class6,Wind Turbine Technology 1,Class6,Land-Based Wind - Class 6 - Technology 1,0,Utility,Y,Moderate,2030,,0.0583865742620083
+467089,2024,176229,FCR,R&D,,30,LandbasedWind,Land-Based Wind,Class7,Wind Turbine Technology 1,Class7,Land-Based Wind - Class 7 - Technology 1,0,Utility,Y,Moderate,2030,,0.0583865742620083
+467090,2024,176229,FCR,R&D,,30,LandbasedWind,Land-Based Wind,Class8,Wind Turbine Technology 2,Class8,Land-Based Wind - Class 8 - Technology 2,0,Utility,Y,Moderate,2030,,0.0583865742620083
+467091,2024,176229,FCR,R&D,,30,LandbasedWind,Land-Based Wind,Class9,Wind Turbine Technology 3,Class9,Land-Based Wind - Class 9 - Technology 3,0,Utility,Y,Moderate,2030,,0.0583865742620083
+467092,2024,176229,FCR,R&D,,30,LandbasedWind,Land-Based Wind,Class10,Wind Turbine Technology 4,Class10,Land-Based Wind - Class 10 - Technology 4,0,Utility,Y,Moderate,2030,,0.0583865742620083
+526983,2024,175689,FCR,R&D,,20,LandbasedWind,Land-Based Wind,*,,,*,0,,,Moderate,2030,,0.07514704342389585
+527067,2024,176229,FCR,R&D,,30,LandbasedWind,Land-Based Wind,*,,,*,0,,,Moderate,2030,,0.0583865742620083

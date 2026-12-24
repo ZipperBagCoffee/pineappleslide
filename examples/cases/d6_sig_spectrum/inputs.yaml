@@ -1,0 +1,19 @@
+audience: expert
+row_meaning: One synchronous sample of two simulated vibration channels.
+domain_design: d6_sig_spectrum
+column_roles:
+  seconds: visit
+  vibration: outcome
+  pickup: reference
+domain_params:
+  window_length: 128
+  overlap: 96
+  band_low: 48
+  band_high: 84
+  order: 4
+  fault_frequencies:
+  - 8
+  - 16
+  min_frequency: 4
+  bands: 36
+  wave_number: 6

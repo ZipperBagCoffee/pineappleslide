@@ -1,0 +1,13 @@
+# Programs the engine runs and how long it waits for them. Engine defaults (ticket D001_T002).
+
+browsers:                         # prints the pdf and takes html screenshots; first one found is used
+  - "C:/Program Files/Google/Chrome/Application/chrome.exe"          # standard install locations
+  - "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe"
+  - "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
+  - "C:/Program Files/Microsoft/Edge/Application/msedge.exe"
+browser_timeout_seconds: 120
+
+powerpoint_timeout_seconds: 240   # whole run: open, draw every slide, read every text box
+powerpoint_quit_wait_seconds: 15  # wait for PowerPoint to exit before ending the process this run started
+
+script_timeout_seconds: 300       # one run of make_charts.py

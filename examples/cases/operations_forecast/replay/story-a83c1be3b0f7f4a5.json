@@ -1,0 +1,21 @@
+{
+  "task": "story",
+  "prompt_sha256": "a83c1be3b0f7f4a5c4efb93391a8de20d2eee8295b96d89d4a8302b071b0bad1",
+  "response": {
+    "conclusion": "Expected weekly demand averages {fact:MTH-063-forecast.units.mean} units",
+    "note/C01/MTH-058.units.change_first_to_last": "Weekly demand rose by {fact:MTH-058.units.change_first_to_last} from the first week to the last",
+    "note/C01/MTH-058.units.first_period": "Demand started at {fact:MTH-058.units.first_period} units in the first week",
+    "note/C01/MTH-063.units.trend_slope": "Demand rose by {fact:MTH-063.units.trend_slope} per week once the season is removed",
+    "note/C03/MTH-063-forecast.units.peak": "Peak demand is projected at {fact:MTH-063-forecast.units.peak} units",
+    "note/C04/MTH-066.units.coverage": "The forecast interval held the actual demand in {fact:MTH-066.units.coverage} of the held-out weeks",
+    "note/C04/MTH-066.units.improvement": "The forecast's mean absolute error was {fact:MTH-066.units.improvement} lower than the best baseline's",
+    "title/A01": "The forecast missed by {fact:MTH-066.units.mae.model} units on average",
+    "title/A02": "Forecast error averaged {fact:MTH-066.units.cv_mae} units across expanding windows",
+    "title/A03": "Weekly demand rose by {fact:MTH-058.units.change_first_to_last} from the first week to the last",
+    "title/C01": "Seasonal strength was {fact:MTH-063.units.seasonal_strength} for units",
+    "title/C02": "The baseline projects {fact:MTH-059.units.total.naive} units in total",
+    "title/C03": "The forecast starts at {fact:MTH-063-forecast.units.forecast.2026-11-30} units",
+    "title/C04": "The forecast missed by {fact:MTH-066.units.mae.model} units on average"
+  },
+  "origin": "Synthetic replay fixture from the example specification, T12 process fixture and fact templates. No live model. Rewritten for the prompt as it reads since D015 (name what was measured and what it is compared with)."
+}

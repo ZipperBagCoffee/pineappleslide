@@ -1,0 +1,5 @@
+row_meaning: Current alert severity for one synthetic service, from healthy to critical.
+column_roles: {severity: outcome}
+table_roles:
+  row: service
+  status: severity

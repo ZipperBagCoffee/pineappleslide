@@ -1,0 +1,5 @@
+audience: expert
+row_meaning: One simulated job timed in minutes under the original, revised and alternative workflows.
+domain_design: d5_group_est
+column_roles: {job: unit_id, minutes: outcome, revised: paired_measurement, alternative: reference}
+domain_params: {}

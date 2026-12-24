@@ -1,0 +1,23 @@
+{
+  "task": "story",
+  "prompt_sha256": "764adef3e07f7d602a81e1e16765453f1b518b180b950d522db971bb822f7e39",
+  "response": {
+    "conclusion": "Operating costs exceeded plan by {fact:MTH-043.actual_usd.gap_pct}",
+    "note/A03/MTH-051-of_gap@variance_by_segment.actual_usd.share.cost_category.Cloud infrastructure": "Cloud infrastructure accounted for {fact:MTH-051-of_gap@variance_by_segment.actual_usd.share.cost_category.Cloud infrastructure} of the total",
+    "note/A03/MTH-051-of_gap@variance_by_segment.actual_usd.top.cost_category.1": "The leading categories accounted for {fact:MTH-051-of_gap@variance_by_segment.actual_usd.top.cost_category.1} together",
+    "note/C01/MTH-043.actual_usd.gap": "Operating costs exceeded plan by {fact:MTH-043.actual_usd.gap}",
+    "note/C01/MTH-043.actual_usd.reference_total": "The total for budget usd was {fact:MTH-043.actual_usd.reference_total}",
+    "title/A01": "The number of periods outside the expected range was {fact:MTH-057.actual_usd.count}",
+    "title/A02": "The number of periods outside the expected range was {fact:MTH-057.actual_usd.count}",
+    "title/A03": "Gross differences totaled {fact:MTH-051-of_gap@variance_by_segment.actual_usd.gross.cost_category}",
+    "title/A04": "The monthly gap shifted by {fact:STAT.shift.actual_usd.cost_category.Contractors} for Contractors",
+    "title/A05": "The monthly gap shifted by {fact:STAT.shift.actual_usd.department.Sales} for Sales",
+    "title/A06": "Engineering leads with {fact:STAT.rank.actual_usd.department}",
+    "title/A07": "The share for Salaries and benefits changed by {fact:STAT.mix.actual_usd.cost_category.Salaries and benefits}",
+    "title/A08": "The share for Engineering rose by {fact:STAT.mix.actual_usd.department.Engineering}",
+    "title/C01": "Cloud infrastructure exceeded plan by {fact:MTH-043.actual_usd.variance.cost_category.Cloud infrastructure}",
+    "title/C02": "Cloud infrastructure was {fact:MTH-043.actual_usd.variance_pct.cost_category.Cloud infrastructure} above the reference",
+    "title/C04": "The monthly gap shifted by {fact:STAT.shift.actual_usd} for operating costs"
+  },
+  "origin": "Synthetic replay fixture from the example specification, T12 process fixture and fact templates. No live model."
+}

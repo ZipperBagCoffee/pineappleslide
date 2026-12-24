@@ -1,0 +1,5 @@
+audience: expert
+row_meaning: One simulated hospital trial of discharge planning, with mean stay difference in days versus usual care, its standard error and intervention readmissions among discharges.
+domain_design: clinical_meta
+column_roles: {site: unit_id, stay_difference: outcome, standard_error: se, discharges: count, readmissions: event_count}
+domain_params: {unit: days}

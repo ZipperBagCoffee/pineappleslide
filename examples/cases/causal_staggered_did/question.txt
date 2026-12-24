@@ -1,0 +1,1 @@
+How did sales change after each rollout relative to stores that never joined?

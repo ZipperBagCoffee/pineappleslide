@@ -1,0 +1,13 @@
+raw: How did cases and transmission change during the outbreak?
+question_type: W1
+intent: TREND
+task_chain: [COMPUTE_DERIVED_VALUE]
+measures:
+  - {field: cases, aggregation: sum, evidence_span: cases}
+sub_questions:
+  - id: SQ1
+    text: How did cases and transmission change during the outbreak?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Whether to review the latest transmission estimate against the daily onset counts.

@@ -1,0 +1,15 @@
+raw: How accurately do distance, stops and load predict delivery minutes?
+question_type: W4
+intent: CORRELATION
+task_chain: [CORRELATE]
+measures:
+- field: minutes
+  aggregation: mean
+  evidence_span: minutes
+sub_questions:
+- id: SQ1
+  text: How accurately do distance, stops and load predict delivery minutes?
+  question_type: W4
+  task_chain: [CORRELATE]
+  allowed_fact_types: [F01, F15]
+  decides: Which inputs contribute most to predicted delivery time.

@@ -1,0 +1,20 @@
+{
+  "task": "story",
+  "prompt_sha256": "36433b034d5ed8e72fada0bd5b9bea95aa741da39e5127143dc80188ba6ead61",
+  "response": {
+    "conclusion": "Total monthly revenue rose by {fact:MTH-053.revenue_usd.slope} per month",
+    "note/C01/MTH-058.revenue_usd.change_first_to_last": "The first-to-last change was {fact:MTH-058.revenue_usd.change_first_to_last}",
+    "note/C01/MTH-058.revenue_usd.first_period": "The starting value was {fact:MTH-058.revenue_usd.first_period}",
+    "note/C03/MTH-051.revenue_usd.top.region.2": "The leading categories accounted for {fact:MTH-051.revenue_usd.top.region.2} together",
+    "note/C04/MTH-051.revenue_usd.share.product_line.Hardware": "Hardware accounted for {fact:MTH-051.revenue_usd.share.product_line.Hardware} of the total",
+    "note/C04/MTH-051.revenue_usd.top.product_line.2": "The leading categories accounted for {fact:MTH-051.revenue_usd.top.product_line.2} together",
+    "title/A01": "Total monthly revenue rose by {fact:MTH-029-time_trend.revenue_usd.coefficient.one month} per period",
+    "title/A02": "Software rose by {fact:STAT.trend.revenue_usd.product_line.Software} per month",
+    "title/A03": "West rose by {fact:STAT.trend.revenue_usd.region.West} per month",
+    "title/C01": "Total monthly revenue rose by {fact:MTH-053.revenue_usd.slope} per month",
+    "title/C02": "The share for Software rose by {fact:STAT.mix.revenue_usd.product_line.Software}",
+    "title/C03": "West leads with {fact:MTH-051.revenue_usd.value.region.West}",
+    "title/C04": "Hardware leads with {fact:MTH-051.revenue_usd.value.product_line.Hardware}"
+  },
+  "origin": "Synthetic replay fixture from the example specification, T12 process fixture and fact templates. No live model."
+}

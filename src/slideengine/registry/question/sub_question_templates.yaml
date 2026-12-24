@@ -1,0 +1,195 @@
+# Standard sub-questions per question type (ticket D001_T008).
+# Source: research doc 17, section 3.2 (the table "질문 유형 -> 하위 질문 -> 분석 -> 사실 유형") and
+# section 2.5 (rules for splitting). The sub-questions, their task chains, fact types and the
+# `decides` sentences are proposed: the research table is a researcher proposal, and the
+# task chains and `decides` sentences were written in T008 from that table.
+#
+# Blanks the engine fills from the question spec:
+#   {measure}   the measure(s) with their aggregation, e.g. "total revenue"
+#   {scope}     filters and time range, e.g. " for region = West, from 2024-01 to 2024-06" (or nothing)
+#   {vs_basis}  the comparison basis, e.g. " against the previous period" (or nothing)
+#   {by}        the breakdown, e.g. " by region" (or " across the categories in the data")
+# needs: what must be known for the sub-question to be answerable:
+#   time (a time axis), category (a breakdown or any category column),
+#   target (a target given for the measure), basis (a comparison basis other than none).
+#   A sub-question whose needs are not met is not closed: it is left out and the reason is logged.
+# comparison.basis: a fixed value, or from_question = the basis of the question spec, else the
+#   first usable entry of `fallback` (target needs a given target; prev_period and yoy need a time axis).
+
+# Target kinds (specs/inputs.py TargetKind) that count as "a target to reach" for the need `target`. proposed
+target_kinds: [target, budget]
+
+wording:
+  aggregation:
+    sum: "total {field}"
+    mean: "average {field}"
+    median: "median {field}"
+    count: "the number of {field}"
+    count_distinct: "the number of distinct {field}"
+    min: "the lowest {field}"
+    max: "the highest {field}"
+    rate: "the rate of {field}"
+    none: "{field}"
+  basis:
+    prev_period: " against the previous period"
+    yoy: " against the same period a year earlier"
+    target: " against the target"
+    average: " against the average"
+    peer: " against the other groups"
+    rest: " against the rest"
+    control: " against the control group"
+    plan: " against the plan"
+    spec: " against the specification limits"
+    none: ""
+  by: " by {fields}"
+  by_unknown: " across the categories in the data"
+  by_pairs: " between the two readings of each pair"
+  by_states: " between the state before and the state after"
+  filter: "{field} {op} {values}"
+  filter_ops: {eq: "=", ne: "is not", in: "in", gt: ">", ge: ">=", lt: "<", le: "<=", between: "between"}
+  scope_time: "from {start} to {end}"
+  scope_time_from: "from {start}"
+  scope_time_to: "up to {end}"
+  scope_prefix: " for "
+  join: " and "
+  list_join: ", "
+
+templates:
+  W1:
+    sub_questions:
+      - key: W1.1
+        text: "How large is {measure}{scope}, and how much has it changed{vs_basis}?"
+        task_chain: [COMPUTE_DERIVED_VALUE]
+        allowed_fact_types: [F01, F02, F03]
+        comparison: {basis: from_question, fallback: [target, prev_period], cardinality: "1:1"}
+        needs: []
+        decides: "Whether {measure} has moved enough to need a closer look."
+      - key: W1.2
+        text: "Since when has {measure} been at this level{scope}?"
+        task_chain: [COMPUTE_DERIVED_VALUE, FIND_ANOMALIES]
+        allowed_fact_types: [F08, F09]
+        comparison: {basis: prev_period, cardinality: "n"}
+        needs: [time]
+        decides: "Whether the change is recent or long-standing."
+      - key: W1.3
+        text: "Where is {measure} concentrated{by}{scope}?"
+        task_chain: [COMPUTE_DERIVED_VALUE, SORT]
+        allowed_fact_types: [F04, F05, F06]
+        comparison: {basis: rest, cardinality: "1:n"}
+        needs: [category]
+        decides: "Which items to look at first."
+
+  W2:
+    # Source: doc 17, section 3.2: a higher type opens with the lower type's first sub-question
+    # ("W2 덱은 W1의 ①을 첫 장으로").
+    prepend: [W1.1]
+    sub_questions:
+      - key: W2.1
+        text: "Is the change in {measure} outside its usual variation{scope}?"
+        task_chain: [COMPUTE_DERIVED_VALUE, DETERMINE_RANGE, FIND_ANOMALIES]
+        allowed_fact_types: [F03, F11]
+        comparison: {basis: average, cardinality: "1:n"}     # the expected range from the measure's own history
+        needs: [time]
+        decides: "Whether there is a change to explain at all."
+      - key: W2.2
+        text: "Which items{by} explain the change in {measure}{scope}?"
+        task_chain: [COMPUTE_DERIVED_VALUE, SORT]
+        allowed_fact_types: [F17, F06]
+        comparison: {basis: from_question, fallback: [target, prev_period], cardinality: "1:1"}
+        needs: [category, basis]
+        decides: "Where to act first."
+      - key: W2.3
+        text: "Is the change in {measure} driven by volume (how many) or by the average per item{scope}?"
+        task_chain: [COMPUTE_DERIVED_VALUE]
+        allowed_fact_types: [F17, F02]
+        comparison: {basis: from_question, fallback: [target, prev_period], cardinality: "1:1"}
+        needs: [basis]
+        decides: "Whether to act on volume or on value per item."
+      - key: W2.4
+        text: "Has the mix{by} changed{scope}?"
+        task_chain: [COMPUTE_DERIVED_VALUE]
+        allowed_fact_types: [F16]
+        comparison: {basis: from_question, fallback: [target, prev_period], cardinality: "1:1"}
+        needs: [category, basis]
+        decides: "Whether the change comes from a shift between segments rather than a change inside them."
+      - key: W2.5
+        text: "Is there a subgroup where the direction is reversed{scope}?"
+        task_chain: [COMPUTE_DERIVED_VALUE, FIND_ANOMALIES]
+        allowed_fact_types: [F18, F02]
+        comparison: {basis: from_question, fallback: [target, prev_period], cardinality: "1:1"}
+        needs: [category, basis]
+        decides: "Whether the overall conclusion also holds inside each segment."
+
+  W3:
+    sub_questions:
+      - key: W3.1
+        text: "How large is the difference in {measure}{by}{scope}?"
+        task_chain: [COMPUTE_DERIVED_VALUE]
+        allowed_fact_types: [F02]
+        comparison: {basis: from_question, fallback: [peer], cardinality: "1:1"}
+        needs: [category]
+        decides: "Which pairs differ and whether a difference falls within any specified margin."
+      - key: W3.2
+        text: "Is the difference a shift of the whole distribution or the effect of a few cases{scope}?"
+        task_chain: [CHARACTERIZE_DISTRIBUTION, FIND_ANOMALIES]
+        allowed_fact_types: [F13, F12]
+        comparison: {basis: from_question, fallback: [peer], cardinality: "1:1"}
+        needs: [category]
+        decides: "Whether the shape of the distribution explains the difference."
+      - key: W3.3
+        text: "On which attributes do the groups differ most{scope}?"
+        task_chain: [COMPUTE_DERIVED_VALUE, SORT]
+        allowed_fact_types: [F02, F06, F18]
+        comparison: {basis: from_question, fallback: [peer], cardinality: "1:1"}
+        needs: [category]
+        decides: "Which attribute to look into next."
+
+  W4:
+    sub_questions:
+      - key: W4.1
+        text: "What are the trend and the seasonal pattern of {measure}{scope}?"
+        task_chain: [COMPUTE_DERIVED_VALUE, CORRELATE]
+        allowed_fact_types: [F08, F10]
+        comparison: {basis: prev_period, cardinality: "n"}
+        needs: [time]
+        decides: "Whether the recent level is part of a lasting pattern."
+      - key: W4.2
+        # doc 17 section 4.3 has no fact type of its own for a forecast value; it is carried as a value (F01) with its range.
+        text: "What is the prediction for {measure}{scope}, and how accurate is it?"
+        task_chain: [COMPUTE_DERIVED_VALUE, DETERMINE_RANGE]
+        allowed_fact_types: [F01]
+        comparison: {basis: none, cardinality: "n"}
+        needs: []  # Row-level prediction and held-out model evaluation need no time axis.
+        decides: "What to plan for."
+      - key: W4.3
+        text: "Will {measure} reach its target{scope}?"
+        task_chain: [COMPUTE_DERIVED_VALUE]
+        allowed_fact_types: [F03]
+        comparison: {basis: target, cardinality: "1:1"}
+        needs: [time, target]
+        decides: "Whether to act now to reach the target."
+
+  W5:
+    sub_questions:
+      - key: W5.1
+        text: "What are the options{by}{scope}?"
+        task_chain: [RETRIEVE_VALUE]
+        allowed_fact_types: [F01, F06]
+        comparison: {basis: none, cardinality: "n"}
+        needs: [category]
+        decides: "Which options are on the table."
+      - key: W5.2
+        text: "What effect on {measure} is expected from each option, and how uncertain is it{scope}?"
+        task_chain: [COMPUTE_DERIVED_VALUE, SORT]
+        allowed_fact_types: [F02, F06]
+        comparison: {basis: from_question, fallback: [peer], cardinality: "1:n"}
+        needs: [category]
+        decides: "Which option to choose."
+      - key: W5.3
+        # doc 17 section 4.3 has no fact type for a sensitivity range; it is carried as a difference (F02) with its range.
+        text: "Under what conditions would the conclusion change{scope}?"
+        task_chain: [DETERMINE_RANGE]
+        allowed_fact_types: [F02]
+        comparison: {basis: from_question, fallback: [peer], cardinality: "1:n"}
+        needs: [category]
+        decides: "How firmly the choice can be recommended given the effect the study can detect."

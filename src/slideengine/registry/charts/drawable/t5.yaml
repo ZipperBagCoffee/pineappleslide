@@ -1,0 +1,110 @@
+# Charts drawn and checked with a gallery picture by ticket D001_T005
+# (magnitude, ranking, deviation, part-to-whole, table and number; samples in draw/_samples_t5.py).
+# Not listed although they use these archetypes:
+#   CH-1035  slope summary difference_with_ci is not built
+#   CH-1139  small_multiples panel violin is not built
+#   CH-2131  the trend of the score over time is not drawn
+
+# bar
+- CH-0001    # Column chart (core)
+- CH-0002    # Bar chart (horizontal) (core)
+- CH-0003    # Top-K with "Others" (core)
+- CH-0012    # Bar with target marker (core)
+- CH-0108    # Hierarchical bars (core)
+- CH-1113    # Tumour response waterfall plot (specialist)
+- CH-1159    # Impurity / gain-based feature importance bars (specialist)
+- CH-1160    # SHAP global bar (mean absolute SHAP) (specialist)
+- CH-1176    # Error analysis by slice (specialist)
+- CH-2022    # Pareto chart of standardized effects (specialist)
+- CH-2132    # Word-frequency bar (alternative to a word cloud) (specialist)
+
+# grouped_bar
+- CH-0004    # Grouped bar (core)
+- CH-0005    # Overlapped bars (core)
+- CH-1097    # Uplift by percentile bars (specialist)
+
+# diverging_bar
+- CH-0057    # Diverging bar (core)
+- CH-0059    # Butterfly chart (core)
+- CH-0060    # Variance bar (core)
+- CH-0071    # Population pyramid (core)
+- CH-2089    # Tornado diagram (specialist)
+- CH-2134    # Keyness (log-odds) plot: distinctive words by group (specialist)
+
+# lollipop
+- CH-0007    # Lollipop chart (core)
+- CH-0061    # Relative variance pin (extended)
+- CH-1012    # Cook's distance plot (specialist)
+
+# dot_plot
+- CH-0008    # Cleveland dot plot (core)
+- CH-1140    # Enrichment dot / bar plot (specialist)
+
+# dumbbell
+- CH-0009    # Dumbbell plot (core)
+- CH-0010    # Arrow plot (extended)
+- CH-1094    # Covariate balance plot (love plot) (specialist)
+
+# slope
+- CH-0022    # Slope chart (core)
+
+# bullet
+- CH-0011    # Bullet chart (extended)
+- CH-0119    # Progress bar (core)
+
+# radar
+- CH-0015    # Radar chart (extended)
+- CH-2126    # Star plot / glyph plot (specialist)
+
+# funnel
+- CH-0088    # Funnel chart (extended)
+
+# stacked_bar
+- CH-0050    # Stacked bar or column (core)
+- CH-0051    # Normalized stacked bar (core)
+- CH-0052    # Single stacked bar (core)
+- CH-0058    # Diverging stacked bar (core)
+- CH-2130    # 100 % stacked bar (Likert) + net positive score (specialist)
+
+# pie
+- CH-0047    # Pie chart (extended)
+- CH-0048    # Donut chart (extended)
+- CH-0049    # Semi-circle donut (core)
+
+# waffle
+- CH-0013    # Pictogram (core)
+- CH-0053    # Waffle chart (core)
+
+# packed_circles
+- CH-0014    # Proportional area chart (core)
+- CH-0104    # Circle packing (discouraged)
+
+# venn
+- CH-0055    # Venn diagram (core)
+
+# table
+- CH-0112    # Table (core)
+- CH-0113    # Highlight table (core)
+- CH-0120    # Traffic light (extended)
+- CH-0121    # Harvey balls (core)
+
+# sparkline_table
+- CH-0114    # Table bars (core)
+- CH-0115    # Sparkline (core)
+- CH-0129    # Variance table (core)
+
+# kpi_tiles
+- CH-0116    # Big number (core)
+- CH-0117    # KPI card (core)
+
+# small_multiples
+- CH-0006    # Split bars (core)
+- CH-0039    # Cycle plot (extended)
+- CH-0083    # Scatterplot matrix (extended)
+- CH-0122    # Small multiples (core)
+- CH-0127    # Multi-tier chart (core)
+- CH-0133    # Geo-grid small multiples (extended)
+- CH-1048    # Static hypothetical outcome plots (HOPs frames, small multiples) (specialist)
+- CH-1060    # Seasonal diagnostic plot (specialist)
+- CH-2068    # Stacked time-series panel (specialist)
+- CH-2136    # Topic top-terms small multiples (specialist)

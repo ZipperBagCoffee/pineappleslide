@@ -1,0 +1,5 @@
+audience: expert
+row_meaning: One simulated event type with affected counts and arm sizes for arms A and B.
+domain_design: d6_bio_safety
+column_roles: {symptom: series, affected: outcome, size_a: count, control: event_count, size_b: reference}
+domain_params: {}

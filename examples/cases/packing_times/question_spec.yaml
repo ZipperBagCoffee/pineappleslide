@@ -1,0 +1,14 @@
+raw: How are packing times distributed across shifts?
+question_type: W1
+intent: DISTRIBUTION
+read_mode: summary
+measures:
+  - {field: minutes, aggregation: mean}
+task_chain: [COMPUTE_DERIVED_VALUE]
+sub_questions:
+  - id: SQ1
+    text: How are packing times distributed across shifts?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Which minutes observations deserve closer review.

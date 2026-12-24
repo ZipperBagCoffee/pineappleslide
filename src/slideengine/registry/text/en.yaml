@@ -1,0 +1,288 @@
+# Fixed wording, English (the default language). D001 plan, Reader Structure.
+language: en
+name: English
+office_language_tag: en-US      # language tag written on pptx text runs
+line_break_unit: word           # where a line may break: word (at spaces)
+
+deck:
+  data_and_checks: "Data and checks"
+  passed: "Passed"
+  needs_attention: "Needs attention"
+  assumption: "Assumption"
+  limits: "Limits"
+  next_steps: "Next steps"
+  appendix: "Appendix"
+  method: "Method"
+  source: "Source: {source}"
+  sample_size: "n = {n}"
+  assumption_choice: "Default applied when interpreting the question"
+  unknown_check: "Additional check"
+  unknown_limit: "See the verification record for scope and analysis conditions"
+  unknown_question: "Additional detail question requiring further analysis"
+  how_to_read: "How to read this chart: {text}"
+  rows: "{n} rows"
+  period: "{start} to {end}"
+
+# --- D012_T002: units kept on the line of their number, and the wording of the executive layouts ---
+glue_units: ["USD", "EUR", "KRW", "pp", "%p", "%", "원", "만", "억", "건", "명", "개월", "일", "주", "년"]
+
+explanations:                   # drawings that explain a relation of the report (compose.py)
+  not_drawn: "An explanation was not drawn"
+  drawn_from: "Drawing: from the text of this report"
+
+kickers:                        # section name above the title, by slide kind
+  conclusion: "EXECUTIVE SUMMARY"
+  checks: "DATA & CHECKS"
+  evidence: "FINDINGS"
+  limits: "DECISION & LIMITS"
+  next_steps: "DECISION & LIMITS"
+  methods: "METHODS"
+  appendix: "APPENDIX"
+
+summary:
+  rows_analyzed: "{n} rows analyzed"
+  rows_label: "Rows analyzed"
+  rows_context: "of {n} rows received"
+  finding: "Key evidence"
+  decision: "Next decision"
+  caveat: "Caveat"
+  against_share: "{context} ({value})"
+  against_part: "{context} · {share}"
+  pair_action_of: "Reconcile {first} and {second} with the {plan} owners: together {value} of the {total} in overruns before offsets"
+  pair_action: "Reconcile {first} and {second} with the {plan} owners: together {value} of all overruns"
+  pair_share: "{first} and {second} together: {value}"
+  ratio_above: "{value} above a {plan} of {base}"
+  ratio_below: "{value} below a {plan} of {base}"
+
+metric_patterns:                # how a claim is split into a card's name, value and context (story/wording.py)
+  name_lead: '^(?:(?:There|Overall|In total|On average)$|(?:Overall|In total|On average),\s*|(?:The|A|An)\s+)'
+  # A label ends on its noun: the verb of the claim and the preposition before the number stay out (D014_T002).
+  name_tail: '(?:[\s,;:]+|\s+(?:is|was|were|are|be|has|have|had|reached|averages|averaged|totals|totaled|recorded|gave|exceeded(?: plan)?|exceeds|rose|fell|grew|declined|dropped|changed|shifted|increased|decreased|moved|leads|led|accounts|accounted|by|at|to|of|in|for|with|from|about))+$'
+  value_tail: '[).,;:]+$'
+  context_tail: '\.$'
+
+aggregations: {mean: "average", median: "median", sum: "total", count: "count"}
+
+checks_slide:
+  title: "What the data covers and what was checked"
+  method: "Test or interval"      # a method that only describes the rows is in the notes
+  no_method: "None"
+  not_in: "(except {sections})"
+  group_interval: "Interval for each group"       # the groups hold the same cases and nothing links them: no test of the difference
+  not_tested: "Difference not tested: cases not linked"
+
+decision_and_limits:
+  title: "What to do next and where the result applies"
+  decision: "Decision and next steps"
+  limits: "Key limits and scope"
+  # What limits this result, named by its own cases and groups. The general sentences are in registry/story/*.yaml.
+  same_cases: "The same {units} are in each group"
+  same_cases_cause: "Nothing was assigned at random, so the difference does not show the effect of a change"
+  random_groups: "Groups by {field} were not assigned at random, so their differences do not show a cause"
+  no_margin: "No acceptable difference was specified for {names}, so whether the two measurements can replace each other is undetermined"
+  picked_group: "{segment} stood out among all groups by {field}: confirm this on new data"
+  switched_unfavorable: "Find out what lies behind the unfavorable {value} difference before keeping the change"
+  split_switched: "Decide on {segment} separately before keeping {change}: {cost} was {value} worse there, with no clear gain in {gain} ({other}, {interval})"
+  split: "Decide on {segment} separately before extending {change}: {cost} was {value} worse there, with no clear gain in {gain} ({other}, {interval})"
+
+methods_table:
+  title: "How the results were calculated"
+  method: "Method"
+  purpose: "Purpose"
+  section: "Section"
+  role: "Role"                    # heads the narrow last column when there is a section column
+  status: "Role and key assumption"
+  main: "Main result"
+  check: "Data or design check"
+  cross_check: "Cross-check"
+  passed: "Assumption checks passed"
+  assumed: "Assumptions"
+  assumed_role: "Conditions for reading the results"
+  open: "Open questions"
+  open_role: "Not answered in this report"
+  open_part: "Partly answered"
+  open_part_role: "Unanswered — {scope}"
+  scan: "Scan of all data"
+  scan_role: "Exploratory, needs its own check"
+  scan_finds: {F04: "Shares", F06: "Rankings", F07: "Values that stand out", F08: "Trends", F09: "Lasting shifts", F16: "Changes in the mix"}
+  defaults:                     # what the engine chose where the question left it open: {slot: {choice: words}}
+    aggregation: {sum: "Totals are compared", mean: "Means are compared", median: "Medians are compared", rate: "Shares are compared"}
+    grain: {day: "Counted by day", week: "Counted by week", month: "Counted by month", quarter: "Counted by quarter", year: "Counted by year"}
+    basis: {target: "Compared with the plan", prev_period: "Compared with the period before"}
+# --- end D012_T002 ---
+
+cli:
+  report_ready: "Report ready: {folder}"
+  deck_files: "  deck.html, deck.pdf, deck.pptx  ({n} slides)"
+  data_file: "  deck_data.xlsx  (data for {n} charts)"
+  script_file: "  make_charts.py  (redraws the charts)"
+  needs_your_attention: "Needs your attention ({n}):"
+  why_each_chart: "Why each chart was chosen: {path}"
+  where_numbers_come_from: "Where each number comes from: the Facts sheet of deck_data.xlsx"
+  what_it_rests_on: "What the report rests on, and what to check: record/summary.md"
+
+interval_labels:                # what the bounds of a chart are, where they are not a confidence interval
+  expected_range: "Expected range"
+  boundary: "Significance boundary"
+  data_range: "Range given in the data"
+
+chart_labels:                   # column names of analysis tables, as a reader says them
+  difference_pp: Difference (pp)
+  null_value: No effect
+  gap_above_reference: Gap above the reference
+  gap_below_reference: Gap below the reference
+  hazard_ratio: Hazard ratio
+  pp_difference: Difference (pp)
+  mean_difference: Mean difference
+  standardized_change: Change in standard deviations
+  difference_in: "Difference in {name}"
+  change_per_step: "Change in {name} per {step}"
+  mean_of_paired_readings: Mean of paired readings
+  lower_limit_of_agreement: Lower limit of agreement
+  upper_limit_of_agreement: Upper limit of agreement
+  remainder: Remainder
+
+chart_guides:
+  bar: Compare bar lengths from zero
+  grouped_bar: Compare adjacent bars within each group
+  small_multiples: Compare groups on the same scales
+  lollipop: Compare the positions of the tips
+  dot_plot: Compare dot positions on the scale
+  dumbbell: Longer lines show larger differences
+  bullet: Compare the bar with the target mark
+  waffle: Count colored cells to compare shares
+  packed_circles: Larger circles represent larger values
+  radar: Compare distances along each spoke
+  polar_bar: Larger sectors represent larger values
+  parallel_coordinates: Trace each line across the axes
+  word_cloud: Larger words have greater weight
+  mekko: Compare widths and heights separately
+  slope: Follow each line between its endpoints
+  bump: Follow each category to track rank
+  line: Follow each line to its label
+  step_line: Vertical steps mark changes in value
+  area: Follow the upper edge over time
+  stacked_area: Compare the thickness of each layer
+  combo_bar_line: Compare bar and line patterns over time
+  line_band: Compare the line with the shaded range
+  calendar_heatmap: Compare day colors using the scale
+  horizon: Compare bands by color and height
+  scatter: Look for clusters and isolated points
+  mean_difference: Most pairs lie between the outer lines
+  candlestick: Wicks mark the high and low
+  timeline: Read events in time order
+  gantt: Longer bars indicate longer tasks
+  bubble: Compare positions first, then bubble areas
+  pie: Wider slices represent larger shares
+  stacked_bar: Compare segment lengths within each bar
+  venn: Overlaps show shared members
+  upset: Connected dots identify each intersection
+  diverging_bar: Opposite sides of zero show opposite gaps
+  interval_plot: Lines show uncertainty around each estimate
+  histogram: Compare bar heights across ranges
+  density: Peaks show where observations cluster
+  box: Compare medians and the spread of boxes
+  violin: Wider sections show denser clusters
+  strip: Each dot represents an observation
+  ecdf: Height shows the share at or below each value
+  pareto: The line tracks the cumulative share
+  ridgeline: Compare peaks across rows
+  heatmap: Match cell colors to the scale
+  sankey: Thicker paths carry larger flows
+  waterfall: Floating bars connect the two totals
+  funnel: Compare the amounts remaining at successive stages
+  chord: Follow ribbons between linked groups
+  choropleth: Compare region colors using the scale
+  symbol_map: Compare symbols at each location
+  flow_map: Follow the routes between locations
+  cartogram: Compare region sizes to read values
+  surface_map: Match colors to the local values
+  treemap: Larger rectangles represent larger shares
+  sunburst: Trace each branch outward from the center
+  tree: Trace each branch to its parent
+  network: Lines connect related nodes
+  table: Compare entries within each column
+  sparkline_table: Compare the trends beside each row
+  kpi_tiles: Read each value with its unit
+  gauge: Read the indicator against the scale
+  composite_layout: Compare patterns across the panels
+  annotation_overlay: Follow the labels to highlighted values
+  qq_plot: Look for departures from the diagonal
+  diagnostic_panels: Check each panel for unusual patterns
+  estimation_plot: Compare the estimated difference with its interval
+  critical_difference: Compare ranks and linked groups
+  rootogram: Look for gaps between observed and expected counts
+  gradient_interval: Darker shading indicates higher probability density
+  functional_boxplot: Look for curves outside the central band
+  decomposition_panels: Compare observations with trend, seasonality and residuals
+  acf_bar: Compare correlations at different time lags
+  segmented_line: Compare slopes before and after each break
+  forecast_vs_actual: Gaps show how far forecasts missed
+  calibration_curve: The diagonal marks agreement with observed rates
+  causal_impact_panels: Compare outcomes with the projected alternative
+  cumulative_gain_curve: Compare gains at the same population share
+  specification_curve: Compare estimates across modeling choices
+  km_curve: Read each step against the named survival, incidence or hazard scale
+  consort_flow: Trace participants through each study stage
+  nomogram: Add points before reading the prediction
+  ae_dot_forest: Compare event rates and effect intervals
+  manhattan: Higher peaks indicate stronger evidence of association
+  gsea_running_score: Follow the running score along ranked genes
+  oncoprint: Compare alteration patterns across samples
+  sequence_logo: Compare letter heights at each position
+  circos: Trace links across the circle
+  classifier_curve: Compare curves at the same horizontal position
+  shap_force: Compare which features push predictions up or down
+  shap_decision: Follow each path from baseline to prediction
+  partial_dependence: Track predictions as the input changes
+  contour_plot: Each contour connects equal values
+  attribution_map: Color shows where contributions are strongest
+  decision_boundary: Boundaries separate predicted classes
+  silhouette: Higher scores indicate clearer group separation
+  control_chart: Check for long runs and points beyond limits
+  capability_sixpack: Check stability before comparing spread with specifications
+  multi_vari_chart: Compare variation within and between groups
+  gage_rr_panels: Compare repeat readings, operators and parts
+  interaction_plot: Different slopes suggest an interaction
+  main_effects_plot: Steeper slopes show larger differences between settings
+  surface_3d: Match surface heights to contours at the same settings
+  cube_plot: Compare responses at the corners
+  block_plot: Compare responses within each block
+  bathtub_curve: Compare early failures, useful life and wear-out
+  life_stress_plot: Compare lifetimes across stress levels
+  wafer_map: Check whether failed sites cluster near the edge
+  spectrum_plot: Peaks mark dominant frequencies
+  spectrogram: Color tracks signal strength across frequencies
+  bode_plot: Compare gain and phase across frequencies
+  nyquist_plot: Follow the frequency arrows around the critical point
+  nichols_plot: Compare the response with the closed loop grid
+  root_locus_plot: Trace pole positions as gain changes
+  pole_zero_map: Compare pole and zero locations
+  time_response: Check how the response settles over time
+  phase_portrait: Follow trajectories through the state space
+  eye_diagram: Compare openings between signal traces
+  polar_plot: Compare radius at each angle
+  smith_chart: Trace impedance changes along the curve
+  vector_field: Arrows indicate local direction
+  waterfall_3d: Compare peak frequencies across operating conditions
+  inventory_sawtooth: Read the reorder point against the lead time
+  isochrone_map: Compare travel times from the marked origin
+  voronoi_map: Colors show the closest site by straight-line distance
+  pca_biplot: Compare point clusters and arrow directions
+  dendrogram: Follow branches to see which groups merge
+  andrews_curves: Similar curves suggest similar observations
+  radviz: Nearby points have similar feature profiles
+
+workbook:                       # words of the Excel file
+  share: Share
+
+samples:                        # what was counted: units, rows, and the rows inside the categories of a column
+  cases: "cases"
+  units_in_rows: "{distinct} {units} in {rows} rows"
+  some_repeat: "{rows} rows, some {units} in more than one"
+  whole: "n = {rows}"
+  each_group: "{size} in each group"
+  of_these_by: "{used} of these by {field}"
+  also_missing: ", {value} of them also without {label}"
+  slope_per: "slope {interval} per extra {unit} of {x_name}"
+  slope_per_one: "slope {interval} per extra unit of {x_name}"

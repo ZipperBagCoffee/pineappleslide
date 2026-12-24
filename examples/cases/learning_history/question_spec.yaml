@@ -1,0 +1,19 @@
+raw: How does validation_auc change as more training examples become available?
+question_type: W4
+intent: TREND
+task_chain:
+- COMPUTE_DERIVED_VALUE
+measures:
+- field: validation_auc
+  aggregation: mean
+  evidence_span: validation_auc
+sub_questions:
+- id: SQ1
+  text: How does validation_auc change as more training examples become available?
+  question_type: W4
+  task_chain:
+  - COMPUTE_DERIVED_VALUE
+  allowed_fact_types:
+  - F01
+  - F08
+  decides: Whether collecting more training examples is likely to help.

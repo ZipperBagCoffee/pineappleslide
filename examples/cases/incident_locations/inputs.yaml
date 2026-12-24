@@ -1,0 +1,6 @@
+row_meaning: One synthetic observation per incident locations record
+column_roles: {north: outcome}
+table_roles:
+  latitude: north
+  longitude: east
+boundary_path: districts.geojson

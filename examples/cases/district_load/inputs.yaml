@@ -1,0 +1,7 @@
+row_meaning: Calls handled by one synthetic service district and its position on the district grid.
+column_roles: {calls: outcome}
+table_roles:
+  region: district
+  value: calls
+  tile_x: easting
+  tile_y: northing

@@ -1,0 +1,19 @@
+audience: expert
+row_meaning: One simulated trial with coded heat and speed settings.
+domain_design: d6_qual_surface
+column_roles:
+  heat: predictor
+  speed: reference
+  strength: outcome
+  cost: score
+domain_params:
+  max_secondary: 10.5
+  points: 31
+  levels: 4
+targets:
+- measure: strength
+  kind: lower_spec
+  value: 34
+- measure: strength
+  kind: upper_spec
+  value: 40

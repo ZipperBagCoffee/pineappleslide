@@ -1,0 +1,22 @@
+{
+  "task": "story",
+  "prompt_sha256": "e03630a3ed1d98180c24e2d757ab580f0b89ae5f29ff90764d34b47e97d246eb",
+  "response": {
+    "conclusion": "Conversion was {fact:MTH-014.converted.difference} higher in treatment than in control",
+    "note/A01/MTH-068.converted.units.control": "Control reached {fact:MTH-068.converted.units.control}",
+    "note/A02/MTH-040.converted.effect.device.desktop": "The treatment gap for desktop was {fact:MTH-040.converted.effect.device.desktop}",
+    "note/A02/MTH-040.converted.effect.device.mobile": "The treatment gap for mobile was {fact:MTH-040.converted.effect.device.mobile}",
+    "note/A02/MTH-040.converted.effect.device.tablet": "The treatment gap for tablet was {fact:MTH-040.converted.effect.device.tablet}",
+    "note/C05/MTH-019@subgroup_effects.converted.remaining": "{fact:MTH-019@subgroup_effects.converted.remaining} interaction tests were significant after adjustment",
+    "title/A01": "Treatment accounted for {fact:MTH-022.converted.share} of assignments",
+    "title/A02": "{fact:MTH-068.converted.same_direction} subgroups matched the overall direction",
+    "title/A03": "The average simulated A/A test p-value was {fact:MTH-068.converted.aa}",
+    "title/C01": "Conversion was {fact:MTH-014.converted.difference} higher in treatment than in control",
+    "title/C02": "Conversion was {fact:MTH-014.converted.difference} higher in treatment than in control",
+    "title/C03": "The conversion gap by assignment was {fact:MTH-068.converted.effect}",
+    "title/C04": "Order value was {fact:STAT.difference.order_value.variant} higher in treatment than in control",
+    "title/C05": "{fact:MTH-040.converted.same_direction} subgroups matched the overall direction",
+    "title/C06": "Conversion reached {fact:MTH-014.converted.rate.treatment} in treatment"
+  },
+  "origin": "Synthetic replay fixture from the example specification, T12 process fixture and fact templates. No live model."
+}

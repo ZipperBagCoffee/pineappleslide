@@ -1,0 +1,15 @@
+raw: How much margin does each service earn per parcel at its current volume?
+question_type: W1
+intent: MAGNITUDE
+read_mode: summary
+measures:
+  - {field: parcels, aggregation: sum}
+breakdowns: [{field: service}]
+task_chain: [COMPUTE_DERIVED_VALUE]
+sub_questions:
+  - id: SQ1
+    text: How much margin does each service earn per parcel at its current volume?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01, F04]
+    decides: Which services combine high margins and volume.

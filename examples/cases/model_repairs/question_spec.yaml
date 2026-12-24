@@ -1,0 +1,15 @@
+raw: How do monthly repairs vary with machine age and operating hours?
+question_type: W4
+intent: CORRELATION
+task_chain: [CORRELATE]
+measures:
+- field: repairs
+  aggregation: mean
+  evidence_span: repairs
+sub_questions:
+- id: SQ1
+  text: How do monthly repairs vary with machine age and operating hours?
+  question_type: W4
+  task_chain: [CORRELATE]
+  allowed_fact_types: [F01, F15]
+  decides: Whether older machines need more repairs per operating hour.

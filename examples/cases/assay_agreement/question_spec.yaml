@@ -1,0 +1,13 @@
+raw: "How closely do gauge_mm and probe_mm agree, and is gauge_mm normally distributed?"
+question_type: W3
+intent: DEVIATION
+task_chain: [COMPUTE_DERIVED_VALUE, CHARACTERIZE_DISTRIBUTION]
+measures:
+  - {field: gauge_mm, aggregation: mean, evidence_span: gauge_mm}
+sub_questions:
+  - id: SQ1
+    text: "How closely do gauge_mm and probe_mm agree, and is gauge_mm normally distributed?"
+    question_type: W3
+    task_chain: [COMPUTE_DERIVED_VALUE, CHARACTERIZE_DISTRIBUTION]
+    allowed_fact_types: [F02, F13]
+    decides: "Whether the readings differ within acceptable limits."

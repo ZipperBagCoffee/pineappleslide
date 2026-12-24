@@ -1,0 +1,13 @@
+raw: How uncertain is latency across sites and server loads?
+question_type: W1
+intent: UNCERTAINTY
+task_chain: [COMPUTE_DERIVED_VALUE]
+measures:
+  - {field: latency, aggregation: mean, evidence_span: latency}
+sub_questions:
+  - id: SQ1
+    text: How uncertain is latency across sites and server loads?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Which sites need additional latency measurements.

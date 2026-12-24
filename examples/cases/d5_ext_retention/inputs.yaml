@@ -1,0 +1,8 @@
+row_meaning: Shippers following one simulated subscription history.
+column_roles:
+  shippers: outcome
+table_roles:
+  stage: march
+  stage2: april
+  stage3: may
+  value: shippers

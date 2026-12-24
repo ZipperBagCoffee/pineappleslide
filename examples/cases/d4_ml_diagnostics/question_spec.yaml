@@ -1,0 +1,13 @@
+raw: Which channels have the highest escalation prediction error and how does accuracy vary by account segment?
+question_type: W1
+intent: MAGNITUDE
+task_chain: [COMPUTE_DERIVED_VALUE]
+measures:
+  - {field: escalation, aggregation: mean, evidence_span: escalation}
+sub_questions:
+  - id: SQ1
+    text: Which channels have the highest escalation prediction error and how does accuracy vary by account segment?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Which customer channels and account segments need another evaluation before automated routing.

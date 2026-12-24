@@ -1,0 +1,6 @@
+row_meaning: Minutes on one simulated route run.
+column_roles:
+  minutes: outcome
+table_roles:
+  group: route
+  value: minutes

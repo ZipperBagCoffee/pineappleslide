@@ -1,0 +1,10 @@
+audience: expert
+row_meaning: One simulated run of a blocked two-level factorial experiment.
+domain_design: d6_qual_factorial
+column_roles:
+  heat: predictor
+  speed: reference
+  feed: score
+  block: group
+  strength: outcome
+domain_params: {}

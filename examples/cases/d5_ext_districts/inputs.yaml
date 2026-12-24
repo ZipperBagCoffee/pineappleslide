@@ -1,0 +1,8 @@
+row_meaning: Stops and average minutes per stop for one synthetic district.
+column_roles:
+  stops: outcome
+table_roles:
+  region: district
+  value: stops
+  color_value: minutes
+boundary_path: districts.geojson

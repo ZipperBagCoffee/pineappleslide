@@ -1,0 +1,8 @@
+audience: expert
+column_roles:
+  km: predictor
+  stops: predictor
+  load: predictor
+  minutes: outcome
+model_design: boosting_regression
+detailed_explanations: true

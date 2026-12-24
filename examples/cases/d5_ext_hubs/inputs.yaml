@@ -1,0 +1,9 @@
+row_meaning: Daily activity at one synthetic hub.
+column_roles:
+  parcels: outcome
+table_roles:
+  label: hub
+  value: parcels
+  value2: routes
+  value3: drivers
+  value4: vans

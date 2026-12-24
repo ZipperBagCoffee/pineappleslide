@@ -1,0 +1,4077 @@
+# Chart registry items: specialist charts, second half.
+# Source: docs/research/15-chart-catalog-specialized.md, sections 2.H-2.M (rows SPC-186 to SPC-325).
+# One item per source row, in document order: SPC-186 = CH-2001 ... SPC-325 = CH-2140.
+# A row that describes a chart already in general.yaml was merged into that item and has no item here;
+# its id is missing from the sequence and mapping.csv says where it went.
+# - familiarity holds the doc's executive value, familiarity_expert its expert value. All are researcher judgment.
+# - placement follows doc 15 section 3 (main chart = main, appendix or diagnostic chart = appendix).
+# - text_alternative is the non-chart part of the doc's lay-substitute cell; conceptual marks a figure
+#   drawn from design or concept parameters instead of data (doc 15 section 6, item 14).
+# - conditions: every numeric threshold is proposed (proposed: true); conditions with a source restate
+#   what the doc row itself requires. Doc 15 flags without a data-shape variable are kept in needs or notes.
+# - roles are named as the fields of the drawing archetype (archetypes.yaml); max_count 99 means the doc
+#   gives no upper limit. draw_options use the archetype's option names.
+# - required_elements and misuse are English renderings of the doc cells (doc 15 section 1.3: from memory
+#   unless the row's sources say otherwise).
+# - alternatives: SPC ids come from the doc's lay-substitute cell; GEN/CMP ids are judgment mappings of its text.
+# - method_ids: see each item's notes for how the link was made.
+
+- id: CH-2001
+  aliases: [SPC-186]
+  name_en: Xbar-R control chart
+  name_ko: Xbar-R 관리도
+  family: quality-process
+  domain: quality-process
+  intents: [TREND, DEVIATION]
+  roles:
+    - {name: value, types: [Q]}
+    - {name: subgroup, types: [N, O, T]}
+  conditions:
+    - {var: obs_per_group, op: between, value: [2, 8], proposed: true, note: subgroup size (doc 15 flag subgroup_size)}
+    - {var: n_groups, op: '>=', value: 20, proposed: true, note: number of subgroups (doc 15 flag n_subgroups)}
+  required_elements:
+    - 'two stacked panels: Xbar on top, R below'
+    - center line, UCL and LCL (3 sigma)
+    - violating points colored and labeled with the rule number
+    - subgroup size
+    - period used to compute the limits
+  misuse:
+    - reading Xbar while R is unstable
+    - showing specification lines as if they were control limits
+    - recomputing the limits repeatedly
+  alternatives: [GEN-025, CMP-03]
+  familiarity: low  # proposed: interpreting estimates or process limits needs explanation
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: main
+  text_alternative: trend line + shaded normal range + annotation at the excursion
+  method_ids: [MTH-098]
+  needs: []
+  draw_function: control_chart
+  draw_options: {kind: xbar_r, panels: [xbar, r]}
+  status: not_yet
+  sources: [doc 15 section 2.H row SPC-186, 'doc 03 §3.1, §6.1', '[ML:controlchart]', 'proposal: subgroup numbers']
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Method link: MTH-098 (doc 18 section 3 names this chart for the method). Doc 15 section 3 lists it under ''statistical process control'' as a main chart.'
+
+- id: CH-2002
+  aliases: [SPC-187]
+  name_en: Xbar-S control chart
+  name_ko: Xbar-S 관리도
+  family: quality-process
+  domain: quality-process
+  intents: [TREND, DEVIATION]
+  roles:
+    - {name: value, types: [Q]}
+    - {name: subgroup, types: [N, O, T]}
+  conditions:
+    - {var: obs_per_group, op: '>=', value: 9, proposed: true, note: subgroup size (doc 15 flag subgroup_size)}
+  required_elements:
+    - 'two stacked panels: Xbar on top, S below'
+    - other elements as in the Xbar-R chart (center line and 3-sigma limits, violating points with rule number, subgroup size, limit period)
+  misuse:
+    - S chart used with small subgroups
+  alternatives: [GEN-025, CMP-03]
+  familiarity: medium
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: main
+  text_alternative: trend line + shaded normal range + annotation at the excursion
+  method_ids: [MTH-098]
+  needs: []
+  draw_function: control_chart
+  draw_options: {kind: xbar_s, panels: [xbar, s]}
+  status: not_yet
+  sources: [doc 15 section 2.H row SPC-187, doc 03 §3.1, '[ML:controlchart]', 'proposal: size boundary']
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Method link: MTH-098 (doc 18 section 3 names this chart for the method). Doc 15 section 3 lists it under ''statistical process control'' as a main chart.'
+
+- id: CH-2003
+  aliases: [SPC-188]
+  name_en: I-MR control chart (individuals and moving range)
+  name_ko: I-MR 관리도(개별값·이동범위)
+  family: quality-process
+  domain: quality-process
+  intents: [TREND, DEVIATION]
+  roles:
+    - {name: value, types: [Q]}
+    - {name: subgroup, types: [O, T]}
+  conditions:
+    - {var: obs_per_group, op: ==, value: 1, source: doc 15 SPC-188 data-shape column, note: subgroup size (doc 15 flag subgroup_size)}
+  required_elements:
+    - 'two stacked panels: individuals on top, moving range below'
+    - UCL/LCL = mean +/- 3 x mean moving range / 1.128
+  misuse:
+    - moving range computed on sorted data
+    - strong autocorrelation
+  alternatives: [GEN-025, CMP-03]
+  familiarity: medium
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: main
+  text_alternative: trend line + shaded normal range + annotation at the excursion
+  method_ids: [MTH-098]
+  needs: []
+  draw_function: control_chart
+  draw_options: {kind: i_mr, panels: [individuals, moving_range]}
+  status: not_yet
+  sources: [doc 15 section 2.H row SPC-188, doc 03 §3.1, '[ML:controlchart]']
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Method link: MTH-098 (doc 18 section 3 names this chart for the method). Doc 15 section 3 lists it under ''statistical process control'' as a main chart. The measurement order must be preserved (doc data-shape column). Field names follow the drawing archetype (was -> now): order -> subgroup.'
+
+- id: CH-2004
+  aliases: [SPC-189]
+  name_en: p control chart (fraction defective)
+  name_ko: p 관리도(불량률)
+  family: quality-process
+  domain: quality-process
+  intents: [TREND, DEVIATION]
+  roles:
+    - {name: size, types: [Q]}
+    - {name: count, types: [Q]}
+    - {name: subgroup, types: [N, O, T]}
+  conditions: []
+  required_elements:
+    - binomial-based limits
+    - stepped limits when subgroup sizes differ
+  misuse:
+    - very large subgroups put almost every point outside the limits (overdispersion)
+  alternatives: [GEN-025, CMP-03]
+  familiarity: medium
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: main
+  text_alternative: trend line of the defect rate + normal range
+  method_ids: [MTH-098]
+  needs: []
+  draw_function: control_chart
+  draw_options: {kind: p, stepped_limits: true}
+  status: not_yet
+  sources: [doc 15 section 2.H row SPC-189, doc 03 §3.1, '[ML:controlchart]']
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Method link: MTH-098 (doc 18 section 3 names this chart for the method). Doc 15 section 3 lists it under ''statistical process control'' as a main chart. Field names follow the drawing archetype (was -> now): inspected -> size, defectives -> count.'
+
+- id: CH-2005
+  aliases: [SPC-190]
+  name_en: np control chart (number of defectives)
+  name_ko: np 관리도(불량품 수)
+  family: quality-process
+  domain: quality-process
+  intents: [TREND, DEVIATION]
+  roles:
+    - {name: size, types: [Q]}
+    - {name: count, types: [Q]}
+    - {name: subgroup, types: [N, O, T]}
+  conditions: []
+  required_elements:
+    - binomial-based limits
+  misuse:
+    - np chart used while the subgroup size varies
+  alternatives: [GEN-025, CMP-03]
+  familiarity: medium
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: main
+  text_alternative: trend line of the defect rate + normal range
+  method_ids: [MTH-098]
+  needs: []
+  draw_function: control_chart
+  draw_options: {kind: np}
+  status: not_yet
+  sources: [doc 15 section 2.H row SPC-190, doc 03 §3.1, '[ML:controlchart]']
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Method link: MTH-098 (doc 18 section 3 names this chart for the method). Doc 15 section 3 lists it under ''statistical process control'' as a main chart. Requires a constant number inspected per subgroup (doc data-shape column); no data-shape variable expresses this. Field names follow the drawing archetype (was -> now): inspected -> size, defectives -> count.'
+
+- id: CH-2006
+  aliases: [SPC-191]
+  name_en: c control chart (count of defects)
+  name_ko: c 관리도(결점 수)
+  family: quality-process
+  domain: quality-process
+  intents: [TREND, DEVIATION]
+  roles:
+    - {name: count, types: [Q]}
+    - {name: subgroup, types: [N, O, T]}
+  conditions: []
+  required_elements:
+    - Poisson-based limits
+  misuse:
+    - c chart used while the inspection area or unit varies
+  alternatives: [GEN-025, CMP-03]
+  familiarity: medium
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: main
+  method_ids: [MTH-098]
+  needs: []
+  draw_function: control_chart
+  draw_options: {kind: c}
+  status: not_yet
+  sources: [doc 15 section 2.H row SPC-191, doc 03 §3.1, '[ML:controlchart]']
+  notes: 'Lay substitute (doc 15): trend of the defect count + normal range. GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Method link: MTH-098 (doc 18 section 3 names this chart for the method). Doc 15 section 3 lists it under ''statistical process control'' as a main chart. Field names follow the drawing archetype (was -> now): defects -> count.'
+
+- id: CH-2007
+  aliases: [SPC-192]
+  name_en: u control chart (defects per unit)
+  name_ko: u 관리도(단위당 결점 수)
+  family: quality-process
+  domain: quality-process
+  intents: [TREND, DEVIATION]
+  roles:
+    - {name: count, types: [Q]}
+    - {name: size, types: [Q]}
+    - {name: subgroup, types: [N, O, T]}
+  conditions: []
+  required_elements:
+    - stepped limits that follow the number of units
+  misuse:
+    - overdispersion
+  alternatives: [GEN-025, CMP-03]
+  familiarity: medium
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: main
+  method_ids: [MTH-098]
+  needs: []
+  draw_function: control_chart
+  draw_options: {kind: u, stepped_limits: true}
+  status: not_yet
+  sources: [doc 15 section 2.H row SPC-192, doc 03 §3.1, '[ML:controlchart]']
+  notes: 'Lay substitute (doc 15): trend of the defect count + normal range. GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Method link: MTH-098 (doc 18 section 3 names this chart for the method). Doc 15 section 3 lists it under ''statistical process control'' as a main chart. Field names follow the drawing archetype (was -> now): defects -> count, units_inspected -> size.'
+
+- id: CH-2008
+  aliases: [SPC-193]
+  name_en: Laney P' / NP' / U' / C' control chart
+  name_ko: Laney P′ / NP′ / U′ / C′ 관리도
+  family: quality-process
+  domain: quality-process
+  intents: [TREND, DEVIATION]
+  roles:
+    - {name: count, types: [Q]}
+    - {name: size, types: [Q], required: false}
+    - {name: subgroup, types: [N, O, T]}
+  conditions: []
+  required_elements:
+    - correction factor (sigma-z) stated
+  misuse:
+    - shown without distinguishing it from an ordinary p chart
+  alternatives: [GEN-025, CMP-03]
+  familiarity: low
+  familiarity_expert: medium
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  method_ids: [MTH-098]
+  needs: []
+  draw_function: control_chart
+  draw_options: {kind: laney}
+  status: not_yet
+  sources: [doc 15 section 2.H row SPC-193, doc 03 §3.1, '[ML:controlchart]']
+  notes: 'Lay substitute (doc 15): trend of the defect count + normal range. GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Method link: MTH-098 via the doc 15 section 3 row ''statistical process control'' (a main chart); doc 18''s chart column does not name this chart. Data shape per the doc: the data of SPC-189 to SPC-192 with very large subgroups (no number given). Field names follow the drawing archetype (was -> now): inspected -> size. Left out of draw_options at unification: variants=[p_prime, np_prime, u_prime, c_prime] (the four charts of this row; the chart spec picks one).'
+
+- id: CH-2009
+  aliases: [SPC-194]
+  name_en: EWMA control chart
+  name_ko: EWMA 관리도
+  family: quality-process
+  domain: quality-process
+  intents: [TREND]
+  roles:
+    - {name: value, types: [Q]}
+    - {name: subgroup, types: [O, T]}
+  conditions: []
+  required_elements:
+    - weight lambda
+    - limits that change over time
+  misuse:
+    - applying run rules (only limit violations are valid)
+  alternatives: [GEN-025, CMP-03]
+  familiarity: low
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: main
+  text_alternative: smoothed trend line + range
+  method_ids: [MTH-098]
+  needs: []
+  draw_function: control_chart
+  draw_options: {kind: ewma, time_varying_limits: true}
+  status: not_yet
+  sources: [doc 15 section 2.H row SPC-194, doc 03 §3.1, '[N-EWMA][ML:controlchart]', 'memory (not re-checked): argument names']
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Method link: MTH-098 (doc 18 section 3 names this chart for the method). Doc 15 section 3 lists it under ''statistical process control'' as a main chart. Field names follow the drawing archetype (was -> now): order -> subgroup.'
+
+- id: CH-2010
+  aliases: [SPC-195]
+  name_en: CUSUM control chart (tabular, V-mask)
+  name_ko: CUSUM 관리도(tabular
+  family: quality-process
+  domain: quality-process
+  intents: [TREND]
+  roles:
+    - {name: value, types: [Q]}
+    - {name: subgroup, types: [O, T]}
+  conditions:
+    - {var: has_target, op: ==, value: true, source: doc 15 SPC-195 data-shape column, note: a target value is required}
+  required_elements:
+    - upper and lower cumulative sums
+    - decision interval h
+    - reference value k
+    - target mean
+  misuse:
+    - confusing it with the structural-change CUSUM (SPC-073)
+    - parameters not stated
+  alternatives: [GEN-025, CMP-03]
+  familiarity: low
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: main
+  text_alternative: trend annotated with 'the mean has been off target since point N'
+  method_ids: [MTH-098]
+  needs: [target_value]
+  draw_function: control_chart
+  draw_options: {kind: cusum, panels: [upper_cusum, lower_cusum]}
+  status: not_yet
+  sources: [doc 15 section 2.H row SPC-195, '[N-CUSUM][ML:cusum][ML:controlchart]']
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Method link: MTH-098 (doc 18 section 3 names this chart for the method). Doc 15 section 3 lists it under ''statistical process control'' as a main chart. Field names follow the drawing archetype (was -> now): order -> subgroup.'
+
+- id: CH-2011
+  aliases: [SPC-196]
+  name_en: Hotelling T-squared multivariate control chart
+  name_ko: Hotelling T² 다변량 관리도
+  family: quality-process
+  domain: quality-process
+  intents: [DEVIATION]
+  roles:
+    - {name: value, types: [Q], max_count: 99}
+    - {name: subgroup, types: [O, T]}
+  conditions:
+    - {var: n_measures, op: '>=', value: 2, source: doc 15 SPC-196 data-shape column, note: several correlated quality characteristics}
+  required_elements:
+    - T-squared statistic
+    - upper control limit (UCL)
+    - contributing variables when a point is out
+  misuse:
+    - the responsible variable is not visible (a contribution breakdown is needed)
+  alternatives: [CMP-01, GEN-025]
+  familiarity: low
+  familiarity_expert: medium
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  method_ids: [MTH-098]
+  needs: []
+  draw_function: control_chart
+  draw_options: {kind: hotelling_t2, limits: upper_only}
+  status: not_yet
+  sources: [doc 15 section 2.H row SPC-196, '[N-T2]', 'memory (not re-checked): implementation']
+  notes: 'Lay substitute (doc 15): small multiples of per-variable trends. GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Method link: MTH-098 via the doc 15 section 3 row ''statistical process control'' (an appendix or diagnostic chart); doc 18''s chart column does not name this chart. Field names follow the drawing archetype (was -> now): order -> subgroup.'
+
+- id: CH-2012
+  aliases: [SPC-197]
+  name_en: Run chart
+  name_ko: 런 차트
+  other_names: [run sequence plot]
+  family: quality-process
+  domain: quality-process
+  intents: [TREND]
+  roles:
+    - {name: value, types: [Q]}
+    - {name: subgroup, types: [O, T]}
+  conditions: []
+  required_elements:
+    - median (or mean) line
+    - target line
+    - event annotations
+    - denominator (n)
+  misuse:
+    - percent without a denominator
+    - comparing only two time points
+    - overuse of a linear trend line
+  alternatives: []
+  familiarity: high
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  method_ids: []
+  needs: []
+  draw_function: control_chart
+  draw_options: {kind: run, center: median, limits: none}
+  status: not_yet
+  sources: [doc 15 section 2.H row SPC-197, doc 03 §3.2, doc 04 §3, '[N-RUN]']
+  notes: 'Lay substitute (doc 15): usable as is. method_ids is empty: no doc 18 method has this chart as its standard output. Archetype chosen by judgment: doc 15 section 6 item 5 groups the run chart with control charts (trend with reference lines). Field names follow the drawing archetype (was -> now): order -> subgroup.'
+
+- id: CH-2013
+  aliases: [SPC-198]
+  name_en: Capability histogram
+  name_ko: 공정능력 히스토그램
+  family: quality-process
+  domain: quality-process
+  intents: [DEVIATION, DISTRIBUTION]
+  roles:
+    - {name: value, types: [Q]}
+  conditions:
+    - {var: n_rows, op: '>=', value: 50, proposed: true, note: doc 15 marks n as a proposal; doc 18 MTH-099 states the same n >= 50 citing D03 s4.3}
+  required_elements:
+    - LSL/USL/Target vertical lines with their values
+    - fitted curves (within and overall)
+    - capability indices
+    - n
+    - expected PPM
+  misuse:
+    - Cpk on unstable or non-normal data
+    - too few samples
+    - no confidence interval
+  alternatives: [GEN-063, GEN-116]
+  familiarity: low  # proposed: interpreting estimates or process limits needs explanation
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: main
+  text_alternative: the number 'expected share outside spec N ppm' + a histogram with spec lines
+  method_ids: [MTH-099]
+  needs: [spec_limits]
+  draw_function: histogram
+  draw_options: {overlay_curve: normal, x_reference_lines: [lsl, target, usl], stats_box: true}
+  status: not_yet
+  sources: [doc 15 section 2.H row SPC-198, 'doc 03 §3.1, §6.1', '[ML:capaplot][ML:histfit]', 'proposal: n']
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Method link: MTH-099 (doc 18 section 3 names this chart for the method). Doc 15 section 3 lists it under ''process capability analysis'' as a main chart.'
+
+- id: CH-2014
+  aliases: [SPC-199]
+  name_en: Capability sixpack
+  name_ko: 공정능력 6분할
+  family: quality-process
+  domain: quality-process
+  intents: []
+  roles:
+    - {name: value, types: [Q]}
+    - {name: subgroup, types: [N, O, T], required: false}
+  conditions:
+    - {var: n_rows, op: '>=', value: 50, proposed: true, note: 'inherited from SPC-198 (the doc says: conditions of SPC-186/188 plus SPC-198)'}
+  required_elements:
+    - two control charts
+    - run of the most recent subgroups
+    - capability histogram
+    - normal probability plot
+    - capability interval plot
+  misuse:
+    - placed as is on a single slide (overcrowded)
+  alternatives: [SPC-198, GEN-112]
+  familiarity: low
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  text_alternative: one SPC-198 chart + a table 'stability and normality assumptions passed'
+  method_ids: [MTH-099]
+  needs: [spec_limits]
+  draw_function: capability_sixpack
+  draw_options: {panels: [control_chart, control_chart, last_subgroups_run, capability_histogram, normal_probability_plot, capability_interval_plot]}
+  status: not_yet
+  sources: [doc 15 section 2.H row SPC-199, memory (not re-checked; convention of commercial statistics tools), doc 03 §2.5]
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Method link: MTH-099 via the doc 15 section 3 row ''process capability analysis'' (an appendix or diagnostic chart); doc 18''s chart column does not name this chart. The doc''s message column names none of the 12 intents.'
+
+- id: CH-2016
+  aliases: [SPC-201]
+  name_en: Multi-vari chart
+  name_ko: 다변동 차트
+  other_names: [variability chart]
+  family: quality-process
+  domain: quality-process
+  intents: [DISTRIBUTION]
+  roles:
+    - {name: value, types: [Q]}
+    - {name: factor, types: [N, O], max_count: 4}
+  conditions:
+    - {var: n_levels, op: between, value: [2, 4], proposed: true, note: number of nested factors; threshold not tied to a source in doc 15}
+  required_elements:
+    - nesting order of the factors
+    - lines connecting the level means
+    - individual points
+  misuse:
+    - a layering that ignores the largest source of variation
+  alternatives: [GEN-002]
+  familiarity: low
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  method_ids: []
+  needs: []
+  draw_function: multi_vari_chart
+  draw_options: {}
+  status: not_yet
+  sources: [doc 15 section 2.H row SPC-201, 'doc 03 §3.2, §6.1', '[ML:multivarichart]']
+  notes: 'Lay substitute (doc 15): bar of variance-component shares. GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. method_ids is empty: no doc 18 method has this chart as its standard output.'
+
+- id: CH-2017
+  aliases: [SPC-202]
+  name_en: Gage R&R panel set (variance components, R chart, Xbar chart, by part, by operator)
+  name_ko: Gage R&R 그림 묶음(변동 성분·R 차트·Xbar 차트·부품별·측정자별)
+  family: quality-process
+  domain: quality-process
+  intents: [PART_WHOLE, DEVIATION]
+  roles:
+    - {name: measurement, types: [Q]}
+    - {name: part, types: [N, O]}
+    - {name: operator, types: [N]}
+    - {name: replicate, types: [N, O], required: false}
+  conditions:
+    - {var: obs_per_group, op: '>=', value: 2, proposed: true, note: replicates per part x operator cell (crossed gage design); threshold not tied to a source in doc 15}
+  required_elements:
+    - variance component bars (% contribution, % study variation, % tolerance)
+    - R and Xbar charts by operator
+    - acceptance criteria
+    - number of distinct categories (NDC)
+  misuse:
+    - the parts do not represent the range of process variation
+  alternatives: [GEN-116, GEN-002]
+  familiarity: low
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: main
+  text_alternative: the number 'measurement error is N % of total variation' + variance component bars
+  method_ids: [MTH-100]
+  needs: [tolerance_optional]
+  draw_function: gage_rr_panels
+  draw_options: {panels: [variance_components, r_chart_by_operator, xbar_chart_by_operator, by_part, by_operator]}
+  status: not_yet
+  sources: [doc 15 section 2.H row SPC-202, 'doc 03 §2.7, §3.3, §6.1', '[ML:gagerr]']
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Method link: MTH-100 (doc 18 section 3 names this chart for the method). Doc 15 section 3 lists it under ''measurement system analysis'' as a main chart. Needs a crossed design: part x operator x replicate (doc 15 flag design = crossed_gage).'
+
+- id: CH-2018
+  aliases: [SPC-203]
+  name_en: Operator x part interaction plot (gage)
+  name_ko: 측정자 × 부품 교호작용 그림
+  other_names: [gage interaction plot, gage run chart]
+  family: quality-process
+  domain: quality-process
+  intents: [CORRELATION]
+  roles:
+    - {name: response, types: [Q]}
+    - {name: factor, types: [N, O], max_count: 2}
+  conditions:
+    - {var: obs_per_group, op: '>=', value: 2, proposed: true, note: replicates per part x operator cell (crossed gage design); threshold not tied to a source in doc 15}
+  required_elements:
+    - part axis
+    - mean line per operator
+    - replicate points
+  misuse:
+    - asserting that lines are parallel or not without a test
+  alternatives: []
+  familiarity: low
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  text_alternative: 'one line: ''no difference / a difference between operators'''
+  method_ids: [MTH-100]
+  needs: []
+  draw_function: interaction_plot
+  draw_options: {show_replicates: true}
+  status: not_yet
+  sources: [doc 15 section 2.H row SPC-203, doc 03 §2.7, '[SM-G][ML:interactionplot]']
+  notes: 'Method link: MTH-100 via the doc 15 section 3 row ''measurement system analysis'' (an appendix or diagnostic chart); doc 18''s chart column does not name this chart. Field names follow the drawing archetype (was -> now): measurement -> response, part -> factor, operator -> factor. Left out of draw_options at unification: x=part, series=operator (the first factor column is the x axis, the second the lines).'
+
+- id: CH-2019
+  aliases: [SPC-204]
+  name_en: Gage linearity and bias plot
+  name_ko: 측정 선형성·편의 그림
+  family: quality-process
+  domain: quality-process
+  intents: [DEVIATION]
+  roles:
+    - {name: x, types: [Q]}
+    - {name: y, types: [Q]}
+  conditions: []
+  required_elements:
+    - zero line
+    - regression line with interval
+    - mean bias per reference value
+  misuse:
+    - narrow range of reference values
+  alternatives: []
+  familiarity: low
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  text_alternative: 'one line: ''bias within +/-X over the whole range'''
+  method_ids: [MTH-100]
+  needs: []
+  draw_function: scatter
+  draw_options: {fit: linear, band: confidence, reference_lines: [0], group_means: true}
+  status: not_yet
+  sources: [doc 15 section 2.H row SPC-204, memory (not re-checked)]
+  notes: 'Method link: MTH-100 via the doc 15 section 3 row ''measurement system analysis'' (an appendix or diagnostic chart); doc 18''s chart column does not name this chart. Archetype chosen by judgment (scatter with fitted line and zero line). Field names follow the drawing archetype (was -> now): reference -> x, bias -> y.'
+
+- id: CH-2020
+  aliases: [SPC-205]
+  name_en: Main effects plot
+  name_ko: 주효과 그림
+  other_names: [DOE mean plot]
+  family: quality-process
+  domain: quality-process
+  intents: [MAGNITUDE]
+  roles:
+    - {name: response, types: [Q]}
+    - {name: factor, types: [N, O], max_count: 99}
+  conditions: []
+  required_elements:
+    - mean response per level
+    - overall mean line
+    - factor panels sharing the same y-axis
+  misuse:
+    - different y-axes per panel make the slopes incomparable
+    - ignoring interactions
+  alternatives: [GEN-002]
+  familiarity: medium
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: main
+  method_ids: [MTH-101]
+  needs: [designed_experiment]
+  draw_function: main_effects_plot
+  draw_options: {share_y: true}
+  status: not_yet
+  sources: [doc 15 section 2.H row SPC-205, 'doc 03 §3.3, §6.1', '[N-DOEM][ML:maineffectsplot]']
+  notes: 'Lay substitute (doc 15): sorted bar of effect sizes. GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Method link: MTH-101 (doc 18 section 3 names this chart for the method). Doc 15 section 3 lists it under ''factorial experiment (DOE)'' as a main chart.'
+
+- id: CH-2021
+  aliases: [SPC-206]
+  name_en: Interaction plot / matrix
+  name_ko: 교호작용 그림
+  family: quality-process
+  domain: quality-process
+  intents: [CORRELATION]
+  roles:
+    - {name: response, types: [Q]}
+    - {name: factor, types: [N, O], max_count: 99}
+  conditions: []
+  required_elements:
+    - mean lines for the level combinations
+    - non-parallel lines indicate an interaction
+    - in matrix form, main effects on the diagonal
+  misuse:
+    - asserting that lines are parallel or not without a test
+  alternatives: [GEN-112, GEN-002]
+  familiarity: medium
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: main
+  text_alternative: 2 x 2 table of combination means
+  method_ids: [MTH-101]
+  needs: []
+  draw_function: interaction_plot
+  draw_options: {matrix: true}
+  status: not_yet
+  sources: [doc 15 section 2.H row SPC-206, 'doc 03 §3.3, §6.1', '[SM-G][ML:interactionplot]']
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Method link: MTH-101 (doc 18 section 3 names this chart for the method). Doc 15 section 3 lists it under ''factorial experiment (DOE)'' as a main chart. Needs at least two factors (doc data-shape column).'
+
+- id: CH-2022
+  aliases: [SPC-207]
+  name_en: Pareto chart of standardized effects
+  name_ko: 표준화 효과 Pareto
+  family: quality-process
+  domain: quality-process
+  intents: [RANKING]
+  roles:
+    - {name: category, types: [N]}
+    - {name: value, types: [Q]}
+  conditions: []
+  required_elements:
+    - significance reference line (alpha stated)
+    - labels on the significant effects
+  misuse:
+    - hiding that absolute values lose the direction
+  alternatives: [GEN-002]
+  familiarity: low
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: appendix
+  text_alternative: list of significant factors + direction arrows
+  method_ids: [MTH-101]
+  needs: []
+  draw_function: bar
+  draw_options: {orientation: h, sort: desc, transform: absolute_value, reference_lines: [significance_limit], value_labels: false}
+  status: not_yet
+  sources: [doc 15 section 2.H row SPC-207, doc 03 §3.3]
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Method link: MTH-101 (doc 18 section 3 names this chart for the method). Doc 15 section 3 lists it under ''factorial experiment (DOE)'' as an appendix or diagnostic chart. Archetype chosen by judgment: sorted bar with a reference line (doc 15 section 6 item 5). Field names follow the drawing archetype (was -> now): term -> category, effect -> value.'
+
+- id: CH-2023
+  aliases: [SPC-208]
+  name_en: Half-normal probability plot of effects
+  name_ko: 반정규 확률 그림
+  family: quality-process
+  domain: quality-process
+  intents: [RANKING]
+  roles:
+    - {name: label, types: [N]}
+    - {name: value, types: [Q]}
+  conditions: []
+  required_elements:
+    - half-normal quantile axis
+    - reference line for noise-level effects
+    - labels on the effects off the line
+  misuse:
+    - no direction information
+  alternatives: [SPC-207, GEN-002]
+  familiarity: low
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  method_ids: [MTH-101]
+  needs: []
+  draw_function: qq_plot
+  draw_options: {distribution: half_normal, label_points: outliers}
+  status: not_yet
+  sources: [doc 15 section 2.H row SPC-208, doc 03 §3.3, '[N-HN][ML:probplot]']
+  notes: 'Lay substitute (doc 15): SPC-207. GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Method link: MTH-101 via the doc 15 section 3 row ''factorial experiment (DOE)'' (an appendix or diagnostic chart); doc 18''s chart column does not name this chart. Field names follow the drawing archetype (was -> now): term -> label, effect -> value.'
+
+- id: CH-2024
+  aliases: [SPC-209]
+  name_en: Normal probability plot of effects
+  name_ko: 효과 정규 확률 그림
+  family: quality-process
+  domain: quality-process
+  intents: [RANKING]
+  roles:
+    - {name: label, types: [N]}
+    - {name: value, types: [Q]}
+  conditions: []
+  required_elements:
+    - normal quantile axis
+    - reference line
+    - labels on the effects off the line
+  misuse:
+    - few effects
+  alternatives: [SPC-207, GEN-002]
+  familiarity: low
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  method_ids: [MTH-101]
+  needs: []
+  draw_function: qq_plot
+  draw_options: {distribution: normal, label_points: outliers}
+  status: not_yet
+  sources: [doc 15 section 2.H row SPC-209, doc 03 §3.3, '[SCI-ST][ML:normplot]']
+  notes: 'Lay substitute (doc 15): SPC-207. GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Method link: MTH-101 via the doc 15 section 3 row ''factorial experiment (DOE)'' (an appendix or diagnostic chart); doc 18''s chart column does not name this chart. Field names follow the drawing archetype (was -> now): term -> label, effect -> value.'
+
+- id: CH-2025
+  aliases: [SPC-210]
+  name_en: Response contour plot
+  name_ko: 반응 등고선 그림
+  family: quality-process
+  domain: quality-process
+  intents: [CORRELATION]
+  roles:
+    - {name: x, types: [Q]}
+    - {name: y, types: [Q]}
+    - {name: z, types: [Q]}
+  conditions:
+    - {var: has_model, op: ==, value: true, proposed: true, note: doc 15 section 1.3 structure flag (a proposal there); was the needs entry 'fitted_model'}
+  required_elements:
+    - contour value labels
+    - design points shown
+    - optimum point
+    - values of the factors held fixed
+  misuse:
+    - extrapolation outside the experimental region
+  alternatives: [GEN-112]
+  familiarity: medium
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: main
+  text_alternative: table of optimum conditions + predicted value
+  method_ids: [MTH-101]
+  needs: []
+  draw_function: contour_plot
+  draw_options: {contour_labels: true, design_points: true, mark_points: [optimum]}
+  status: not_yet
+  sources: [doc 15 section 2.H row SPC-210, 'doc 03 §3.3, §6.1', '[MPL][ML:contourf][ML:rstool]']
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Method link: MTH-101 (doc 18 section 3 names this chart for the method). Doc 15 section 3 lists it under ''response surface methodology'' as a main chart. Data shape per the doc: design = rsm, or two Q factors x a Q response with a fitted model. Field names follow the drawing archetype (was -> now): response -> z.'
+
+- id: CH-2026
+  aliases: [SPC-211]
+  name_en: Response surface 3-D plot
+  name_ko: 반응표면 3차원 그림
+  family: quality-process
+  domain: quality-process
+  intents: [CORRELATION]
+  roles:
+    - {name: x, types: [Q]}
+    - {name: y, types: [Q]}
+    - {name: z, types: [Q]}
+  conditions:
+    - {var: has_model, op: ==, value: true, proposed: true, note: doc 15 section 1.3 structure flag (a proposal there); was the needs entry 'fitted_model'}
+  required_elements:
+    - axis names and units
+    - fixed view angle
+    - color bar
+    - contours shown alongside
+  misuse:
+    - reading values (occlusion, perspective distortion)
+    - used alone in the body of a presentation - the conditions of SPC-249 apply
+  alternatives: [SPC-210]
+  familiarity: medium
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  method_ids: [MTH-101]
+  needs: []
+  guideline_flags: [three_d_needs_2d_companion]
+  draw_function: surface_3d
+  draw_options: {contour_companion: true}
+  status: not_yet
+  sources: [doc 15 section 2.H row SPC-211, doc 03 §3.3, doc 08 §2.3, '[MPL-G][ML:surf]']
+  notes: 'Lay substitute (doc 15): SPC-210. Method link: MTH-101 via the doc 15 section 3 row ''response surface methodology'' (an appendix or diagnostic chart); doc 18''s chart column does not name this chart. Field names follow the drawing archetype (was -> now): response -> z.'
+
+- id: CH-2027
+  aliases: [SPC-212]
+  name_en: Overlaid contour (sweet spot) plot
+  name_ko: 중첩 등고선 그림
+  family: quality-process
+  domain: quality-process
+  intents: []
+  roles:
+    - {name: x, types: [Q]}
+    - {name: y, types: [Q]}
+    - {name: z, types: [Q], max_count: 3}
+  conditions:
+    - {var: n_measures, op: between, value: [2, 3], proposed: true, note: 'number of responses; lower bound from the data-shape column, upper bound from the misuse column'}
+    - {var: has_model, op: ==, value: true, proposed: true, note: doc 15 section 1.3 structure flag (a proposal there); was the needs entry 'fitted_model'}
+  required_elements:
+    - limit contours per response
+    - shaded feasible region
+    - design points
+  misuse:
+    - more than three responses (unreadable)
+  alternatives: [GEN-112]
+  familiarity: low
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  text_alternative: table of recommended condition ranges
+  method_ids: [MTH-101]
+  needs: [spec_limits]
+  draw_function: contour_plot
+  draw_options: {shade_feasible_region: true, design_points: true}
+  status: not_yet
+  sources: [doc 15 section 2.H row SPC-212, memory (not re-checked)]
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Method link: MTH-101 via the doc 15 section 3 row ''response surface methodology'' (a main chart); doc 18''s chart column does not name this chart. The doc''s message column names none of the 12 intents. Field names follow the drawing archetype (was -> now): response -> z. Left out of draw_options at unification: overlay=true (implied by several z columns).'
+
+- id: CH-2028
+  aliases: [SPC-213]
+  name_en: Cube plot
+  name_ko: 큐브 그림
+  family: quality-process
+  domain: quality-process
+  intents: [MAGNITUDE]
+  roles:
+    - {name: response, types: [Q]}
+    - {name: factor, types: [N, O], max_count: 3}
+  conditions: []
+  required_elements:
+    - mean value at each vertex
+    - axes = factor levels
+  misuse:
+    - four or more factors
+  alternatives: [GEN-002]
+  familiarity: low
+  familiarity_expert: medium
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  method_ids: [MTH-101]
+  needs: []
+  draw_function: cube_plot
+  draw_options: {}
+  status: not_yet
+  sources: [doc 15 section 2.H row SPC-213, memory (not re-checked)]
+  notes: 'Lay substitute (doc 15): sorted bar of the 8 combinations. GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Method link: MTH-101 via the doc 15 section 3 row ''factorial experiment (DOE)'' (an appendix or diagnostic chart); doc 18''s chart column does not name this chart. Needs exactly three two-level factors (doc data-shape column); no data-shape variable expresses the factor count.'
+
+- id: CH-2029
+  aliases: [SPC-214]
+  name_en: Block plot
+  name_ko: 블록 그림
+  family: quality-process
+  domain: quality-process
+  intents: [DEVIATION]
+  roles:
+    - {name: response, types: [Q]}
+    - {name: primary_factor, types: [N]}
+    - {name: block, types: [N], max_count: 99}
+  conditions: []
+  required_elements:
+    - primary-factor level symbols inside a bar per block
+    - the statement 'ahead in M of K blocks'
+  misuse:
+    - few blocks
+  alternatives: []
+  familiarity: medium
+  familiarity_expert: medium
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  text_alternative: the sentence 'B is ahead in 10 of 12 conditions'
+  method_ids: []
+  needs: []
+  draw_function: block_plot
+  draw_options: {}
+  status: not_yet
+  sources: [doc 15 section 2.H row SPC-214, '[N-BLK]']
+  notes: 'method_ids is empty: no doc 18 method has this chart as its standard output.'
+
+- id: CH-2030
+  aliases: [SPC-215]
+  name_en: Youden plot
+  name_ko: Youden 그림
+  family: quality-process
+  domain: quality-process
+  intents: [DEVIATION]
+  roles:
+    - {name: label, types: [N]}
+    - {name: x, types: [Q]}
+    - {name: y, types: [Q]}
+  conditions: []
+  required_elements:
+    - symbol = lab ID
+    - 45-degree reference line (when the product is the same)
+    - median lines
+  misuse:
+    - 45-degree line used although the products differ
+  alternatives: [GEN-060]
+  familiarity: low
+  familiarity_expert: medium
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  method_ids: []
+  needs: []
+  draw_function: scatter
+  draw_options: {label_points: all, reference_lines: [diagonal], median_lines: true}
+  status: not_yet
+  sources: [doc 15 section 2.H row SPC-215, '[N-YOU]']
+  notes: 'Lay substitute (doc 15): bar of deviation per lab. GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. method_ids is empty: no doc 18 method has this chart as its standard output. Archetype chosen by judgment (scatter with reference lines). Field names follow the drawing archetype (was -> now): lab -> label, run1 -> x, run2 -> y.'
+
+- id: CH-2031
+  aliases: [SPC-216]
+  name_en: Weibull probability plot
+  name_ko: Weibull 확률지
+  family: reliability
+  domain: quality-process
+  intents: [DISTRIBUTION]
+  roles:
+    - {name: value, types: [Q]}
+    - {name: censored, types: [N], required: false}
+  conditions:
+    - {var: has_negative, op: ==, value: false, source: doc 15 SPC-216 data-shape column, note: failure times are positive}
+    - {var: has_zero, op: ==, value: false, source: doc 15 SPC-216 data-shape column, note: failure times are positive}
+  required_elements:
+    - vertical cumulative failure probability scale
+    - horizontal log time
+    - fitted line
+    - 63.2 % line and scale parameter
+    - shape parameter
+    - number censored
+  misuse:
+    - ignoring censoring
+    - several failure modes on one straight line
+  alternatives: [GEN-116, SPC-219]
+  familiarity: low
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: main
+  text_alternative: the number 'B10 life X hours' + a survival curve
+  method_ids: [MTH-097]
+  needs: [censoring_indicator_optional]
+  draw_function: qq_plot
+  draw_options: {distribution: weibull, probability_axis: true, x_scale: log}
+  status: not_yet
+  sources: [doc 15 section 2.H row SPC-216, 'doc 03 §3.4, §6.1', '[ML:wblplot][ML:probplot][REL]']
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Method link: MTH-097 (doc 18 section 3 names this chart for the method). Doc 15 section 3 lists it under ''life and reliability analysis'' as a main chart. The alternative SPC-219 (survival curve) is a judgment mapping of the lay-substitute text. Field names follow the drawing archetype (was -> now): time -> value, event -> censored. Left out of draw_options at unification: y_scale=weibull_probability (implied by distribution: weibull with probability_axis). Unification note: looked at against SPC-004 (probability plot by distribution): the reliability form with censoring and Weibull parameters; kept, same archetype (qq_plot).'
+
+- id: CH-2032
+  aliases: [SPC-217]
+  name_en: Cumulative hazard plot
+  name_ko: 누적 위험 그림
+  family: reliability
+  domain: quality-process
+  intents: [DISTRIBUTION]
+  roles:
+    - {name: value, types: [Q]}
+    - {name: censored, types: [N], required: false}
+  conditions: []
+  required_elements:
+    - cumulative hazard versus time
+    - fitted straight line
+  misuse:
+    - less intuitive than a probability plot (unclear what is plotted)
+  alternatives: [SPC-216]
+  familiarity: low
+  familiarity_expert: medium
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  method_ids: [MTH-097]
+  needs: [censoring_indicator_optional]
+  draw_function: qq_plot
+  draw_options: {scale: cumulative_hazard, x_scale: log}
+  status: not_yet
+  sources: [doc 15 section 2.H row SPC-217, '[N-HAZ][ML:ecdf]']
+  notes: 'Lay substitute (doc 15): SPC-216. Method link: MTH-097 via the doc 15 section 3 row ''life and reliability analysis'' (an appendix or diagnostic chart); doc 18''s chart column does not name this chart. Archetype chosen by judgment: same form as the Weibull plot with a cumulative-hazard scale. Field names follow the drawing archetype (was -> now): time -> value, event -> censored. Left out of draw_options at unification: y_scale=cumulative_hazard (now scale).'
+
+- id: CH-2033
+  aliases: [SPC-218]
+  name_en: Bathtub curve
+  name_ko: 욕조 곡선
+  family: reliability
+  domain: quality-process
+  intents: [TREND]
+  roles:
+    - {name: time, types: [Q], required: false}
+    - {name: hazard_rate, types: [Q], required: false}
+  conditions: []
+  required_elements:
+    - names of the three phases
+    - a 'conceptual diagram' label
+  misuse:
+    - presented as if it were measured data
+  alternatives: []
+  familiarity: medium
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  conceptual: true
+  method_ids: []
+  needs: [concept_parameters_or_estimated_hazard_rate]
+  draw_function: bathtub_curve
+  draw_options: {}
+  status: not_yet
+  sources: [doc 15 section 2.H row SPC-218, doc 03 §3.4]
+  notes: 'Lay substitute (doc 15): usable as is (labeled as a conceptual diagram). method_ids is empty: no doc 18 method has this chart as its standard output. Drawn from design or concept parameters, not from a data table (doc 15 section 6, item 14).'
+
+- id: CH-2034
+  aliases: [SPC-219]
+  name_en: Reliability (survival) function with bounds
+  name_ko: 신뢰도 곡선
+  family: reliability
+  domain: quality-process
+  intents: [TREND, UNCERTAINTY]
+  roles:
+    - {name: x, types: [Q]}
+    - {name: y, types: [Q]}
+    - {name: lower, types: [Q], required: false}
+    - {name: upper, types: [Q], required: false}
+  conditions: []
+  required_elements:
+    - R(t) curve
+    - interval
+    - marker at the time of interest (warranty period)
+  misuse:
+    - extrapolation beyond the test range
+  alternatives: [GEN-116]
+  familiarity: medium
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  text_alternative: the number 'N % fail within the warranty period'
+  method_ids: [MTH-097]
+  needs: [fitted_distribution]
+  draw_function: line_band
+  draw_options: {band: confidence, x_reference_lines: [time_of_interest]}
+  status: not_yet
+  sources: [doc 15 section 2.H row SPC-219, '[REL][ML:ecdf]', 'memory (not re-checked): function details']
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Method link: MTH-097 via the doc 15 section 3 row ''life and reliability analysis'' (a main chart); doc 18''s chart column does not name this chart. Archetype chosen by judgment (smooth line with an interval band). Field names follow the drawing archetype (was -> now): time -> x, reliability -> y.'
+
+- id: CH-2035
+  aliases: [SPC-220]
+  name_en: Accelerated life plot (Arrhenius / life-stress)
+  name_ko: 가속 수명 그림
+  family: reliability
+  domain: quality-process
+  intents: [CORRELATION]
+  roles:
+    - {name: stress, types: [Q]}
+    - {name: life, types: [Q]}
+    - {name: event, types: [N], required: false}
+  conditions: []
+  required_elements:
+    - transformed stress axis (1/T etc.)
+    - distribution at each stress level
+    - extrapolation line to the use condition
+    - activation energy Ea
+    - confidence level
+  misuse:
+    - Ea or confidence level not stated
+    - the failure mode changes with stress
+  alternatives: [GEN-075]
+  familiarity: low
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  text_alternative: expected life at the use condition + interval
+  method_ids: [MTH-097]
+  needs: []
+  draw_function: life_stress_plot
+  draw_options: {}
+  status: not_yet
+  sources: [doc 15 section 2.H row SPC-220, doc 03 §3.4, '[REL]']
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Method link: MTH-097 via the doc 15 section 3 row ''life and reliability analysis'' (an appendix or diagnostic chart); doc 18''s chart column does not name this chart.'
+
+- id: CH-2036
+  aliases: [SPC-221]
+  name_en: Reliability growth plot (Duane / Crow-AMSAA)
+  name_ko: 신뢰성 성장 그림
+  family: reliability
+  domain: quality-process
+  intents: [TREND]
+  roles:
+    - {name: x, types: [Q]}
+    - {name: y, types: [Q]}
+  conditions: []
+  required_elements:
+    - log-log axes
+    - fitted line
+    - growth slope
+  misuse:
+    - design-change times not marked
+  alternatives: [GEN-001]
+  familiarity: low
+  familiarity_expert: medium
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  method_ids: [MTH-097]
+  needs: []
+  draw_function: scatter
+  draw_options: {x_scale: log, y_scale: log, fit: linear}
+  status: not_yet
+  sources: [doc 15 section 2.H row SPC-221, '[REL][N-APR]', 'memory (not re-checked): axis layout']
+  notes: 'Lay substitute (doc 15): bar of MTBF by period. GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Method link: MTH-097 via the doc 15 section 3 row ''life and reliability analysis'' (an appendix or diagnostic chart); doc 18''s chart column does not name this chart. Archetype chosen by judgment (log-log scatter with a fitted line). Field names follow the drawing archetype (was -> now): cumulative_time -> x, cumulative_failures -> y.'
+
+- id: CH-2037
+  aliases: [SPC-222]
+  name_en: Mean cumulative function (MCF)
+  name_ko: 평균 누적 함수
+  family: reliability
+  domain: quality-process
+  intents: [TREND]
+  roles:
+    - {name: x, types: [Q]}
+    - {name: y, types: [Q]}
+    - {name: lower, types: [Q]}
+    - {name: upper, types: [Q]}
+  conditions: []
+  required_elements:
+    - step line
+    - interval
+    - interpretation of slope changes
+  misuse:
+    - applied to non-repairable items
+  alternatives: [GEN-001]
+  familiarity: low
+  familiarity_expert: medium
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  method_ids: [MTH-097]
+  needs: []
+  draw_function: step_line
+  draw_options: {band: confidence, y_from_zero: true, x_label: "System age", y_label: "Mean cumulative repairs per system"}
+  status: not_yet
+  sources: [doc 15 section 2.H row SPC-222, '[REL]', 'memory (not re-checked): function names']
+  notes: 'Lay substitute (doc 15): bar of repairs per unit per year. GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Method link: MTH-097 via the doc 15 section 3 row ''life and reliability analysis'' (an appendix or diagnostic chart); doc 18''s chart column does not name this chart.'
+
+- id: CH-2038
+  aliases: [SPC-223]
+  name_en: Stress-strength interference plot
+  name_ko: 응력-강도 간섭 그림
+  family: reliability
+  domain: quality-process
+  intents: [DISTRIBUTION]
+  roles:
+    - {name: value, types: [Q], max_count: 2}
+  conditions: []
+  required_elements:
+    - two densities
+    - shaded overlap
+    - failure probability value
+  misuse:
+    - no basis for the distribution assumptions
+  alternatives: [GEN-116]
+  familiarity: low
+  familiarity_expert: medium
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  text_alternative: the failure probability as a number
+  method_ids: []
+  needs: []
+  draw_function: density
+  draw_options: {overlay_groups: true, shade_overlap: true}
+  status: not_yet
+  sources: [doc 15 section 2.H row SPC-223, '[REL]']
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. method_ids is empty: no doc 18 method has this chart as its standard output. Input per the doc is two distributions (stress and strength), fitted or assumed. Field names follow the drawing archetype (was -> now): stress -> value, strength -> value.'
+
+- id: CH-2039
+  aliases: [SPC-224]
+  name_en: S-N (Woehler) diagram
+  name_ko: S-N 선도
+  family: reliability
+  domain: quality-process
+  intents: [CORRELATION]
+  roles:
+    - {name: y, types: [Q]}
+    - {name: x, types: [Q]}
+    - {name: flag, types: [N], required: false}
+  conditions: []
+  required_elements:
+    - log axis
+    - fitted line with interval
+    - run-outs marked
+    - endurance limit
+  misuse:
+    - run-outs shown as if they were failures
+  alternatives: [GEN-116]
+  familiarity: low
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  text_alternative: the expected life at the design stress as a number
+  method_ids: []
+  needs: []
+  draw_function: scatter
+  draw_options: {x_scale: log, fit: linear, band: confidence}
+  status: not_yet
+  sources: [doc 15 section 2.H row SPC-224, '[REL]']
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. method_ids is empty: no doc 18 method has this chart as its standard output. Archetype chosen by judgment (scatter on a log axis with a fitted line). Field names follow the drawing archetype (was -> now): stress -> y, cycles -> x, runout -> flag. Left out of draw_options at unification: censored_marker=runout (implied by the flag field).'
+
+- id: CH-2040
+  aliases: [SPC-225]
+  name_en: Wafer map (bin map)
+  name_ko: 웨이퍼 맵
+  family: quality-process
+  domain: quality-process
+  intents: [SPATIAL]
+  roles:
+    - {name: die_x, types: [O, Q]}
+    - {name: die_y, types: [O, Q]}
+    - {name: bin, types: [N], required: false}
+    - {name: value, types: [Q], required: false}
+  conditions: []
+  required_elements:
+    - die grid
+    - notch/flat orientation
+    - bin color legend
+    - wafer and lot ID
+    - yield %
+    - single or stacked (cumulative) map stated
+  misuse:
+    - notch orientation missing
+    - rainbow colors without a legend
+    - generalizing from a single wafer
+  alternatives: [GEN-001]
+  familiarity: medium
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  method_ids: []
+  needs: []
+  draw_function: wafer_map
+  draw_options: {}
+  status: not_yet
+  sources: [doc 15 section 2.H row SPC-225, 'doc 03 §3.2, §6.1']
+  notes: 'Lay substitute (doc 15): bar of yield by zone (center, edge). GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. method_ids is empty: no doc 18 method has this chart as its standard output. Either a bin (N) or a value (Q) per die is required.'
+
+- id: CH-2041
+  aliases: [SPC-226]
+  name_en: Commonality heatmap
+  name_ko: 공통 설비 히트맵
+  family: quality-process
+  domain: quality-process
+  intents: [CORRELATION]
+  roles:
+    - {name: column, types: [N, O]}
+    - {name: row, types: [N]}
+    - {name: value, types: [Q]}
+    - {name: annotation, types: [Q]}
+  conditions: []
+  required_elements:
+    - bad-lot rate per tool at each step
+    - number of lots passed
+    - test value
+  misuse:
+    - blaming a tool that only a few lots passed through
+  alternatives: [GEN-002]
+  familiarity: low
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  method_ids: []
+  needs: []
+  draw_function: heatmap
+  draw_options: {annotate: true}
+  status: not_yet
+  sources: [doc 15 section 2.H row SPC-226, doc 03 §3.2]
+  notes: 'Lay substitute (doc 15): bar of the top 3 suspect tools. GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. method_ids is empty: no doc 18 method has this chart as its standard output. Field names follow the drawing archetype (was -> now): step -> column, tool -> row, bad_lot_rate -> value, lots_passed -> annotation.'
+
+- id: CH-2042
+  aliases: [SPC-227]
+  name_en: Operating characteristic (OC) curve
+  name_ko: 검사특성 곡선
+  family: quality-process
+  domain: quality-process
+  intents: [CORRELATION]
+  roles:
+    - {name: x, types: [Q], required: false}
+    - {name: y, types: [Q], required: false}
+  conditions: []
+  required_elements:
+    - x = lot defect rate
+    - y = probability of acceptance
+    - AQL and LTPD markers
+    - producer's and consumer's risk
+  misuse:
+    - plan parameters not stated
+  alternatives: [GEN-112]
+  familiarity: low
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  text_alternative: table 'a lot with X % defectives is accepted with N % probability'
+  conceptual: true
+  method_ids: []
+  needs: [sampling_plan_n_c]
+  draw_function: line
+  draw_options: {mark_points: [AQL, LTPD]}
+  status: not_yet
+  sources: [doc 15 section 2.H row SPC-227, memory (not re-checked)]
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. method_ids is empty: no doc 18 method has this chart as its standard output. Field names follow the drawing archetype (was -> now): lot_defect_rate -> x, acceptance_probability -> y. Drawn from design or concept parameters, not from a data table (doc 15 section 6, item 14).'
+
+- id: CH-2043
+  aliases: [SPC-228]
+  name_en: Shmoo plot
+  name_ko: Shmoo 그림
+  family: quality-process
+  domain: quality-process
+  intents: [SPATIAL]
+  roles:
+    - {name: column, types: [Q]}
+    - {name: row, types: [Q]}
+    - {name: value, types: [N]}
+  conditions: []
+  required_elements:
+    - pass/fail grid
+    - axis units
+    - specified operating point
+  misuse:
+    - grid step not stated
+  alternatives: [GEN-116]
+  familiarity: low
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  text_alternative: the operating margin as a number
+  method_ids: []
+  needs: []
+  draw_function: heatmap
+  draw_options: {palette: categorical, mark_points: [specified_operating_point]}
+  status: not_yet
+  sources: [doc 15 section 2.H row SPC-228, 'memory (not re-checked; Wikipedia returned 429, not read)']
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. method_ids is empty: no doc 18 method has this chart as its standard output. Field names follow the drawing archetype (was -> now): condition_x -> column, condition_y -> row, pass -> value.'
+
+- id: CH-2044
+  aliases: [SPC-229]
+  name_en: Process screening plot (stability x capability)
+  name_ko: 안정성 × 능력 선별 산점도
+  family: quality-process
+  domain: quality-process
+  intents: [RANKING]
+  roles:
+    - {name: label, types: [N]}
+    - {name: x, types: [Q]}
+    - {name: y, types: [Q]}
+  conditions: []
+  required_elements:
+    - quadrant reference lines
+    - labels in the problem region
+    - sorted table alongside
+  misuse:
+    - listing hundreds of control charts
+  alternatives: [GEN-112]
+  familiarity: medium
+  familiarity_expert: medium
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  text_alternative: table of the top 10 problem parameters
+  method_ids: []
+  needs: []
+  draw_function: scatter
+  draw_options: {quadrant_lines: true, label_points: selected}
+  status: not_yet
+  sources: [doc 15 section 2.H row SPC-229, doc 03 §3.1]
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. method_ids is empty: no doc 18 method has this chart as its standard output. Checked against GEN-079, which the registry worker flagged as the same chart, and kept as its own item: domain application at another scale: hundreds to thousands of process parameters, only the problem region labelled; same archetype (scatter).'
+
+- id: CH-2045
+  aliases: [SPC-230]
+  name_en: Power spectrum / PSD
+  name_ko: 스펙트럼
+  other_names: [periodogram, Welch spectrum]
+  family: engineering-signal
+  domain: engineering-signal
+  intents: [DISTRIBUTION]
+  roles:
+    - {name: signal, types: [Q]}
+    - {name: time, types: [Q, T]}
+  conditions:
+    - {var: regular_interval, op: ==, value: true, source: doc 15 SPC-230 data-shape column}
+  required_elements:
+    - x = Hz (or order)
+    - y = amplitude or power units (dB or not stated)
+    - resolution and window function
+    - marker lines at the frequencies of interest
+  misuse:
+    - confusing linear and log axes
+    - trend not removed
+    - FFT on unevenly sampled data (use Lomb-Scargle)
+  alternatives: [GEN-112]
+  familiarity: low
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: main
+  text_alternative: the sentence 'the N Hz component is M times its usual level' + a table of the main peaks
+  method_ids: []
+  needs: [sampling_frequency]
+  draw_function: spectrum_plot
+  draw_options: {kind: psd}
+  status: not_yet
+  sources: [doc 15 section 2.I row SPC-230, 'doc 03 §3.5, §6.1', '[N-SPEC][SCI-SIG][MPL][ML:pspectrum][ML:pwelch][ML:periodogram][ML:plomb]']
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Doc 15 section 3 lists it under ''spectrum and vibration analysis'' as a main chart; doc 18 has no method of that name. method_ids is empty: no doc 18 method has this chart as its standard output.'
+
+- id: CH-2046
+  aliases: [SPC-231]
+  name_en: Envelope spectrum
+  name_ko: 포락선 스펙트럼
+  family: engineering-signal
+  domain: engineering-signal
+  intents: [DISTRIBUTION]
+  roles:
+    - {name: signal, types: [Q]}
+    - {name: time, types: [Q, T]}
+  conditions:
+    - {var: regular_interval, op: ==, value: true, source: doc 15 SPC-231 data-shape column}
+  required_elements:
+    - marker lines at the fault frequencies (BPFO, BPFI etc.)
+    - band and filter stated
+  misuse:
+    - no basis for the band choice
+  alternatives: [GEN-112]
+  familiarity: low
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: appendix
+  text_alternative: the sentence 'a peak at the outer-race fault frequency'
+  method_ids: []
+  needs: [sampling_frequency, band_selection]
+  draw_function: spectrum_plot
+  draw_options: {kind: envelope, x_reference_lines: [fault_frequencies]}
+  status: not_yet
+  sources: [doc 15 section 2.I row SPC-231, 'doc 03 §3.5, §6.1', '[SCI-SIG][ML:envspectrum]']
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Doc 15 section 3 lists it under ''spectrum and vibration analysis'' as an appendix or diagnostic chart; doc 18 has no method of that name. method_ids is empty: no doc 18 method has this chart as its standard output.'
+
+- id: CH-2047
+  aliases: [SPC-232]
+  name_en: Spectrogram (STFT)
+  name_ko: 스펙트로그램
+  family: engineering-signal
+  domain: engineering-signal
+  intents: [TREND]
+  roles:
+    - {name: signal, types: [Q]}
+    - {name: time, types: [Q, T]}
+  conditions:
+    - {var: regular_interval, op: ==, value: true, source: doc 15 SPC-232 data-shape column}
+  required_elements:
+    - time and frequency axis units
+    - colorbar (dB)
+    - window length and overlap
+  misuse:
+    - no colorbar
+    - rainbow colors
+  alternatives: [SPC-230, GEN-112]
+  familiarity: low
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: main
+  method_ids: []
+  needs: [sampling_frequency]
+  draw_function: spectrogram
+  draw_options: {kind: stft}
+  status: not_yet
+  sources: [doc 15 section 2.I row SPC-232, 'doc 03 §3.5, §6.1', '[SCI-SIG][MPL][ML:spectrogram][ML:pspectrum]']
+  notes: 'Lay substitute (doc 15): compare 2 to 3 spectra by interval. GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Doc 15 section 3 lists it under ''spectrum and vibration analysis'' as a main chart; doc 18 has no method of that name. method_ids is empty: no doc 18 method has this chart as its standard output.'
+
+- id: CH-2048
+  aliases: [SPC-233]
+  name_en: Scalogram (continuous wavelet transform)
+  name_ko: 스케일로그램
+  family: engineering-signal
+  domain: engineering-signal
+  intents: [TREND]
+  roles:
+    - {name: signal, types: [Q]}
+    - {name: time, types: [Q, T]}
+  conditions:
+    - {var: regular_interval, op: ==, value: true, source: doc 15 SPC-233 data-shape column}
+  required_elements:
+    - time axis
+    - scale (or equivalent frequency) on a log axis
+    - wavelet name
+    - cone of influence
+  misuse:
+    - scales shown without conversion to frequency
+  alternatives: [GEN-025, CMP-03, GEN-112]
+  familiarity: low
+  familiarity_expert: medium
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: appendix
+  method_ids: []
+  needs: [sampling_frequency]
+  draw_function: spectrogram
+  draw_options: {kind: scalogram, y_scale: log, cone_of_influence: true}
+  status: not_yet
+  sources: [doc 15 section 2.I row SPC-233, '[PYWT][PYPI][ML:cwt]']
+  notes: 'Lay substitute (doc 15): the raw waveform annotated with the event time. GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Doc 15 section 3 lists it under ''spectrum and vibration analysis'' as an appendix or diagnostic chart; doc 18 has no method of that name. method_ids is empty: no doc 18 method has this chart as its standard output.'
+
+- id: CH-2049
+  aliases: [SPC-234]
+  name_en: Magnitude-squared coherence plot
+  name_ko: 코히어런스 그림
+  family: engineering-signal
+  domain: engineering-signal
+  intents: [CORRELATION]
+  roles:
+    - {name: signal, types: [Q], max_count: 2}
+    - {name: time, types: [Q, T]}
+  conditions:
+    - {var: n_measures, op: ==, value: 2, source: doc 15 SPC-234 data-shape column, note: two signals with the same sampling frequency}
+    - {var: regular_interval, op: ==, value: true, source: doc 15 SPC-234 data-shape column}
+  required_elements:
+    - vertical axis from 0 to 1
+    - frequency axis
+    - number of averages
+  misuse:
+    - computed without averaging (always 1)
+  alternatives: [GEN-112]
+  familiarity: low
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: appendix
+  text_alternative: the sentence 'the two signals move together near N Hz'
+  method_ids: []
+  needs: [sampling_frequency]
+  draw_function: spectrum_plot
+  draw_options: {kind: coherence, y_range: [0, 1]}
+  status: not_yet
+  sources: [doc 15 section 2.I row SPC-234, '[SCI-SIG][MPL][ML:mscohere]']
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Doc 15 section 3 lists it under ''spectrum and vibration analysis'' as an appendix or diagnostic chart; doc 18 has no method of that name. method_ids is empty: no doc 18 method has this chart as its standard output. Field names follow the drawing archetype (was -> now): signal_a -> signal, signal_b -> signal.'
+
+- id: CH-2050
+  aliases: [SPC-235]
+  name_en: Bode plot
+  name_ko: Bode 선도
+  family: engineering-control
+  domain: engineering-signal
+  intents: [CORRELATION]
+  roles:
+    - {name: frequency, types: [Q], required: false}
+    - {name: magnitude, types: [Q], required: false}
+    - {name: phase, types: [Q], required: false}
+  conditions: []
+  required_elements:
+    - 'two stacked panels: magnitude (dB) and phase (deg)'
+    - log frequency
+    - gain and phase margins marked
+    - frequency unit
+  misuse:
+    - rad/s versus Hz not stated
+  alternatives: [GEN-112]
+  familiarity: low
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: main
+  text_alternative: the numbers 'margins X dB / Y deg' + a verdict
+  method_ids: []
+  needs: [lti_model_or_frequency_response]
+  draw_function: bode_plot
+  draw_options: {panels: [magnitude_db, phase_deg], show_margins: true}
+  status: not_yet
+  sources: [doc 15 section 2.I row SPC-235, 'doc 03 §3.5, §6.1', '[CTL][SCI-SIG][ML:bode][ML:margin]']
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Doc 15 section 3 lists it under ''control loop analysis'' as a main chart; doc 18 has no method of that name. method_ids is empty: no doc 18 method has this chart as its standard output.'
+
+- id: CH-2051
+  aliases: [SPC-236]
+  name_en: Nyquist plot
+  name_ko: Nyquist 선도
+  family: engineering-control
+  domain: engineering-signal
+  intents: []
+  roles:
+    - {name: real, types: [Q], required: false}
+    - {name: imaginary, types: [Q], required: false}
+    - {name: frequency, types: [Q], required: false}
+  conditions: []
+  required_elements:
+    - real and imaginary axes
+    - critical point -1
+    - arrows for the direction of frequency
+    - unit circle (optional)
+  misuse:
+    - unequal axis scaling
+  alternatives: [GEN-112]
+  familiarity: low
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: appendix
+  text_alternative: a one-line verdict (stable / unstable)
+  method_ids: []
+  needs: [lti_model]
+  draw_function: nyquist_plot
+  draw_options: {}
+  status: not_yet
+  sources: [doc 15 section 2.I row SPC-236, '[CTL][ML:nyquist][ML:nyquistplot][WIKI: Nyquist stability criterion lead section]']
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Doc 15 section 3 lists it under ''control loop analysis'' as an appendix or diagnostic chart; doc 18 has no method of that name. method_ids is empty: no doc 18 method has this chart as its standard output. The doc''s message column names none of the 12 intents.'
+
+- id: CH-2052
+  aliases: [SPC-237]
+  name_en: Nichols plot
+  name_ko: Nichols 선도
+  family: engineering-control
+  domain: engineering-signal
+  intents: []
+  roles:
+    - {name: phase, types: [Q], required: false}
+    - {name: gain, types: [Q], required: false}
+    - {name: frequency, types: [Q], required: false}
+  conditions: []
+  required_elements:
+    - phase (deg) versus gain (dB) axes
+    - Nichols grid
+  misuse:
+    - shown without the grid
+  alternatives: [SPC-235, GEN-112]
+  familiarity: low
+  familiarity_expert: medium
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: appendix
+  text_alternative: a summary of SPC-235
+  method_ids: []
+  needs: [lti_model]
+  draw_function: nichols_plot
+  draw_options: {grid: true}
+  status: not_yet
+  sources: [doc 15 section 2.I row SPC-237, '[CTL][ML:nichols]']
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Doc 15 section 3 lists it under ''control loop analysis'' as an appendix or diagnostic chart; doc 18 has no method of that name. method_ids is empty: no doc 18 method has this chart as its standard output. The doc''s message column names none of the 12 intents.'
+
+- id: CH-2053
+  aliases: [SPC-238]
+  name_en: Root locus
+  name_ko: 근궤적
+  family: engineering-control
+  domain: engineering-signal
+  intents: []
+  roles:
+    - {name: real, types: [Q], required: false}
+    - {name: imaginary, types: [Q], required: false}
+    - {name: gain, types: [Q], required: false}
+  conditions: []
+  required_elements:
+    - s-plane axes
+    - open-loop poles (x) and zeros (o)
+    - pole locations at the chosen gain
+    - damping ratio and natural frequency grid
+  misuse:
+    - gain range not stated
+  alternatives: [GEN-112]
+  familiarity: low
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: appendix
+  text_alternative: 'one line: ''stable up to gain K'''
+  method_ids: []
+  needs: [lti_model]
+  draw_function: root_locus_plot
+  draw_options: {}
+  status: not_yet
+  sources: [doc 15 section 2.I row SPC-238, '[CTL][ML:rlocus][WIKI: Root locus analysis lead section]']
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Doc 15 section 3 lists it under ''control loop analysis'' as an appendix or diagnostic chart; doc 18 has no method of that name. method_ids is empty: no doc 18 method has this chart as its standard output. The doc''s message column names none of the 12 intents.'
+
+- id: CH-2054
+  aliases: [SPC-239]
+  name_en: Pole-zero map
+  name_ko: 극-영점 지도
+  family: engineering-control
+  domain: engineering-signal
+  intents: []
+  roles:
+    - {name: real, types: [Q], required: false}
+    - {name: imaginary, types: [Q], required: false}
+    - {name: kind, types: [N], required: false}
+  conditions: []
+  required_elements:
+    - poles as x and zeros as o
+    - imaginary axis (continuous) or unit circle (discrete)
+  misuse:
+    - continuous versus discrete not stated
+  alternatives: [GEN-112]
+  familiarity: low
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: appendix
+  text_alternative: a one-line verdict
+  method_ids: []
+  needs: [lti_model]
+  draw_function: pole_zero_map
+  draw_options: {}
+  status: not_yet
+  sources: [doc 15 section 2.I row SPC-239, '[CTL][ML:pzmap][ML:pzplot][ML:zplane]']
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Doc 15 section 3 lists it under ''control loop analysis'' as an appendix or diagnostic chart; doc 18 has no method of that name. method_ids is empty: no doc 18 method has this chart as its standard output. The doc''s message column names none of the 12 intents.'
+
+- id: CH-2055
+  aliases: [SPC-240]
+  name_en: Step response
+  name_ko: 계단 응답
+  family: engineering-control
+  domain: engineering-signal
+  intents: [TREND]
+  roles:
+    - {name: time, types: [Q], required: false}
+    - {name: response, types: [Q], required: false}
+  conditions: []
+  required_elements:
+    - rise time (10 to 90 %)
+    - settling time (2 %)
+    - overshoot annotations with their criteria
+    - target line
+  misuse:
+    - criteria (%) not stated
+  alternatives: [GEN-116, GEN-025]
+  familiarity: medium
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: main
+  text_alternative: the numbers 'settling X s, overshoot Y %' + the curve
+  method_ids: []
+  needs: [lti_model_or_measured_response]
+  draw_function: time_response
+  draw_options: {kind: step, annotate_metrics: [rise_time, settling_time, overshoot]}
+  status: not_yet
+  sources: [doc 15 section 2.I row SPC-240, 'doc 03 §3.5, §6.1', '[CTL][SCI-SIG][ML:step]']
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Doc 15 section 3 lists it under ''control loop analysis'' as a main chart; doc 18 has no method of that name. method_ids is empty: no doc 18 method has this chart as its standard output.'
+
+- id: CH-2056
+  aliases: [SPC-241]
+  name_en: Impulse response
+  name_ko: 임펄스 응답
+  family: engineering-control
+  domain: engineering-signal
+  intents: [TREND]
+  roles:
+    - {name: time, types: [Q], required: false}
+    - {name: response, types: [Q], required: false}
+  conditions: []
+  required_elements:
+    - time axis unit
+    - decay envelope (optional)
+  misuse:
+    - confused with the step response
+  alternatives: [SPC-240]
+  familiarity: low
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: appendix
+  method_ids: []
+  needs: [lti_model_or_measured_response]
+  draw_function: time_response
+  draw_options: {kind: impulse}
+  status: not_yet
+  sources: [doc 15 section 2.I row SPC-241, '[CTL][SCI-SIG][ML:impulse]']
+  notes: 'Lay substitute (doc 15): SPC-240. Doc 15 section 3 lists it under ''control loop analysis'' as an appendix or diagnostic chart; doc 18 has no method of that name. method_ids is empty: no doc 18 method has this chart as its standard output.'
+
+- id: CH-2057
+  aliases: [SPC-242]
+  name_en: Phase portrait (phase plane)
+  name_ko: 위상 그림
+  family: engineering-control
+  domain: engineering-signal
+  intents: []
+  roles:
+    - {name: state_x, types: [Q]}
+    - {name: state_y, types: [Q]}
+  conditions:
+    - {var: n_measures, op: ==, value: 2, source: doc 15 SPC-242 data-shape column, note: two states}
+  required_elements:
+    - axes = state variables
+    - vector field or streamlines
+    - equilibrium point markers
+    - representative trajectories with direction
+  misuse:
+    - projecting three or more states to 2-D and generalizing
+  alternatives: [GEN-026]
+  familiarity: low
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  text_alternative: two time-response lines
+  method_ids: []
+  needs: [ode_model_optional]
+  draw_function: phase_portrait
+  draw_options: {}
+  status: not_yet
+  sources: [doc 15 section 2.I row SPC-242, '[CTL][MPL][ML:quiver][WIKI: Phase portrait lead section]']
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. method_ids is empty: no doc 18 method has this chart as its standard output. The doc''s message column names none of the 12 intents.'
+
+- id: CH-2058
+  aliases: [SPC-243]
+  name_en: Eye diagram (eye pattern)
+  name_ko: 눈 다이어그램
+  family: engineering-signal
+  domain: engineering-signal
+  intents: [DISTRIBUTION]
+  roles:
+    - {name: waveform, types: [Q]}
+    - {name: time, types: [Q, T]}
+  conditions: []
+  required_elements:
+    - overlay over a width of two symbol periods
+    - eye height and width annotations
+    - mask (optional)
+  misuse:
+    - samples-per-symbol mismatch
+  alternatives: [GEN-116]
+  familiarity: low
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  text_alternative: the numbers 'eye height X mV, width Y ps'
+  method_ids: []
+  needs: [symbol_period]
+  draw_function: eye_diagram
+  draw_options: {}
+  status: not_yet
+  sources: [doc 15 section 2.I row SPC-243, '[WIKI: Eye pattern lead section][ML:eyediagram][PYPI]', 'memory (not re-checked): Python function names']
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. method_ids is empty: no doc 18 method has this chart as its standard output.'
+
+- id: CH-2059
+  aliases: [SPC-244]
+  name_en: Constellation (IQ) diagram
+  name_ko: 성상도
+  family: engineering-signal
+  domain: engineering-signal
+  intents: [DISTRIBUTION]
+  roles:
+    - {name: x, types: [Q]}
+    - {name: y, types: [Q]}
+  conditions: []
+  required_elements:
+    - equal-scale I and Q axes
+    - reference constellation points
+    - EVM
+  misuse:
+    - unequal axis scaling
+  alternatives: [GEN-116]
+  familiarity: low
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  text_alternative: the EVM as a number
+  method_ids: []
+  needs: []
+  draw_function: scatter
+  draw_options: {equal_axes: true, mark_points: [ideal_constellation]}
+  status: not_yet
+  sources: [doc 15 section 2.I row SPC-244, '[ML:scatterplot]', 'memory (not re-checked): composition']
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. method_ids is empty: no doc 18 method has this chart as its standard output. Archetype chosen by judgment (equal-aspect scatter with reference points). Field names follow the drawing archetype (was -> now): in_phase -> x, quadrature -> y.'
+
+- id: CH-2060
+  aliases: [SPC-245]
+  name_en: Polar plot / radiation pattern
+  name_ko: 극좌표 그림·방사 패턴
+  family: engineering-signal
+  domain: engineering-signal
+  intents: [SPATIAL]
+  roles:
+    - {name: angle, types: [Q]}
+    - {name: value, types: [Q]}
+  conditions: []
+  required_elements:
+    - 0-degree reference and rotation direction
+    - radial axis unit and range (dB floor)
+    - main lobe and beamwidth annotations
+  misuse:
+    - radial floor not stated (dB truncation)
+    - used for data that is not directional
+  alternatives: [GEN-112]
+  familiarity: low
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  text_alternative: table of values by direction + a sentence on the main-lobe direction
+  method_ids: []
+  needs: []
+  draw_function: polar_plot
+  draw_options: {mark: line}
+  status: not_yet
+  sources: [doc 15 section 2.I row SPC-245, '[MPL][MPL-G][ML:polarplot][ML:polarpattern][ML:patternCustom]']
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. method_ids is empty: no doc 18 method has this chart as its standard output.'
+
+- id: CH-2061
+  aliases: [SPC-246]
+  name_en: Smith chart
+  name_ko: Smith 차트
+  family: engineering-signal
+  domain: engineering-signal
+  intents: []
+  roles:
+    - {name: frequency, types: [Q]}
+    - {name: reflection_real, types: [Q]}
+    - {name: reflection_imag, types: [Q]}
+  conditions: []
+  required_elements:
+    - normalized impedance grid
+    - frequency markers
+    - reference impedance
+  misuse:
+    - audience without an RF background
+  alternatives: [GEN-025]
+  familiarity: low
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  text_alternative: line of return loss (dB) versus frequency
+  method_ids: []
+  needs: []
+  draw_function: smith_chart
+  draw_options: {}
+  status: not_yet
+  sources: [doc 15 section 2.I row SPC-246, '[SKRF][PYPI][WIKI: Smith chart lead section]']
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. method_ids is empty: no doc 18 method has this chart as its standard output. The doc''s message column names none of the 12 intents.'
+
+- id: CH-2062
+  aliases: [SPC-247]
+  name_en: Vector field (quiver)
+  name_ko: 벡터장 그림
+  family: engineering-signal
+  domain: engineering-signal
+  intents: [SPATIAL]
+  roles:
+    - {name: x, types: [Q]}
+    - {name: y, types: [Q]}
+    - {name: u, types: [Q]}
+    - {name: v, types: [Q]}
+    - {name: scalar, types: [Q], required: false}
+  conditions: []
+  required_elements:
+    - arrow scale reference (key)
+    - grid spacing
+    - background scalar field (optional)
+  misuse:
+    - overcrowded arrows
+  alternatives: [SPC-250]
+  familiarity: low
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  method_ids: []
+  needs: []
+  draw_function: vector_field
+  draw_options: {kind: quiver}
+  status: not_yet
+  sources: [doc 15 section 2.I row SPC-247, '[MPL][ML:quiver]']
+  notes: 'Lay substitute (doc 15): contours + a few arrows for the main flow. method_ids is empty: no doc 18 method has this chart as its standard output.'
+
+- id: CH-2063
+  aliases: [SPC-248]
+  name_en: Streamline plot
+  name_ko: 유선 그림
+  family: engineering-signal
+  domain: engineering-signal
+  intents: [FLOW, SPATIAL]
+  roles:
+    - {name: x, types: [Q]}
+    - {name: y, types: [Q]}
+    - {name: u, types: [Q]}
+    - {name: v, types: [Q]}
+  conditions: []
+  required_elements:
+    - streamline density
+    - color = speed
+    - direction arrows
+  misuse:
+    - a field that is not in steady state
+  alternatives: [SPC-250]
+  familiarity: low
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  method_ids: []
+  needs: []
+  draw_function: vector_field
+  draw_options: {kind: streamline, color_by: speed}
+  status: not_yet
+  sources: [doc 15 section 2.I row SPC-248, '[MPL][ML:streamline]']
+  notes: 'Lay substitute (doc 15): contours + a few arrows for the main flow. method_ids is empty: no doc 18 method has this chart as its standard output.'
+
+- id: CH-2064
+  aliases: [SPC-249]
+  name_en: 3-D surface plot (conditions for use)
+  name_ko: 3차원 표면 그림
+  family: engineering-signal
+  domain: engineering-signal
+  intents: [CORRELATION]
+  roles:
+    - {name: x, types: [Q]}
+    - {name: y, types: [Q]}
+    - {name: z, types: [Q]}
+  conditions: []
+  required_elements:
+    - axis names and units
+    - fixed viewpoint
+    - color bar
+    - contours of the same data alongside
+  misuse:
+    - use only when the data is inherently three-dimensional (x, y, z)
+    - use only when the message is the shape, not the values
+    - use only together with a 2-D contour (SPC-250); 3-D decoration of bars and pies is always prohibited (doc 08 s2.3)
+  alternatives: [SPC-250, GEN-080]
+  familiarity: medium
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  method_ids: []
+  needs: []
+  guideline_flags: [three_d_needs_2d_companion]
+  draw_function: surface_3d
+  draw_options: {contour_companion: true}
+  status: not_yet
+  sources: [doc 15 section 2.I row SPC-249, doc 08 §2.3, '[MPL-G][ML:surf]', 'proposal: conditions for use']
+  notes: 'Lay substitute (doc 15): a contour plot or a heatmap. GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. method_ids is empty: no doc 18 method has this chart as its standard output. The grid must be dense and smooth (doc data-shape column). The misuse cell of the doc states conditions for use.'
+
+- id: CH-2065
+  aliases: [SPC-250]
+  name_en: Filled contour (2-D field)
+  name_ko: 채운 등고선
+  family: engineering-signal
+  domain: engineering-signal
+  intents: [SPATIAL]
+  roles:
+    - {name: x, types: [Q]}
+    - {name: y, types: [Q]}
+    - {name: z, types: [Q]}
+  conditions: []
+  required_elements:
+    - color bar with unit
+    - contour interval
+    - axis ratio (equal scale or not)
+  misuse:
+    - rainbow colors
+    - irregular grid not interpolated
+  alternatives: [GEN-112]
+  familiarity: medium
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  text_alternative: table of the values at key locations
+  method_ids: []
+  needs: []
+  draw_function: contour_plot
+  draw_options: {filled: true}
+  status: not_yet
+  sources: [doc 15 section 2.I row SPC-250, '[MPL][MPL-G][ML:contourf]']
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. method_ids is empty: no doc 18 method has this chart as its standard output. Related to GEN-099 (isarithmic / contour map), which is the map form.'
+
+- id: CH-2066
+  aliases: [SPC-251]
+  name_en: 3-D waterfall (cascade) plot
+  name_ko: 3차원 폭포 그림
+  family: engineering-signal
+  domain: engineering-signal
+  intents: [TREND]
+  roles:
+    - {name: condition, types: [O, Q]}
+    - {name: frequency, types: [Q]}
+    - {name: amplitude, types: [Q]}
+  conditions: []
+  required_elements:
+    - names and units of the three axes
+    - order of the conditions
+  misuse:
+    - values are unreadable because of occlusion; it shares only its name with the finance waterfall (increase/decrease breakdown)
+  alternatives: [SPC-232]
+  familiarity: low
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  method_ids: []
+  needs: []
+  guideline_flags: [three_d_needs_2d_companion]
+  draw_function: waterfall_3d
+  draw_options: {}
+  status: not_yet
+  sources: [doc 15 section 2.I row SPC-251, '[ML:waterfall]', 'memory (not re-checked): use']
+  notes: 'Lay substitute (doc 15): a 2-D color map in the style of a spectrogram (SPC-232). method_ids is empty: no doc 18 method has this chart as its standard output.'
+
+- id: CH-2067
+  aliases: [SPC-252]
+  name_en: Trace overlay (golden-run comparison)
+  name_ko: 궤적 겹쳐 그리기
+  family: engineering-signal
+  domain: engineering-signal
+  intents: [DEVIATION]
+  roles:
+    - {name: x, types: [Q, T]}
+    - {name: y, types: [Q]}
+    - {name: series, types: [N]}
+    - {name: flag, types: [N], required: false}
+  conditions: []
+  required_elements:
+    - many normal runs in light grey
+    - only the abnormal run in an accent color
+    - process step boundary lines
+    - alignment reference
+    - unit
+  misuse:
+    - a different color per run
+    - time axes not aligned
+  alternatives: []
+  familiarity: medium
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  method_ids: []
+  needs: []
+  draw_function: line
+  draw_options: {style: spaghetti, highlight: flagged, x_reference_lines: [step_boundaries]}
+  status: not_yet
+  sources: [doc 15 section 2.I row SPC-252, doc 03 §3.5]
+  notes: 'Lay substitute (doc 15): usable as is. method_ids is empty: no doc 18 method has this chart as its standard output. Runs: tens to hundreds (no number given). Field names follow the drawing archetype (was -> now): time -> x, value -> y, run -> series, status -> flag. Checked against GEN-026, which the registry worker flagged as the same chart, and kept as its own item: domain application: tens to hundreds of muted runs with process-step boundaries, abnormal runs accented; same archetype (line).'
+
+- id: CH-2068
+  aliases: [SPC-253]
+  name_en: Stacked time-series panel
+  name_ko: 적층 시계열
+  family: engineering-signal
+  domain: engineering-signal
+  intents: [TREND]
+  roles:
+    - {name: time, types: [T]}
+    - {name: value, types: [Q], max_count: 8}
+  conditions:
+    - {var: n_measures, op: between, value: [2, 8], proposed: true, note: threshold not tied to a source in doc 15}
+  required_elements:
+    - shared x-axis
+    - a y-axis per variable
+    - vertical lines at the event times
+  misuse:
+    - signals with different units on one axis
+  alternatives: []
+  familiarity: medium
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  method_ids: []
+  needs: []
+  draw_function: small_multiples
+  draw_options: {panel: line, layout: rows, share_category_axis: true, panel_measure: different, value_axes: independent}
+  status: not_yet
+  sources: [doc 15 section 2.I row SPC-253, 'doc 03 §3.5, §6.1', '[ML:stackedplot]']
+  notes: 'Lay substitute (doc 15): only the 2 key variables in two panels. method_ids is empty: no doc 18 method has this chart as its standard output. Related to CMP-06 (multi-tier chart) and CMP-01 (small multiples). Unification note: looked at against CMP-06 (multi-tier chart): CMP-06 is a layout rule for any base chart, SPC-253 is a concrete stack of line panels; kept.'
+
+- id: CH-2069
+  aliases: [SPC-254]
+  name_en: Filter frequency response (magnitude / phase / group delay)
+  name_ko: 필터 주파수 응답
+  family: engineering-signal
+  domain: engineering-signal
+  intents: []
+  roles:
+    - {name: frequency, types: [Q], required: false}
+    - {name: magnitude, types: [Q], required: false}
+    - {name: phase, types: [Q], required: false}
+  conditions: []
+  required_elements:
+    - 'two stacked panels: magnitude (dB) and phase'
+    - cutoff frequency
+    - whether the frequency is normalized
+  misuse:
+    - sampling frequency not stated
+  alternatives: [GEN-112]
+  familiarity: low
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  text_alternative: table of passband and attenuation
+  method_ids: []
+  needs: [filter_coefficients]
+  draw_function: bode_plot
+  draw_options: {panels: [magnitude_db, phase]}
+  status: not_yet
+  sources: [doc 15 section 2.I row SPC-254, '[SCI-SIG][ML:freqz]']
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. method_ids is empty: no doc 18 method has this chart as its standard output. The doc''s message column names none of the 12 intents. Archetype chosen by judgment: same two-panel magnitude/phase form as the Bode plot. Left out of draw_options at unification: group_delay_optional=true (a third panel the chart spec may ask for).'
+
+- id: CH-2070
+  aliases: [SPC-255]
+  name_en: Wind rose (directional histogram)
+  name_ko: 바람장미
+  family: engineering-signal
+  domain: engineering-signal
+  intents: [DISTRIBUTION]
+  roles:
+    - {name: angle, types: [Q]}
+    - {name: value, types: [Q]}
+  conditions: []
+  required_elements:
+    - compass reference (north = up)
+    - number of direction bins
+    - intensity-band colors
+  misuse:
+    - circular bars used for data that is not directional
+  alternatives: [GEN-002]
+  familiarity: medium
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  method_ids: []
+  needs: []
+  draw_function: polar_plot
+  draw_options: {mark: bar, stack: stacked, zero_direction: north}
+  status: not_yet
+  sources: [doc 15 section 2.I row SPC-255, '[PYPI][ML:polarhistogram]']
+  notes: 'Lay substitute (doc 15): sorted bar of frequency by direction. GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. method_ids is empty: no doc 18 method has this chart as its standard output. Related to GEN-016 (polar area) and GEN-017 (radial bar); here the angle is a real direction. Field names follow the drawing archetype (was -> now): direction -> angle, intensity -> value.'
+
+- id: CH-2071
+  aliases: [SPC-256]
+  name_en: Recurrence plot
+  name_ko: 재귀 그림
+  family: engineering-signal
+  domain: engineering-signal
+  intents: [CORRELATION]
+  roles:
+    - {name: signal, types: [Q]}
+    - {name: time, types: [Q, T]}
+  conditions: []
+  required_elements:
+    - time x time binary (or distance) matrix
+    - threshold epsilon
+  misuse:
+    - arbitrary parameters
+  alternatives: [SPC-062]
+  familiarity: low
+  familiarity_expert: medium
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  text_alternative: a sentence on the period + ACF
+  method_ids: []
+  needs: [embedding_parameters]
+  draw_function: heatmap
+  draw_options: {square: true, palette: binary, transform: recurrence_matrix}
+  status: not_yet
+  sources: [doc 15 section 2.I row SPC-256, '[WIKI: Recurrence plot lead section][PYPI]', 'memory (not re-checked): pyts class names']
+  notes: 'method_ids is empty: no doc 18 method has this chart as its standard output. Archetype chosen by judgment (square matrix image). The alternative SPC-062 (ACF) is a judgment mapping.'
+
+- id: CH-2073
+  aliases: [SPC-258]
+  name_en: Equity curve (cumulative returns)
+  name_ko: 누적 수익률 곡선
+  family: finance
+  domain: finance-risk
+  intents: [TREND]
+  roles:
+    - {name: x, types: [T]}
+    - {name: y, types: [Q]}
+    - {name: series, types: [N], required: false}
+  conditions: []
+  required_elements:
+    - base = 1 (or 100)
+    - benchmark line
+    - log axis or not
+    - whether costs are included
+  misuse:
+    - long-horizon comparison on a linear axis
+    - no distinction between backtest and live trading
+  alternatives: [GEN-001]
+  familiarity: high
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: main
+  method_ids: []
+  needs: []
+  draw_function: line
+  draw_options: {transform: cumulative_return, index_base: 1, reference_series: [benchmark]}
+  status: not_yet
+  sources: [doc 15 section 2.J row SPC-258, '[QS][PYPI]']
+  notes: 'Lay substitute (doc 15): bar of period returns. GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Doc 15 section 3 lists it under ''portfolio performance and risk'' as a main chart; doc 18 has no method of that name. method_ids is empty: no doc 18 method has this chart as its standard output. Field names follow the drawing archetype (was -> now): date -> x, return -> y. Checked against GEN-033, which the registry worker flagged as the same chart, and kept as its own item: different transform: cumulative product of returns against a benchmark, not division by a base period; same archetype (line).'
+
+- id: CH-2074
+  aliases: [SPC-259]
+  name_en: Drawdown (underwater) plot
+  name_ko: 낙폭 그림
+  family: finance
+  domain: finance-risk
+  intents: [DEVIATION]
+  roles:
+    - {name: x, types: [T]}
+    - {name: y, types: [Q]}
+    - {name: series, types: [N], required: false}
+  conditions: []
+  required_elements:
+    - zero baseline at the top
+    - shaded area
+    - annotations for the maximum drawdown and the recovery time
+  misuse:
+    - shown alone without the cumulative returns
+  alternatives: [GEN-116]
+  familiarity: medium
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: main
+  text_alternative: the numbers 'maximum drawdown -X %, recovery N months'
+  method_ids: []
+  needs: []
+  draw_function: area
+  draw_options: {transform: drawdown}
+  status: not_yet
+  sources: [doc 15 section 2.J row SPC-259, '[QS][ML:maxdrawdown][WIKI: Drawdown lead section]']
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Doc 15 section 3 lists it under ''portfolio performance and risk'' as a main chart; doc 18 has no method of that name. method_ids is empty: no doc 18 method has this chart as its standard output. Field names follow the drawing archetype (was -> now): date -> x, return -> y.'
+
+- id: CH-2075
+  aliases: [SPC-260]
+  name_en: Return distribution (with normal overlay and VaR lines)
+  name_ko: 수익률 분포
+  family: finance
+  domain: finance-risk
+  intents: [DISTRIBUTION]
+  roles:
+    - {name: value, types: [Q]}
+  conditions:
+    - {var: n_rows, op: '>=', value: 250, proposed: true}
+  required_elements:
+    - histogram
+    - normal curve overlay
+    - VaR and ES vertical lines with their levels
+    - skewness and kurtosis
+  misuse:
+    - underestimating the tails under a normal assumption
+  alternatives: []
+  familiarity: medium
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: appendix
+  text_alternative: the sentence 'on 1 day in 100 the loss is X % or more'
+  method_ids: []
+  needs: []
+  draw_function: histogram
+  draw_options: {overlay_curve: normal, x_reference_lines: [VaR, ES]}
+  status: not_yet
+  sources: [doc 15 section 2.J row SPC-260, '[QS][ML:histfit]', memory (not re-checked), 'proposal: n']
+  notes: 'Doc 15 section 3 lists it under ''portfolio performance and risk'' as an appendix or diagnostic chart; doc 18 has no method of that name. method_ids is empty: no doc 18 method has this chart as its standard output. Field names follow the drawing archetype (was -> now): return -> value.'
+
+- id: CH-2076
+  aliases: [SPC-261]
+  name_en: Monthly returns heatmap
+  name_ko: 월별 수익률 히트맵
+  family: finance
+  domain: finance-risk
+  intents: [TREND]
+  roles:
+    - {name: row, types: [O, T]}
+    - {name: column, types: [O, T]}
+    - {name: value, types: [Q]}
+  conditions: []
+  required_elements:
+    - diverging colors centered at 0
+    - cell values
+    - annual total column
+  misuse:
+    - reading values from color alone
+  alternatives: [GEN-001]
+  familiarity: high
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: appendix
+  method_ids: []
+  needs: []
+  draw_function: heatmap
+  draw_options: {palette: diverging, center: 0, annotate: true, total_column: true}
+  status: not_yet
+  sources: [doc 15 section 2.J row SPC-261, '[QS][ML:heatmap]']
+  notes: 'Lay substitute (doc 15): bar of annual returns. GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Doc 15 section 3 lists it under ''portfolio performance and risk'' as an appendix or diagnostic chart; doc 18 has no method of that name. method_ids is empty: no doc 18 method has this chart as its standard output. Related to GEN-113 (highlight table). Field names follow the drawing archetype (was -> now): year -> row, month -> column, return -> value.'
+
+- id: CH-2077
+  aliases: [SPC-262]
+  name_en: Rolling metric plot (volatility / Sharpe / beta)
+  name_ko: 롤링 지표 그림
+  family: finance
+  domain: finance-risk
+  intents: [TREND]
+  roles:
+    - {name: x, types: [T]}
+    - {name: y, types: [Q]}
+  conditions: []
+  required_elements:
+    - window length stated
+    - full-period mean line
+  misuse:
+    - not mentioning that the reading depends on the window length
+  alternatives: [GEN-001]
+  familiarity: medium
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: appendix
+  method_ids: []
+  needs: [window_length]
+  draw_function: line
+  draw_options: {transform: rolling_metric, reference_lines: [full_period_mean]}
+  status: not_yet
+  sources: [doc 15 section 2.J row SPC-262, '[QS]', memory (not re-checked)]
+  notes: 'Lay substitute (doc 15): bar of means by sub-period. GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Doc 15 section 3 lists it under ''portfolio performance and risk'' as an appendix or diagnostic chart; doc 18 has no method of that name. method_ids is empty: no doc 18 method has this chart as its standard output. Field names follow the drawing archetype (was -> now): date -> x, return -> y.'
+
+- id: CH-2078
+  aliases: [SPC-263]
+  name_en: Bollinger band (moving-average band)
+  name_ko: 이동평균 밴드
+  family: finance
+  domain: finance-risk
+  intents: [DEVIATION]
+  roles:
+    - {name: x, types: [T]}
+    - {name: y, types: [Q]}
+  conditions: []
+  required_elements:
+    - center moving average
+    - upper and lower bands (window and multiplier stated)
+  misuse:
+    - treating a band break as a trading signal
+  alternatives: [GEN-036]
+  familiarity: medium
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  text_alternative: price line + average line
+  method_ids: []
+  needs: []
+  draw_function: line_band
+  draw_options: {band: envelope, transform: moving_average_band}
+  status: not_yet
+  sources: [doc 15 section 2.J row SPC-263, '[ML:bollinger]', 'memory (not re-checked): mplfinance path']
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. method_ids is empty: no doc 18 method has this chart as its standard output. Field names follow the drawing archetype (was -> now): date -> x, price -> y. Left out of draw_options at unification: center_line=moving_average (given by transform: moving_average_band).'
+
+- id: CH-2079
+  aliases: [SPC-264]
+  name_en: Efficient frontier (risk-return plane)
+  name_ko: 효율적 투자선
+  family: finance
+  domain: finance-risk
+  intents: [CORRELATION]
+  roles:
+    - {name: label, types: [N]}
+    - {name: y, types: [Q]}
+    - {name: x, types: [Q]}
+  conditions: []
+  required_elements:
+    - x = risk (standard deviation)
+    - y = expected return
+    - individual asset points
+    - current and proposed portfolios
+    - tangent line from the risk-free rate (optional)
+  misuse:
+    - ignoring estimation error in the inputs
+    - treating the historical mean as the expected return
+  alternatives: [GEN-112]
+  familiarity: medium
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: appendix
+  text_alternative: 2 x 2 table of risk and return, current versus proposed
+  method_ids: []
+  needs: [covariance_matrix]
+  draw_function: scatter
+  draw_options: {frontier_line: true}
+  status: not_yet
+  sources: [doc 15 section 2.J row SPC-264, '[PPO][PYPI][ML:plotFrontier][WIKI: Efficient frontier lead section]']
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Doc 15 section 3 lists it under ''portfolio performance and risk'' as an appendix or diagnostic chart; doc 18 has no method of that name. method_ids is empty: no doc 18 method has this chart as its standard output. Field names follow the drawing archetype (was -> now): asset -> label, expected_return -> y, risk -> x.'
+
+- id: CH-2080
+  aliases: [SPC-265]
+  name_en: Yield curve (term structure)
+  name_ko: 수익률 곡선
+  family: finance
+  domain: finance-risk
+  intents: [CORRELATION]
+  roles:
+    - {name: x, types: [O, Q]}
+    - {name: y, types: [Q]}
+    - {name: series, types: [N, T], required: false}
+  conditions: []
+  required_elements:
+    - maturity axis (true spacing or not stated)
+    - a line per comparison date
+    - same issuer and market
+  misuse:
+    - plotting maturity categories at equal spacing and then reading slopes
+    - mixing bonds of different credit quality
+  alternatives: [GEN-025]
+  familiarity: medium
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  text_alternative: trend line of the '10-year minus 2-year yield spread'
+  method_ids: []
+  needs: []
+  draw_function: line
+  draw_options: {}
+  status: not_yet
+  sources: [doc 15 section 2.J row SPC-265, '[WIKI: Yield curve lead section]', 'memory (not re-checked): convention']
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. method_ids is empty: no doc 18 method has this chart as its standard output. Field names follow the drawing archetype (was -> now): maturity -> x, yield -> y, date -> series. Left out of draw_options at unification: x=maturity, series=date (implied by the fields).'
+
+- id: CH-2081
+  aliases: [SPC-266]
+  name_en: Volatility smile / surface
+  name_ko: 변동성 smile / surface
+  family: finance
+  domain: finance-risk
+  intents: [CORRELATION]
+  roles:
+    - {name: x, types: [Q]}
+    - {name: series, types: [O, Q]}
+    - {name: y, types: [Q]}
+  conditions: []
+  required_elements:
+    - axis definition (moneyness, delta)
+    - reference date
+    - interpolation method
+  misuse:
+    - showing only the 3-D surface (the conditions of SPC-249 apply)
+  alternatives: [GEN-026]
+  familiarity: low
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  text_alternative: overlaid smile lines per maturity
+  method_ids: []
+  needs: []
+  guideline_flags: [three_d_needs_2d_companion]
+  draw_function: line
+  draw_options: {}
+  status: not_yet
+  sources: [doc 15 section 2.J row SPC-266, memory (not re-checked)]
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. method_ids is empty: no doc 18 method has this chart as its standard output. One doc row covers two forms; the smile lines are taken as the base form and the surface as a variant (judgment). Field names follow the drawing archetype (was -> now): strike -> x, maturity -> series, implied_volatility -> y. Left out of draw_options at unification: x=strike, series=maturity (implied by the fields); variants=[smile_lines, surface_3d] (the 3-D surface is another picture).'
+
+- id: CH-2082
+  aliases: [SPC-267]
+  name_en: Vintage curve
+  name_ko: vintage 곡선
+  family: risk
+  domain: finance-risk
+  intents: [TREND]
+  roles:
+    - {name: series, types: [N, O, T]}
+    - {name: x, types: [O, Q]}
+    - {name: y, types: [Q]}
+  conditions: []
+  required_elements:
+    - x = months on book (MOB)
+    - y = cumulative bad rate
+    - vintage labels
+    - end-of-observation points
+  misuse:
+    - comparing only the end values of vintages with different observation lengths
+  alternatives: [GEN-002]
+  familiarity: medium
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: main
+  method_ids: []
+  needs: []
+  draw_function: line
+  draw_options: {direct_labels: true}
+  status: not_yet
+  sources: [doc 15 section 2.J row SPC-267, 'doc 02 #18']
+  notes: 'Lay substitute (doc 15): bar of the bad rate at the same MOB. GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Doc 15 section 3 lists it under ''credit scorecard validation'' as a main chart; doc 18 has no method of that name. method_ids is empty: no doc 18 method has this chart as its standard output. Nearest doc 18 method by judgment: MTH-048 (cohort analysis); not linked. Field names follow the drawing archetype (was -> now): vintage -> series, months_on_book -> x, cumulative_bad_rate -> y. Left out of draw_options at unification: x=months_on_book, series=vintage (implied by the fields).'
+
+- id: CH-2083
+  aliases: [SPC-268]
+  name_en: Roll-rate / flow-rate chart
+  name_ko: 연체 전이율 그림
+  family: risk
+  domain: finance-risk
+  intents: [TREND, FLOW]
+  roles:
+    - {name: x, types: [T]}
+    - {name: series, types: [N]}
+    - {name: y, types: [Q]}
+  conditions: []
+  required_elements:
+    - stage definitions (DPD buckets)
+    - a line per transition
+    - policy-change annotations
+  misuse:
+    - mixing a balance basis and a count basis
+  alternatives: [GEN-112]
+  familiarity: medium
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  text_alternative: table of recent roll rates
+  method_ids: []
+  needs: []
+  draw_function: line
+  draw_options: {}
+  status: not_yet
+  sources: [doc 15 section 2.J row SPC-268, memory (not re-checked)]
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. method_ids is empty: no doc 18 method has this chart as its standard output. Field names follow the drawing archetype (was -> now): period -> x, transition -> series, rate -> y. Left out of draw_options at unification: series=transition (implied by the fields).'
+
+- id: CH-2084
+  aliases: [SPC-269]
+  name_en: Kolmogorov-Smirnov (KS) plot
+  name_ko: KS 그림
+  family: risk
+  domain: finance-risk
+  intents: [DEVIATION]
+  roles:
+    - {name: value, types: [Q]}
+    - {name: group, types: [N]}
+  conditions:
+    - {var: has_score_label, op: ==, value: true, proposed: true, note: doc 15 section 1.3 structure flag (a proposal there); was the needs entry 'score_and_binary_label'}
+  required_elements:
+    - two cumulative distribution curves
+    - location of the maximum gap and the KS value
+    - score direction
+  misuse:
+    - reporting only a single-sample number
+  alternatives: [GEN-001]
+  familiarity: low
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: main
+  text_alternative: the sentence 'the bottom N % of scores hold M % of the bads'
+  method_ids: []
+  needs: []
+  draw_function: ecdf
+  draw_options: {mark_max_gap: true}
+  status: not_yet
+  sources: [doc 15 section 2.J row SPC-269, 'doc 02 #19', '[ML:validatemodel]']
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Doc 15 section 3 lists it under ''credit scorecard validation'' as a main chart; doc 18 has no method of that name. method_ids is empty: no doc 18 method has this chart as its standard output. Doc 15 section 4.2 adds a decile bar to the lay form (GEN-001 by judgment). Nearest doc 18 method by judgment: MTH-103; not linked. Field names follow the drawing archetype (was -> now): score -> value, label -> group. Left out of draw_options at unification: groups=2 (a condition, not a drawing option).'
+
+- id: CH-2085
+  aliases: [SPC-270]
+  name_en: Cumulative accuracy profile (CAP) curve
+  name_ko: CAP 곡선
+  other_names: [Gini curve]
+  family: risk
+  domain: finance-risk
+  intents: [RANKING]
+  roles:
+    - {name: score, types: [Q]}
+    - {name: label, types: [N]}
+  conditions:
+    - {var: has_score_label, op: ==, value: true, proposed: true, note: doc 15 section 1.3 structure flag (a proposal there); was the needs entry 'score_and_binary_label'}
+  required_elements:
+    - perfect and random reference lines
+    - accuracy ratio
+  misuse:
+    - confusing its axes with those of ROC
+  alternatives: [SPC-151, GEN-001]
+  familiarity: low
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: main
+  text_alternative: one line as for SPC-151
+  method_ids: []
+  needs: []
+  draw_function: cumulative_gain_curve
+  draw_options: {kind: cap, reference_series: [perfect, random]}
+  status: not_yet
+  sources: [doc 15 section 2.J row SPC-270, 'doc 02 #19', '[ML:validatemodel][ML:modelDiscriminationPlot][WIKI: Cumulative accuracy profile lead section]']
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Doc 15 section 3 lists it under ''credit scorecard validation'' as a main chart; doc 18 has no method of that name. method_ids is empty: no doc 18 method has this chart as its standard output. Same curve form as the gain chart (SPC-151); the archetype name is not yet aligned with that item. Doc 15 section 4.2 adds a decile bar to the lay form (GEN-001 by judgment). Nearest doc 18 method by judgment: MTH-103; not linked. Unification note: looked at against SPC-151 (cumulative gains): the CAP curve adds the perfect-model line and the accuracy ratio and is the credit-risk standard; kept, same archetype (cumulative_gain_curve).'
+
+- id: CH-2086
+  aliases: [SPC-271]
+  name_en: Score distribution (good vs bad)
+  name_ko: 점수 분포 겹침
+  family: risk
+  domain: finance-risk
+  intents: [DISTRIBUTION]
+  roles:
+    - {name: value, types: [Q]}
+    - {name: group, types: [N]}
+  conditions:
+    - {var: n_groups, op: ==, value: 2, source: doc 15 SPC-271 data-shape column, note: 'binary outcome (good, bad)'}
+  required_elements:
+    - same bins
+    - two distributions (on a density basis)
+    - cut-off line with approval rate and bad rate
+  misuse:
+    - plotted on counts so the minority group is invisible
+  alternatives: [GEN-112]
+  familiarity: medium
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: appendix
+  text_alternative: table of approval rate and bad rate by cut-off
+  method_ids: []
+  needs: []
+  draw_function: histogram
+  draw_options: {overlay_groups: true, density: true, x_reference_lines: [cutoff]}
+  status: not_yet
+  sources: [doc 15 section 2.J row SPC-271, doc 02 §2.7, memory (not re-checked)]
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Doc 15 section 3 lists it under ''credit scorecard validation'' as an appendix or diagnostic chart; doc 18 has no method of that name. method_ids is empty: no doc 18 method has this chart as its standard output. Field names follow the drawing archetype (was -> now): score -> value, outcome -> group.'
+
+- id: CH-2087
+  aliases: [SPC-272]
+  name_en: Scorecard bin plot (WoE and distribution by bin)
+  name_ko: 구간별 WoE·분포 막대
+  family: risk
+  domain: finance-risk
+  intents: [MAGNITUDE]
+  roles:
+    - {name: category, types: [O]}
+    - {name: bar_value, types: [Q], max_count: 2}
+    - {name: line_value, types: [Q]}
+  conditions: []
+  required_elements:
+    - bin boundaries
+    - count bars + WoE line
+    - monotonicity
+  misuse:
+    - too few samples in a bin
+  alternatives: [GEN-001]
+  familiarity: low
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: appendix
+  method_ids: []
+  needs: []
+  draw_function: combo_bar_line
+  draw_options: {}
+  status: not_yet
+  sources: [doc 15 section 2.J row SPC-272, '[ML:plotbins]']
+  notes: 'Lay substitute (doc 15): bar of the bad rate by bin. GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Doc 15 section 3 lists it under ''credit scorecard validation'' as an appendix or diagnostic chart; doc 18 has no method of that name. method_ids is empty: no doc 18 method has this chart as its standard output. Field names follow the drawing archetype (was -> now): bin -> category, good_count -> bar_value, bad_count -> bar_value, woe -> line_value. Left out of draw_options at unification: bar=count, line=woe (implied by the fields).'
+
+- id: CH-2088
+  aliases: [SPC-273]
+  name_en: Migration (transition) matrix heatmap
+  name_ko: 등급 전이 행렬
+  family: risk
+  domain: finance-risk
+  intents: [FLOW]
+  roles:
+    - {name: row, types: [O]}
+    - {name: column, types: [O]}
+    - {name: value, types: [Q]}
+  conditions: []
+  required_elements:
+    - rows sum to 100 %
+    - diagonal emphasized
+    - cell values
+  misuse:
+    - reading from color alone
+  alternatives: [GEN-050]
+  familiarity: medium
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: appendix
+  method_ids: []
+  needs: []
+  draw_function: heatmap
+  draw_options: {annotate: true, highlight_diagonal: true}
+  status: not_yet
+  sources: [doc 15 section 2.J row SPC-273, 'doc 02 #20', '[ML:heatmap]']
+  notes: 'Lay substitute (doc 15): stacked bar of upgrade / unchanged / downgrade shares. GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Doc 15 section 3 lists it under ''credit scorecard validation'' as an appendix or diagnostic chart; doc 18 has no method of that name. method_ids is empty: no doc 18 method has this chart as its standard output. Field names follow the drawing archetype (was -> now): from_grade -> row, to_grade -> column, share -> value. Left out of draw_options at unification: row_normalized=true (the value field already holds the row share).'
+
+- id: CH-2089
+  aliases: [SPC-274]
+  name_en: Tornado diagram
+  name_ko: 토네이도 차트
+  family: finance-risk
+  domain: finance-risk
+  intents: [RANKING]
+  roles:
+    - {name: category, types: [N]}
+    - {name: value, types: [Q], max_count: 2}
+    - {name: reference, types: [Q]}
+  conditions: []
+  required_elements:
+    - sorted by impact, largest first
+    - baseline
+    - basis of the variation range
+    - other variables held fixed
+  misuse:
+    - not sorted
+    - inconsistent basis for the variation ranges
+    - ignoring correlation between variables
+  alternatives: []
+  familiarity: high
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: main
+  text_alternative: a sentence on the top 3 assumptions
+  method_ids: []
+  needs: []
+  draw_function: diverging_bar
+  draw_options: {orientation: h, sort: desc, sort_by: range, baseline: reference}
+  status: not_yet
+  sources: [doc 15 section 2.J row SPC-274, 'doc 02 #10', 'doc 01 #18', '[WIKI: Tornado diagram lead section]']
+  notes: 'Doc 15 section 3 lists it under ''sensitivity and scenario analysis'' as a main chart; doc 18 has no method of that name. method_ids is empty: no doc 18 method has this chart as its standard output. Checked against GEN-059, which the registry worker flagged as the same chart, and kept as its own item: doc 14 leaves the sensitivity tornado to the specialist catalogue; different table (low, base and high result per variable, sorted by range); same archetype (diverging_bar).'
+
+- id: CH-2090
+  aliases: [SPC-275]
+  name_en: Sensitivity spider plot
+  name_ko: 민감도 선 그림
+  family: finance-risk
+  domain: finance-risk
+  intents: [CORRELATION]
+  roles:
+    - {name: series, types: [N]}
+    - {name: x, types: [Q]}
+    - {name: y, types: [Q]}
+  conditions:
+    - {var: n_series, op: <=, value: 6, proposed: true, note: number of variables}
+  required_elements:
+    - x = % change from base
+    - y = result
+    - a line per variable
+    - base point
+  misuse:
+    - many variables (lines clump)
+    - name confusion with the radar (spider) chart
+  alternatives: [SPC-274]
+  familiarity: medium
+  familiarity_expert: medium
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: appendix
+  method_ids: []
+  needs: []
+  draw_function: line
+  draw_options: {mark_points: [base]}
+  status: not_yet
+  sources: [doc 15 section 2.J row SPC-275, memory (not re-checked), 'proposal: number of variables']
+  notes: 'Lay substitute (doc 15): SPC-274. Doc 15 section 3 lists it under ''sensitivity and scenario analysis'' as an appendix or diagnostic chart; doc 18 has no method of that name. method_ids is empty: no doc 18 method has this chart as its standard output. Field names follow the drawing archetype (was -> now): variable -> series, pct_change -> x, result -> y. Left out of draw_options at unification: x=pct_change, series=variable (implied by the fields).'
+
+- id: CH-2092
+  aliases: [SPC-277]
+  name_en: Scenario fan (base, upside, downside paths)
+  name_ko: 시나리오 fan(기준·상방·하방 경로)
+  family: finance
+  domain: finance-risk
+  intents: [TREND, UNCERTAINTY]
+  roles:
+    - {name: x, types: [T]}
+    - {name: y, types: [Q]}
+    - {name: series, types: [N]}
+  conditions:
+    - {var: n_series, op: between, value: [3, 5], proposed: true, note: number of scenarios; threshold not tied to a source in doc 15}
+  required_elements:
+    - actual versus forecast distinction
+    - scenario names and assumptions
+    - whether probabilities apply
+  misuse:
+    - showing scenarios as if they were probability intervals
+  alternatives: []
+  familiarity: high
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: main
+  method_ids: []
+  needs: []
+  draw_function: line_band
+  draw_options: {band: none, forecast_divider: true}
+  status: not_yet
+  sources: [doc 15 section 2.J row SPC-277, 'doc 02 #12']
+  notes: 'Lay substitute (doc 15): usable as is. Doc 15 section 3 lists it under ''sensitivity and scenario analysis'' as a main chart; doc 18 has no method of that name. method_ids is empty: no doc 18 method has this chart as its standard output. The doc says it has the same construction as SPC-042 (fan chart). Related to GEN-035 (projection fan). Field names follow the drawing archetype (was -> now): date -> x, value -> y, scenario -> series. Left out of draw_options at unification: mode=scenario_lines (now band: none with one line per scenario). Unification note: looked at against GEN-035 (fan chart), which names three scenario lines as a variant: different table (one line per named scenario, no interval); kept, same archetype (line_band).'
+
+- id: CH-2093
+  aliases: [SPC-278]
+  name_en: Monte Carlo histogram / S-curve (cumulative probability)
+  name_ko: 모의실험 결과 분포·누적 확률 곡선
+  family: finance-risk
+  domain: finance-risk
+  intents: [DISTRIBUTION, UNCERTAINTY]
+  roles:
+    - {name: value, types: [Q]}
+  conditions: []
+  required_elements:
+    - P10, P50 and P90 markers
+    - target line and the probability of achieving it
+    - number of iterations
+    - input assumptions
+  misuse:
+    - input distribution and correlation assumptions not stated
+  alternatives: [SPC-043, GEN-116]
+  familiarity: medium
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: appendix
+  text_alternative: the number 'probability of achievement N %' + a quantile dotplot (SPC-043)
+  method_ids: []
+  needs: [target_value_optional]
+  draw_function: histogram
+  draw_options: {x_reference_lines: [P10, P50, P90, target]}
+  status: not_yet
+  sources: [doc 15 section 2.J row SPC-278, memory (not re-checked)]
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Doc 15 section 3 lists it under ''sensitivity and scenario analysis'' as an appendix or diagnostic chart; doc 18 has no method of that name. method_ids is empty: no doc 18 method has this chart as its standard output. Simulation results in the thousands (no number given). One doc row covers two forms (histogram and cumulative curve). Field names follow the drawing archetype (was -> now): result -> value. Left out of draw_options at unification: variants=[histogram, ecdf_s_curve] (the S-curve is another picture: archetype ecdf).'
+
+- id: CH-2094
+  aliases: [SPC-279]
+  name_en: VaR backtest plot
+  name_ko: VaR 사후검증 그림
+  family: risk
+  domain: finance-risk
+  intents: [DEVIATION]
+  roles:
+    - {name: category, types: [T]}
+    - {name: bar_value, types: [Q]}
+    - {name: line_value, types: [Q]}
+  conditions: []
+  required_elements:
+    - P&L bars (points)
+    - VaR line
+    - exceedance days marked
+    - exceedance count versus expected count
+  misuse:
+    - confidence level and holding period not stated
+  alternatives: []
+  familiarity: low
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  text_alternative: 'one line: ''N exceedances in 250 days (M expected)'''
+  method_ids: []
+  needs: []
+  draw_function: combo_bar_line
+  draw_options: {highlight: flagged}
+  status: not_yet
+  sources: [doc 15 section 2.J row SPC-279, memory (not re-checked)]
+  notes: 'method_ids is empty: no doc 18 method has this chart as its standard output. Archetype chosen by judgment (bars with a limit line). Field names follow the drawing archetype (was -> now): date -> category, pnl -> bar_value, var_limit -> line_value. Left out of draw_options at unification: bar=pnl, line=var_limit (implied by the fields).'
+
+- id: CH-2095
+  aliases: [SPC-280]
+  name_en: Loss exceedance curve
+  name_ko: 손실 초과 곡선
+  family: risk
+  domain: finance-risk
+  intents: [UNCERTAINTY]
+  roles:
+    - {name: value, types: [Q]}
+  conditions: []
+  required_elements:
+    - x = loss (log)
+    - y = exceedance probability (log)
+    - return-period markers
+  misuse:
+    - tail extrapolation range not marked
+  alternatives: [GEN-116]
+  familiarity: low
+  familiarity_expert: medium
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  text_alternative: the number 'a 1-in-100-year loss of X'
+  method_ids: []
+  needs: []
+  draw_function: ecdf
+  draw_options: {curve: ccdf, x_scale: log, y_scale: log}
+  status: not_yet
+  sources: [doc 15 section 2.J row SPC-280, memory (not re-checked), '[MPL-ECDF][ML:ecdf]']
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. method_ids is empty: no doc 18 method has this chart as its standard output. Field names follow the drawing archetype (was -> now): loss -> value.'
+
+- id: CH-2096
+  aliases: [SPC-281]
+  name_en: Load duration curve (LDC)
+  name_ko: 부하지속곡선
+  family: operations-energy
+  domain: operations-supplychain
+  intents: [DISTRIBUTION]
+  roles:
+    - {name: label, types: [T]}
+    - {name: value, types: [Q]}
+  conditions: []
+  required_elements:
+    - load sorted in descending order
+    - x = number of hours or share
+    - capacity line
+    - peak and base segments
+  misuse:
+    - confused with the chronological load curve
+  alternatives: []
+  familiarity: medium
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: main
+  text_alternative: the sentence 'the top X % of capacity is used only N hours a year'
+  method_ids: []
+  needs: []
+  draw_function: ecdf
+  draw_options: {curve: ccdf, swap_axes: true, reference_lines: [capacity]}
+  status: not_yet
+  sources: [doc 15 section 2.K row SPC-281, 'doc 05 #17']
+  notes: 'Doc 15 section 3 lists it under ''inventory and capacity analysis'' as a main chart; doc 18 has no method of that name. method_ids is empty: no doc 18 method has this chart as its standard output. Archetype chosen by judgment: values sorted descending against the share of time is a complementary cumulative curve with the value on the y-axis. Field names follow the drawing archetype (was -> now): time -> label, load -> value.'
+
+- id: CH-2097
+  aliases: [SPC-282]
+  name_en: Inventory sawtooth profile
+  name_ko: 재고 톱니 그림
+  family: operations-supplychain
+  domain: operations-supplychain
+  intents: [TREND]
+  roles:
+    - {name: time, types: [T]}
+    - {name: inventory_level, types: [Q]}
+  conditions: []
+  required_elements:
+    - reorder point and safety stock horizontal lines
+    - order quantity
+    - lead-time interval
+    - stockout intervals marked
+  misuse:
+    - no distinction between measured and theoretical curves
+  alternatives: [GEN-116]
+  familiarity: medium
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: appendix
+  text_alternative: the numbers 'average inventory X, N orders a year' + a simple schematic
+  method_ids: []
+  needs: [inventory_policy_values_optional]
+  draw_function: inventory_sawtooth
+  draw_options: {}
+  status: not_yet
+  sources: [doc 15 section 2.K row SPC-282, 'memory (not re-checked; Wikipedia returned 429, not read)']
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Doc 15 section 3 lists it under ''inventory and capacity analysis'' as an appendix or diagnostic chart; doc 18 has no method of that name. method_ids is empty: no doc 18 method has this chart as its standard output.'
+
+- id: CH-2098
+  aliases: [SPC-283]
+  name_en: Utilization vs wait curve
+  name_ko: 가동률-대기 곡선
+  family: operations
+  domain: operations-supplychain
+  intents: [CORRELATION]
+  roles:
+    - {name: x, types: [Q]}
+    - {name: y, types: [Q]}
+  conditions: []
+  required_elements:
+    - current and proposed points
+    - distribution assumptions
+    - vertical axis unit
+  misuse:
+    - assuming a linear relationship
+  alternatives: []
+  familiarity: medium
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: main
+  text_alternative: the sentence 'going from 85 % to 95 % utilization multiplies the wait by N'
+  conceptual: true
+  method_ids: []
+  needs: [arrival_and_service_rates_or_simulation_results]
+  draw_function: line
+  draw_options: {mark_points: [current, proposed]}
+  status: not_yet
+  sources: [doc 15 section 2.K row SPC-283, 'doc 05 #21']
+  notes: 'Doc 15 section 3 lists it under ''inventory and capacity analysis'' as a main chart; doc 18 has no method of that name. method_ids is empty: no doc 18 method has this chart as its standard output. Per doc 15 section 6 item 14 this curve can be drawn from parameters alone. Field names follow the drawing archetype (was -> now): utilization -> x, wait -> y.'
+
+- id: CH-2099
+  aliases: [SPC-284]
+  name_en: ABC-XYZ matrix
+  name_ko: ABC-XYZ 매트릭스
+  family: operations-supplychain
+  domain: operations-supplychain
+  intents: [PART_WHOLE]
+  roles:
+    - {name: item, types: [N]}
+    - {name: value_share, types: [Q]}
+    - {name: coefficient_of_variation, types: [Q]}
+  conditions: []
+  required_elements:
+    - item count and value share in each of the 3 x 3 cells
+    - classification criteria
+  misuse:
+    - presenting the thresholds as universal standards
+    - no link to a policy
+  alternatives: []
+  familiarity: high
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: main
+  method_ids: []
+  needs: []
+  draw_function: heatmap
+  draw_options: {annotate: true, transform: abc_xyz_classes}
+  status: not_yet
+  sources: [doc 15 section 2.K row SPC-284, 'doc 05 #9']
+  notes: 'Lay substitute (doc 15): usable as is. Doc 15 section 3 lists it under ''inventory and capacity analysis'' as a main chart; doc 18 has no method of that name. method_ids is empty: no doc 18 method has this chart as its standard output. Left out of draw_options at unification: grid=[3, 3], annotate=[item_count, value_share] (given by transform: abc_xyz_classes).'
+
+- id: CH-2100
+  aliases: [SPC-285]
+  name_en: ABC cumulative curve (share of items vs share of value)
+  name_ko: ABC 누적 곡선(품목 수 대 금액 누적)
+  family: operations-supplychain
+  domain: operations-supplychain
+  intents: [DISTRIBUTION]
+  roles:
+    - {name: label, types: [N]}
+    - {name: value, types: [Q]}
+  conditions: []
+  required_elements:
+    - cumulative % of items versus cumulative % of value
+    - A, B and C boundary lines
+  misuse:
+    - basis for the boundaries not stated
+  alternatives: []
+  familiarity: high
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: both
+  placement: appendix
+  text_alternative: 'one line: ''the top 20 % of items account for N % of value'''
+  method_ids: []
+  needs: []
+  draw_function: ecdf
+  draw_options: {curve: lorenz, x_reference_lines: [a_boundary, b_boundary]}
+  status: not_yet
+  sources: [doc 15 section 2.K row SPC-285, doc 08 F5, memory (not re-checked)]
+  notes: 'Doc 15 section 3 lists it under ''inventory and capacity analysis'' as an appendix or diagnostic chart; doc 18 has no method of that name. method_ids is empty: no doc 18 method has this chart as its standard output. Nearest doc 18 method by judgment: MTH-051 (Pareto / concentration); not linked. path is ''both'' because the doc''s source column cites a row of the doc 08 decision table. Field names follow the drawing archetype (was -> now): item -> label. Checked against GEN-072, which the registry worker flagged as the same chart, and kept as its own item: domain application of the Lorenz form with A/B/C class boundaries; the worker could not tell GEN-072 from GEN-073 as the target; same archetype (ecdf).'
+
+- id: CH-2101
+  aliases: [SPC-286]
+  name_en: Service level vs inventory exchange (trade-off) curve
+  name_ko: 서비스수준–재고 교환 곡선
+  family: operations-supplychain
+  domain: operations-supplychain
+  intents: [CORRELATION]
+  roles:
+    - {name: label, types: [N]}
+    - {name: x, types: [Q]}
+    - {name: y, types: [Q]}
+  conditions: []
+  required_elements:
+    - current and proposed points
+    - efficient line
+    - assumptions (lead time, variability)
+  misuse:
+    - generalizing a single-item result to the whole
+  alternatives: [GEN-112]
+  familiarity: medium
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: appendix
+  text_alternative: two-point comparison table, current versus proposed
+  method_ids: []
+  needs: []
+  draw_function: scatter
+  draw_options: {frontier_line: true, mark_points: [current, proposed]}
+  status: not_yet
+  sources: [doc 15 section 2.K row SPC-286, memory (not re-checked), doc 05 §2.3]
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Doc 15 section 3 lists it under ''inventory and capacity analysis'' as an appendix or diagnostic chart; doc 18 has no method of that name. method_ids is empty: no doc 18 method has this chart as its standard output. Archetype chosen by judgment (scatter of policy candidates with a connecting efficient line). Field names follow the drawing archetype (was -> now): policy -> label, inventory_value -> x, service_level -> y.'
+
+- id: CH-2102
+  aliases: [SPC-287]
+  name_en: Cumulative flow diagram (CFD)
+  name_ko: 누적 흐름도
+  family: operations
+  domain: operations-supplychain
+  intents: [TREND, FLOW]
+  roles:
+    - {name: x, types: [T]}
+    - {name: series, types: [N, O]}
+    - {name: y, types: [Q]}
+  conditions: []
+  required_elements:
+    - order of the states
+    - band thickness = work in progress
+    - horizontal gap = lead time
+  misuse:
+    - state order shuffled
+  alternatives: [GEN-001]
+  familiarity: medium
+  familiarity_expert: medium
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  method_ids: []
+  needs: []
+  draw_function: stacked_area
+  draw_options: {stack: stacked}
+  status: not_yet
+  sources: [doc 15 section 2.K row SPC-287, 'doc 05 #30', '[MPL][ML:area]']
+  notes: 'Lay substitute (doc 15): bar of work in progress by stage. GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. method_ids is empty: no doc 18 method has this chart as its standard output. Field names follow the drawing archetype (was -> now): date -> x, state -> series, cumulative_count -> y. Checked against GEN-029, which the registry worker flagged as the same chart, and kept as its own item: domain application: cumulative counts per workflow state in a fixed state order, read for work in progress and lead time; same archetype (stacked_area).'
+
+- id: CH-2103
+  aliases: [SPC-288]
+  name_en: Bullwhip (variability amplification) plot
+  name_ko: 채찍 효과 그림
+  family: operations-supplychain
+  domain: operations-supplychain
+  intents: [DEVIATION]
+  roles:
+    - {name: x, types: [T]}
+    - {name: series, types: [N, O]}
+    - {name: y, types: [Q]}
+  conditions: []
+  required_elements:
+    - a line per stage (same axis) or bars of the coefficient of variation
+    - amplification ratio
+  misuse:
+    - mixing stages with different units
+  alternatives: [GEN-001]
+  familiarity: medium
+  familiarity_expert: medium
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  method_ids: []
+  needs: []
+  draw_function: line
+  draw_options: {}
+  status: not_yet
+  sources: [doc 15 section 2.K row SPC-288, memory (not re-checked)]
+  notes: 'Lay substitute (doc 15): bar of the coefficient of variation by stage. GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. method_ids is empty: no doc 18 method has this chart as its standard output. Field names follow the drawing archetype (was -> now): date -> x, stage -> series, quantity -> y. Left out of draw_options at unification: series=stage (implied by the fields); variants=[lines_by_stage, cv_bars] (the bar form is another picture: archetype bar).'
+
+- id: CH-2108
+  aliases: [SPC-293]
+  name_en: Isochrone map
+  name_ko: 등시선 지도
+  family: geo
+  domain: operations-supplychain
+  intents: [SPATIAL]
+  roles:
+    - {name: latitude, types: [Q]}
+    - {name: longitude, types: [Q]}
+    - {name: travel_time, types: [Q], required: false}
+  conditions:
+    - {var: has_geo, op: ==, value: true, source: doc 15 SPC-293 data-shape column, note: coordinates of the reference point (doc 15 flag has_coords)}
+  required_elements:
+    - areas per time step (5, 10, 15 minutes)
+    - mode of travel
+    - reference time of day
+  misuse:
+    - replaced by straight-line distance circles
+    - traffic assumptions not stated
+  alternatives: [GEN-116]
+  familiarity: medium
+  familiarity_expert: medium
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: main
+  text_alternative: the number 'N people within 15 minutes'
+  method_ids: []
+  needs: [road_network_and_travel_times]
+  draw_function: isochrone_map
+  draw_options: {}
+  status: not_yet
+  sources: [doc 15 section 2.K row SPC-293, '[WIKI: Isochrone map lead section][PYPI]', 'memory (not re-checked): osmnx example']
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Doc 15 section 3 lists it under ''spatial analysis'' as a main chart; doc 18 has no method of that name. method_ids is empty: no doc 18 method has this chart as its standard output.'
+
+- id: CH-2110
+  aliases: [SPC-295]
+  name_en: Origin-destination (OD) matrix heatmap
+  name_ko: 기종점 행렬 히트맵
+  family: geo-operations
+  domain: operations-supplychain
+  intents: [FLOW]
+  roles:
+    - {name: row, types: [N]}
+    - {name: column, types: [N]}
+    - {name: value, types: [Q]}
+  conditions:
+    - {var: is_edge_list, op: ==, value: true, proposed: true, note: doc 15 section 1.3 structure flag (a proposal there); was the needs entry 'edge_list'}
+  required_elements:
+    - rows = origin, columns = destination
+    - ordering (cluster or geographic)
+    - cell values
+  misuse:
+    - dozens of regions or more
+  alternatives: [GEN-002]
+  familiarity: medium
+  familiarity_expert: medium
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: both
+  method_ids: []
+  needs: []
+  draw_function: heatmap
+  draw_options: {annotate: true, order: cluster}
+  status: not_yet
+  sources: [doc 15 section 2.K row SPC-295, doc 08 G7·H3, '[SNS][ML:heatmap]']
+  notes: 'Lay substitute (doc 15): sorted bar of the top routes. GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. method_ids is empty: no doc 18 method has this chart as its standard output. Related to GEN-080 (heatmap) and GEN-111 (adjacency matrix). path is ''both'' because the doc''s source column cites a row of the doc 08 decision table. Field names follow the drawing archetype (was -> now): origin -> row, destination -> column, volume -> value.'
+
+- id: CH-2111
+  aliases: [SPC-296]
+  name_en: Voronoi territory map
+  name_ko: Voronoi 권역 지도
+  family: geo
+  domain: operations-supplychain
+  intents: [SPATIAL]
+  roles:
+    - {name: site, types: [N]}
+    - {name: latitude, types: [Q]}
+    - {name: longitude, types: [Q]}
+  conditions:
+    - {var: has_geo, op: ==, value: true, source: doc 15 SPC-296 data-shape column, note: site coordinates (doc 15 flag has_coords)}
+    - {var: has_boundary, op: ==, value: true, source: doc 15 SPC-296 data-shape column, note: outer boundary}
+  required_elements:
+    - site markers
+    - territory colors
+    - distance basis (straight line) stated
+  misuse:
+    - differs from the actual travel time
+  alternatives: [GEN-002]
+  familiarity: low
+  familiarity_expert: medium
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  method_ids: []
+  needs: [boundary]
+  draw_function: voronoi_map
+  draw_options: {}
+  status: not_yet
+  sources: [doc 15 section 2.K row SPC-296, '[GPL]', 'memory (not re-checked): scipy and MATLAB functions']
+  notes: 'Lay substitute (doc 15): bar of customers served per site. GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. method_ids is empty: no doc 18 method has this chart as its standard output.'
+
+- id: CH-2112
+  aliases: [SPC-297]
+  name_en: Moran scatterplot / LISA cluster map
+  name_ko: 공간 자기상관 그림
+  family: geo
+  domain: operations-supplychain
+  intents: [CORRELATION, SPATIAL]
+  roles:
+    - {name: region, types: [N]}
+    - {name: value, types: [Q]}
+  conditions:
+    - {var: has_boundary, op: ==, value: true, source: doc 15 SPC-297 data-shape column, note: polygon boundaries (doc 15 flag has_geometry)}
+  required_elements:
+    - Moran's I
+    - four quadrants (HH, LL, HL, LH)
+    - color only for the significant regions
+  misuse:
+    - weights definition not stated
+    - multiple testing
+  alternatives: [GEN-091]
+  familiarity: low
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: appendix
+  text_alternative: a map of the 'N high-high cluster regions'
+  method_ids: []
+  needs: [boundary, spatial_weights]
+  draw_function: choropleth
+  draw_options: {palette: categorical, transform: lisa_clusters}
+  status: not_yet
+  sources: [doc 15 section 2.K row SPC-297, '[PYPI]', memory (not re-checked)]
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Doc 15 section 3 lists it under ''spatial analysis'' as an appendix or diagnostic chart; doc 18 has no method of that name. method_ids is empty: no doc 18 method has this chart as its standard output. One doc row covers two forms; the cluster map is taken as the base form and the Moran scatter as a variant (judgment). Left out of draw_options at unification: variants=[lisa_cluster_map, moran_scatter] (the Moran scatterplot is another picture: archetype scatter).'
+
+- id: CH-2115
+  aliases: [SPC-300]
+  name_en: Biplot (scores + loading vectors)
+  name_ko: 행렬도
+  family: highdim-relational
+  domain: highdim-relational
+  intents: [CORRELATION]
+  roles:
+    - {name: variable, types: [Q], max_count: 15}
+    - {name: label, types: [N], required: false}
+  conditions:
+    - {var: n_measures, op: <=, value: 15, proposed: true, note: about 15}
+  required_elements:
+    - points = samples
+    - arrows = variable loadings
+    - explained variance on the axes
+    - scaling method
+  misuse:
+    - many variables so the arrows overlap
+  alternatives: [GEN-002]
+  familiarity: low
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  method_ids: [MTH-089]
+  needs: []
+  draw_function: pca_biplot
+  draw_options: {}
+  status: not_yet
+  sources: [doc 15 section 2.L row SPC-300, '[WIKI: Biplot lead section][ML:biplot]', 'proposal: number of variables']
+  notes: 'Lay substitute (doc 15): bars of the top loadings per principal component. GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Method link: MTH-089 (doc 18 section 3 names this chart for the method).'
+
+- id: CH-2116
+  aliases: [SPC-301]
+  name_en: Dendrogram
+  name_ko: 덴드로그램
+  family: highdim-relational
+  domain: highdim-relational
+  intents: []
+  roles:
+    - {name: label, types: [N]}
+    - {name: variable, types: [Q], required: false, max_count: 99}
+  conditions:
+    - {var: n_rows, op: <=, value: 100, proposed: true, note: about 100 observations (or truncate)}
+  required_elements:
+    - distance and linkage method
+    - height axis
+    - cut line and number of clusters
+  misuse:
+    - showing all of several hundred observations or more
+  alternatives: [GEN-112]
+  familiarity: low
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: appendix
+  text_alternative: table of cluster membership
+  method_ids: [MTH-085]
+  needs: [distance_matrix_or_features]
+  draw_function: dendrogram
+  draw_options: {}
+  status: not_yet
+  sources: [doc 15 section 2.L row SPC-301, '[SCI-H][ML:dendrogram]', 'proposal: number of observations']
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Method link: MTH-085 (doc 18 section 3 names this chart for the method). Doc 15 section 3 lists it under ''dimension reduction and clustering'' as an appendix or diagnostic chart; doc 18 has no method of that name. The doc''s message column names none of the 12 intents. Checked against GEN-105, which the registry worker flagged as the same chart, and kept as its own item: doc 14 leaves the cluster dendrogram to the specialist catalogue; it is computed from a distance matrix and its merge heights are read on an axis; own archetype (dendrogram).'
+
+- id: CH-2124
+  aliases: [SPC-309]
+  name_en: Andrews curves
+  name_ko: Andrews 곡선
+  family: highdim-relational
+  domain: highdim-relational
+  intents: []
+  roles:
+    - {name: variable, types: [Q], max_count: 99}
+    - {name: group, types: [N]}
+  conditions: []
+  required_elements:
+    - group colors
+    - variable order (the result depends on the order)
+  misuse:
+    - the body of a presentation (hard to interpret)
+  alternatives: [SPC-298, SPC-133]
+  familiarity: low
+  familiarity_expert: low
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  method_ids: []
+  needs: []
+  draw_function: andrews_curves
+  draw_options: {}
+  status: not_yet
+  sources: [doc 15 section 2.L row SPC-309, '[PD][ML:andrewsplot][WIKI: Andrews plot lead section]']
+  notes: 'Lay substitute (doc 15): parallel coordinates or a PCA score plot. method_ids is empty: no doc 18 method has this chart as its standard output. The doc''s message column names none of the 12 intents. The alternative SPC-133 (PCA plot) is a judgment mapping of the lay-substitute text.'
+
+- id: CH-2125
+  aliases: [SPC-310]
+  name_en: RadViz
+  name_ko: RadViz
+  family: highdim-relational
+  domain: highdim-relational
+  intents: []
+  roles:
+    - {name: variable, types: [Q], max_count: 8}
+    - {name: group, types: [N]}
+  conditions:
+    - {var: n_measures, op: between, value: [3, 8], proposed: true, note: threshold not tied to a source in doc 15}
+  required_elements:
+    - anchor order
+    - normalization
+  misuse:
+    - the shape changes with the anchor order
+  alternatives: [SPC-133]
+  familiarity: low
+  familiarity_expert: low
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  method_ids: []
+  needs: []
+  draw_function: radviz
+  draw_options: {}
+  status: not_yet
+  sources: [doc 15 section 2.L row SPC-310, '[PD]', 'memory (not re-checked): interpretation']
+  notes: 'Lay substitute (doc 15): a PCA score plot. method_ids is empty: no doc 18 method has this chart as its standard output. The doc''s message column names none of the 12 intents. The alternative SPC-133 (PCA plot) is a judgment mapping of the lay-substitute text.'
+
+- id: CH-2126
+  aliases: [SPC-311]
+  name_en: Star plot / glyph plot
+  name_ko: 별 그림·글리프 그림
+  family: highdim-relational
+  domain: highdim-relational
+  intents: [MAGNITUDE]
+  roles:
+    - {name: series, types: [N]}
+    - {name: value, types: [Q], max_count: 9}
+  conditions:
+    - {var: n_rows, op: <=, value: 16, proposed: true, note: about 16 observations; threshold not tied to a source in doc 15}
+    - {var: n_measures, op: between, value: [5, 9], proposed: true, note: threshold not tied to a source in doc 15}
+  required_elements:
+    - legend of the variable order and direction
+    - common scaling
+  misuse:
+    - too many observations or variables
+    - judging size by area
+  alternatives: [GEN-113, CMP-01]
+  familiarity: medium
+  familiarity_expert: medium
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: both
+  text_alternative: a color-coded table (heatmap), small-multiple bars
+  method_ids: []
+  needs: []
+  draw_function: radar
+  draw_options: {small_multiples: true, fill: false}
+  status: not_yet
+  sources: [doc 15 section 2.L row SPC-311, '[N-STAR][MPL-G][ML:glyphplot]', doc 08 A7]
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. method_ids is empty: no doc 18 method has this chart as its standard output. Related to GEN-015 (radar) repeated as small multiples (CMP-01). path is ''both'' because the doc''s source column cites a row of the doc 08 decision table. Field names follow the drawing archetype (was -> now): observation -> series, variable -> value. Unification note: looked at against GEN-015 (radar): one unfilled radar per observation in small multiples; kept, same archetype (radar).'
+
+- id: CH-2127
+  aliases: [SPC-312]
+  name_en: Multidimensional scaling (MDS) map
+  name_ko: 다차원 척도 지도
+  family: highdim-relational
+  domain: highdim-relational
+  intents: []
+  roles:
+    - {name: label, types: [N]}
+    - {name: value, types: [Q], required: false, max_count: 99}
+  conditions: []
+  required_elements:
+    - object labels
+    - stress value
+    - a note that the axes have no meaning
+  misuse:
+    - giving meaning to the axes
+  alternatives: [GEN-112]
+  familiarity: low
+  familiarity_expert: medium
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  text_alternative: table of groups of similar objects
+  method_ids: []
+  needs: [distance_matrix_or_features]
+  draw_function: scatter
+  draw_options: {label_points: all, axis_ticks: false, transform: mds}
+  status: not_yet
+  sources: [doc 15 section 2.L row SPC-312, '[ML:mdscale]', 'memory (not re-checked): sklearn·`cmdscale`']
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. method_ids is empty: no doc 18 method has this chart as its standard output. The doc''s message column names none of the 12 intents. Archetype chosen by judgment (labeled scatter). Field names follow the drawing archetype (was -> now): object -> label, variable -> value.'
+
+- id: CH-2128
+  aliases: [SPC-313]
+  name_en: Missingness matrix
+  name_ko: 결측 패턴 행렬
+  family: highdim-relational
+  domain: highdim-relational
+  intents: [DISTRIBUTION]
+  roles:
+    - {name: value, types: [N, O, Q, T], max_count: 99}
+  conditions: []
+  required_elements:
+    - column order
+    - missing rate
+    - row sort criterion
+  misuse:
+    - showing tens of thousands of rows or more without sampling
+  alternatives: [GEN-002]
+  familiarity: medium
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  method_ids: []
+  needs: []
+  draw_function: heatmap
+  draw_options: {palette: binary, transform: missing_flags}
+  status: not_yet
+  sources: [doc 15 section 2.L row SPC-313, '[PYPI]', doc 06 §3.A, memory (not re-checked)]
+  notes: 'Lay substitute (doc 15): sorted bar of the missing rate by column. GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. method_ids is empty: no doc 18 method has this chart as its standard output. Field names follow the drawing archetype (was -> now): field -> value.'
+
+- id: CH-2130
+  aliases: [SPC-315]
+  name_en: 100 % stacked bar (Likert) + net positive score
+  name_ko: 100 % 누적 막대(Likert) + 순긍정 점수
+  family: text-survey
+  domain: text-survey
+  intents: [PART_WHOLE]
+  roles:
+    - {name: category, types: [N]}
+    - {name: series, types: [O]}
+    - {name: value, types: [Q]}
+  conditions:
+    - {var: n_categories, op: between, value: [4, 7], proposed: true, note: number of ordinal response levels (doc 15 flag ordinal_levels); threshold not tied to a source in doc 15}
+  required_elements:
+    - category order
+    - positive segment on the baseline side
+    - sample size
+    - net positive (positive - negative) value
+  misuse:
+    - category colors assigned without meaning
+  alternatives: [GEN-002]
+  familiarity: high
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: main
+  method_ids: []
+  needs: []
+  draw_function: stacked_bar
+  draw_options: {stack: percent, orientation: h, summary_label: net_positive}
+  status: not_yet
+  sources: [doc 15 section 2.M row SPC-315, 'doc 05 #22']
+  notes: 'Lay substitute (doc 15): sorted bar of the share positive. GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Doc 15 section 3 lists it under ''survey analysis'' as a main chart; doc 18 has no method of that name. method_ids is empty: no doc 18 method has this chart as its standard output. Related to GEN-051 (100 % stacked bar). Field names follow the drawing archetype (was -> now): item -> category, response -> series, share -> value.'
+
+- id: CH-2131
+  aliases: [SPC-316]
+  name_en: NPS breakdown bar (promoters, passives, detractors + NPS)
+  name_ko: NPS 분해 막대(추천·중립·비추천 + NPS)
+  family: text-survey
+  domain: text-survey
+  intents: [PART_WHOLE, SINGLE_VALUE]
+  roles:
+    - {name: score, types: [O, Q]}
+  conditions: []
+  required_elements:
+    - shares of the three groups
+    - sample size
+    - NPS figure (without a % sign)
+    - trend
+  misuse:
+    - writing NPS as a percent
+    - the figure alone without its composition
+  alternatives: []
+  familiarity: high
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: main
+  method_ids: []
+  needs: []
+  draw_function: stacked_bar
+  draw_options: {stack: percent, single_bar: true, summary_label: nps, transform: nps_groups}
+  status: not_yet
+  sources: [doc 15 section 2.M row SPC-316, 'doc 05 #23']
+  notes: 'Lay substitute (doc 15): usable as is. Doc 15 section 3 lists it under ''survey analysis'' as a main chart; doc 18 has no method of that name. method_ids is empty: no doc 18 method has this chart as its standard output. Input is the 0 to 10 responses (doc data-shape column). Left out of draw_options at unification: segments=[detractors, passives, promoters] (given by transform: nps_groups).'
+
+- id: CH-2132
+  aliases: [SPC-317]
+  name_en: Word-frequency bar (alternative to a word cloud)
+  name_ko: 단어 빈도 막대
+  family: text-survey
+  domain: text-survey
+  intents: [RANKING]
+  roles:
+    - {name: category, types: [N]}
+    - {name: value, types: [Q]}
+  conditions:
+    - {var: n_categories, op: between, value: [10, 20], proposed: true, note: top 10 to 20 terms; threshold not tied to a source in doc 15}
+  required_elements:
+    - sorted horizontal bars
+    - stop-word and normalization criteria
+    - number of documents
+  misuse:
+    - stop words not removed
+    - word forms not merged (no lemmatization)
+  alternatives: []
+  familiarity: high
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: both
+  placement: main
+  method_ids: []
+  needs: []
+  draw_function: bar
+  draw_options: {orientation: h, sort: desc}
+  status: not_yet
+  sources: [doc 15 section 2.M row SPC-317, doc 08 A2·B1, memory (not re-checked)]
+  notes: 'Lay substitute (doc 15): usable as is. Doc 15 section 3 lists it under ''text analysis'' as a main chart; doc 18 has no method of that name. method_ids is empty: no doc 18 method has this chart as its standard output. path is ''both'' because the doc''s source column cites a row of the doc 08 decision table. Field names follow the drawing archetype (was -> now): term -> category, frequency -> value. Checked against GEN-002, which the registry worker flagged as the same chart, and kept as its own item: domain application of the horizontal bar with its own required elements (stop-word and normalisation basis, document count); same archetype (bar).'
+
+- id: CH-2134
+  aliases: [SPC-319]
+  name_en: 'Keyness (log-odds) plot: distinctive words by group'
+  name_ko: 집단 간 특징어 비교
+  family: text-survey
+  domain: text-survey
+  intents: [DEVIATION]
+  roles:
+    - {name: category, types: [N]}
+    - {name: series, types: [N]}
+    - {name: value, types: [Q]}
+  conditions:
+    - {var: n_groups, op: ==, value: 2, source: doc 15 SPC-319 data-shape column, note: two groups}
+  required_elements:
+    - diverging bars from a zero baseline (weighted log-odds etc.)
+    - name of the metric
+    - minimum frequency criterion
+  misuse:
+    - exaggeration of low-frequency words
+  alternatives: [GEN-112]
+  familiarity: medium
+  familiarity_expert: medium
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: appendix
+  text_alternative: table of 5 representative words per group
+  method_ids: []
+  needs: []
+  draw_function: diverging_bar
+  draw_options: {orientation: h, transform: log_odds_ratio}
+  status: not_yet
+  sources: [doc 15 section 2.M row SPC-319, memory (not re-checked)]
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Doc 15 section 3 lists it under ''text analysis'' as an appendix or diagnostic chart; doc 18 has no method of that name. method_ids is empty: no doc 18 method has this chart as its standard output. Related to GEN-057 (diverging bar). Field names follow the drawing archetype (was -> now): term -> category, group -> series, frequency -> value.'
+
+- id: CH-2135
+  aliases: [SPC-320]
+  name_en: Topics over time
+  name_ko: 주제 추이
+  family: text-survey
+  domain: text-survey
+  intents: [TREND]
+  roles:
+    - {name: x, types: [T]}
+    - {name: series, types: [N]}
+    - {name: y, types: [Q]}
+  conditions:
+    - {var: n_series, op: <=, value: 6, proposed: true, note: number of topics}
+  required_elements:
+    - topic names (representative words)
+    - number of documents
+    - definition of the share
+  misuse:
+    - too many topics (spaghetti)
+    - auto-generated topic names used as is
+  alternatives: [GEN-026]
+  familiarity: medium
+  familiarity_expert: medium
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: both
+  placement: main
+  text_alternative: lines for the top 3 topics + the rest in grey
+  method_ids: []
+  needs: []
+  draw_function: line
+  draw_options: {highlight: top, highlight_count: 3}
+  status: not_yet
+  sources: [doc 15 section 2.M row SPC-320, '[BTP][PYPI]', doc 08 C4, 'proposal: number of topics']
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Doc 15 section 3 lists it under ''text analysis'' as a main chart; doc 18 has no method of that name. method_ids is empty: no doc 18 method has this chart as its standard output. path is ''both'' because the doc''s source column cites a row of the doc 08 decision table. Field names follow the drawing archetype (was -> now): date -> x, topic -> series, share -> y. Left out of draw_options at unification: variants=[lines, stacked_area] (the stacked area is another picture: archetype stacked_area).'
+
+- id: CH-2136
+  aliases: [SPC-321]
+  name_en: Topic top-terms small multiples
+  name_ko: 주제별 대표어 막대
+  family: text-survey
+  domain: text-survey
+  intents: [RANKING]
+  roles:
+    - {name: topic, types: [N]}
+    - {name: term, types: [N]}
+    - {name: weight, types: [Q]}
+  conditions: []
+  required_elements:
+    - bars of the top 5 to 10 terms per topic
+    - same axis scale
+    - topic size
+  misuse:
+    - too many topics
+  alternatives: [GEN-112]
+  familiarity: medium
+  familiarity_expert: medium
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: appendix
+  text_alternative: table of topic name + example sentence
+  method_ids: []
+  needs: []
+  draw_function: small_multiples
+  draw_options: {panel: bar, orientation: h, value_axes: shared}
+  status: not_yet
+  sources: [doc 15 section 2.M row SPC-321, memory (not re-checked)]
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Doc 15 section 3 lists it under ''text analysis'' as an appendix or diagnostic chart; doc 18 has no method of that name. method_ids is empty: no doc 18 method has this chart as its standard output.'
+
+- id: CH-2137
+  aliases: [SPC-322]
+  name_en: Sentiment trend
+  name_ko: 감성 추이
+  family: text-survey
+  domain: text-survey
+  intents: [TREND]
+  roles:
+    - {name: x, types: [T]}
+    - {name: y, types: [Q]}
+    - {name: series, types: [N], required: false}
+    - {name: count, types: [Q]}
+  conditions: []
+  required_elements:
+    - document-count panel (or interval)
+    - classifier and criteria stated
+    - event annotations
+  misuse:
+    - reading sharp moves in periods with few documents
+    - classification accuracy not stated
+  alternatives: []
+  familiarity: high
+  familiarity_expert: medium
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: main
+  method_ids: []
+  needs: []
+  draw_function: line
+  draw_options: {count_panel: true}
+  status: not_yet
+  sources: [doc 15 section 2.M row SPC-322, memory (not re-checked)]
+  notes: 'Lay substitute (doc 15): usable as is. Doc 15 section 3 lists it under ''text analysis'' as a main chart; doc 18 has no method of that name. method_ids is empty: no doc 18 method has this chart as its standard output. Field names follow the drawing archetype (was -> now): date -> x, share_or_score -> y, sentiment -> series, document_count -> count.'
+
+- id: CH-2138
+  aliases: [SPC-323]
+  name_en: Word co-occurrence network / matrix
+  name_ko: 단어 동시출현 네트워크·행렬
+  family: text-survey
+  domain: text-survey
+  intents: [CORRELATION]
+  roles:
+    - {name: source, types: [N]}
+    - {name: target, types: [N]}
+    - {name: weight, types: [Q]}
+  conditions:
+    - {var: n_categories, op: <=, value: 30, proposed: true, note: 'number of terms, about 30 (no dedicated data-shape variable)'}
+    - {var: is_edge_list, op: ==, value: true, proposed: true, note: doc 15 section 1.3 structure flag (a proposal there); was the needs entry 'edge_list'}
+  required_elements:
+    - minimum frequency criterion
+    - edge thickness
+    - cluster colors
+  misuse:
+    - too many terms
+  alternatives: [GEN-112]
+  familiarity: medium
+  familiarity_expert: medium
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: appendix
+  text_alternative: table of 3 representative clusters
+  method_ids: []
+  needs: []
+  draw_function: network
+  draw_options: {color_by: cluster}
+  status: not_yet
+  sources: [doc 15 section 2.M row SPC-323, '[PYPI][ML:graph.plot]', memory (not re-checked), 'proposal: number of terms']
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Doc 15 section 3 lists it under ''text analysis'' as an appendix or diagnostic chart; doc 18 has no method of that name. method_ids is empty: no doc 18 method has this chart as its standard output. Field names follow the drawing archetype (was -> now): term_a -> source, term_b -> target, frequency -> weight. Left out of draw_options at unification: edge_width=frequency (implied by the weight field); variants=[network, matrix_heatmap] (the matrix is another picture: archetype heatmap).'
+
+- id: CH-2139
+  aliases: [SPC-324]
+  name_en: Item x group heatmap (survey scores)
+  name_ko: 문항 × 집단 히트맵(설문 점수)
+  family: text-survey
+  domain: text-survey
+  intents: [DEVIATION]
+  roles:
+    - {name: row, types: [N]}
+    - {name: column, types: [N]}
+    - {name: value, types: [Q]}
+    - {name: n, types: [Q]}
+  conditions: []
+  required_elements:
+    - diverging colors for the difference from the overall mean
+    - cell values
+    - cells with few responses masked
+  misuse:
+    - coloring small-sample cells
+    - ignoring multiple comparisons
+  alternatives: [GEN-112]
+  familiarity: high
+  familiarity_expert: high
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: appendix
+  text_alternative: table of the 5 lowest combinations
+  method_ids: []
+  needs: []
+  draw_function: heatmap
+  draw_options: {palette: diverging, center: overall_mean, annotate: true, mask_small_n: true}
+  status: not_yet
+  sources: [doc 15 section 2.M row SPC-324, doc 05 §2.9, '[SNS][ML:heatmap]', memory (not re-checked)]
+  notes: 'GEN/CMP ids in alternatives are judgment mappings of the lay-substitute text. Doc 15 section 3 lists it under ''survey analysis'' as an appendix or diagnostic chart; doc 18 has no method of that name. method_ids is empty: no doc 18 method has this chart as its standard output. Related to GEN-113 (highlight table). Field names follow the drawing archetype (was -> now): item -> row, group -> column, score -> value, responses -> n.'
+
+- id: CH-2140
+  aliases: [SPC-325]
+  name_en: Importance-performance (IPA) matrix
+  name_ko: 중요도–만족도 매트릭스
+  family: text-survey
+  domain: text-survey
+  intents: [RANKING, CORRELATION]
+  roles:
+    - {name: label, types: [N]}
+    - {name: x, types: [Q]}
+    - {name: y, types: [Q]}
+  conditions: []
+  required_elements:
+    - quadrant reference lines (mean etc.) with their basis
+    - item labels
+  misuse:
+    - hiding that the conclusion changes with the position of the reference lines
+    - estimating importance by correlation and describing it as causal
+  alternatives: []
+  familiarity: high
+  familiarity_expert: medium
+  familiarity_basis: researcher judgment (doc 15 section 1.3)
+  tier: specialist
+  path: method
+  placement: appendix
+  text_alternative: a list of the 'top 3 to improve'
+  method_ids: []
+  needs: []
+  draw_function: scatter
+  draw_options: {quadrant_lines: true, label_points: all}
+  status: not_yet
+  sources: [doc 15 section 2.M row SPC-325, memory (not re-checked)]
+  notes: 'Doc 15 section 3 lists it under ''survey analysis'' as an appendix or diagnostic chart; doc 18 has no method of that name. method_ids is empty: no doc 18 method has this chart as its standard output. Checked against GEN-079, which the registry worker flagged as the same chart, and kept as its own item: domain application: the standard output of importance-performance analysis with its own misuse rules; same archetype (scatter).'

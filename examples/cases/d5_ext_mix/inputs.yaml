@@ -1,0 +1,7 @@
+row_meaning: Monthly parcel count for one synthetic service.
+column_roles:
+  parcels: outcome
+table_roles:
+  time: month
+  category: service
+  value: parcels

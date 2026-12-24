@@ -1,0 +1,10 @@
+language: en
+audience: practitioner
+randomized: true
+planned_looks: [40, 80, 120, 160]
+row_meaning: One randomly assigned visitor at their first scheduled review
+column_roles:
+  participant: unit_id
+  arm: group
+  stage: interim_look
+  converted: outcome

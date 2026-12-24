@@ -1,0 +1,18 @@
+raw: Which settings distinguish strength across blocks?
+question_type: W1
+intent: MAGNITUDE
+task_chain:
+- COMPUTE_DERIVED_VALUE
+measures:
+- field: strength
+  aggregation: mean
+  evidence_span: strength
+sub_questions:
+- id: SQ1
+  text: Which settings distinguish strength across blocks?
+  question_type: W1
+  task_chain:
+  - COMPUTE_DERIVED_VALUE
+  allowed_fact_types:
+  - F01
+  decides: Which observations warrant further review.

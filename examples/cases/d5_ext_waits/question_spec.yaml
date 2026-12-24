@@ -1,0 +1,15 @@
+raw: How do pickup waits accumulate, and which station accounts for the most waiting time?
+question_type: W1
+intent: DISTRIBUTION
+read_mode: summary
+measures:
+  - {field: minutes, aggregation: sum}
+breakdowns: [{field: station}]
+task_chain: [COMPUTE_DERIVED_VALUE]
+sub_questions:
+  - id: SQ1
+    text: How do pickup waits accumulate, and which station accounts for the most waiting time?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01, F04]
+    decides: Where to set the pickup time promise.

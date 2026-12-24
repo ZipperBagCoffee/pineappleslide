@@ -1,0 +1,8 @@
+row_meaning: One synthetic observation per regional demand record
+column_roles: {demand: outcome}
+table_roles:
+  panel: market
+  x: month
+  y: demand
+  grid_row: band
+  grid_column: position

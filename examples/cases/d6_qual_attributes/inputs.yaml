@@ -1,0 +1,14 @@
+audience: expert
+row_meaning: One simulated inspection period with variable and fixed samples, flaws on a fixed area and marks across
+  units.
+domain_design: d6_qual_attributes
+column_roles:
+  period: visit
+  rejects: outcome
+  inspected: count
+  fixed_rejects: reference
+  flaws: event_count
+  marks: score
+  units: inspection_units
+domain_params:
+  fixed_size: 100

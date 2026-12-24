@@ -1,0 +1,13 @@
+raw: Where are outbound shipments concentrated across neighboring districts?
+question_type: W1
+intent: TREND
+task_chain: [COMPUTE_DERIVED_VALUE]
+measures:
+  - {field: shipments, aggregation: mean, evidence_span: shipments}
+sub_questions:
+  - id: SQ1
+    text: Where are outbound shipments concentrated across neighboring districts?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Which routes to review for fleet allocation.

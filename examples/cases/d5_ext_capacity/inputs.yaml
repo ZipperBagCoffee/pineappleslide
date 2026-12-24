@@ -1,0 +1,7 @@
+row_meaning: Spare trips and cost per trip for one synthetic carrier.
+column_roles:
+  trips: outcome
+table_roles:
+  category: carrier
+  value: cost
+  width: trips

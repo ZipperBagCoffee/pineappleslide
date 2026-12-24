@@ -1,0 +1,5 @@
+audience: expert
+row_meaning: One simulated shipment with its size, inspection minutes, line, result and fault count.
+domain_design: d5_reg_diag
+column_roles: {items: predictor, minutes: outcome, faults: count, line: group, result: series}
+domain_params: {family: poisson}

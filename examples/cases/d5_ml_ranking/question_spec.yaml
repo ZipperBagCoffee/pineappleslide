@@ -1,0 +1,13 @@
+raw: How well do scores identify a late shipment?
+question_type: W1
+intent: MAGNITUDE
+task_chain: [COMPUTE_DERIVED_VALUE]
+measures:
+  - {field: late, aggregation: mean, evidence_span: late}
+sub_questions:
+  - id: SQ1
+    text: How well do scores identify a late shipment?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Whether to prioritize high risk shipments for review.

@@ -1,0 +1,5 @@
+audience: expert
+row_meaning: One simulated latency measurement in milliseconds at a site and server load percentage.
+domain_design: uncertainty
+column_roles: {site: group, load: predictor, latency: outcome}
+domain_params: {prior_mean: 44, prior_sd: 4, sigma: 6, unit: ms}

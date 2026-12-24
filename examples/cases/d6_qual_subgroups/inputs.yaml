@@ -1,0 +1,15 @@
+audience: expert
+row_meaning: One simulated width reading within a machining batch.
+domain_design: d6_qual_subgroups
+column_roles:
+  batch: visit
+  width: outcome
+domain_params:
+  recent: 8
+targets:
+- measure: width
+  kind: lower_spec
+  value: 48.8
+- measure: width
+  kind: upper_spec
+  value: 51.2

@@ -1,0 +1,13 @@
+raw: How often does bracket strength exceed service stress and how does fatigue change with cycles?
+question_type: W1
+intent: DISTRIBUTION
+task_chain: [COMPUTE_DERIVED_VALUE]
+measures:
+  - {field: strength, aggregation: mean, evidence_span: strength}
+sub_questions:
+  - id: SQ1
+    text: How often does bracket strength exceed service stress and how does fatigue change with cycles?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Whether to expand the test program at lower stress amplitudes before setting a service life.

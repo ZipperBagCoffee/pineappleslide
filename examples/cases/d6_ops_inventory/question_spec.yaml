@@ -1,0 +1,18 @@
+raw: How many units should each replenishment order contain?
+question_type: W1
+intent: MAGNITUDE
+task_chain:
+- COMPUTE_DERIVED_VALUE
+measures:
+- field: units
+  aggregation: mean
+  evidence_span: units
+sub_questions:
+- id: SQ1
+  text: How many units should each replenishment order contain?
+  question_type: W1
+  task_chain:
+  - COMPUTE_DERIVED_VALUE
+  allowed_fact_types:
+  - F01
+  decides: Which lot size to evaluate.

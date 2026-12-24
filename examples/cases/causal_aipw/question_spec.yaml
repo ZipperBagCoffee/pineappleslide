@@ -1,0 +1,15 @@
+raw: How does revenue differ after adjusting for who joined the program?
+question_type: W3
+intent: UNCERTAINTY
+task_chain: [COMPUTE_DERIVED_VALUE]
+measures:
+  - {field: revenue, aggregation: mean, evidence_span: revenue}
+comparison: {basis: control, cardinality: '1:1'}
+sub_questions:
+  - id: SQ1
+    text: How does revenue differ after adjusting for who joined the program?
+    question_type: W3
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F02]
+    comparison: {basis: control, cardinality: '1:1'}
+    decides: Whether to run a controlled rollout.

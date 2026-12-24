@@ -1,0 +1,142 @@
+# Written by make_data.py in this folder. Do not edit by hand: change the script and run it again.
+# truth = the values the data was generated from; realized = what data.csv actually holds.
+case: "manufacturing_quality"
+format_version: 1
+domain: "manufacturing quality, process control"
+seed: 20261203
+data:
+  file: "data.csv"
+  rows: 152
+  columns: ["subgroup", "sample", "measured_at", "operator", "diameter_mm"]
+truth:
+  design: "each measurement = process mean of its subgroup + normal noise; the mean is the target for subgroups 1 to 20 and the target plus the shift from subgroup 21 on"
+  spec:
+    target_mm: 10.0
+    lower_spec_mm: 9.95
+    upper_spec_mm: 10.05
+  sigma_within_mm: 0.01
+  shift:
+    first_subgroup: 21
+    size_mm: 0.02
+    direction: "increase"
+  mean_mm:
+    subgroups_1_to_20: 10.0
+    subgroups_21_to_30: 10.02
+    all: 10.006667
+  capability:
+    cp: 1.6667
+    cpk_subgroups_1_to_20: 1.6667
+    cpk_subgroups_21_to_30: 1.0
+    ppk_all: 1.051
+  not_planted: "no change in spread, no trend within a segment, no operator effect; a subgroup below the lower control limit is a side effect of limits computed across the shift"
+realized:
+  basis: "rows of data.csv after dropping exact duplicate rows; control limits from all 30 subgroups; sigma within = mean range / d2"
+  subgroups: 30
+  measurements: 150
+  subgroup_means_mm: [9.9968, 10.0004, 10.0062, 10.0, 10.0012, 9.9986, 10.0008, 9.9982, 10.0034, 10.0064, 9.9934, 9.9906, 9.9982, 10.0016, 10.0062, 9.9984, 9.9956, 10.002, 10.0024, 10.0064, 10.0242, 10.0216, 10.0166, 10.0114, 10.022, 10.023, 10.0222, 10.0168, 10.0206, 10.013]
+  subgroup_ranges_mm: [0.037, 0.008, 0.022, 0.031, 0.017, 0.031, 0.018, 0.036, 0.01, 0.025, 0.016, 0.014, 0.023, 0.019, 0.029, 0.017, 0.031, 0.02, 0.026, 0.026, 0.033, 0.002, 0.04, 0.024, 0.031, 0.014, 0.016, 0.029, 0.031, 0.013]
+  xbar_chart:
+    centre_mm: 10.006607
+    upper_limit_mm: 10.019858
+    lower_limit_mm: 9.993355
+  range_chart:
+    centre_mm: 0.022967
+    upper_limit_mm: 0.048552
+    lower_limit_mm: 0.0
+  subgroups_above_upper_limit: [21, 22, 25, 26, 27, 29]
+  subgroups_below_lower_limit: [12]
+  ranges_above_upper_limit: []
+  longest_run_above_centre:
+    length: 10
+    first_subgroup: 21
+    last_subgroup: 30
+  sigma_within_mm: 0.009874
+  sigma_overall_mm: 0.013268
+  capability:
+    cp: 1.688
+    cpk: 1.4649
+    pp: 1.2561
+    ppk: 1.0901
+  by_segment:
+    subgroups_1_to_20:
+      mean_mm: 10.00034
+      sigma_within_mm: 0.009802
+      cpk: 1.6887
+    subgroups_21_to_30:
+      mean_mm: 10.01914
+      sigma_within_mm: 0.010017
+      cpk: 1.0269
+  shift_mm: 0.0188
+  measurements_outside_spec: 0
+conclusion:
+  statement: "The process is not stable: the mean diameter moved up by about 0.019 mm from subgroup 21, and with that shift overall capability (Ppk 1.09) is below the 1.33 guideline."
+  keys:
+    measure: "diameter_mm"
+    stable: false
+    shift_direction: "increase"
+    shift_first_subgroup: 21
+    spread_changed: false
+    capable: false
+    capable_judged_on: "Ppk of all data and Cpk of subgroups 21 to 30"
+    capability_guideline: 1.33
+standard_charts:
+  - name: "Xbar-R control chart"
+    catalog_id: "SPC-186"
+    source: "research doc 03 section 3.1 (is the process stable)"
+  - name: "capability histogram with spec limits and capability indices"
+    catalog_id: "SPC-198"
+    source: "research doc 03 section 3.1 (is the process capable)"
+planted_facts:
+  - id: "mean_shift"
+    fact_type: "F09"
+    description: "the level of the subgroup means changes once and stays higher"
+    where:
+      measure: "diameter_mm"
+      breakdown: "subgroup"
+      change_at: 21
+      direction: "increase"
+  - id: "beyond_upper_limit"
+    fact_type: "F11"
+    description: "subgroup means beyond the upper control limit, all after the shift"
+    where:
+      chart: "Xbar"
+      subgroups: [21, 22, 25, 26, 27, 29]
+  - id: "run_above_centre"
+    fact_type: "F11"
+    description: "a long run of subgroup means above the centre line (9 or more in a row signals a shift under the Nelson rules, 8 under the Western Electric rules)"
+    where:
+      chart: "Xbar"
+      first_subgroup: 21
+      last_subgroup: 30
+      length: 10
+  - id: "capability_drop"
+    fact_type: "F03"
+    description: "capability against the spec is lower after the shift and below the guideline overall"
+    where:
+      measure: "diameter_mm"
+      basis: "spec limits"
+      focus: "subgroups 21 to 30 and all data"
+tolerance:
+  proposed: true
+  note: "Proposed by the example author. Limits and indices follow textbook formulas, so the engine should reproduce them closely once the duplicate rows are removed."
+  match_realized:
+    - value: "realized.xbar_chart.*"
+      abs: 0.0005
+    - value: "realized.range_chart.*"
+      abs: 0.0005
+    - value: "realized.capability.cpk"
+      abs: 0.05
+    - value: "realized.capability.ppk"
+      abs: 0.05
+  match_realized_basis: "0.0005 mm is half the measurement resolution and covers constants given to more digits; 0.05 covers a pooled-standard-deviation estimate of sigma within instead of mean range / d2"
+  signal_must_include:
+    change_at_subgroup: 21
+    allowed_offset_subgroups: 2
+quality:
+  rows_in_file: 152
+  duplicate_rows: 2
+  rows_after_removing_duplicates: 150
+  duplicate_key: "subgroup + sample"
+  missing_values_in_file:
+    operator: 2
+  note: "duplicates are exact copies of a measurement row; a missing operator is an empty cell"

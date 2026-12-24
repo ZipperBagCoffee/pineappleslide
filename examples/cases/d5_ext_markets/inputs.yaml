@@ -1,0 +1,7 @@
+row_meaning: Parcels shipped by one service in one synthetic market.
+column_roles:
+  parcels: outcome
+table_roles:
+  category: market
+  series: service
+  value: parcels

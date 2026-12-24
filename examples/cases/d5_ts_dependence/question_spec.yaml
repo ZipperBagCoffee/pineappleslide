@@ -1,0 +1,13 @@
+raw: How does the daily shipment outcome track orders and repeat across production cycles?
+question_type: W1
+intent: CORRELATION
+task_chain: [COMPUTE_DERIVED_VALUE]
+measures:
+  - {field: outcome, aggregation: mean, evidence_span: outcome}
+sub_questions:
+  - id: SQ1
+    text: How does the daily shipment outcome track orders and repeat across production cycles?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Whether to use advance orders and both production cycles in the forecast.

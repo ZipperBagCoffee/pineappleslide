@@ -1,0 +1,5 @@
+audience: expert
+row_meaning: One gene measured in one simulated cell, with normalized expression and a single pathway assignment.
+domain_design: omics
+column_roles: {gene: gene, pathway: series, cell_type: group, stimulated: predictor, expression: outcome}
+domain_params: {pseudocount: 1.0, fdr: 0.05, top_n: 3}

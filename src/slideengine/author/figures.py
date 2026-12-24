@@ -1,0 +1,259 @@
+"""Has every picture drawn. The model writes the code, the engine draws it and measures it, and the model looks at what came
+out and draws it again until nothing is worth changing. Pictures are independent, so several are drawn at the same time.
+"""
+
+from __future__ import annotations
+
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from .. import config
+from ..draw.icons import ICONS
+from . import sandbox
+from .ask import GaveUp, Model, Unusable, need, prompt, settings
+from .brief import Brief
+from .evidence import Evidence, Known, describe_facts, describe_tables, fill, known_numbers, typed_in_code, unbacked
+from .story import BulletsBlock, NumberBlock, Page, PictureBlock, Story, TextBlock, says, words_for
+
+SHOWN_FAULTS = 8
+
+
+@dataclass
+class Picture:
+    """One version of a picture: its code, and what the engine measured on it."""
+
+    name: str
+    code: str
+    size: tuple[int, int]
+    idea: str = ""
+    path: Path | None = None            # the drawn version that is looked at
+    error: str = ""                     # why it could not be drawn
+    faults: list[str] = field(default_factory=list)         # must be corrected
+    remarks: list[str] = field(default_factory=list)        # for the model to judge
+    unbacked: list[str] = field(default_factory=list)       # texts with a number worked out in the code of the picture
+    used: dict[str, list[str]] = field(default_factory=dict)        # facts, tables and icons the code drew from
+    words: str = ""                     # all it shows in words and numbers
+    drawings: int = 1
+
+    @property
+    def rank(self) -> tuple[bool, int]:
+        return bool(self.error), len(self.faults)
+
+
+def picture_style(language: str) -> dict[str, Any]:
+    chosen = settings()
+    return {"fonts": config.fonts_for(language), "colors": dict(chosen["colors"]), "series": list(chosen["series"]), "icons": ICONS}
+
+
+def draw_all(model: Model, brief: Brief, story: Story, evidence: Evidence, sizes: dict[str, tuple[int, int]], record: Path,
+             wanted: dict[str, str] | None = None, before: dict[str, Picture] | None = None) -> dict[str, Picture]:
+    """The pictures of the story by name. `wanted` limits the work to these pictures and says what a reader found wrong with
+    each; `before` holds their earlier versions."""
+    jobs = [(page, block) for page, block in story.pictures() if wanted is None or block.name in wanted]
+    known = known_numbers(brief.question, brief.context, brief.sources, evidence)
+
+    def work(job: tuple[Page, PictureBlock]) -> Picture:
+        page, block = job
+        picture = _Drawer(model, brief, story, evidence, known, page, block, sizes[block.name], record).draw(
+            (before or {}).get(block.name), (wanted or {}).get(block.name, ""))
+        model.say(f"  picture {block.name}: {picture.drawings} drawings" + (f", still {len(picture.faults)} faults" if picture.faults else ""))
+        return picture
+
+    with ThreadPoolExecutor(settings()["parallel"]) as pool:
+        return {picture.name: picture for picture in pool.map(work, jobs)}
+
+
+def run_picture(code: str, evidence: Evidence, language: str, size: tuple[int, int], path: Path) -> dict[str, Any]:
+    given = {"facts": evidence.for_code(), "tables": {table.name: table.frame for table in evidence.tables.values()}}
+    return sandbox.run("picture", code, given, settings()["sandbox"], entry="picture", picture=path, style=picture_style(language), size=list(size))
+
+
+def measured(name: str, code: str, idea: str, size: tuple[int, int], evidence: Evidence, known: Known, language: str, path: Path, number: int = 1) -> Picture:
+    """The picture this code draws, with what the engine finds on it."""
+    done = run_picture(code, evidence, language, size, path)
+    picture = Picture(name, code, size, idea, path if done["ok"] else None, drawings=number)
+    if not done["ok"]:
+        picture.error = done["error"]
+        return picture
+    found, texts = done["result"], [item["text"] for item in done["result"]["texts"] if not item["tick"]]
+    picture.used, picture.words = found["used"], found["words"]
+    for words, items in (("These words touch each other", [" / ".join(pair) for pair in found["overlap"]]), ("These words leave the picture", found["outside"]),
+                         ("These words are smaller than 12 pt", found["small"]), ("No font has these signs; write them another way", found["missing"])):
+        if items:
+            picture.faults.append(f"{words}: {_some(items)}")
+    if typed := typed_in_code(code, texts, known):
+        picture.faults.append(f"Numbers are typed into these words; take them from facts or work them out from tables: {_some(typed)}")
+    if found["blank"]:
+        picture.faults.append("The picture is empty")
+    if found["over_marks"]:
+        picture.remarks.append(f"These words lie over drawn marks; move them where they are hard to read: {_some(found['over_marks'])}")
+    if found["tight"]:
+        picture.remarks.append(f"A line or the edge of a shape touches these words at the side; give them air: {_some(found['tight'])}")
+    if found["cut"]:
+        places = [f"{side} edge, {'x' if side in ('top', 'bottom') else 'y'} {start} to {end}" for side, stretches in found["cut"].items() for start, end in stretches]
+        picture.remarks.append(f"Shapes are cut off by the edge of the picture or lie beyond it; bring them in unless it is meant so: {_some(places)}")
+    if found["empty_edges"]:
+        picture.remarks.append("Empty edges: " + ", ".join(f"{side} {room} px" for side, room in found["empty_edges"].items()))
+    drew_from = Evidence({name: evidence.facts[name] for name in found["used"]["facts"]}, evidence.tables)      # elsewhere a number like it means something else
+    picture.unbacked = unbacked(texts, drew_from, found["used"]["tables"], known)
+    if picture.unbacked:
+        picture.remarks.append("These numbers are neither facts nor in the tables this picture draws from, so nobody can look them up. Show a fact that exists "
+                               "(facts[\"name\"].text) or leave the number out, unless one sees in the picture itself what it is, such as a count of what is drawn: "
+                               + _some(picture.unbacked))
+    return picture
+
+
+class _Drawer:
+    def __init__(self, model: Model, brief: Brief, story: Story, evidence: Evidence, known: Known, page: Page, block: PictureBlock,
+                 size: tuple[int, int], record: Path) -> None:
+        self.model, self.brief, self.evidence, self.known, self.block, self.size = model, brief, evidence, known, block, size
+        self.record, self.keeps = record, words_for(page, block, evidence)
+        self.task = _task(brief, story, evidence, page, block, size, self.keeps)
+        self.said_title, self.said_shows = fill(page.title, evidence).text, fill(block.shows, evidence).text
+
+    def draw(self, before: Picture | None, complaint: str) -> Picture:
+        with self.model.step():
+            return self._accepted(before, complaint)
+
+    def _accepted(self, before: Picture | None, complaint: str) -> Picture:
+        picture = self._drawn(before, complaint, 1)
+        if picture.error:                                   # begun anew once: more corrections of the same plan would not help
+            self.task += f"\n\nAn earlier plan for this picture could not be drawn ({picture.error}). Choose a simpler form that is sure to work."
+            self.task += f"\nA reader said of the version before it: {complaint}" if complaint else ""
+            picture = self._drawn(None, "", picture.drawings + 1)
+        if picture.error:
+            raise GaveUp(f"picture {self.block.name} could not be drawn in {picture.drawings} tries: {picture.error}")
+        return picture
+
+    def _drawn(self, before: Picture | None, complaint: str, number: int) -> Picture:
+        """The soundest version after the model has looked at its own drawing as often as it may. A version a reader objected to is
+        replaced by the first that answers them, however sound it was drawn: it showed the wrong thing."""
+        rounds = settings()["rounds"]
+        if before is None:
+            idea, code = self.model.ask("picture", self.task, self._read_code)
+            latest = self._run(code, idea, number)
+        else:                                               # the finished page was read, or its picture has another size now
+            latest = self._run(before.code, before.idea, before.drawings)
+            if not complaint and latest.rank <= before.rank and _kinds(latest) <= _kinds(before):
+                return latest                               # judged before, and just as sound at its new size
+            if complaint:
+                latest.remarks.insert(0, f"A reader of the finished page says: {complaint}")
+        best, earlier, first, asked = latest, latest, latest.drawings, ""
+        while latest.drawings - first + 1 < rounds["picture"] + (rounds["repair"] if best.error or best.faults else 0):
+            try:
+                again = self.model.ask("picture", self._look_prompt(latest), lambda answer: self._read_again(answer, latest, complaint),
+                                       [("your picture", latest.path)] if latest.path else ())
+            except GaveUp:                                  # what is drawn stays; one that could not be drawn is begun anew
+                self._unseen(best)
+                break
+            if again is None:
+                break
+            earlier, latest = latest, self._run(again[1], again[0] or latest.idea, latest.drawings + 1)
+            if complaint or latest.rank <= best.rank:       # of two equally sound versions the later one, which answers the criticism
+                best = latest
+            asked, complaint = complaint or asked, ""       # answered by a new drawing, which is judged like any other
+            if asked:
+                latest.remarks.insert(0, f"It was drawn to answer this, and must still do so: {asked}")
+        else:                                               # the last drawing has not been looked at yet
+            if best is latest and not (earlier.error or earlier.faults or earlier.drawings == first and asked):
+                best = self._better(earlier, latest)
+        best.drawings = latest.drawings
+        return best
+
+    def _better(self, earlier: Picture, latest: Picture) -> Picture:
+        """The one of two sound versions that explains better, as the model sees it with both before it."""
+        if earlier is latest:
+            return latest
+
+        def read(answer: dict[str, Any]) -> Picture:
+            if answer.get("better") not in ("A", "B"):
+                raise Unusable("'better' must be A or B")
+            return earlier if answer["better"] == "A" else latest
+        words = prompt("picture_choice", title=self.said_title, shows=self.said_shows, remarks_a=_listed(earlier.remarks), remarks_b=_listed(latest.remarks))
+        try:
+            return self.model.ask("picture_choice", words, read, [("A", earlier.path), ("B", latest.path)])
+        except GaveUp:
+            self._unseen(latest)
+            return latest
+
+    def _unseen(self, picture: Picture) -> None:
+        if not picture.error:
+            self.model.told.append(f"Nobody has looked at the last version of the picture {picture.name}: no usable answer came")
+
+    # -- the engine's part
+
+    def _run(self, code: str, idea: str, number: int) -> Picture:
+        path = self.record / f"{self.block.name}_{number}.png"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.with_suffix(".py").write_text(code, encoding="utf-8")
+        picture = measured(self.block.name, code, idea, self.size, self.evidence, self.known, self.brief.language, path, number)
+        if not picture.error and (missing := lacking(picture, self.keeps)):
+            picture.faults.append(f"These words answer an objection to the page and have to stand in the picture, word for word: {_some(missing)}")
+        return picture
+
+    # -- the model's part
+
+    def _read_code(self, answer: dict[str, Any]) -> tuple[str, str]:
+        code = need(answer, "code", str)
+        if problems := sandbox.problems_in(code, "picture"):
+            raise Unusable("The code may not run:\n" + "\n".join(f"- {problem}" for problem in problems))
+        return str(answer.get("idea") or ""), code
+
+    def _read_again(self, answer: dict[str, Any], latest: Picture, complaint: str) -> tuple[str, str] | None:
+        if answer.get("code"):
+            return self._read_code(answer)
+        if not isinstance(answer.get("problems"), list):
+            raise Unusable("Answer with \"problems\" and \"code\", or with an empty list of problems when nothing is worth changing.")
+        named = [str(problem) for problem in answer["problems"]]
+        if latest.error or latest.faults or complaint or named:
+            raise Unusable("The picture must be changed: " + "; ".join([*filter(None, [latest.error, complaint]), *latest.faults, *named])
+                           + ". Answer with the whole corrected code.")
+        return None
+
+    def _look_prompt(self, latest: Picture) -> str:
+        seen = f"IT DID NOT RUN\n{latest.error}" if latest.error else "The picture it drew is above, under the name [your picture], at twice its size on the page."
+        measured = "\n".join([*(f"- Must be corrected: {fault}" for fault in latest.faults), *(f"- {remark}" for remark in latest.remarks)])
+        return prompt("picture_again", before=self.task, code=latest.code, seen=seen, measured=measured or "- nothing")
+
+
+def lacking(picture: Picture, words: list[str]) -> list[str]:
+    """Those of the words that the picture does not show. A line break in them does no harm."""
+    shown = [" ".join(picture.words.split())]
+    return [each for each in words if not says(shown, each)]
+
+
+def _kinds(picture: Picture) -> set[str]:
+    """What is said about a picture, without the words and places it is said of."""
+    return {remark.split(":")[0] for remark in picture.remarks}
+
+
+def _task(brief: Brief, story: Story, evidence: Evidence, page: Page, block: PictureBlock, size: tuple[int, int], keeps: list[str]) -> str:
+    def said(text: str) -> str:
+        return fill(text, evidence).text
+
+    words = []
+    for other in page.blocks():
+        words += ([other.text] if isinstance(other, TextBlock) else other.items if isinstance(other, BulletsBlock)
+                  else [f"{other.value} {other.label}"] if isinstance(other, NumberBlock) else [])
+    others = [f"{picture.name} (page {home.title!r}): {picture.form}" for home, picture in story.pictures() if picture.name != block.name]
+    named = [fact for text in [page.title, *words, block.shows, block.form] for _, _, fact in fill(text, evidence).spans]
+    chosen = list(dict.fromkeys([*block.facts, *named]))
+    rest = [name for name in evidence.facts if name not in chosen]
+    return prompt("picture", answer=said(story.answer), titles="\n".join(f"- {said(each.title)}" for each in story.pages),
+                  look="\n".join(f"- {entity.name}: {entity.color}. {entity.drawn_as}" for entity in story.look) or "(free)",
+                  terms="\n".join(f"- {term.term}: {said(term.means)}" for term in story.terms) or "(none fixed)",
+                  others="\n".join(f"- {said(other)}" for other in others) or "(none)", title=said(page.title), words=" | ".join(map(said, words)) or "(none)",
+                  shows=said(block.shows), form=said(block.form), keeps="; ".join(map(repr, keeps)) or "(none)", width=size[0], height=size[1],
+                  icons=", ".join(sorted(ICONS)), facts=describe_facts(evidence, chosen) + (f"\nAlso there, if needed: {', '.join(rest)}" if rest else ""),
+                  tables=describe_tables(evidence, block.tables), question=brief.question, language=brief.words()["language"])
+
+
+def _listed(remarks: list[str]) -> str:
+    return "\n".join(f"- {remark}" for remark in remarks) or "- nothing"
+
+
+def _some(items: list[str]) -> str:
+    shown = "; ".join(repr(" ".join(item.split())) for item in items[:SHOWN_FAULTS])
+    return shown + (f" and {len(items) - SHOWN_FAULTS} more" if len(items) > SHOWN_FAULTS else "")

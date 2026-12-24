@@ -1,0 +1,13 @@
+raw: How does lesion size change over follow-up?
+question_type: W1
+intent: MAGNITUDE
+task_chain: [COMPUTE_DERIVED_VALUE]
+measures:
+  - {field: size, aggregation: mean, evidence_span: size}
+sub_questions:
+  - id: SQ1
+    text: How does lesion size change over follow-up?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Which individual trajectories need review.

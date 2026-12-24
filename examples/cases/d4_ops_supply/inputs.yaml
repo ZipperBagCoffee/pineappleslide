@@ -1,0 +1,5 @@
+audience: expert
+row_meaning: Weekly demand, unit price and replenishment orders for one interchangeable packaging SKU.
+domain_design: supply
+column_roles: {week: time, sku: series, demand: outcome, price: reference, orders: count}
+domain_params: {current: 150, proposed: 210}

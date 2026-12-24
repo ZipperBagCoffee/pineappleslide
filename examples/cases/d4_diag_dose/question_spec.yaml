@@ -1,0 +1,13 @@
+raw: How does strength vary by additive dose?
+question_type: W1
+intent: CORRELATION
+task_chain: [COMPUTE_DERIVED_VALUE]
+measures:
+  - {field: strength, aggregation: mean, evidence_span: strength}
+sub_questions:
+  - id: SQ1
+    text: How does strength vary by additive dose?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Which doses deserve a trial after adjustment for temperature and production line.

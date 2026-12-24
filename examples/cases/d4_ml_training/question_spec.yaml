@@ -1,0 +1,13 @@
+raw: Which epoch minimizes validation loss and where does attention concentrate?
+question_type: W1
+intent: MAGNITUDE
+task_chain: [COMPUTE_DERIVED_VALUE]
+measures:
+  - {field: attention, aggregation: mean, evidence_span: attention}
+sub_questions:
+  - id: SQ1
+    text: Which epoch minimizes validation loss and where does attention concentrate?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Which checkpoint to retain for testing on unseen payment complaints.

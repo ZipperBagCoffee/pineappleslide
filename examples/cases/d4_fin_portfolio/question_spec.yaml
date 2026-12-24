@@ -1,0 +1,13 @@
+raw: How did fund returns compare with the benchmark and risk limits?
+question_type: W1
+intent: TREND
+task_chain: [COMPUTE_DERIVED_VALUE]
+measures:
+  - {field: fund, aggregation: mean, evidence_span: fund returns}
+sub_questions:
+  - id: SQ1
+    text: How did fund returns compare with the benchmark and risk limits?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Whether to review the risk budget.

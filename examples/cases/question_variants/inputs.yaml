@@ -1,0 +1,8 @@
+# Optional inputs for this case, under the field names of RunInputs.
+# Only what the data cannot tell by itself is given. The same inputs go with all three questions.
+language: en
+audience: practitioner
+purpose: present
+row_meaning: revenue in USD of one product line in one region for one month
+column_roles: {}
+targets: []

@@ -1,0 +1,48 @@
+{
+  "task": "question_spec",
+  "prompt_sha256": "c7bd6dc3d94f39192ff58e924654d15b80c4c52469c781841cf9df3ab9a4c809",
+  "response": {
+    "question_type": "W2",
+    "intent": "DEVIATION",
+    "read_mode": "summary",
+    "task_chain": [
+      "COMPUTE_DERIVED_VALUE",
+      "SORT"
+    ],
+    "measures": [
+      {
+        "field": "actual_usd",
+        "aggregation": "sum",
+        "match_type": "implicit",
+        "evidence_span": "운영 비용",
+        "alternatives": []
+      }
+    ],
+    "breakdowns": [
+      {
+        "field": "cost_category",
+        "match_type": "explicit",
+        "evidence_span": "비용 항목"
+      }
+    ],
+    "filters": [],
+    "time": {
+      "field": "month",
+      "start": "2025-01",
+      "end": "2025-12",
+      "grain": "month",
+      "complete_periods_only": true
+    },
+    "comparison": {
+      "basis": "plan",
+      "cardinality": "1:1"
+    },
+    "focus": [],
+    "requested_chart": null,
+    "interpretations": [],
+    "chosen_interpretation_reason": null,
+    "assumption_log": [],
+    "diagnostic_charts": []
+  },
+  "origin": "Synthetic replay fixture from the example specification, T12 process fixture and fact templates. No live model."
+}

@@ -1,0 +1,7 @@
+audience: expert
+column_roles:
+  visits: predictor
+  wait: predictor
+  tenure: predictor
+  renewal: outcome
+model_design: forest_classification

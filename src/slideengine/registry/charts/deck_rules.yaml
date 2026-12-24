@@ -1,0 +1,34 @@
+# Deck-level rules of chart selection (ticket D001_T010): what one chart decision takes from the others.
+# Source: doc 16 section 5.4 (DK-1 to DK-8, all proposals there) and doc 17 section 7.2. Only the rules this
+# stage needs are built; DK-5 to DK-7 (diversity inside a tie, deck summary figures, order of sibling charts)
+# wait for the story stage and for weighted scores.
+
+rules:
+  - id: DK-1
+    name: same_comparison_same_form
+    description: Charts with the same comparison signature take the chart kind, orientation and sort order of the first of them (the anchor), when the anchor's chart is among their own surviving candidates.
+    signature: [intent, category_type, has_series, transform, size_class, declared_schema]
+    inherit_options: [orientation, sort]
+    size_classes:              # upper bounds of the category-count classes of the signature
+      value: [7, 20]
+      proposed: true
+      source: "doc 08 section 2.2 rows A1 to A3 (2 to 7, 8 to 20, more than 20 categories; the second bound is a proposal there)"
+    proposed: true
+    source: "doc 16 section 5.4 DK-1 [DSHOT inter-consistency][DZ anchor]; doc 17 section 7.2 items 5 and 9"
+  - id: DK-2
+    name: same_measure_same_axis
+    description: Charts that plot the same measure in the same form on the value axis share one value-axis range, taken over all of them. The exception is recorded when a chart shows a narrower scope.
+    proposed: true
+    source: "doc 16 section 5.4 DK-2 and DK-3 [QH18 C1.1]; doc 17 section 7.2 item 6"
+  - id: DK-4
+    name: emphasis_keeps_its_meaning
+    description: The accent colour means one thing in the deck. When two charts emphasise different items of the same field, the later chart is marked so that the story stage states the change of subject; a field's item keeps its emphasis across charts of that field where each item has a colour of its own (lines, stacked parts). Items that are places on an axis, panels or groups of dots share one accent, so there only the subject of the chart takes it. After a change of subject the next chart is compared with the chart that made it.
+    proposed: true
+    source: "doc 16 section 5.4 DK-2 and DK-4 [QH18 C1.4, C2.3]; doc 08 section 4.7"
+  - id: DK-8
+    name: one_change_at_a_time
+    description: Between two consecutive body charts the measure, the breakdown, the time scope and the chart kind are compared; when two or more change, the later chart is marked as needing a bridging sentence or slide.
+    counted: [measure, breakdown, transform, chart]
+    max_changes: {value: 1, proposed: true, source: "doc 16 section 5.4 DK-8 (two or more changes ask for a transition; a proposal there) [H13]"}
+    proposed: true
+    source: "doc 16 section 5.4 DK-8 [H13]; doc 17 section 7.2 item 4"

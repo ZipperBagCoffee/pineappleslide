@@ -1,0 +1,11 @@
+audience: expert
+row_meaning: One paired record from independent simulated direction and impedance sweeps.
+domain_design: d6_sig_pattern
+column_roles:
+  degrees: predictor
+  power: outcome
+  hertz: visit
+  resistance: score
+  reactance: reference
+domain_params:
+  reference_impedance: 50

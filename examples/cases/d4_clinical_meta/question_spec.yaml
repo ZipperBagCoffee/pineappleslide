@@ -1,0 +1,13 @@
+raw: How consistent is the stay difference across discharge trials?
+question_type: W1
+intent: MAGNITUDE
+task_chain: [COMPUTE_DERIVED_VALUE]
+measures:
+  - {field: stay_difference, aggregation: mean, evidence_span: stay difference}
+sub_questions:
+  - id: SQ1
+    text: How consistent is the stay difference across discharge trials?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Whether to review small trials and sites with unusual readmission rates before expanding discharge planning.

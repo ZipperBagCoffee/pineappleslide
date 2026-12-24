@@ -1,0 +1,5 @@
+audience: expert
+row_meaning: One simulated expression measurement with a group, alteration and gene set flag.
+domain_design: d6_bio_expression
+column_roles: {gene: gene, sample: series, group: group, expression: outcome, alteration: text, membership: score}
+domain_params: {}

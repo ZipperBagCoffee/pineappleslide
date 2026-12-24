@@ -1,0 +1,5 @@
+audience: expert
+row_meaning: One simulated day of demand with a held-out point forecast and its predictive standard deviation.
+domain_design: d5_ts_breaks
+column_roles: {time: time, outcome: outcome, reference: reference, se: se}
+domain_params: {}

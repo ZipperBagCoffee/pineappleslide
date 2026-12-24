@@ -1,0 +1,24 @@
+raw: Does mean spend_usd differ by arm?
+question_type: W3
+intent: DEVIATION
+task_chain:
+- COMPUTE_DERIVED_VALUE
+measures:
+- field: spend_usd
+  aggregation: mean
+  evidence_span: spend_usd
+breakdowns:
+- field: arm
+  evidence_span: arm
+comparison:
+  basis: control
+  cardinality: '1:1'
+sub_questions:
+- id: SQ1
+  text: Does mean spend_usd differ by arm?
+  question_type: W3
+  task_chain:
+  - COMPUTE_DERIVED_VALUE
+  allowed_fact_types:
+  - F02
+  decides: Whether to repeat the offer.

@@ -1,0 +1,8 @@
+audience: expert
+row_meaning: One hourly mean load in megawatts.
+domain_design: d6_ops_load
+column_roles:
+  hour: time
+  megawatts: outcome
+domain_params:
+  capacity: 70

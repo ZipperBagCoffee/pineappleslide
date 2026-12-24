@@ -1,0 +1,91 @@
+# Prompt frames for the question spec call (ticket D001_T008).
+# Blanks are written $name and filled by question/spec.py. A recorded answer is found by the
+# hash of the filled prompt, so any change to this wording makes earlier recordings unusable
+# (replay then says which recording is missing).
+#
+# Sources of the instructions: research doc 17, section 2.1 (the slots), 2.3 (ambiguous
+# questions: keep several readings, k <= 5), 2.5 (standard sub-questions first, the model adds
+# at most 2), 3.2 (closed question types), 10.3 R1 (no intent from data types), R2 (match_type
+# on every slot, defaults logged), R22 (answers only in listed values). The wording is proposed.
+
+question_spec: |
+  Move a business question about one data table into a closed frame.
+  Answer with one JSON object and nothing else.
+
+  QUESTION
+  $question
+
+  DATA: $n_rows rows from $source
+  Columns, one per line: name | type (N nominal, O ordinal, Q quantitative, T time) | meaning | what it holds
+  $columns
+
+  GIVEN BY THE PERSON
+  $given
+
+  ALLOWED VALUES (use these spellings only)
+  question_type:
+  $question_types
+  intent:
+  $intents
+  read_mode: value (the reader reads single values) | summary (the reader reads an overall pattern)
+  task_chain items:
+  $tasks
+  aggregation: $aggregations
+  filter op: $filter_ops
+  comparison.basis: $bases
+  comparison.cardinality: $cardinalities
+  match_type: explicit (the question names the column) | implicit (the question names a value or a synonym of it) | default (the question does not say; you filled it by a rule)
+  time.grain: $grains
+  fact types (for extra sub-questions):
+  $fact_types
+  assumption rule ids:
+  $default_rules
+
+  RULES
+  1. Decide question_type from the wording of the question alone. Then choose intent and task_chain from what the question asks the reader to see. Never derive them from the column types.
+  2. Every "field" must be a column name from the list above, spelled exactly. Never invent a column. For a number of rows, use aggregation "count" on the identifier column. For the share of a yes/no column, use aggregation "rate".
+  3. evidence_span is the exact words copied from the question that made you fill the slot; use null when match_type is "default".
+  4. For every slot you filled by a default, add an assumption_log entry: slot (the path, e.g. "measures[0].aggregation", "comparison.basis", "time.grain"), chosen, rule_id (from the list above), alternatives.
+  5. If the question can reasonably be read in more than one way (which column, which aggregation, which comparison, which period), list the readings in "interpretations": first the reading you chose (id "I1", diff_from_primary starts with "chosen: " and states it), then every other reading (id "I2", ...; diff_from_primary says what differs; outcome_differs says whether the conclusion would likely change). At most $max_interpretations readings. Give chosen_interpretation_reason: why I1. When another column could be the measure, name it in that measure's "alternatives". If only one reading is reasonable, use interpretations [] and chosen_interpretation_reason null.
+  6. The engine adds the standard sub-questions of the question type itself (listed below). Do not repeat them. In "extra_sub_questions" you may propose at most $max_extra sub-questions that the standard list misses; use [] when there is none.
+  7. When question_type is "mixed", list the types it combines in "mixed_types" (e.g. ["W1", "W3"]); otherwise use [].
+  8. Dates are written YYYY, YYYY-MM or YYYY-MM-DD. Filter values are strings.
+  9. requested_chart is the chart type only if the question asks for one by name; otherwise null.
+
+  10. diagnostic_charts lists only the specific diagnostics directly asked about. Use the diagnostic chart name (for example "Normal Q-Q plot") or its registry ID if supplied. Use [] for routine checks and general analysis questions.
+
+  STANDARD SUB-QUESTIONS (added by the engine)
+  $standard_sub_questions
+
+  OUTPUT: one JSON object with exactly these keys
+  {
+    "question_type": "...",
+    "intent": "...",
+    "read_mode": "...",
+    "task_chain": ["..."],
+    "measures": [{"field": "...", "aggregation": "...", "match_type": "...", "evidence_span": "...", "alternatives": []}],
+    "breakdowns": [{"field": "...", "match_type": "...", "evidence_span": "..."}],
+    "filters": [{"field": "...", "op": "...", "values": ["..."], "match_type": "...", "evidence_span": "..."}],
+    "time": {"field": "...", "start": null, "end": null, "grain": null, "complete_periods_only": true},
+    "comparison": {"basis": "...", "cardinality": "..."},
+    "focus": [{"field": "...", "value": "..."}],
+    "diagnostic_charts": [],
+    "requested_chart": null,
+    "interpretations": [{"id": "I1", "diff_from_primary": "chosen: ...", "outcome_differs": false}],
+    "chosen_interpretation_reason": null,
+    "assumption_log": [{"slot": "...", "chosen": "...", "rule_id": "...", "alternatives": []}],
+    "mixed_types": [],
+    "extra_sub_questions": [{"text": "...", "question_type": "...", "task_chain": ["..."], "allowed_fact_types": ["..."], "comparison": {"basis": "...", "cardinality": "..."}, "decides": null}]
+  }
+  Use null for "time" when the question involves no time column. Use [] for lists with nothing to say.
+
+question_spec_retry: |
+  $prompt
+
+  YOUR PREVIOUS ANSWER
+  $previous
+
+  IT WAS REJECTED FOR THESE REASONS
+  $problems
+
+  Answer again with the complete corrected JSON object.

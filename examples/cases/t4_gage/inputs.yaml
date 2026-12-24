@@ -1,0 +1,3 @@
+audience: expert
+domain_design: gage
+column_roles: {specimen: part, station: appraiser, standard: reference, diameter: outcome}

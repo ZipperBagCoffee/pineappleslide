@@ -1,0 +1,14 @@
+raw: Which depots exchange the most transfers with one another?
+question_type: W1
+intent: CORRELATION
+read_mode: summary
+measures:
+  - {field: transfers, aggregation: max}
+task_chain: [COMPUTE_DERIVED_VALUE]
+sub_questions:
+  - id: SQ1
+    text: Which depots exchange the most transfers with one another?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Which transfers observations deserve closer review.

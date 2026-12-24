@@ -1,0 +1,1541 @@
+proposed: true
+causal: '때문|덕분|원인|효과|초래|영향|유발|높였|낮췄|올렸|줄였|증가시|감소시'
+verbs: '(다|요|임|함|됨|증가|감소|상승|하락|유지)$'
+# 문장과 이름표를 가르는 규칙 (D015_T003). 다/요로 끝나지 않아도 "3.4% 많음", "이상치 달은 3개"는 할 말을 다 한 제목이다.
+statements:
+  - '(?:음|임|함|됨|짐|큼|김|남|침|차지|상회|하회|초과|도달|달성|기록|최대|최소)$'
+  - '(?:이|가)\s(?:.*\s)?(?:최대|최고|최저|최소)\s\S+$'
+  - '[가-힣](?:은|는)\s\S*\d[\d,.]*\s?\S{0,8}$'
+label: '[:：]\s*[-+$€£₩]?\d\S*(?:\s+\S+)?$'
+abbreviations: '\b(?:vs|approx|etc|e\.g|i\.e|u\.s|u\.k|inc|ltd|dr)\.$'
+causal_nouns: '효과|영향|원인'
+causal_relation: '(?:효과|영향)(?:를|을)?\s*(?:미[치쳤친]|주[었는]|준|줬|끼[치쳤친]|있)|(?:에|에게)\s*(?:대한|미[치친]는?)\s*(?:효과|영향)|(?:의|이|가)?\s*원인(?:은|입|이|으로)'
+names:
+  share_of: '(?:OWN)(?:\s?(?:건|수))?(?:의|은|는|이|가|\s중|\s가운데)?\s*(?:\{|비율|비중)'
+  own_language: [F06, F04_sum]         # 이름이 원본 열 이름(영어)뿐이면 _brief를 쓴다
+  question_lead: '^(?:무엇이|무엇|어떤|얼마나|몇)\s+'
+  clause: '\?|(?:나요|까요|습니까|입니까|는지|은지|인지|을까|ㄹ까|는가|은가|인가|하는|할 수)(?:\s|$)|얼마나|어떻게|왜\s'
+  loose_start: '^(?!)'
+  loose_end: '(?:[,:;]|(?:에서|에게|보다|부터|까지|으로|에|와|과|및|중))$'
+  self_described: '^(?:평균|중앙값|합계|최고|최저|최대|최소|전체)\s|(?:율|률|비율|비중|평균|중앙값|합계|건수)$'
+direction:
+  increase: '증가|상승|높[아았은습다]|올랐|오른|늘었|늘어|초과|커졌'
+  decrease: '감소|하락|낮[아았은습다]|떨어|줄었|줄어|미달|내렸'
+  no_change: '변화가? 없|변동이? 없|동일|그대로|변하지 않|보합'
+grains: {day: 일, week: 주, month: 개월, quarter: 분기, year: 년}
+frequency: {day: 일, week: 주, month: 월, quarter: 분기, year: 연}
+part_periods: {day: 일, week: 주, month: 월, quarter: 분기, year: 연도, period: 기간}     # "월별"
+every: {day: 매일, week: 매주, month: 매월, quarter: 매분기, year: 매년}
+# 모형이 쓴 문장의 끝을 엔진 문장과 같은 합니다체로 맞춘다 (story/wording.py formal_ending, D016_T003).
+formal_ending:
+  plain: '[가-힣]다$'
+  not_plain: '(?:[가-힣]니다|보다|마다)$'      # 이미 합니다체이거나 조사로 끝난 말
+  closed_verb: '[가-힣]는다$'
+  after_final: 습니다
+  after_open: 니다
+models: {naive: 직전 값, seasonal_naive: 전 주기 같은 시점, model: 예측 모형}
+table_guides:
+  cv_windows: '이전 기간을 학습하고 이후 기간을 검증합니다'
+  cusum: '점선 경계를 넘는지 확인하세요'
+  srm_by_period: '범례에 따라 집단별 배정 수를 비교하세요'
+  variance_by_segment: '막대는 금액, 제목은 비율입니다'
+templates:
+  risk_gap: 두 집단의 최대 누적 비율 차이는 {value}입니다
+  action_risk_gap: 차이가 {value}인 점수 기준을 확인하세요
+  risk_cap: 정확도 비율은 {value}입니다
+  action_risk_cap: 표본별로 정확도 비율 {value}을 비교하세요
+  d6_risk_scores_limit: 점수는 위험 순위만 나타내며 발생 확률을 추정하지 않습니다
+  tied_scores: 같은 점수는 동일한 기준으로 묶습니다
+  loss_tail: 평균을 넘는 손실은 {value}퍼센트입니다
+  action_loss_tail: 평균을 넘는 {value}퍼센트를 검토하세요
+  d6_risk_losses_limit: 관측 범위를 넘는 손실은 추정할 수 없습니다
+  repeated_max: 최대 손실이 여러 기간에 나타납니다
+  load_peak: 부하가 설비 용량을 넘는 시간은 {value}시간입니다
+  action_load_peak: 초과 시간 {value}시간의 예비력을 점검하세요
+  d6_ops_load_limit: 시간 평균은 짧은 피크를 가릴 수 있습니다
+  capacity_shortfall: 일부 부하가 설비 용량을 초과합니다
+  order_lot: 경제적 주문량은 {value}개입니다
+  action_order_lot: 주문량 {value}개가 수요에 맞는지 확인하세요
+  d6_ops_inventory_limit: 수요와 조달 기간이 일정하다고 가정합니다
+  overlap_orders: 여러 주문이 동시에 운송될 수 있습니다
+  abc_share: A등급은 품목의 {value}퍼센트입니다
+  action_abc_share: A등급 품목 {value}퍼센트를 점검하세요
+  d6_ops_abc_limit: 등급 경계는 선택한 누적 금액 비율에 따라 달라집니다
+  merged_cuts: 한 품목이 두 금액 기준을 모두 넘습니다
+  travel_coverage: 도달 범위에 포함된 목적지는 {value}퍼센트입니다
+  action_travel_coverage: 도달률 {value}퍼센트를 시간대별로 비교하세요
+  d6_geo_travel_limit: 이동 시간은 관측 지점 사이를 보간한 값입니다
+  open_band: 관측 시간이 마지막 구간을 넘지 않습니다
+  territory_share: 가장 큰 권역이 면적의 {value}퍼센트를 차지합니다
+  action_territory_share: 면적의 {value}퍼센트를 담당하는 거점의 인력을 확인하세요
+  d6_geo_territory_limit: 직선거리는 도로망과 교통 상황을 반영하지 않습니다
+  empty_cell: 경계 안에 권역이 없는 거점이 있습니다
+  nps_breakdown: 순추천지수는 {value}점입니다
+  action_nps_breakdown: 순추천지수 {value}점을 이전 설문과 비교하세요
+  d6_text_nps_limit: 지수는 설문 응답자만 대표합니다
+  missing_band: 응답자가 없는 평가 집단이 있습니다
+  word_pairs: 가장 흔한 단어 쌍은 응답 {value}건에 나타납니다
+  action_word_pairs: 이 단어 쌍을 포함한 응답 {value}건을 읽어 보세요
+  d6_text_words_limit: 단어 동시 출현만으로 응답의 의미를 알 수 없습니다
+  one_community: 선택된 단어가 모두 한 집단에 속합니다
+  carrier_peak: "주요 주파수는 {value} Hz입니다"
+  action_carrier_peak: "{value} Hz의 봉우리를 확인하세요"
+  modulation_peak: "포락선의 최대 주파수 성분은 {value} Hz입니다"
+  action_modulation_peak: "{value} Hz 부근의 결함 주파수를 확인하세요"
+  burst_time: "주파수 성분이 가장 강한 시점은 {value}초입니다"
+  action_burst_time: "{value}초 부근의 신호를 살펴보세요"
+  wave_peak: "웨이블릿 전력이 가장 큰 주파수는 {value} Hz입니다"
+  action_wave_peak: "{value} Hz의 경계 영향을 확인하세요"
+  peak_coupling: "주요 주파수의 코히어런스는 {value}입니다"
+  action_peak_coupling: "코히어런스가 {value} 부근에서 유지되는지 확인하세요"
+  d6_sig_spectrum_limit: "주파수 추정치는 창과 대역 설정에 따라 달라집니다"
+  outside_band: "주요 주파수가 선택한 대역 밖에 있습니다"
+  eye_opening: "아이 높이는 {value} V입니다"
+  action_eye_opening: "{value} V와 수신기 허용 범위를 비교하세요"
+  filter_cutoff: "반전력 차단 주파수는 {value} rad/s입니다"
+  action_filter_cutoff: "{value} rad/s 부근의 감쇠를 검증하세요"
+  d6_sig_eye_limit: "이진 신호의 클록 정렬을 가정합니다"
+  closed_eye: "표본 시점에 아이가 닫힙니다"
+  beam_width: "반전력 빔 폭은 {value}도입니다"
+  action_beam_width: "{value}도를 필요한 각도와 비교하세요"
+  best_match: "반사계수가 가장 작은 주파수는 {value} Hz입니다"
+  action_best_match: "{value} Hz 부근을 더 촘촘하게 측정하세요"
+  d6_sig_pattern_limit: "방향과 주파수를 독립적으로 측정했습니다"
+  tied_lobes: "여러 방향에서 최대 전력이 같습니다"
+  flow_peak: "최대 속력은 {value} m/s입니다"
+  action_flow_peak: "최대 속력 {value} m/s를 검증하세요"
+  flow_mean: "격자 평균 속력은 {value} m/s입니다"
+  action_flow_mean: "지점별 속력을 {value} m/s와 비교하세요"
+  speed_span: "최대와 최소 속력의 차이는 {value} m/s입니다"
+  action_speed_span: "속력 차이 {value} m/s를 확인하세요"
+  slowest_speed: "최소 속력은 {value} m/s입니다"
+  action_slowest_speed: "{value} m/s 부근의 저속 영역을 확인하세요"
+  d6_sig_flow_limit: "속도 추정치는 격자 간격과 경계 차분에 따라 달라집니다"
+  edge_flow: "최대 속력이 격자 경계에서 나타납니다"
+  sweep_shift: "주요 주파수의 범위 폭은 {value} Hz입니다"
+  action_sweep_shift: "{value} Hz 차이가 나는 조건을 확인하세요"
+  wind_share: "가장 흔한 풍향의 비율은 {value}퍼센트입니다"
+  action_wind_share: "{value}퍼센트를 차지한 풍향을 확인하세요"
+  d6_sig_sweep_limit: "표본 구간 길이에 따라 주파수 분해능이 달라집니다"
+  edge_sweep: "주요 주파수가 분석 범위 끝에 있습니다"
+  loop_margin: "위상 여유는 {value}도입니다"
+  action_loop_margin: "{value}도를 설계 여유와 비교하세요"
+  loop_distance: "표본에서 임계점까지 최소 거리는 {value}입니다"
+  action_loop_distance: "최소 거리 {value} 부근을 확인하세요"
+  loop_gain: "표본의 최대 루프 이득은 {value} dB입니다"
+  action_loop_gain: "최대 이득 {value} dB를 한계와 비교하세요"
+  loop_poles: "단위 피드백의 최우측 극점 실수부는 {value}입니다"
+  action_loop_poles: "실수부 {value}을 지나는 궤적을 확인하세요"
+  plant_poles: "개루프 최우측 극점의 실수부는 {value}입니다"
+  action_plant_poles: "실수부 {value}인 개루프 극점을 확인하세요"
+  d6_ctrl_loop_limit: "음의 피드백에서 첫 교차점을 기준으로 합니다"
+  unstable_feedback: "단위 피드백에서 점근적으로 안정하지 않습니다"
+  step_peak: "계단 응답의 초과량은 {value}퍼센트입니다"
+  action_step_peak: "초과량 {value}퍼센트를 한계와 비교하세요"
+  impulse_peak: "임펄스 응답의 최대 절댓값은 {value}입니다"
+  action_impulse_peak: "임펄스 응답의 최대 절댓값 {value}을 확인하세요"
+  phase_decay: "가장 느린 감쇠율은 초당 {value}입니다"
+  action_phase_decay: "초당 감쇠율 {value}을 검증하세요"
+  d6_ctrl_transient_limit: "입력 응답은 선형 동특성과 초기 정지 상태를 가정합니다"
+  nonmonotone_step: "계단 응답이 최종값을 초과합니다"
+  subgroup_spread: "부분군 표준편차 평균은 {value}입니다"
+  action_subgroup_spread: "부분군 표준편차 평균 {value}의 근거를 확인하세요"
+  process_width: "군내 공정능력 지수는 {value}입니다"
+  action_process_width: "군내 공정능력 지수 {value}의 근거를 확인하세요"
+  d6_qual_subgroups_limit: "공정능력은 정규분포와 안정된 변동을 가정합니다"
+  unstable_subgroups: "관리한계를 벗어난 부분군이 있습니다"
+  moving_spread: "평균 이동범위는 {value}입니다"
+  action_moving_spread: "평균 이동범위 {value}의 근거를 확인하세요"
+  smoothed_level: "마지막 가중 이동평균은 {value}입니다"
+  action_smoothed_level: "마지막 가중 이동평균 {value}의 근거를 확인하세요"
+  shift_sums: "표준화 누적합 절댓값의 최댓값은 {value}입니다"
+  action_shift_sums: "표준화 누적합 절댓값의 최댓값 {value}의 근거를 확인하세요"
+  joint_distance: "최대 결합 거리 제곱은 {value}입니다"
+  action_joint_distance: "최대 결합 거리 제곱 {value}의 근거를 확인하세요"
+  run_center: "개별 측정값 중앙값은 {value}입니다"
+  action_run_center: "개별 측정값 중앙값 {value}의 근거를 확인하세요"
+  d6_qual_individuals_limit: "같은 자료로 계산한 관리한계에는 안정된 기준 기간이 필요합니다"
+  joint_alarm: "관리상한을 넘는 결합 거리가 있습니다"
+  defective_share: "전체 불량품 비율은 {value}입니다"
+  action_defective_share: "전체 불량품 비율 {value}의 근거를 확인하세요"
+  defective_count: "고정 표본당 평균 불량품 수는 {value}입니다"
+  action_defective_count: "고정 표본당 평균 불량품 수 {value}의 근거를 확인하세요"
+  defect_total: "고정 면적당 평균 결점 수는 {value}입니다"
+  action_defect_total: "고정 면적당 평균 결점 수 {value}의 근거를 확인하세요"
+  defects_per_unit: "전체 단위당 결점 수는 {value}입니다"
+  action_defects_per_unit: "전체 단위당 결점 수 {value}의 근거를 확인하세요"
+  laney_spread: "레이니 산포 계수는 {value}입니다"
+  action_laney_spread: "레이니 산포 계수 {value}의 근거를 확인하세요"
+  d6_qual_attributes_limit: "검출률 차이로 비교 결과가 달라질 수 있습니다"
+  extra_dispersion: "실측 산포가 이항분포의 예상 변동보다 큽니다"
+  within_piece: "동일 부품과 작업자의 최대 반복 범위는 {value}입니다"
+  action_within_piece: "동일 부품과 작업자의 최대 반복 범위 {value}의 근거를 확인하세요"
+  gage_components: "측정시스템이 전체 변동의 {value}퍼센트를 차지합니다"
+  action_gage_components: "측정시스템 변동 비중의 백분율 {value}의 근거를 확인하세요"
+  operator_gap: "동일 부품의 최대 작업자 평균 차이는 {value}입니다"
+  action_operator_gap: "동일 부품의 최대 작업자 평균 차이 {value}의 근거를 확인하세요"
+  d6_qual_gage_limit: "작업자 차이는 표본 부품에 따라 달라질 수 있습니다"
+  gage_alert: "측정 변동이 허용 기준에 도달했습니다"
+  level_means: "주요인 대비 절댓값의 최댓값은 {value}입니다"
+  action_level_means: "주요인 대비 절댓값의 최댓값 {value}의 근거를 확인하세요"
+  paired_settings: "이요인 교호작용 절댓값의 최댓값은 {value}입니다"
+  action_paired_settings: "이요인 교호작용 절댓값의 최댓값 {value}의 근거를 확인하세요"
+  absolute_contrasts: "요인 대비 절댓값의 최댓값은 {value}입니다"
+  action_absolute_contrasts: "요인 대비 절댓값의 최댓값 {value}의 근거를 확인하세요"
+  signed_contrasts: "절댓값이 가장 큰 요인 대비는 {value}입니다"
+  action_signed_contrasts: "절댓값이 가장 큰 요인 대비 {value}의 근거를 확인하세요"
+  corner_means: "꼭짓점 평균의 최댓값은 {value}입니다"
+  action_corner_means: "꼭짓점 평균의 최댓값 {value}의 근거를 확인하세요"
+  block_wins: "우세 온도가 앞선 블록은 {value}개입니다"
+  action_block_wins: "우세 온도가 앞선 블록 수 {value}의 근거를 확인하세요"
+  d6_qual_factorial_limit: "대비 결과는 시험한 설정에만 적용됩니다"
+  mixed_wins: "전체 우세 온도가 모든 블록에서 앞서지는 않습니다"
+  contour_peak: "격자에서 추정한 최대 강도는 {value}입니다"
+  action_contour_peak: "격자에서 추정한 최대 강도 {value}의 근거를 확인하세요"
+  response_span: "설정별 추정 강도 범위는 {value}입니다"
+  action_response_span: "설정별 추정 강도 범위 {value}의 근거를 확인하세요"
+  operating_window: "허용 격자점 비율은 {value}입니다"
+  action_operating_window: "허용 격자점 비율 {value}의 근거를 확인하세요"
+  d6_qual_surface_limit: "설계 범위 밖의 성능은 추정할 수 없습니다"
+  no_window: "모든 한계를 충족하는 격자점이 없습니다"
+  site_yield: "검사 합격 위치 비율은 {value}입니다"
+  action_site_yield: "검사 합격 위치 비율 {value}의 근거를 확인하세요"
+  d6_qual_wafer_limit: "한 장의 웨이퍼로 로트 수율을 판단할 수 없습니다"
+  no_pass: "합격 등급에 해당하는 위치가 없습니다"
+  process_screen: "점검 대상 공정 수는 {value}입니다"
+  action_process_screen: "점검 대상 공정 수 {value}의 근거를 확인하세요"
+  low_capability: "공정능력 기준에 미치지 못한 공정이 있습니다"
+  weibull_life: "와이블 척도는 {value}시간입니다"
+  action_weibull_life: "시간 단위 와이블 척도 {value}의 근거를 확인하세요"
+  lifetime_hazard: "마지막 누적 위험은 {value}입니다"
+  action_lifetime_hazard: "마지막 누적 위험 {value}의 근거를 확인하세요"
+  conceptual_hazard: "개념 곡선의 천 시간당 최소 위험률은 {value}입니다"
+  action_conceptual_hazard: "천 시간당 최소 위험률 {value} 부근을 확인하세요"
+  d6_rel_lifetime_limit: "중도절단과 고장 위험이 독립이라고 가정합니다"
+  censored_tail: "마지막 관측은 중도절단되었습니다"
+  use_life: "사용 온도에서 수명 중앙값은 {value}시간입니다"
+  action_use_life: "사용 온도에서 추정한 수명 중앙값의 시간 수 {value}의 근거를 확인하세요"
+  d6_rel_stress_limit: "위험 곡선은 예시이며 수명 모형은 같은 고장 메커니즘을 가정합니다"
+  nonpositive_energy: "추정 활성화 에너지가 양수가 아닙니다"
+  d6_bio_survival_limit: "후반부 추정은 소수의 참여자에 의존합니다"
+  empty_arm: "일부 군에 사건이 없습니다"
+  all_incidence: "마지막 관찰 시점의 최대 군별 누적 발생률은 {value}입니다"
+  action_all_incidence: "누적 발생률 {value} 부근의 위험집단 크기를 확인하세요"
+  cause_incidence: "사건 유형별 최종 누적 발생률의 최댓값은 {value}입니다"
+  action_cause_incidence: "최대 발생률 {value}를 다른 사건과 비교하세요"
+  accumulated_hazard: "최대 누적 위험은 {value}입니다"
+  action_accumulated_hazard: "최대 누적 위험 {value}의 불확실성을 검토하세요"
+  survival_fit: "생존 확률의 가중 평균 절대 오차는 {value}입니다"
+  action_survival_fit: "오차 {value}에 기여한 구간을 확인하세요"
+  restricted_time: "첫 군과 둘째 군의 제한 평균 생존 시간 차이는 {value}입니다"
+  action_restricted_time: "다른 기준 시점에서도 시간 차이 {value}를 확인하세요"
+  d6_bio_safety_limit: "드문 사건에서는 왈드 구간이 부정확할 수 있습니다"
+  boundary_rate: "발생률이 확률 범위의 경계에 있습니다"
+  paired_rates: "사건 유형별 발생률 차이의 평균은 {value}입니다"
+  action_paired_rates: "평균 차이 {value}를 개별 사건과 비교하세요"
+  adverse_rates: "위험 차이의 최대 절댓값은 {value}입니다"
+  action_adverse_rates: "최대 차이 {value}의 신뢰구간을 확인하세요"
+  d6_bio_response_limit: "크기 기준선만으로 진행을 판정할 수 없습니다"
+  uneven_visits: "환자별 방문 횟수가 다릅니다"
+  patient_course: "환자 추적 기간 중앙값은 {value}입니다"
+  action_patient_course: "환자별 추적 기간을 중앙값 {value}와 비교하세요"
+  lesion_change: "기준 시점 대비 최소 변화율은 {value}입니다"
+  action_lesion_change: "최소 변화율 {value} 전후의 방문을 확인하세요"
+  d6_bio_trial_limit: "적합한 모형에는 외부 검증이 필요합니다"
+  reduced_sample: "일부 참여자가 모형에서 제외되었습니다"
+  trial_flow: "분석 대상자 수는 {value}입니다"
+  action_trial_flow: "분석 대상 {value}명의 제외 기준을 확인하세요"
+  risk_points: "최대 총점의 예측 확률은 {value}입니다"
+  action_risk_points: "새 자료에서 최대 예측값 {value}를 검증하세요"
+  d6_bio_loci_limit: "위치 간 연관성이 분위수 범위를 넓힐 수 있습니다"
+  tied_loci: "동일한 확률은 순위를 모호하게 합니다"
+  locus_scan: "본페로니 기준을 통과한 위치 수는 {value}입니다"
+  action_locus_scan: "기준을 통과한 위치 {value}곳을 검토하세요"
+  null_quantiles: "유전체 팽창 계수는 {value}입니다"
+  action_null_quantiles: "팽창 계수 {value}을 다른 코호트와 비교하세요"
+  d6_bio_expression_limit: "작은 유전자 집합에서는 추정 정밀도가 낮습니다"
+  tied_contrasts: "같은 차이 값이 농축 곡선을 바꿀 수 있습니다"
+  expression_map: "표본의 마지막 병합 거리는 {value}입니다"
+  action_expression_map: "이전 분기와 최종 거리 {value}을 비교하세요"
+  expression_groups: "평균 발현량 차이의 최대 절댓값은 {value}입니다"
+  action_expression_groups: "최대 평균 차이 {value}에 해당하는 분포를 확인하세요"
+  set_enrichment: "정규화 농축 점수는 {value}입니다"
+  action_set_enrichment: "농축 점수 {value}에 기여한 유전자를 확인하세요"
+  alteration_map: "변이가 있는 표본 비율은 {value}입니다"
+  action_alteration_map: "변이 표본 비율 {value}을 집단별로 비교하세요"
+  symbol_information: "최대 정보량은 {value}비트입니다"
+  action_symbol_information: "정보량이 {value}비트인 위치의 표본 수를 확인하세요"
+  d6_bio_links_limit: "표본이 작으면 보존도가 과대평가되고 가까운 연결은 겹칠 수 있습니다"
+  repeated_links: "좌표 중복으로 연결이 가려질 수 있습니다"
+  interval_links: "염색체 간 연결 비율은 {value}입니다"
+  action_interval_links: "염색체 간 연결 비율 {value}의 근거를 확인하세요"
+  d5_ml_ranking_limit: "배포 후 양성 비율이 달라질 수 있습니다"
+  worse_brier: "제곱 오차가 상수 예측 이상입니다"
+  roc_eval: "평가 자료의 ROC 곡선 아래 면적은 {value}입니다"
+  action_roc_eval: "다음 평가의 ROC 면적을 {value}와 비교하세요"
+  pr_eval: "평균 정밀도는 {value}입니다"
+  action_pr_eval: "평균 정밀도 {value}를 양성 비율과 비교하세요"
+  det_eval: "두 오류율이 같아지는 값은 {value}입니다"
+  action_det_eval: "동일 오류율 {value}가 비용 기준에 맞는지 확인하세요"
+  score_calibration: "구간별 보정 오차의 가중평균은 {value}입니다"
+  action_score_calibration: "새 자료에서 보정 오차 {value}를 다시 확인하세요"
+  ranking_gain: "점수 상위 십분위가 포착한 전체 양성의 비율은 {value}입니다"
+  action_ranking_gain: "상위 십분위의 포착 비율이 {value}로 유지되는지 확인하세요"
+  ranking_lift: "상위 십분위의 누적 리프트는 {value}입니다"
+  action_ranking_lift: "새 자료에서 상위 십분위 리프트 {value}를 검증하세요"
+  d5_ml_explain_limit: "일부 변수 조합은 관측되지 않았을 수 있습니다"
+  collinear: "선형 종속으로 계수 해석이 어렵습니다"
+  local_force: "첫 사례의 예측값은 {value}입니다"
+  action_local_force: "예측값 {value}에 기여한 입력을 살펴보세요"
+  model_driver: "예측을 가장 크게 움직인 입력은 {subject}이며 평균 기여는 {value}입니다"
+  action_model_driver: "예측이 이상하면 평균 {value}만큼 기여하는 {subject}부터 확인하세요"
+  model_contribution: "{subject}의 평균 예측 기여는 {value}입니다"
+  action_model_contribution: "예측이 이상하면 평균 {value}만큼 기여하는 {subject}도 확인하세요"
+  model_fit: "모형은 {label} 변동의 {value}를 설명합니다"
+  action_model_fit: "모형이 보지 않은 자료에서 설명력 {value}를 검증하세요"
+  decision_paths: "전체 사례의 평균 예측값은 {value}입니다"
+  action_decision_paths: "개별 예측값을 평균 {value}와 비교하세요"
+  mean_response: "첫 변수에 따른 평균 예측값의 범위 폭은 {value}입니다"
+  action_mean_response: "관측 범위에서 예측 폭 {value}를 확인하세요"
+  joint_response: "두 변수를 함께 바꾼 예측값의 범위 폭은 {value}입니다"
+  action_joint_response: "예측 폭 {value}에 해당하는 관측 조합을 확인하세요"
+  individual_response: "첫 변수가 최대일 때 평균 예측값은 {value}입니다"
+  action_individual_response: "개별 곡선을 끝점 평균 {value}와 비교하세요"
+  local_effect: "중심화한 누적 국소 차이의 범위 폭은 {value}입니다"
+  action_local_effect: "표본이 충분한 구간에서 변화 폭 {value}를 확인하세요"
+  d5_ml_inspection_limit: "모형 선택과 학습 점수는 별도 평가가 필요합니다"
+  low_separation: "평균 실루엣 값이 양수가 아닙니다"
+  token_weights: "토큰 기여도의 최대 절댓값은 {value}입니다"
+  action_token_weights: "기여도 크기가 {value}인 토큰을 확인하세요"
+  class_regions: "로지스틱 모형의 학습 정확도는 {value}입니다"
+  action_class_regions: "학습 정확도 {value}를 평가 자료와 비교하세요"
+  search_trials: "교차 검증 최고 정확도는 {value}입니다"
+  action_search_trials: "선택한 모형을 검증 정확도 {value}와 비교하세요"
+  cluster_profile: "평균 실루엣 점수는 {value}입니다"
+  action_cluster_profile: "평균 {value}보다 낮은 군집을 살펴보세요"
+  d5_highdim_structure_limit: "투영 과정에서 관측값 간 차이가 가려질 수 있습니다"
+  tied_merges: "마지막 두 병합 거리가 같습니다"
+  component_map: "첫 두 주성분이 설명하는 분산 비율은 {value}입니다"
+  action_component_map: "설명 비율 {value}에서 놓치는 정보를 확인하세요"
+  ward_tree: "마지막 워드 병합 거리는 {value}입니다"
+  action_ward_tree: "마지막 거리 {value}를 앞선 병합과 비교하세요"
+  fourier_profiles: "곡선으로 표시한 관측 수는 {value}개입니다"
+  action_fourier_profiles: "관측값 {value}개의 곡선을 비교하세요"
+  radial_map: "방사형 투영에 사용한 변수는 {value}개입니다"
+  action_radial_map: "변수 {value}개의 배치 순서를 확인하세요"
+  d5_ts_dependence_limit: "공통 주기만으로도 시차 상관이 나타날 수 있습니다"
+  strong_lag: "시차 상관이 기준 구간을 벗어납니다"
+  multi_season: "계절성과 추세를 뺀 잔차의 RMS는 {value}입니다"
+  action_multi_season: "잔차 규모 {value}를 계획에 반영하세요"
+  serial_acf: "직전 시점과의 상관계수는 {value}입니다"
+  action_serial_acf: "직전 시점과의 상관계수 {value}가 유지되는지 확인하세요"
+  partial_acf: "첫 시차의 편자기상관계수는 {value}입니다"
+  action_partial_acf: "다른 시차의 값을 첫 추정치 {value}와 비교하세요"
+  cross_lead: "절댓값이 가장 큰 교차상관계수는 {value}입니다"
+  action_cross_lead: "새 자료에서 교차상관계수 {value}가 나타난 시차를 확인하세요"
+  d5_ts_breaks_limit: "평균 변화만으로는 변화의 이유를 알 수 없습니다"
+  undercoverage: "실제 포함률이 목표 포함률에 미치지 못합니다"
+  mean_break: "평균의 추정 변화량은 {value}입니다"
+  action_mean_break: "운영 기록에서 평균 변화량 {value}를 확인하세요"
+  error_checks: "예측 오차의 RMS는 {value}입니다"
+  action_error_checks: "예측 오차 {value}를 기준 모형과 비교하세요"
+  coverage_check: "예측구간 포함률의 최대 절대 오차는 {value}입니다"
+  action_coverage_check: "이후 자료에서 포함률 오차 {value}를 확인하세요"
+  d5_causal_panel_limit: "비교 지점과의 관계가 시행 후에도 유지된다고 가정했습니다"
+  poor_prefit: "합성 대조군이 시행 전 자료와 잘 맞지 않습니다"
+  raw_trends: "처리군과 대조군의 평균 변화량 차이는 {value}입니다"
+  action_raw_trends: "변화량 차이 {value}를 해석하기 전에 이전 추세를 확인하세요"
+  synthetic_path: "시행 전 합성 대조군과의 RMS 오차는 {value}입니다"
+  action_synthetic_path: "다른 가중치로 시행 전 오차 {value}를 다시 점검하세요"
+  placebo_gap: "위약 비교의 유의확률은 {value}입니다"
+  action_placebo_gap: "비교 대상에 따라 유의확률 {value}가 달라지는지 확인하세요"
+  impact_path: "시행 후 관측값과 미시행 예측값의 누적 차이는 {value}입니다"
+  action_impact_path: "누적 차이 {value}와 추정 구간을 함께 확인하세요"
+  interrupted_fit: "시행 시점의 추정 수준 변화량은 {value}입니다"
+  action_interrupted_fit: "수준 변화량 {value}와 동시에 발생한 다른 변화를 살펴보세요"
+  d5_causal_robust_limit: "대상 선정 성과를 평가하려면 별도 자료로 산출한 점수가 필요합니다"
+  density_jump: "기준점 양쪽의 밀도 차이가 관측됩니다"
+  cutoff_density: "기준점 양쪽의 로그 밀도 차이는 {value}입니다"
+  action_cutoff_density: "대역폭을 바꿔 로그 밀도 차이 {value}를 확인하세요"
+  targeting_gain: "무작위 선정 대비 Qini 면적은 {value}입니다"
+  action_targeting_gain: "새 실험에서 Qini 면적 {value}를 확인하세요"
+  model_choices: "기준값과 예측변수를 보정한 집단 차이는 {value}입니다"
+  action_model_choices: "모형별 차이를 보정값 {value}와 비교하세요"
+  normal_match: "정규 분위수 상관계수는 {value}입니다"
+  action_normal_match: "상관계수 {value}에서 꼬리 편차를 확인하세요"
+  sample_match: "기준 대비 중앙값 차이는 {value}입니다"
+  action_sample_match: "배치별 중앙값 차이 {value}을 비교하세요"
+  probability_gap: "정규 누적확률과의 최대 차이는 {value}입니다"
+  action_probability_gap: "확률 차이가 {value}인 구간을 확인하세요"
+  probability_fit: "적합 수명 분위수의 상관계수는 {value}입니다"
+  action_probability_fit: "추적 관찰 후 적합 상관계수 {value}을 다시 확인하세요"
+  observed_sequence: "평균 관측 시간은 {value}입니다"
+  action_observed_sequence: "실행 순서에 따라 평균 {value}이 유지되는지 확인하세요"
+  residual_panel: "잔차의 제곱평균제곱근은 {value}입니다"
+  action_residual_panel: "새 관측에서 잔차 크기 {value}을 비교하세요"
+  count_mosaic: "피어슨 잔차의 최대 절댓값은 {value}입니다"
+  action_count_mosaic: "잔차 절댓값이 {value}인 셀을 검토하세요"
+  count_fit: "관측당 평균 횟수는 {value}입니다"
+  action_count_fit: "평균 {value} 주변의 빈도 적합을 확인하세요"
+  paired_estimate: "대응 차이의 평균은 {value}입니다"
+  action_paired_estimate: "새 표본에서 평균 변화량 {value}을 확인하세요"
+  raincloud: "변경 후 중앙값은 {value}입니다"
+  action_raincloud: "배치별로 변경 후 중앙값 {value}을 비교하세요"
+  paired_change: "변경 후와 전의 평균 차이는 {value}입니다"
+  action_paired_change: "평균 차이 {value}과 다른 대상을 확인하세요"
+  rank_gap: "순위의 임계 차이는 {value}입니다"
+  action_rank_gap: "평균 순위 차이를 임계값 {value}과 비교하세요"
+  half_eye: "집단 중앙값의 최댓값은 {value}입니다"
+  action_half_eye: "중앙값이 {value}인 집단을 검토하세요"
+  pooled_eye: "통합 중앙값은 {value}입니다"
+  action_pooled_eye: "기간별 통합 중앙값 {value}을 비교하세요"
+  gradient_bands: "집단별 중앙값의 범위는 {value}입니다"
+  action_gradient_bands: "새 표본에서 중앙값 차이 {value}을 확인하세요"
+  tail_probability: "기준을 넘은 비율은 {value}입니다"
+  action_tail_probability: "기준 초과 비율 {value}을 계획과 비교하세요"
+  curve_depth: "이상 곡선 수는 {value}입니다"
+  action_curve_depth: "공통 시점에서 이상 곡선 수 {value}을 확인하세요"
+  joint_region: "기준 측정값과의 통합 상관계수는 {value}입니다"
+  action_joint_region: "통합 상관계수 {value}을 각 집단과 비교하세요"
+  d5_unc_curves_limit: "통합 구간은 개별 관측값의 분포를 나타냅니다"
+  flagged_curves: "일부 곡선이 함수형 상자 그림의 경계를 벗어납니다"
+  d5_group_est_limit: "대응 차이는 표본에 포함된 대상만 설명합니다"
+  tied_blocks: "값이 같은 관측에는 평균 순위를 부여했습니다"
+  d5_reg_diag_limit: "빈도 모형은 관측별 노출량이 같다고 가정합니다"
+  sparse_mosaic: "기대 도수가 작아 잔차 색상 해석에 주의가 필요합니다"
+  d5_dist_prob_limit: "수명 분포 적합에만 중도 절단을 반영했습니다"
+  censored_times: "일부 관측 시간은 실제 수명의 하한입니다"
+  ml_training_limit: "어텐션 가중치만으로 예측 근거를 설명할 수 없습니다"
+  loss_rebound: "마지막 검증 손실이 최솟값보다 큽니다"
+  loss_curve: "검증 손실이 가장 작은 시점은 {value}번째 에포크입니다"
+  action_loss_curve: "{value}번째 에포크의 저장 가중치를 확인하세요"
+  attention: "가장 큰 어텐션 가중치는 {value}입니다"
+  action_attention: "다른 헤드에서도 최대 가중치가 {value}인지 확인하세요"
+  ml_diagnostics_limit: "지니 중요도는 고유 값이 많은 변수에 유리할 수 있습니다"
+  parity_gap: "집단별 정확도가 달라 표본 오차를 확인해야 합니다"
+  slice_error: "평가 데이터의 구간별 최대 오류율은 {value}입니다"
+  action_slice_error: "오류율이 {value}인 구간의 오분류를 검토하세요"
+  group_accuracy: "집단별 정확도 차이는 {value}입니다"
+  action_group_accuracy: "새 표본에서도 정확도 차이가 {value}인지 확인하세요"
+  gini_gain: "가장 중요한 변수가 지니 불순도 감소량의 {value}을 차지합니다"
+  action_gini_gain: "표본을 다시 나눠 최대 기여 비중 {value}을 확인하세요"
+  decision_nodes: "학습된 트리의 말단 노드는 {value}개입니다"
+  action_decision_nodes: "말단 노드 {value}개의 학습 표본 수를 확인하세요"
+  quality_acceptance_limit: "설비별 불량률은 로트 구성에 따라 달라질 수 있습니다"
+  operating_pass: "지정한 전압과 주파수에서 실패한 시험이 있습니다"
+  oc_curve: "불합격 품질 수준에서 합격할 확률은 {value}입니다"
+  action_oc_curve: "소비자 위험 {value}을 계약 기준과 비교하세요"
+  youden: "대각선 방향의 실험실 간 표준편차는 {value}입니다"
+  action_youden: "표준편차 {value}과 공통 교정 편차를 비교하세요"
+  commonality: "설비와 단계별 최대 불량 로트 비율은 {value}입니다"
+  action_commonality: "최대 불량률 {value}의 근거가 된 로트 수를 확인하세요"
+  shmoo: "모든 시험을 통과한 조건의 비율은 {value}입니다"
+  action_shmoo: "경계 조건을 재시험해 통과 비율 {value}을 확인하세요"
+  signal_limit: "재귀율은 전력 허용 오차에 따라 달라집니다"
+  excursions: "기준 신호와의 차이가 허용 범위를 벗어난 표본이 있습니다"
+  constellation: "실효 오차 벡터 크기는 {value}입니다"
+  action_constellation: "측정한 오차 벡터 크기 {value}을 무선 규격과 비교하세요"
+  run_trace: "기준 신호의 허용 범위를 벗어난 표본은 {value}개입니다"
+  action_run_trace: "허용 범위를 벗어난 표본 {value}개의 시점을 확인하세요"
+  sensor_panel: "최대 공급 전류는 {value}입니다"
+  action_sensor_panel: "최대 전류 {value} 시점의 전력을 확인하세요"
+  recurrence: "전력 신호의 재귀율은 {value}입니다"
+  action_recurrence: "허용 오차를 줄여 재귀율 {value}의 변화를 확인하세요"
+  reliability_stress_limit: "피로 회귀에서 미파손 시편을 제외해 파손 위험을 과대평가할 수 있습니다"
+  runouts: "시험이 끝날 때까지 파손되지 않은 시편이 있습니다"
+  stress_strength: "강도가 하중을 초과할 추정 확률은 {value}입니다"
+  action_stress_strength: "추가 하중 시험으로 신뢰도 추정치 {value}을 확인하세요"
+  fatigue: "피로 곡선의 추정 기울기는 {value}입니다"
+  action_fatigue: "미파손 시편을 반영한 결과와 기울기 {value}을 비교하세요"
+  clinical_meta_limit: "깔때기 비대칭만으로 출판 편향을 판단할 수 없습니다"
+  oncology_limit: "크기 변화만으로 임상 반응이나 진행을 판단할 수 없습니다"
+  omics_limit: "세포 유형을 합쳐 비교하므로 구성에 따라 차이가 달라집니다"
+  assay_limit: "검출 한계는 선형 검량 범위에 따라 달라집니다"
+  outbreak_limit: "신고 지연으로 최근 발병 건수가 적게 집계될 수 있습니다"
+  heterogeneity: "연구 간 이질성이 기준 이상입니다"
+  asymmetry: "연구 규모에 따른 체계적인 차이가 있을 수 있습니다"
+  no_hits: "농축 분석에 사용할 유전자가 없습니다"
+  control_gap: "대조군 분리도가 실험 품질 기준보다 낮습니다"
+  prior_only: "최근 추정치에는 사전분포만 반영되었습니다"
+  meta_forest: "통합 추정치는 {value}입니다"
+  action_meta_forest: "통합 추정치 {value}를 개별 연구와 비교하세요"
+  publication: "에거 검정의 유의확률은 {value}입니다"
+  action_publication: "유의확률 {value}를 연구 규모별로 살펴보세요"
+  institutions: "바깥 관리한계를 벗어난 기관은 {value}곳입니다"
+  action_institutions: "관리한계를 벗어난 {value}곳의 환자 구성을 확인하세요"
+  waterfall: "종양 축소 기준을 충족한 환자는 {value}명입니다"
+  action_waterfall: "축소 기준을 충족한 {value}명의 후속 영상을 확인하세요"
+  net_benefit: "최저 기준 확률에서 모형의 순편익은 {value}입니다"
+  action_net_benefit: "순편익 {value}를 두 기준 전략과 비교하세요"
+  lab_shift: "새로 정상 상한을 넘은 환자는 {value}명입니다"
+  action_lab_shift: "새로 상한을 넘은 {value}명의 검사 결과를 대조하세요"
+  volcano: "다중검정 보정 후 선별된 유전자는 {value}개입니다"
+  action_volcano: "별도 표본에서 선별 유전자 {value}개를 확인하세요"
+  ma_plot: "로그 발현 변화의 최대 절댓값은 {value}입니다"
+  action_ma_plot: "로그 변화 절댓값 {value}에 해당하는 발현량을 확인하세요"
+  expression_cells: "세포 유형별 평균 발현량의 최댓값은 {value}입니다"
+  action_expression_cells: "최대 평균 {value}에 해당하는 세포 수를 확인하세요"
+  pathways: "최상위 경로의 농축 배수는 {value}입니다"
+  action_pathways: "농축 배수 {value}에 해당하는 유전자 수를 확인하세요"
+  potency: "최대 반응의 절반에 해당하는 농도는 {value}입니다"
+  action_potency: "농도 {value} 부근에서 실험을 반복하세요"
+  calibration_line: "검량선 기울기는 {value}입니다"
+  action_calibration_line: "새 표준물질로 기울기 {value}를 확인하세요"
+  plate_signal: "대조군 분리 지수는 {value}입니다"
+  action_plate_signal: "대조군 위치에 따라 분리 지수 {value}가 달라지는지 확인하세요"
+  incidence: "하루 최다 발병 건수는 {value}건입니다"
+  action_incidence: "하루 최다 {value}건을 발병 기록과 대조하세요"
+  reproduction: "최근 재생산수 추정치는 {value}입니다"
+  action_reproduction: "지연 신고를 반영한 뒤 추정치 {value}를 다시 확인하세요"
+  complete_pooling: '그룹 간 차이가 표본 오차 범위 안에 있습니다'
+  map_stress: '지도상의 거리가 원래 거리를 왜곡할 수 있습니다'
+  dose_curve: "최대 용량에서 보정 평균은 {value}입니다"
+  action_dose_curve: "보정 평균 {value}을 최대 용량 근처 관측값과 비교하세요"
+  sina_points: "그룹 분포에 포함된 관측값은 {value}개입니다"
+  action_sina_points: "관측값 {value}개의 군집을 확인하세요"
+  letter_values: "그룹 사분위 범위의 최댓값은 {value}입니다"
+  action_letter_values: "사분위 범위가 {value}인 그룹을 확인하세요"
+  dose_response_limit: "보정 후에도 측정하지 않은 교란이 남을 수 있습니다"
+  star_profiles: "가장 가까운 쌍은 {subject}이며 거리는 {value}입니다"
+  action_star_profiles: "가장 가까운 두 개체의 거리 {value}에 기여한 특성을 확인하세요"
+  mds_map: "거리 지도의 크루스칼 스트레스는 {value}입니다"
+  action_mds_map: "지도 스트레스 {value}을 원래 거리와 대조하세요"
+  missing_cells: "원자료의 결측값은 {value}개입니다"
+  action_missing_cells: "프로필 비교 전 결측값 {value}개를 확인하세요"
+  profiles_limit: "프로필과 지도에서만 결측값을 변수별 평균으로 채웠습니다"
+  lag_pairs: "직전 기간과의 상관계수는 {value}입니다"
+  action_lag_pairs: "사건 기간을 제외하고 상관계수 {value}을 다시 확인하세요"
+  expanding_slope: "최종 기울기 추정치는 {value}입니다"
+  action_expanding_slope: "최종 기울기 {value}을 초기 추정치와 비교하세요"
+  impulse_response: "충격 직후 반응은 {value}입니다"
+  action_impulse_response: "변수 순서에 따라 반응 {value}이 달라지는지 확인하세요"
+  event_history: "사건이 표시된 기간은 {value}개입니다"
+  action_event_history: "표시된 {value}개 기간을 사건 기록과 대조하세요"
+  structural_limit: "충격반응은 시계열의 순서에 따라 달라집니다"
+  graded_means: "{subject} 그룹의 관측 평균이 {value}로 가장 큽니다"
+  action_graded_means: "그룹 평균 {value}의 표본 크기를 확인하세요"
+  mean_band: "입력 최댓값에서 추정 평균은 {value}입니다"
+  action_mean_band: "추정 평균 {value}을 최대 입력 부근의 관측값과 비교하세요"
+  hop_frames: "패널 {value}개는 각각 가능한 평균 곡선을 보여 줍니다"
+  action_hop_frames: "곡선 {value}개의 양 끝 차이를 확인하세요"
+  sample_paths: "모형이 제시한 평균 곡선은 {value}개입니다"
+  action_sample_paths: "입력 범위에 따른 곡선 {value}개의 산포를 확인하세요"
+  pooled_means: "부분 풀링 후 {subject} 그룹의 평균이 {value}로 가장 큽니다"
+  action_pooled_means: "부분 풀링 추정치 {value}을 관측 평균과 비교하세요"
+  prior_update: "평균 입력에서 사후평균은 {value}입니다"
+  action_prior_update: "사전분포가 사후평균 {value}에 미친 영향을 확인하세요"
+  predictive_check: "모의 평균이 표본 평균 이상인 비율은 {value}입니다"
+  action_predictive_check: "사후예측 점검을 반복해 비율을 {value}과 비교하세요"
+  uncertainty_limit: "오차 크기는 주어졌고 그룹 간 변동은 추정했습니다"
+  small_cells: '일부 설문 집단은 표시 기준보다 응답 수가 적습니다'
+  od_matrix: '가장 많은 경로의 이동량은 {value}입니다'
+  lisa: '발송량의 전역 모란 지수는 {value}입니다'
+  spatial_limit: '지역별 순열 검정은 다중 비교를 보정하지 않은 탐색 결과입니다'
+  action_od_matrix: '가장 붐비는 경로의 이동량({value})을 원본 기록과 대조하세요'
+  queue_wait: '현재 부하에서 예상 대기 시간은 {value}입니다'
+  cumulative_flow: '마지막 시점에 진행 중인 업무는 {value}건입니다'
+  flow_limit: '처리 창구가 하나이고 도착률과 처리율이 일정하다고 가정했습니다'
+  action_queue_wait: '예상 대기 시간({value})을 실제 대기 기록과 비교하세요'
+  abc_xyz: '수요가 안정적인 고가 품목의 금액 비중은 {value}입니다'
+  service_curve: '제안 재고로 수요를 충족한 기간은 {value}입니다'
+  bullwhip: '발주량 분산은 수요량 분산의 {value}배입니다'
+  supply_limit: '과거 수요와 통합 재고를 기준으로 충족률을 추정했습니다'
+  action_service_curve: '예상 수요 충족률({value})을 목표치와 비교하세요'
+  action_abc_xyz: '수요가 안정적인 고가 품목의 금액 비중({value})을 고려해 보충 정책을 검토하세요'
+  word_counts: '최빈 단어는 {value}회 등장했습니다'
+  keyness: '절댓값이 가장 큰 로그 오즈비는 {value}입니다'
+  prevalence: '최근 문서에서 가장 많은 주제의 비율은 {value}입니다'
+  topic_words: '주제 내 단어 비율의 최댓값은 {value}입니다'
+  sentiment: '마지막 시점의 최고 집단 감성 점수는 {value}입니다'
+  topics_limit: '입력 문서의 주제와 감성 분류를 사용했습니다'
+  action_word_counts: '최빈 단어의 등장 횟수({value}회)를 원문과 대조하세요'
+  likert: '최고 순긍정 점수는 {value}입니다'
+  survey_cells: '표시한 집단별 점수의 최솟값은 {value}입니다'
+  ipa: '중요도는 높고 평가가 낮은 항목은 {value}개입니다'
+  survey_limit: '응답 집단에 따라 우선순위가 달라질 수 있습니다'
+  action_likert: '우선 검토 항목별 순긍정 점수를 최고 점수({value})와 비교하세요'
+  band_support: 일부 점수 구간에 한 가지 결과만 있습니다
+  kupiec: 실제 초과 빈도가 VaR 모형과 다릅니다
+  terminal: '시뮬레이션의 {value}가 목표를 달성했습니다'
+  scenario_fan: '예상 기말 잔액의 중앙값은 {value}입니다'
+  spider: '모든 요인의 공통 기준값은 {value}입니다'
+  tornado: '단일 요인의 최대 변동 폭은 {value}입니다'
+  migration: '전체 대출 관측 월의 {value}에서 위험 등급이 유지됐습니다'
+  scorecard: '가장 큰 점수 구간은 전체 대출의 {value}입니다'
+  credit_scores: '대출의 {value}가 점수 기준을 충족했습니다'
+  roll_rates: '최고 월간 연체 전이율은 {value}입니다'
+  vintage: '대출 실행 시기별 최고 누적 부도율은 {value}입니다'
+  smile: '최근 내재 변동성의 최댓값은 {value}입니다'
+  yield_curve: '최근 최장 만기 금리는 {value}입니다'
+  backtest: 'VaR 초과 손실은 {value}회입니다'
+  frontier: '혼합 포트폴리오의 최저 연환산 위험은 {value}입니다'
+  price_band: '자산 지수 이동평균은 {value}입니다'
+  rolling_vol: '최근 연환산 변동성은 {value}입니다'
+  monthly_returns: '최저 월 수익률은 {value}입니다'
+  tail_returns: '하위 꼬리 평균 수익률은 {value}입니다'
+  drawdown: '최대 낙폭은 {value}입니다'
+  equity: '누적 수익률은 {value}입니다'
+  scenarios_limit: 과거와 같은 변화가 독립적으로 발생한다고 가정했습니다
+  sensitivity_limit: 개별 충격은 요인 간 상호작용을 반영하지 않습니다
+  credit_limit: 동일한 추적 기간의 대출 성과를 비교했습니다
+  markets_limit: 관측한 만기에만 해당합니다
+  portfolio_limit: 과거 위험은 시장 여건에 따라 달라질 수 있습니다
+  capability_met: '{index}는 공정 능력 기준 {value}을 충족합니다'
+  capability_below: '{index}는 공정 능력 기준 {value}에 미달합니다'
+  disagree: '{method} 결과가 주 분석과 달라 추가 확인이 필요합니다'
+  partly: '{method} 결과는 방향이 같지만 크기나 확실성이 다릅니다'
+  subgroup_count: '전체와 방향이 같은 하위 집단은 {value}개입니다'
+  subgroup_count_uncertain: '전체와 방향이 같은 하위 집단은 {value}개이나 일부는 불확실합니다'
+  subgroup_count_unclear: '전체와 방향이 같은 하위 집단은 {value}개이나 {unclear}의 차이는 불확실합니다'
+  subgroups_named: '{unclear} 차이는 불확실'
+  subgroup_count_unclear_brief: '전체와 방향이 같은 하위 집단은 {value}개이나 일부는 불확실합니다'
+  subgroup_count_against: '전체와 방향이 같은 하위 집단은 {value}개이고 {against}은 반대입니다'
+  subgroup_count_against_brief: '전체와 방향이 같은 하위 집단은 {value}개이고 예외가 있습니다'
+  subgroup_count_mixed: '전체와 방향이 같은 하위 집단은 {value}개이며 {against}은 반대, {unclear}은 불확실합니다'
+  subgroup_count_mixed_brief: '전체와 방향이 같은 하위 집단은 {value}개이며 {against}은 반대, 일부는 불확실합니다'
+  subgroup_count_few: '{label} 차이는 {clear}에서만 뚜렷하고 나머지 하위 집단은 불확실합니다'
+  subgroup_count_few_brief: '{clear}에서만 차이가 뚜렷하고 나머지 하위 집단은 불확실합니다'
+  subgroup_count_few_short: '전체와 방향이 같은 하위 집단은 {value}개이나 일부는 불확실합니다'
+  # Two results of one change that point to different decisions, for the title of a merged summary
+  tradeoff: '{subject}에서 {label}은 나아졌지만 {other}은 나빠졌습니다'
+  tradeoff_brief: '{label}은 나아졌지만 {other}은 나빠졌습니다'
+  # 높을수록 좋은지 낮을수록 좋은지 입력에 없는 지표는 방향만 말한다
+  tradeoff_moves: '{subject}에서 {label}은 {move} {other}은 {other_move}'
+  tradeoff_moves_brief: '{label}은 {move} {other}은 {other_move}'
+  move_increase: '높고'
+  move_decrease: '낮고'
+  other_move_increase: '높았습니다'
+  other_move_decrease: '낮았습니다'
+  stretch_label: '{first}~{last}'
+  stretch_trend: '{stretch} {label}의 {every} 변화는 {value}입니다'
+  stretch_trend_increase: '{stretch} {label}이 {every} {value}씩 증가했습니다'
+  stretch_trend_decrease: '{stretch} {label}이 {every} {size}씩 감소했습니다'
+  stretch_trend_uncertain: '{stretch} {label} 추세는 뚜렷하지 않습니다 ({every} {value})'
+  stretch_trend_uncertain_brief: '{stretch} {label} 추세는 뚜렷하지 않습니다'
+  # 행마다 한 건으로 세면 뚜렷하고 기간마다 한 건으로 세면 뚜렷하지 않은 추세
+  stretch_trend_rows_increase: '{stretch} {label}이 {every} {value}씩 증가했으나 기간 단위로는 불확실합니다'
+  stretch_trend_rows_increase_brief: '{stretch} {every} {value} 증가는 행 단위로만 뚜렷합니다'
+  stretch_trend_rows_decrease: '{stretch} {label}이 {every} {size}씩 감소했으나 기간 단위로는 불확실합니다'
+  stretch_trend_rows_decrease_brief: '{stretch} {every} {size} 감소는 행 단위로만 뚜렷합니다'
+  stretch_note: '{stretch} 추세는 {every} {value}입니다'
+  stretch_note_unclear: '{stretch} 추세는 뚜렷하지 않습니다 ({every} {value})'
+  stretch_note_rows: '{stretch} 추세는 {every} {value}이며 기간 단위로는 불확실합니다'
+  stretch_sides: '{per} 변화: 이전 {before}, 이후 {after}'       # per는 "매월"처럼 쓴다. 두 기간은 출처 줄에 있다
+  stretch_side: '{value}'
+  stretch_side_unclear: '{value} (불확실)'
+  stretch_side_rows: '{value} (기간 단위로는 불확실)'
+  # 해석에 쓴 구간을 그 옆에 두고 무엇을 한 건으로 셌는지 밝힌다 (D022_T007). 긴 형태부터 짧은 형태 순서다.
+  stretch_side_unclear_full: '{value} (불확실, {interval})'
+  stretch_side_rows_full: '{value} ({case} 기준 {interval}, {period} 기준으로는 불확실, {period_interval})'
+  stretch_side_rows_period: '{value} ({period} 기준으로는 불확실, {period_interval})'
+  stretch_by_period: '{period} 기준으로는 추세가 불확실합니다: {value}, {period_interval}'
+  stretch_jump_by_period: '{period} 기준으로는 차이가 불확실합니다: {value}, {period_interval}'
+  estimate_interval_by: '{value}({case} 기준): {interval}'
+  interval_by: '{interval}({case} 기준)'
+  stretch_limit: '{stretch} {label} 추세({every} {value})는 행을 한 건씩 세면 뚜렷하지만 기간을 한 건씩 세면 뚜렷하지 않습니다'
+  stretch_jump: '{at} {label}은 이전 추세와 {value} 차이가 있었습니다'
+  stretch_jump_increase: '{at} {label}은 이전 추세보다 {value} 높았습니다'
+  stretch_jump_decrease: '{at} {label}은 이전 추세보다 {size} 낮았습니다'
+  stretch_jump_uncertain: '{at} {label}은 이전 추세와 뚜렷이 다르지 않습니다 ({value})'
+  stretch_jump_rows: '{at} {label}은 이전 추세와 {value} 차이가 있었으나 기간 단위로는 불확실합니다'
+  stretch_jump_rows_increase: '{at} {label}은 이전 추세보다 {value} 높았으나 기간 단위로는 불확실합니다'
+  stretch_jump_rows_increase_brief: '{at} {value} 차이는 행 단위로만 뚜렷합니다'
+  stretch_jump_rows_decrease: '{at} {label}은 이전 추세보다 {size} 낮았으나 기간 단위로는 불확실합니다'
+  stretch_jump_rows_decrease_brief: '{at} {value} 차이는 행 단위로만 뚜렷합니다'
+  goal_label: '목표 {goal}'
+  limit_label: '상한 목표 {goal}'
+  goal_actual: '{subject} {actual}'
+  goal_actual_alone: '실제 {actual}'
+  goal_gap: '{label}은 {achieved}로 {goal}와의 차이는 {value}입니다'
+  goal_gap_increase: '{label}은 {achieved}로 {goal}보다 {value} 높았습니다'
+  goal_gap_increase_brief: '{subject} 값은 {goal}보다 {value} 높았습니다'
+  goal_gap_decrease: '{label}은 {achieved}로 {goal}보다 {size} 낮았습니다'
+  goal_gap_decrease_brief: '{subject} 값은 {goal}보다 {size} 낮았습니다'
+  goal_gap_unclear: '{label}은 {achieved}로 {goal}와의 차이가 뚜렷하지 않습니다 ({value})'
+  goal_gap_unclear_brief: '{achieved}로 {goal}와의 차이가 뚜렷하지 않습니다'
+  goal_gap_unclear_short: '{subject} 값은 {goal}와의 차이가 뚜렷하지 않습니다 ({value})'
+  level_points: '{label}에서 확인된 지속적인 수준 변화는 {value}건입니다'
+  level_points_brief: '확인된 지속적인 수준 변화는 {value}건입니다'
+  adjusted_tests: '보정 후 하위 집단 간 차이가 확인된 검정은 {value}건입니다'
+  subgroup_ratio: '{segment} 집단의 위험비는 {value}입니다'
+  subgroup_gap: '{segment}의 {label} 차이는 {value}입니다 ({minus})'
+  subgroup_gap_brief: '{segment}의 차이는 {value}입니다 ({minus})'
+  subgroup_gap_short: '{segment}의 차이는 {value}입니다'
+  subgroup_gap_unclear: '{segment}의 {label} 차이는 뚜렷하지 않습니다 ({value}, {minus})'
+  subgroup_gap_unclear_brief: '{segment}의 차이는 뚜렷하지 않습니다 ({value}, {minus})'
+  subgroup_gap_unclear_short: '{segment}의 차이는 뚜렷하지 않습니다 ({value})'
+  minus: '{other}에서 {base}을 뺀 값'
+  default_minus: '집단 간 차이'
+  correlation_increase: '{x_name}이 클수록 {label}이 높았습니다 (상관계수 {value})'
+  correlation_decrease: '{x_name}이 클수록 {label}이 낮았습니다 (상관계수 {value})'
+  correlation_uncertain: '{label}과 {x_name}의 관계는 뚜렷하지 않습니다 (상관계수 {value})'
+  correlation_uncertain_brief: '상관계수 {value}로 관계가 뚜렷하지 않습니다'
+  rank_correlation: '{label}과 {x_name}의 순위 상관계수는 {value}입니다'
+  rank_correlation_brief: '순위 상관계수는 {value}입니다'
+  # 기울기는 다른 지표가 얼마만큼 클 때의 차이인지 밝힌다. x_step은 "한 부", 세는 말을 모르면 "한 단위"
+  step_unit: '한 단위({unit})'
+  step_counted: '한 {unit}'
+  step_plain: '한 단위'
+  step_more_unit: '한 단위({unit}) 클'
+  step_more_counted: '한 {unit} 많을'
+  step_more_plain: '한 단위 클'
+  slope_per_counted: '기울기({x_name} {x_step}당) {interval}'
+  # 구간을 함께 적는 줄은 추정치의 부호를 그대로 써서 구간과 방향이 같게 읽히도록 한다 (D021_T009)
+  slope_signed: '{x_name} {x_step}당 {label} 차이 {value} ({interval})'
+  correlation_slope: '{x_name} {x_step}당 {label}의 차이는 {value}입니다'
+  correlation_slope_increase: '{x_name}이 {x_more} 때마다 {label}이 {size} 높았습니다'
+  correlation_slope_decrease: '{x_name}이 {x_more} 때마다 {label}이 {size} 낮았습니다'
+  correlation_slope_brief: '{x_step}당 차이는 {value}입니다'
+  correlation_slope_increase_brief: '{x_step}당 차이는 {value}입니다'
+  correlation_slope_decrease_brief: '{x_step}당 차이는 {value}입니다'
+  action_correlation: '{label}과의 관계에 기대기 전에 {x_name}을 몇 곳에서 먼저 바꾸어 확인하세요'
+  differences_are: '차이는 {minus}'
+  unequal_spread: '집단마다 다른 산포 허용 (표준편차 {other}, {baseline})'
+  separated: '집단 간 생존곡선에 차이가 있으며 로그순위 검정값은 {value}입니다'
+  uncertain_separation: '집단 간 생존곡선 차이가 불확실하며 로그순위 검정값은 {value}입니다'
+  log_survival: '곡선이 평행하면 시간에 따라 위험비가 일정하다는 가정을 뒷받침합니다'
+  schoenfeld: '잔차에 추세가 있으면 시간에 따라 위험비가 달라질 수 있습니다'
+  adjusted_survival: '환자 특성을 보정한 집단별 생존율을 비교합니다'
+  time_auc: '시점별로 모형이 위험을 얼마나 잘 구분하는지 보여줍니다'
+  reliability: '와이블 곡선은 시간별 추정 생존율을 보여줍니다'
+  schoenfeld_passed: '검정에서 시간에 따른 위험비 변화의 근거가 나타나지 않았습니다'
+  schoenfeld_triggered: '검정 결과 시간에 따라 위험비가 달라질 수 있습니다'
+  currency_unknown: '(통화 미상)'
+  difference_ci: '{label} 차이 {value}의 불확실성을 구간으로 표시했습니다'
+  cumulative_gap: '최종 누적 {label} 차이는 {value}입니다'
+  forest_null: '세로선은 집단 간 차이가 없는 지점입니다'
+  forest_overall: '세로선은 전체 집단의 추정값입니다'
+  anomaly_scores: '이상 점수가 기준을 넘은 기간은 {value}개입니다'
+  rolling_error: '반복 검증에서 예측 모형의 평균 절대 오차는 {value}입니다'
+  horizon_errors: '예측 거리별 검증에서 모형의 전체 평균 절대 오차는 {value}입니다'
+  chart_result: '{chart}에서 추정값은 {value}입니다'
+  visit_change: '{series}의 첫 방문 대비 마지막 방문 {label} 변화는 {value}입니다'
+  selected_k: '평균 실루엣 점수가 가장 높은 군집 수는 {value}개입니다'
+  mean_silhouette: '평균 실루엣 점수는 {value}입니다'
+  neighborhood: '이웃 관계 보존 점수는 {value}입니다'
+  gage_slope: '기준값 한 단위당 편향 변화는 {value}입니다'
+  gage_share: '측정 시스템의 연구 변동 비율은 {value}입니다'
+  factor_contrast: '{subject}의 추정 대비는 {value}입니다'
+  incomplete: '일부 대상의 방문 기록이 빠졌습니다. 결측이 추세에 미치는 영향을 확인하세요.'
+  silhouette: '평균 실루엣 점수가 양수인 후보가 없습니다.'
+  trustworthiness: '원자료의 이웃 관계가 잘 보존되지 않아 해석에 주의가 필요합니다.'
+  gage_warning: '측정 변동이나 낮은 분해능에 대해 측정 시스템을 점검하세요.'
+  uses_pse: '포화 설계에는 Lenth 근사법을 적용했습니다. 반복 실험으로 확인하세요.'
+  partition: '새 표본에서 군집의 안정성을 확인하세요'
+  local_map: '가까운 이웃 관계만 해석하세요. 군집 크기와 거리는 왜곡될 수 있습니다'
+  independent_rows: '각 행을 독립적인 관측값으로 가정했습니다'
+  posterior_gap: '{label}의 사후평균 차이는 {value}입니다'
+  did_gap: '두 집단의 {label} 변화량 차이는 {value}입니다'
+  local_gap: '기준점에서 추정한 {label} 차이는 {value}입니다'
+  ipw_gap: '가중치 적용 후 {label} 차이는 {value}입니다'
+  aipw_gap: '이중 강건 추정으로 구한 {label} 차이는 {value}입니다'
+  uplift_gap: '예측한 {label} 차이는 평균 {value}입니다'
+  prior_sensitive: '사전분포와 관측의 독립성에 따라 결과가 달라집니다'
+  parallel: '평행 추세와 사전 반응 부재를 가정하며 사전 검정으로 차이를 놓칠 수 있습니다'
+  local_only: '점수 조작이 없다는 가정 아래 기준점 근처에만 적용됩니다'
+  unmeasured: '측정하지 않은 교란 요인에 따라 조정한 차이가 달라질 수 있습니다'
+  explore_uplift: '탐색적으로 추정한 순위를 새 표본에서 검증하세요'
+  missing_leads: '사전 기간이 부족해 평행 추세를 확인할 수 없습니다'
+  lead_warning: '도입 전부터 집단별 변화가 달랐습니다'
+  imbalance: '가중치 적용 후에도 공변량 차이가 남았습니다'
+  dispersion: '포아송 모형의 산포가 큽니다. 음이항 모형을 확인하세요'
+  weak_fit: '검증 자료에서 모형이 상수 예측보다 낫지 않았습니다'
+  constant_target: '실제값이 일정해 결정계수를 구할 수 없습니다'
+  model_pattern: '기여도는 예측을 설명하며 인과관계를 입증하지 않습니다'
+  shared_importance: '상관된 변수들은 순열 중요도를 나눠 가질 수 있습니다'
+  extreme_weights: '성향점수 범위가 겹치지 않거나 극단 가중치를 제한했습니다'
+  reference_context: >-
+    다음 분석 결과를 어디에 어떻게 활용하는지 보여 주는 절차나 관계가 참고 자료에 있나요? {question}
+    수치는 분석에서 제공합니다. 관련 절차는 되돌아가는 단계까지 원문의 짧은 이름으로 표시하세요.
+    관련이 없으면 무관하다고 표시하세요.
+  shared_trend: '공통 추세와 한 차례의 수준 변화 가정'
+  trend_model: '가장 큰 변화 전후의 공통 기울기 가정'
+  cox: '보정 분석은 결측 행을 제외했으며 변수 측정 시점이 불확실합니다'
+  seasonal: '선형 추세와 일정한 계절성 가정'
+  spikes: '급등락을 제외하고 추세 추정'
+  training: '기준 모형에서만 학습 구간 결측값 보간'
+  lag: '제외 후 남은 관측값 순서로 시차 계산'
+  continuity: '새로운 충격 없이 과거 추세와 계절성이 이어진다고 가정합니다'
+  partial: '불완전한 주기의 합계는 관측 기간 평균으로 추정했습니다'
+  correlated: '오차 간 상관으로 예측구간이 과도하게 좁을 수 있습니다'
+  skew: '분포가 치우쳐 재표집으로 구간을 확인했습니다'
+  abnormal: '정규성 가정이 맞지 않아 공정 성능 추정이 제한됩니다'
+  varying: '위험비가 달라져 추적 기간 평균으로 해석해야 합니다'
+  provisional: '집단 수가 적어 관리 한계는 잠정값입니다'
+  sparse: '변수당 사건 수가 적어 위험비가 부정확할 수 있습니다'
+  allocation_failure: '배정 비율 차이로 집단 비교를 신뢰하기 어렵습니다'
+  no_percent: '기준값이 양수가 아니어서 변화율을 계산하지 않았습니다'
+  ordered: '관측 순서에 따라 이동 범위 계산'
+  late: '요청 기간이 관측 자료의 마지막 시점 이후입니다'
+  group_default: '자료에서 비교 집단 추정'
+  base_default: '첫 집단을 기준으로 사용'
+
+  longer: '{subject}의 {label} 기간이 더 길었고 위험비는 {value}입니다'
+  shorter: '{subject}의 {label} 기간이 더 짧았고 위험비는 {value}입니다'
+  uncertain: '위험비 {value}로는 {label} 차이가 불확실합니다'
+  logrank: '생존곡선 차이 검정값은 {value}입니다'
+  out_of_spec: '규격을 벗어난 측정값은 {value}개입니다'
+  assignment_effect: '배정 집단 간 {label} 차이는 {value}입니다'
+  anomaly_count: '예상 범위를 벗어난 기간은 {value}개입니다'
+  simulated: '모의 대조 실험의 평균 유의확률은 {value}입니다'
+  cumulative_ci: '중간 구간 추정으로 실험을 조기 종료할 수 없습니다'
+  action_equity: '전체 기간의 포트폴리오 수익률 {value}를 같은 기간의 벤치마크 수익률과 비교하세요'
+  action_yield_curve: '헤지 조정 전에 다음 장기 금리를 {value}와 비교하세요'
+  action_vintage: '신규 대출도 같은 경과 시점에 부도율이 {value}인지 확인하세요'
+  action_tornado: '최대 변동 폭 {value}를 실제 이익 변화와 비교하세요'
+  action_scenario_fan: '예상 중앙값 {value}와 연말 필요 현금을 비교하세요'
+  action_visit_change: '새 표본에서 첫 방문 대비 마지막 방문의 변화량이 기존 추정치({value})와 비슷한지 확인하세요'
+  action_selected_k: '새 데이터에서도 군집이 {value}개일 때 실루엣 점수가 가장 높은지 확인하세요'
+  action_mean_silhouette: '군집 수를 유지하고 새 표본의 평균 실루엣 점수를 기존 점수({value})와 비교하세요'
+  action_neighborhood: '새 데이터로 지도를 다시 그려 이웃 관계 보존 점수를 기존 점수({value})와 비교하세요'
+  action_gage_slope: '새 표준 시료로 기준값 한 단위당 편향 변화량({value})을 확인하세요'
+  action_gage_share: '측정 시험을 반복해 전체 변동 중 측정 시스템의 비율({value})을 재확인하세요'
+  action_factor_contrast: '실험을 반복해 {subject}의 추정 대비({value})를 확인하세요'
+  action_hazard: '집단별 추적 기간과 중도 절단을 고려해 위험비 {value}를 재확인하세요'
+  action_variance: '{subject} {plan} 차이 {value}의 세부 내역을 {plan} 담당자와 대조하세요'
+  action_variance_part: '{subject} {plan} 차이 {value}의 세부 내역을 {plan} 담당자와 대조하세요'
+  action_variance_part_higher: '{subject} 초과액 {value}의 세부 내역을 {plan} 담당자와 대조하세요'
+  action_variance_higher: '{subject} 초과액 {value}의 세부 내역을 {plan} 담당자와 대조하세요'
+  action_variance_shift: '{subject} {plan} 차이 {value}는 {at} 전후로 달라진 점부터 {plan} 담당자와 확인하세요'
+  action_variance_shift_higher: '{subject} 초과액 {value}는 {at} 전후로 달라진 점부터 {plan} 담당자와 확인하세요'
+  action_offset: '전체 차이를 일부 상쇄한 {subject} 차이 {value}가 계속될지 확인하세요'
+  action_offset_share: '전체 차이를 일부({share}) 상쇄한 {subject} 차이 {value}가 계속될지 확인하세요'
+  action_stretch_trend: '{stretch}에 나타난 {every} {value} 변화가 다음 기간에도 이어지는지 확인하세요'
+  action_stretch_jump: '{value} 차이가 생긴 {at}에 함께 달라진 것이 있는지 확인하세요'
+  action_goal_gap: '{subject} 값이 {goal}와 {value} 차이 나는 이유를 확인하세요'
+  action_goal_gap_decrease: '{subject} 값이 {goal}보다 낮은 이유를 확인하세요 (차이 {value})'
+  action_goal_gap_increase: '{subject} 값이 {goal}보다 높은 이유를 확인하세요 (차이 {value})'
+  action_goal_gap_unclear: '{subject} 값이 {goal}를 충족했다고 판단하기 전에 자료를 더 모으세요 (현재 차이 {value})'
+  # 마무리 쪽: 제목에 이미 수치가 있는 행동, 불확실한 이유를 함께 적은 추세, 풀어 쓴 한계 두 가지
+  closing_goal_gap: '목표와 차이가 나는 이유를 확인하세요'
+  closing_goal_gap_unclear: '목표를 충족했다고 판단하기 전에 자료를 더 모으세요'
+  closing_trend: '{stretch} {label} 추세({every} {value})가 이어지는지 확인하세요. 기간을 한 건씩 세면 뚜렷하지 않습니다'
+  closing_alike: '{label} 차이는 {field}별로 뚜렷하게 다르지 않습니다. {segment}부터 확인하되 예외로 단정하지 마세요'
+  closing_random: '집단을 무작위로 배정하지 않아 집단 간 차이만으로 원인을 알 수 없습니다'
+  action_exception: '전체와 반대로 {value} 차이가 난 {segment}부터 확인하세요'
+  action_departs: '{segment}에는 전체 결과를 적용하지 마세요. {value} 차이로 방향이 반대이고 그 자체도 불확실합니다'
+  action_clear: '{value} 차이가 뚜렷한 {segment}부터 확인하세요'
+  # 결과가 일부 하위 집단에서만 뚜렷할 때: 먼저 볼 집단을 적은 행동과 그림 옆의 설명
+  start_with: '{action}. {segment}부터 살펴보세요'
+  split_lead: '{field} {segment}: {value}({interval})'
+  split_largest: ', 가장 큰 차이'
+  split_unclear: ', {unclear}은 불확실'
+  split_alike: ', 집단끼리의 차이는 뚜렷하지 않음'
+  action_unclear: '{unclear}은 자료를 더 모은 뒤 차이를 판단하세요'
+  action_level_points: '지속적인 수준 변화가 생기는지 다음 기간을 확인하세요 (현재 {value}건)'
+  action_trend_uncertain: '{every} 변화량 {value}는 0일 수도 있으므로 아직 추세로 보고 계획하지 마세요'
+  action_missing: '{label} 결과가 없는 {value}행을 채운 뒤 다시 비교하세요'
+  action_quality: '공정 성능 {value}를 적용하기 전에 이상 신호가 발생한 생산 묶음을 추적하세요'
+  action_forecast: '기간당 예측값 {value}를 기준으로 계획을 세우세요'
+  action_difference: '동일한 배정 비율의 새 표본에서 {label} 차이 {value}를 다시 검정하세요'
+  action_trend: '다음 기간 실적과 기간당 변화량 {value}를 비교하세요'
+  action_rank: '{label}이 {value}로 가장 높은 {subject}부터 살펴보세요'
+  action_rank_count: '{value}건으로 가장 많은 {subject}부터 살펴보세요'
+  action_lead: '{whole}의 {value}를 차지하는 {leaders}부터 살펴보세요'
+  action_lead_one: '{whole}의 {value}를 차지하는 {leaders}부터 살펴보세요'
+  action_lead_short: '상위 항목이 {whole}의 {value}를 차지합니다. 가장 큰 {lead}부터 살펴보세요'
+  action_within: '{part} 비중이 {value}인 {group}부터 살펴보세요'
+  action_share: '새 자료에서도 {subject} 비중이 {value}에 가까운지 확인하세요'
+  action_split: '{action}. 이어서 {column}별로 나누어 비교하세요'     # 보고서에서 쓰지 않은 분류 열이 있을 때만
+  action_group_mean: '다음 표본에서도 {subject} 평균이 {value}에 가까운지 확인하세요'
+  action_distinct_group: '{subject}의 중복 제외 결과 {value}개를 원본과 대조하세요'
+  action_counted_group: '{subject}의 기록 {value}건을 원본과 대조하세요'
+  action_result: '새 자료에서도 {label} 값이 {value}에 가까운지 확인하세요'
+  # 변화량, 비중, 배수는 지표의 수준이 아니므로 action_result로 쓰지 않는다 (D020_T009)
+  action_F05: '새 자료에서도 상위 항목의 비중이 {value}에 가까운지 확인하세요'
+  action_F07: '새 자료에서도 {subject} 값이 다른 항목을 크게 앞서는지 확인하세요 (다음 항목의 {value}배)'
+  action_F09: '다음 기간에도 {subject} 수준 변화가 유지되는지 확인하세요 (이번 변화 {value})'
+  action_level: '다음 기간에도 {subject} 수준 변화가 유지되는지 확인하세요 (이번 변화 {value})'
+  action_F16: '비중이 달라진 {subject}부터 살펴보세요 (변화 {value})'
+  action_F16_increase: '비중이 {value} 늘어난 {subject}부터 살펴보세요'
+  action_F16_decrease: '비중이 {size} 감소한 {subject}부터 살펴보세요'
+  # 두 지표가 서로 다른 항목을 가리킬 때의 설명과 함께 볼 항목 (D021_T004)
+  apart_few_rows: '{subject}의 {label}은 {rows}건 중 {value}건에서 나왔습니다. {other_label}은 {other}이 가장 높습니다'
+  apart_share: '비중은 {subject}이, {label}은 {other}이 가장 크게 변했습니다. 비중은 전체 대비 값이어서 순서가 다를 수 있습니다'
+  apart_rank: '순위는 {subject}이 가장 높지만 비중은 {other}이 가장 크게 변했습니다. 순위로는 변화의 크기를 알 수 없습니다'
+  apart: '{label}은 {subject}이, {other_label}은 {other}이 가장 높습니다. 먼저 볼 대상은 기준에 따라 달라집니다'
+  also_F08_increase: '{every} {value}씩 늘어난 {subject}도 함께 확인하세요'
+  also_F08_decrease: '{every} {size}씩 줄어든 {subject}도 함께 확인하세요'
+  also_F16_increase: '비중이 {value} 늘어난 {subject}도 함께 확인하세요'
+  also_F16_decrease: '비중이 {size} 감소한 {subject}도 함께 확인하세요'
+  also_highest: '{label}이 {value}로 가장 높은 {subject}도 함께 확인하세요'
+  start_and_also: '{subject}부터 살펴보고 {others}도 함께 확인하세요'
+  focus_changed: '강조 대상은 {other_label} 기준 {other}에서 {label} 기준 {subject}으로 바뀝니다'
+  focus_changed_brief: '앞 그림의 강조 대상은 {other}입니다 ({other_label} 기준)'
+  flow_net_title: '{subject} 순유입은 {net}입니다 (도착 {received}, 출발 {sent})'
+  action_by: '{field}별로는 {value}를 차지하는 {subject}부터 확인하세요'
+  cutoff: '{label} 기준 {value}은 자료에 주어진 값이며 기준이 바뀌면 순서도 달라질 수 있습니다'
+  descriptive: '합계, 비중, 순위만으로는 차이가 난 이유를 알 수 없습니다'
+  rank_change: '{subject}이 {base}을 제치고 {value}위에 올랐습니다'
+  rank_moved: '순위가 바뀐 항목은 {value}개입니다'
+  rank_moved_no_change: '모든 항목의 순위가 그대로 유지됐습니다'
+  action_rank_change: '순위로 판단하기 전에 {subject}의 {label} 변화를 함께 확인하세요'
+  action_rank_moved: '순위로 판단하기 전에 항목 간 {label} 차이를 함께 확인하세요'
+  action_share_total: '새 자료에서도 {label} 비율이 {value}에 가까운지 확인하세요'
+  action_share_total_named: '새 자료에서도 {label} 값이 {value}에 가까운지 확인하세요'
+  action_typical_gap: '한 쌍에서 허용할 차이를 정한 뒤 통상적인 차이 {value}와 견주세요'
+  action_excluded: '제외한 관측값을 포함했을 때 결과가 달라지는지 확인하세요'
+  action_duplicates: '다음 집계 전에 중복 {value}행을 원본과 대조하세요'
+  action_stability: '안정 구간을 구분하고 구간별 공정 능력을 다시 계산하세요'
+  action_check: '조치 전에 점검 항목을 확인하세요 — {check}'
+  pair_level: '{label} 평균은 {value}입니다'
+  pair_change: '{subject}의 {base} 대비 평균 변화는 {value}입니다'
+  pair_change_named: '{pair_name}의 {base_short} 대비 평균 변화는 {value}입니다'
+  pair_change_named_increase: '{pair_name} 값이 {base_short}보다 평균 {value} 높았습니다'
+  pair_change_named_decrease: '{pair_name} 값이 {base_short}보다 평균 {size} 낮았습니다'
+  pair_change_increase: '{subject} 값이 {base}보다 평균 {value} 높았습니다'
+  pair_change_decrease: '{subject} 값이 {base}보다 평균 {size} 낮았습니다'
+  pair_uncertain: '{subject}의 {base} 대비 평균 변화 {value}는 불확실합니다'
+  pair_standard: '{subject}의 평균 변화는 표준편차의 {value}배입니다'
+  pair_standard_uncertain: '{subject}의 변화는 표준편차의 {value}배로 불확실합니다'
+  pair_typical: '{subject}의 대표 변화량은 {value}입니다'
+  pair_median: '{subject} 변화량의 중앙값은 {value}입니다'
+  pairs_clear: '변화가 뚜렷한 쌍은 {value}개입니다'
+  state_stay: '전체의 {value}가 같은 상태를 유지했습니다'
+  state_moved: '전체의 {value}가 다른 상태로 이동했습니다'
+  state_up: '전체의 {value}가 위 단계로 이동했습니다'
+  state_down: '전체의 {value}가 아래 단계로 이동했습니다'
+  state_balance_up: '위 단계로 이동한 비율이 반대 방향보다 {value} 높았습니다'
+  state_balance_down: '아래 단계로 이동한 비율이 반대 방향보다 {value} 높았습니다'
+  state_balance_uncertain: '이동의 순방향은 불확실하며 순변화는 {value}입니다'
+  state_flow: '{subject} 이동은 출발 상태의 {value}입니다'
+  state_symmetry: '서로 반대인 이동의 크기가 다르며 Bowker 검정값은 {value}입니다'
+  state_symmetry_even: '반대 방향 이동의 불균형이 뚜렷하지 않으며 Bowker 검정값은 {value}입니다'
+  state_sizes: '상태별 규모가 달라졌으며 Stuart-Maxwell 검정값은 {value}입니다'
+  state_sizes_even: '상태별 규모 변화가 뚜렷하지 않으며 Stuart-Maxwell 검정값은 {value}입니다'
+  action_pair_level: '다음 측정의 평균을 {value}와 비교하세요'
+  action_pair_change: '비교 집단에서도 평균 변화 {value}가 나타나는지 확인하세요'
+  action_pair_uncertain: '평균 변화 {value}를 활용하기 전에 대상을 더 확보하세요'
+  action_pair_standard_uncertain: '표준편차의 {value}배 변화를 활용하기 전에 대상을 더 확보하세요'
+  action_state_balance_uncertain: '순변화 {value}의 방향을 해석하기 전에 사례를 더 확보하세요'
+  action_state_symmetry_even: '이동 사례가 늘면 대칭 검정(현재 {value})을 다시 하세요'
+  action_state_sizes_even: '이동 사례가 늘면 상태별 규모 검정(현재 {value})을 다시 하세요'
+  action_pair_standard: '새 표본에서도 표준편차의 {value}배 변화가 나타나는지 확인하세요'
+  action_pair_typical: '대표 변화량 {value}에서 가장 먼 대상을 검토하세요'
+  action_pair_median: '변화량 중앙값 {value}에서 가장 먼 대상을 검토하세요'
+  action_pairs_clear: '변화가 뚜렷한 쌍({value}개)을 새 표본에서 확인하세요'
+  action_state_stay: '다음 기간에도 유지 비율이 {value}에 가까운지 비교하세요'
+  action_state_moved: '상태가 바뀐 {value}의 사례를 검토하세요'
+  action_state_up: '위 단계로 이동한 {value}의 공통점을 확인하세요'
+  action_state_down: '아래 단계로 이동한 {value}를 먼저 검토하세요'
+  action_state_balance_up: '다음 기간에도 위쪽 순이동 {value}가 이어지는지 확인하세요'
+  action_state_balance_down: '아래쪽 순이동 {value}에 해당하는 사례를 검토하세요'
+  action_state_flow: '가장 큰 이동 흐름 {value}의 사례를 검토하세요'
+  action_state_symmetry: '검정값 {value}에 크게 기여한 이동을 확인하세요'
+  action_state_sizes: '검정값 {value}에 크게 기여한 상태를 확인하세요'
+  pair_no_control: '비교 집단이 없어 전후 변화가 왜 생겼는지는 알 수 없습니다'
+  pair_one_of_several: '개별 쌍은 전체 쌍을 보정한 비교와 함께 해석하세요'
+  pair_uncorrected: '여러 쌍을 다중 비교 보정 없이 비교했습니다'
+  pair_corrected: '다중 비교 보정은 유의확률에만 적용되며 구간에는 적용되지 않습니다'
+  pair_mixed_units: '단위가 다른 쌍은 표준편차 단위로 비교했습니다'
+  pair_left_out: '자료나 변동이 부족한 쌍은 비교에서 제외했습니다'
+  pair_independent: '대상들은 서로 독립이라고 가정했습니다'
+  pair_repeated: '같은 대상의 여러 행은 평균한 뒤 짝지었습니다'
+  units: 대상
+  pair_units: '{up}개는 증가, {down}개는 감소'
+  pair_units_same: '{up}개는 증가, {down}개는 감소, {same}개는 변화 없음'
+  unpaired: '같은 대상을 연결할 수 없어 차이를 검정하지 못했습니다'
+  unpaired_repeat: '모든 집단에 같은 대상이 들어 있지만 대상별로 결과를 연결할 수 없어 차이를 검정하지 못했습니다'
+  unpaired_repeat_named: '{group}마다 같은 대상이 들어 있지만 대상별로 결과를 연결할 수 없어 차이를 검정하지 못했습니다'
+  action_unpaired: '대상별로 결과를 연결한 뒤 집단 간 차이를 검정하세요'
+  pair_equal_weight: '대상마다 한 번씩 센 평균 변화이므로 전체 기록으로 계산한 변화와 다를 수 있습니다'
+  pair_equal_weight_named: '{unit}마다 한 번씩 센 평균이므로 전체 기록의 변화와 다를 수 있습니다'
+  pair_unchanged: '변화가 없는 대상은 부호순위 검정에서 제외됩니다'
+  states_unordered: '상태의 순서가 주어지지 않아 위아래 이동으로 해석하지 않습니다'
+  states_repeated: '같은 대상이 반복되어 검정과 구간 없이 이동만 기술했습니다'
+  states_sparse: '일부 상태 간 이동이 적어 검정의 유의확률은 근사값입니다'
+  states_untested: '이동이 너무 드물어 일부 대칭 검정을 생략했습니다'
+  states_weighted: '비율은 행 가중치를, 검정은 사례 수를 사용했습니다'
+  pair_difference: '{base} 대비 {subject} {label} 평균 차이는 {value}입니다'
+  pair_difference_brief: '{base} 대비 {subject} 평균 차이는 {value}입니다'
+  pair_difference_uncertain: '{subject}, {base} 사이의 {label} 차이는 뚜렷하지 않습니다 ({value})'
+  pair_difference_uncertain_brief: '{subject}, {base} 사이의 차이는 뚜렷하지 않습니다 ({value})'
+  lower_limit: '{label} 일치 한계의 하한은 {value}입니다'
+  upper_limit: '{label} 일치 한계의 상한은 {value}입니다'
+  typical_gap: '{label}, {paired} 차이는 보통 {value}입니다'
+  typical_gap_brief: '한 쌍의 {label} 차이는 보통 {value}입니다'
+  paired_bias: '{paired} 대비 {label} 평균 차이는 {value}입니다'
+  paired_bias_brief: '짝지은 {label} 평균 차이는 {value}입니다'
+  share_total: '{label} 비율은 {value}입니다'
+  share_total_named: '{label} 값은 {value}입니다'
+  summary_mean: '{label} 평균은 {value}입니다'
+  summary_median: '{label} 중앙값은 {value}입니다'
+  summary_median_all: '모든 항목을 합친 중앙값은 {value}입니다'
+  whole_total: '전체'
+  correlation_interval: '상관계수 {interval}'
+  estimate_interval: '{value}: {interval}'
+  group_intervals: '{first} {first_interval}, {second} {second_interval}'
+  summary_max: '{label} 최고값은 {value}입니다'
+  summary_min: '{label} 최저값은 {value}입니다'
+  unexplained: '결론에서 비교한 집단의 뜻이 자료에 없습니다: {names}. 참고 문서에 뜻을 적어 주세요'
+  basis_counts: '({whole}건 중 {part}건)'
+  basis_units: '({units} {whole}건 중 {part}건)'
+  basis_rows: '{rows} 중 결과가 없는 {missing}건을 빼고 {used}건을 비교'
+  counted_units: '{units} {value}건'
+  counted_rows: '{value}행'
+  basis_values: '({first} 대 {second})'
+  basis_range: '(주로 {first}~{second})'
+  basis_lead: '(최대 항목: {name} {value})'
+  basis_amounts: '({whole} 중 {part})'                     # 합계에서 차지하는 비중의 실제 양
+  # 제목의 수치가 어느 기간의 어떤 양인지 (D021_T003). 자리가 모자라면 _brief를 쓴다
+  basis_total: '({span} 합계)'
+  basis_period: '({span})'
+  basis_windows: '({label} 기준, {first_window} 대비 {last_window})'
+  basis_windows_brief: '({first_window} 대비 {last_window})'
+  basis_measure: '({label} 기준)'               # 두 기간이 그림에 적혀 있을 때
+  basis_estimator: '({estimator})'
+  amounts_of: '{label} {whole} 중 {part}'
+  against_total: '{plan} {value} 대비'
+  sample_periods: '표본 수 {n}{unit}'
+  periods: '개 기간'
+  no_category: '{field} 값이 없는 {value}행 제외'
+  no_category_split: '{field} 값이 없는 {value}행은 {field}별 비교에서 제외'
+  missing_outcome: '{label} 결과가 없는 {value}행은 제외했으며 결과가 채워지면 비교가 달라질 수 있습니다'
+  missing_outcome_group: '{label} 결과가 없는 {value}행은 모두 {group} 기록이며 제외했습니다. 결과가 채워지면 비교가 달라질 수 있습니다'
+  missing_where: '{label} 결과가 없는 {rows} 제외{places}. 채워지면 비교가 달라질 수 있습니다'
+  missing_unfinished: '{reason} 상태인 {rows} 제외{places}. 아직 끝나지 않아 {label} 값이 짧아 보일 수 있습니다'
+  place_all: '(모두 {place})'
+  place_most: '(대부분 {place})'
+  place_period: '(날짜 {period})'
+  excluded_rows: '결과가 없는 {value}건 제외'
+  held_all: '모두 {place}'
+  held_most: '대부분 {place}'
+  unit_unknown: '비율은 {others}가 아니라 {units} 기준입니다. 표에 {other}를 구분하는 열이 없어 같은 {other}가 여러 번 들어 있을 수 있습니다'
+  unit_repeats: '비율은 {others}가 아니라 {units} 기준입니다. 같은 {other}가 여러 번 들어 있을 수 있습니다'
+  missing_outcome_mostly: '{label} 결과가 없는 {value}행은 대부분 {group} 기록이며 제외했습니다. 결과가 채워지면 비교가 달라질 수 있습니다'
+  no_category_amount: '{field} 값이 없는 {value}행({label} {amount})은 {field}별 집계에서 제외'
+  share_of_net: '순차이의 {value}'
+  offset_of_net: '순차이의 {value} 상쇄'
+  described: '{name} 값은 {value}입니다'
+  described_label: '{label} 값은 {value}입니다'
+  significant_pairs: '보정 후 유의한 차이가 있는 집단 쌍은 {value}개입니다'
+  group_mean: '{subject} {label} 평균은 {value}입니다'
+  group_mean_brief: '{subject} 평균은 {value}입니다'
+  distinct_group: '{subject}에서 중복을 뺀 {measure} 수는 {value}개입니다'
+  counted_group: '{subject}에서 {measure} 기록은 {value}건입니다'
+  distinct_total: '중복을 뺀 {measure} 수는 {value}개입니다'
+  counted_total: '{measure} 기록은 {value}건입니다'
+  fallback: '{measure} 추정치는 {value}입니다'
+  F01: '{subject} 측정값은 {value}입니다'
+  F01_count: '{subject} 항목은 {value}건입니다'
+  F01_group: '{subject} {label} 값은 {value}입니다'
+  F01_group_brief: '{subject} 측정값은 {value}입니다'
+  F01_statistic: '{subject} {label}은 {value}입니다'         # 이름에 통계량이 들어 있다 ("대기 시간 중앙값")
+  F01_statistic_range: '{label}은 {subject}이 {value}로 가장 높고 {low}이 {low_value}로 가장 낮습니다'
+  F02: '{base} 대비 {label} 차이는 {value}입니다'
+  F03: '{subject} 기준 대비 차이는 {value}입니다'
+  F04: '{subject} 비중은 {value}입니다'
+  F04_sum: '{subject}이 {label}의 {value}를 차지합니다'
+  F04_sum_brief: '{subject} 비중은 {value}입니다'
+  F04_within: '{group}의 {label} 중 {part} 비중은 {value}입니다'       # 전체가 아니라 한 집단 안에서의 비중
+  F04_within_brief: '{group}에서 {part} 비중은 {value}입니다'
+  F04_within_twin: '{group}에서는 {value}입니다'       # 무엇의 비중인지는 제목에 있다
+  F04_gross_above: '초과 항목 합계 중 {subject} 비중은 {value}입니다'
+  F04_gross_below: '미달 항목 합계 중 {subject} 비중은 {value}입니다'
+  # 비중을 차지하는 항목의 이름을 밝힌다. 이름이 두 줄에 다 들어가지 않으면 첫 항목만 쓰고(_short), 그래도 안 되면 _unnamed를 쓴다.
+  F05: '{leaders}을 합치면 {label}의 {value}를 차지합니다'
+  F05_brief: '{leaders}을 합치면 전체의 {value}를 차지합니다'
+  F05_short: '{lead} 등 상위 항목을 합치면 전체의 {value}를 차지합니다'
+  F05_unnamed: '상위 항목의 합계 비중은 {value}입니다'
+  F05_one: '{lead}이 {label}의 {value}를 차지합니다'
+  F05_one_brief: '{lead}이 전체의 {value}를 차지합니다'
+  F05_one_unnamed: '최상위 항목의 비중은 {value}입니다'
+  F05_gross_above: '{leaders}을 합치면 초과 항목 합계의 {value}를 차지합니다'
+  F05_gross_above_short: '{lead} 등 상위 항목을 합치면 초과 항목 합계의 {value}를 차지합니다'
+  F05_gross_above_unnamed: '초과 항목 합계 중 상위 항목의 비중은 {value}입니다'
+  F05_gross_above_one: '{lead}이 초과 항목 합계의 {value}를 차지합니다'
+  F05_gross_above_one_unnamed: '초과 항목 합계 중 최상위 항목의 비중은 {value}입니다'
+  F05_gross_below: '{leaders}을 합치면 미달 항목 합계의 {value}를 차지합니다'
+  F05_gross_below_short: '{lead} 등 상위 항목을 합치면 미달 항목 합계의 {value}를 차지합니다'
+  F05_gross_below_unnamed: '미달 항목 합계 중 상위 항목의 비중은 {value}입니다'
+  F05_gross_below_one: '{lead}이 미달 항목 합계의 {value}를 차지합니다'
+  F05_gross_below_one_unnamed: '미달 항목 합계 중 최상위 항목의 비중은 {value}입니다'
+  first: '시작 값은 {value}입니다'
+  change: '시작 대비 마지막 변화는 {value}입니다'
+  reference: '{field} 합계는 {value}입니다'
+  accuracy: '기준 대비 오차가 {value} 낮았습니다'
+  coverage: '예측구간에 포함된 비율은 {value}입니다'
+  peak: '{label}의 최대 예측값은 {value}입니다'
+  categories: '자료에 있는 범주 사용'
+  F06: '{label}은 {subject}이 {value}로 가장 높습니다'
+  F06_brief: '{subject} 항목이 {value}로 가장 높습니다'
+  F06_count: '{subject} 항목이 {value}건으로 가장 많습니다'
+  F06_other: '{subject} {label} 값은 {value}입니다'
+  F06_other_brief: '{subject} 값은 {value}입니다'
+  F12_higher: '{subject} {label} 합계는 {value}로 다른 항목보다 훨씬 높습니다'
+  F12_higher_brief: '{subject} 합계는 {value}로 다른 항목보다 훨씬 높습니다'
+  F12_lower: '{subject} {label} 합계는 {value}로 다른 항목보다 훨씬 낮습니다'
+  F12_lower_brief: '{subject} 합계는 {value}로 다른 항목보다 훨씬 낮습니다'
+  F12_both_ways_higher: '{subject} {label}은 두 방향 합계 {value}로 다른 항목보다 훨씬 높습니다'
+  F12_both_ways_higher_brief: '{subject} 두 방향 합계는 {value}로 다른 항목보다 훨씬 높습니다'
+  F12_both_ways_lower: '{subject} {label}은 두 방향 합계 {value}로 다른 항목보다 훨씬 낮습니다'
+  F12_both_ways_lower_brief: '{subject} 두 방향 합계는 {value}로 다른 항목보다 훨씬 낮습니다'
+  F08: '{subject} 기간별 변화량은 {value}입니다'
+  F08_uncertain: '{subject} 추세는 뚜렷하지 않습니다 ({every} {value})'
+  # 항목의 추세는 무엇이 변했는지 함께 적는다. 지표 이름이 없거나 제목에 다 들어가지 않으면 위와 아래의 문장을 쓴다
+  F08_of: '{subject} {label}의 {every} 변화량은 {value}입니다'
+  F08_uncertain_of: '{subject} {label} 추세는 뚜렷하지 않습니다 ({every} {value})'
+  F08_increase_of: '{subject} {label}이 {every} {value}씩 증가했습니다'
+  F08_decrease_of: '{subject} {label}이 {every} {size}씩 감소했습니다'
+  F08_signed_brief: '{subject} {every} 변화량 {value} ({interval})'     # 지표 이름은 제목에 있다
+  signed_estimate: '{name} {value} ({interval})'
+  signed_estimate_in: '{name} {value} ({interval}), {context}'
+  whole_trend: '{field} 전체의 {label}'      # 항목별로 물은 보고서에서 모든 항목을 합친 추세
+  whole_trend_plain: '전체 {label}'
+  F09: '{subject} 수준 변화량은 {value}입니다'
+  F10: '{subject} 계절성 지표는 {value}입니다'
+  F11: '{subject} 관측값 {value}는 범위를 벗어났습니다'
+  F16: '{subject} 비중 변화는 {value}입니다'
+  F17: '{subject} 항목의 차이는 {value}입니다'
+
+  hazard: '대조군 대비 위험비는 {value}입니다'
+  overall_index: '전체 공정 성능 Ppk는 {value}입니다'
+  unstable: '공정이 불안정하며 전체 성능 Ppk는 {value}입니다'
+  index: '집단 내 {index} 값은 {value}입니다'
+  run: '중심선 한쪽에 연속된 집단은 최대 {value}개입니다'
+  allocation: '{subject} 배정 비율은 {value}입니다'
+  baseline_name: '{model} 기준 모형'
+  baseline: '향후 {horizon} {model} 기준 예측 합계는 {value}입니다'
+  error: '{model}의 마지막 검증 구간 평균 절대 오차는 {value}입니다'
+  forecast: '향후 {horizon} 동안 {label} 평균은 {value}입니다'
+  forecast_point: '예측 시작 시점의 값은 {value}입니다'
+  total: '향후 {horizon} 예측 합계는 {value}입니다'
+  gap: '{plan} 대비 전체 차이는 {value}입니다'
+  anomaly: '관측값 {value}는 예상 범위를 벗어났습니다'
+  level_increase: '{at} 전후 {subject} {grain}평균 격차가 {value} 증가했습니다'
+  level_increase_brief: '{at} 전후 {subject} {grain}평균 격차 {value} 증가'
+  level: '{at} 전후 {subject} {grain}평균 차이는 {value} 변했습니다'
+  strength: '계절성 강도는 {value}입니다'
+  median: '{subject} 사건 발생 시간의 중앙값은 {value}입니다'
+  share: '{subject} {label} 비율은 {value}입니다'
+  share_named: '{subject} {label} 값은 {value}입니다'
+  share_brief: '{subject} 비율은 {value}입니다'
+  gross: '차이의 합계는 {value}입니다'
+  gross_above: '미달액을 빼기 전 초과액 합계는 {value}입니다'
+  gross_below: '초과액을 반영하기 전 미달 항목의 차이는 {value}입니다'
+  F02_increase: '{subject} {label}이 {base}보다 {value} 높았습니다'
+  F02_increase_brief: '{subject} 값이 {base}보다 {value} 높았습니다'
+  F02_decrease: '{subject} {label}이 {base}보다 {size} 낮았습니다'
+  F02_decrease_brief: '{subject} 값이 {base}보다 {size} 낮았습니다'
+  F02_share_change_increase: '{subject} {label}이 {base}보다 상대적으로 {value} 높았습니다'
+  F02_share_change_increase_brief: '{subject} 값이 {base}보다 상대적으로 {value} 높았습니다'
+  F02_share_change_decrease: '{subject} {label}이 {base}보다 상대적으로 {size} 낮았습니다'
+  F02_share_change_decrease_brief: '{subject} 값이 {base}보다 상대적으로 {size} 낮았습니다'
+  F08_increase: '{subject}이 {every} {value}씩 증가했습니다'
+  F08_increase_brief: '{subject} {every} {value}씩 증가'
+  F08_decrease: '{subject}이 {every} {size}씩 감소했습니다'
+  F08_decrease_brief: '{subject} {every} {size}씩 감소'
+  F08_no_change: '{subject} 변화량은 {value}로 변동이 없습니다'
+  F08_gap: '{subject} {plan} 대비 격차의 {every} 변화는 {value}입니다'
+  F08_gap_brief: '{subject} 격차 변화는 {every} {value}입니다'
+  F08_gap_increase: '{subject} {plan} 대비 격차가 {every} {value}씩 증가했습니다'
+  F08_gap_increase_brief: '{subject} 격차 {every} {value}씩 증가'
+  F08_gap_decrease: '{subject} {plan} 대비 격차가 {every} {size}씩 감소했습니다'
+  F08_gap_decrease_brief: '{subject} 격차 {every} {size}씩 감소'
+  F16_increase: '{subject} 비중이 {value} 증가했습니다'
+  F16_decrease: '{subject} 비중이 {size} 감소했습니다'
+  F17_higher: '{subject}이 {plan}을 {value} 초과했습니다'
+  F17_lower: '{subject} {plan} 미달액은 {size}입니다'
+  F03_higher: '{subject} 항목이 기준보다 {value} 높았습니다'
+  F03_lower: '{subject} 항목이 기준보다 {size} 낮았습니다'
+  gap_higher: '전체 실적이 {plan}을 {value} 초과했습니다'
+  gap_lower: '전체 실적이 {plan}보다 {size} 낮았습니다'
+  note: '{subject} 값은 {value}입니다'
+  short: '결과는 {value}입니다'
+  unavailable: '자료만으로는 질문에 답할 수 없습니다'
+  diagram: '자료에서 단계 간 연결을 확인할 수 있습니다'
+  driver: '각 항목이 합계를 구성합니다'
+  cover: '{label} 자료에서 무엇을 알 수 있나요?'
+  cover_W4: '{label} 예측값은 얼마인가요?'
+  cover_W2: '계획 대비 실적은 어떻고 어느 항목에서 차이가 났나요?'
+  timing: '변화 시점은 알 수 있지만 발생 이유는 알 수 없습니다'
+  interval: '{level} {kind} {low} ~ {high}'
+  rows: '입력 {raw}행 · 분석 {used}행'
+  removed: '완전 중복 {value}행 제외'
+  full: '입력 자료 전체'
+  missing_rows: '결과가 기록되지 않은 행은 제외'
+  stretch_rows: '행 단위로 뚜렷한 추세도 기간을 한 건씩으로 세면 뚜렷하지 않습니다'
+  stretch_control: '이전 상태를 유지한 비교 집단이 없어 같은 시점의 다른 변화와 구별되지 않습니다'
+  stretch_season: '기간이 짧아 계절 변화와 추세를 구별할 수 없습니다'
+  stretch_lines: '기준일 전과 후에 각각 직선을 적용'
+  stretch_split: '질문에 나온 날짜로 기간을 둘로 나눔'
+  not_split: '다른 예/아니요 결과로는 집단을 나누지 않음'
+  time_order: '먼저 나온 집단을 기준으로 비교'
+  random: '무작위 배정 미확인, 연관성만 해석'
+  equal: '집단별 동일 배정 비율'
+  imputation: '이상 기간을 예상값으로 대체'
+  guideline: '기본 공정 능력 기준 {value}'
+  autocorrelation: '기간 간 상관을 보정한 추세를 사용하세요'
+  stability: '불안정한 공정은 전체와 안정 구간의 성능을 따로 확인하세요'
+  subgroup: '소집단 결과는 탐색적이며 집단 간 차이는 별도로 검정하세요'
+  explored: '탐색 과정에서 발견된 패턴은 별도 확인이 필요합니다'
+  tail: '추적 종료 시점에 위험 집단이 작습니다'
+  split: '항목별 차이만으로 발생 이유를 알 수 없습니다'
+  scope: '관측한 표본과 조건에만 적용됩니다'
+  missing: '미해결 — {question}'
+  part_open: '{left} 결과({shown})'     # after `missing`: only this part of the question is open
+  part_by: '{names}별'
+  part_any: ' 또는 '
+  part_all: '·'
+  part_shown: '{names}은 제시'
+  part_together: '{names}로 함께 본'
+  part_apart: '각각은 제시'
+  part_stated: '문장으로 정리한'
+  part_drawn: '그림은 제시'
+  part_values: '{column} {names}'
+  part_count: '{column} {of}개 중 {n}개'
+  part_told: '{names} 제시'
+  part_others: '나머지는 제시'
+  outside_body: '본문에 전용 슬라이드 없음 — {question}'
+  decide_conditional: '도입할 만한 최소 효과가 {low} 미만이면 도입하고, {high}를 넘으면 보류하세요'
+  decide_above: '구간의 하한({low})도 기준 {threshold} 이상이므로 도입하세요'
+  decide_between: '구간({low}~{high})이 기준 {threshold}를 포함하므로 시험을 연장하세요'
+  decide_below: '구간의 상한({high})도 기준 {threshold}에 못 미치므로 보류하세요'
+  decide_uncertain: '차이 {value}는 0일 수도 있으므로 보류하고 자료를 더 모으세요'
+  decide_unfavorable: '불리한 차이 {value}의 원인을 찾을 때까지 보류하세요'
+  decide_observed: '실행하기 전에 통제된 시범 운영에서 차이 {value}를 검증하세요'
+  decide_observed_unfavorable: '불리한 차이 {value}가 왜 생겼는지 확인한 뒤 확대 여부를 정하세요'
+  decision_note: '이 답으로 결정할 사항 — {decides}'
+  bridge_measure: '다음 지표 — {label}'
+  bridge_drill: '같은 지표를 {field}별로 나눈 결과'
+  bridge_time: '같은 지표의 시간별 변화'
+  bridge_whole: '다시 전체로 본 결과'
+  zero_mean: '값 대부분이 영인 전체 행의 평균'
+  missing_part: '변화의 일부는 분류가 누락된 행에 있음'
+  before_rounding: '차이는 반올림 전 값으로 계산'
+  single_periods: '개별 기간만 점검하며 지속되는 수준 변화는 대상이 아님'
+
+  review: '{label} 관련 결정을 내리기 전에 점검 항목을 확인하세요'
+  monitor: '다음 자료에서 {label} 변화를 확인하세요'
+  compare: '추정치와 구간을 의사 결정 기준과 비교하세요'
+  validate: '다른 자료에서도 결과가 재현되는지 확인하세요'
+  default_base: '기준'
+  default_subject: '표본'
+  default_per: '기간'
+  default_every: '기간마다'
+  method: '관측 자료 요약'
+  source: '입력 자료'
+  key: '주요 추정치'
+  value: '관측값'
+  sample: '표본'
+  difference: '차이'
+  period: '기간'
+  shift: '변화'
+  guide: '기준'
+period_cases: {row: 행, day: 일, week: 주, month: 월, quarter: 분기, year: 연도}     # 한 건으로 세는 단위
+intervals: {confidence: 신뢰구간, prediction: 예측구간, credible: 신용구간, tolerance: 허용구간, control_limit: 관리한계}
+plan_names: {budget: 예산, target: 목표, plan: 계획}
+# D014_T002. 조사는 앞말의 받침을 따른다. 짝의 앞 형태는 받침 있는 말, 뒤 형태는 받침 없는 말에 붙는다.
+# 한글이 아닌 말은 읽는 소리로 정한다. 라틴 문자 규칙은 외래어 발음을 어림한 것이다.
+particles:
+  pairs: [[을, 를], [은, 는], [이, 가], [과, 와], [으로, 로]]
+  final: '(?:[013678]|[lmn]e?|ng|(?<![aeiou])[aeiou](?:[pkt]|ck))$'    # 영 일 삼 육 칠 팔, 그리고 받침으로 읽는 끝소리
+  liquid: '(?:[178]|le?)$'                                            # ㄹ 받침 뒤에는 "로"를 쓴다
+  letters: LMNR                                                       # 약어의 끝 글자 이름에 받침이 있는 것: 엘 엠 엔 알
+  units:                # 숫자 뒤 단위: open 받침 없음, final 받침 있음, liquid ㄹ 받침
+    open: ['%', '%p', pp, USD, EUR, JPY, mm, cm, km, nm, ml, mL, L, V, A, mA, Hz, kHz, min, h, s, ms]
+    final: [KRW, g, kg, mg]
+    liquid: [MPa, kPa, Pa, dB, nM, mol]
+  not_particles: [높이, 길이, 깊이, 넓이, 주가, 물가, 인가, 결과, 성과, 효과, 회의, 주의, 합의, 정의]   # 끝 글자가 조사가 아닌 이름
+# 모형이 쓴 문장에서 수와 순서를 잘못 이은 표현 (story/wording.py: rank_errors). 1위가 아닌 항목은 "가장"이라고 쓰지 않는다
+rank_wording:
+  labels_value: '순위\s*(?:는|은|가|이|에서|로)?\s*[^\w\s{}]*\s*VALUE|VALUE\S*\s*순위를?\s*(?:차지|기록)'
+  first: '가장\s*(?:높|많|크|큰|큽)|최대|최고|선두|첫\s*번째|첫째'
+  later: '(?:두|세|네|다섯)\s*번째|둘째|셋째|넷째|다음으로\s*(?:높|많|크|큰|큽)'
+  last: '가장\s*(?:낮|적|작)|최소|최저'
+model_wording:          # 모형이 쓴 문장을 돌려보내는 표현 (story/wording.py)
+  awkward_rank: '순위에서\s.*\d\S*(?:\s\S+)?(?:이다|입니다)$|순위\s*(?:는|가|에서)?\s*-?\d[\d,.]*|\d\S*\s*\S*\s*순위를?\s*(?:차지|기록)'
+# D021_T003. 이름이 세는 말로 끝나는 지표의 단위("배송 건수"는 건), 이름 끝 괄호 안에서 언제나 단위인 말, 값 뒤에서 되풀이를 뜻하는 말
+counters:
+  names: {건수: 건, 횟수: 회, 인원수: 명, 명수: 명, 개수: 개, 대수: 대, 부수: 부, 권수: 권}
+  units: [건, 회, 명, 개, 대, 부, 권, 곳, 장, 원]
+  each: 씩
+# 같은 추세를 두 방법으로 구했을 때 제목에서 구별하는 말. 앞의 식은 계산 정의(영어)에 맞춘다
+estimators:
+  - {match: 'median of all pairwise slopes', words: 시점 간 기울기의 중앙값}
+  - {match: 'STL, season removed|seasonal pattern is removed', words: 계절 변화를 뺀 추세}
+  - {match: 'least-squares|straight line', words: 직선 회귀 추정}
+flag_values: '^(?:예|아니요|아니오|네|기타|없음|yes|no|true|false|y|n|other|none|unknown)$'      # 여러 열에 같은 값으로 나와도 열을 밝힐 필요가 없는 값
+# 지표 카드의 이름은 명사구로 쓰고, 값 아래에는 무엇에 견준 값인지 적는다. 키는 templates의 키와 같고 백분율이면 _pct가 먼저다.
+cards:
+  gap_higher: {name: '{plan} 초과액', context: '전체 실적'}
+  gap_higher_pct: {name: '{plan} 초과율', context: '전체 실적'}
+  gap_lower: {name: '{plan} 대비 차이', context: '전체 실적'}
+  F17_higher: {name: '{subject} 초과액', context: '{plan} 대비'}
+  F17_lower: {name: '{subject} 차이', context: '{plan} 대비'}
+  F03_higher: {name: '{subject} 초과율', context: '{plan} 대비'}
+  F03_lower: {name: '{subject} 차이', context: '{plan} 대비'}
+  F02_increase: {name: '{label} 차이', context: '{base} 대비 {subject}'}
+  F02_decrease: {name: '{label} 차이', context: '{base} 대비 {subject}'}
+  F02_share_change_increase: {name: '{label} 상대 차이', context: '{base} 대비 {subject}'}
+  F02_share_change_decrease: {name: '{label} 상대 차이', context: '{base} 대비 {subject}'}
+  pair_difference: {name: '{label} 평균 차이', context: '{base} 대비 {subject}'}
+  pair_difference_uncertain: {name: '{label} 평균 차이', context: '{base} 대비 {subject}, 뚜렷하지 않음'}
+  lower_limit: {name: '일치 한계 하한', context: '{paired} 대비 {label}'}
+  upper_limit: {name: '일치 한계 상한', context: '{paired} 대비 {label}'}
+  typical_gap: {name: '한 쌍의 통상적인 차이', context: '{label}, {paired} 비교'}
+  paired_bias: {name: '평균 차이', context: '{paired} 대비 {label}'}
+  F04: {name: '{subject} 비중', context: '전체 기준'}
+  F04_sum: {name: '{subject} 비중', context: '{label} 기준', context_brief: '전체 기준'}
+  F04_within: {name: '{group} · {part} 비중', context: '이 집단의 {label} 기준', context_brief: '이 집단 전체 기준'}
+  F04_gross_above: {name: '{subject} 비중', context: '초과 항목 합계 기준'}
+  F04_gross_below: {name: '{subject} 비중', context: '미달 항목 합계 기준'}
+  F05: {name: '{leaders} 합계 비중', name_short: '{lead} 등 상위 항목의 합계 비중', name_unnamed: '상위 항목의 합계 비중', context: '{label} 기준', context_brief: '전체 기준'}
+  F05_one: {name: '{lead} 비중', name_unnamed: '최상위 항목의 비중', context: '{label} 기준', context_brief: '전체 기준'}
+  F05_gross_above: {name: '{leaders} 합계 비중', name_short: '{lead} 등 상위 항목의 합계 비중', name_unnamed: '상위 항목의 합계 비중', context: '초과 항목 합계 기준'}
+  F05_gross_above_one: {name: '{lead} 비중', name_unnamed: '최상위 항목의 비중', context: '초과 항목 합계 기준'}
+  F05_gross_below: {name: '{leaders} 합계 비중', name_short: '{lead} 등 상위 항목의 합계 비중', name_unnamed: '상위 항목의 합계 비중', context: '미달 항목 합계 기준'}
+  F05_gross_below_one: {name: '{lead} 비중', name_unnamed: '최상위 항목의 비중', context: '미달 항목 합계 기준'}
+  F06: {name: '{subject} · {label}', context: '항목 중 최대'}
+  F06_sum: {name: '{subject} · {label}', context: '항목별 합계 중 최대'}
+  F06_other_sum: {name: '{subject} · {label}', context: '항목 합계'}
+  F12_sum: {name: '{subject} · {label}', context: '항목 합계'}
+  F12_both_ways_sum: {name: '{subject} · {label}', context: '두 방향 합계'}
+  F01_statistic: {name: '{subject} · {label}', context: ''}
+  F06_count: {name: '{subject}', context: '건수 기준 최대 항목'}
+  F06_other: {name: '{subject} · {label}', context: ''}
+  F08: {name: '{subject} 추세', context: '{label} {every} 변화량', context_brief: '{every} 변화량'}
+  F08_uncertain: {name: '{subject} 추세', context: '{label} {every} 변화량, 뚜렷하지 않음', context_brief: '{every} 변화량, 뚜렷하지 않음'}
+  F08_gap: {name: '{subject} {plan} 대비 격차', context: '{every} 변화량'}
+  F16: {name: '{subject} 비중 변화', context: '{label} 전체 기준', context_brief: '전체 구성 기준'}
+  rank_change: {name: '{subject} 순위', context: '처음 선두는 {base}'}
+  rank_moved: {name: '순위가 바뀐 항목', context: '전체 기간 기준'}
+  level: {name: '{subject} 격차 변화', context: '{at} 전후 {grain}평균'}
+  gross_above: {name: '초과액 합계', context: '미달액을 빼기 전'}
+  gross_below: {name: '미달 항목의 차이 합계', context: '초과액을 반영하기 전'}
+  accuracy: {name: '예측 오차 개선율', context: '기준 모형 대비'}
+  state_stay: {name: '유지율', context: '같은 상태 유지'}
+  state_moved: {name: '이동률', context: '다른 상태로 이동'}
+  state_up: {name: '상향 이동률', context: '위 단계로 이동'}
+  state_down: {name: '하향 이동률', context: '아래 단계로 이동'}
+  state_balance_up: {name: '상향 순이동', context: '반대 방향 이동을 뺀 비율'}
+  state_balance_down: {name: '하향 순이동', context: '반대 방향 이동을 뺀 비율'}
+  state_flow: {name: '{subject} 이동 비율', context: '출발 상태 기준'}
+  pair_change_named: {name: '{pair_name} 평균 변화', context: '{base_short} 대비'}
+  pair_change: {name: '{subject} 평균 변화', context: '{base} 대비'}
+  abc_share: {name: 'A등급 비중', context: '전체 품목 기준'}
+  credit_scores: {name: '점수 기준 충족 비율', context: '전체 대출 기준'}
+  gage_components: {name: '측정시스템 변동 비중', context: '전체 변동 기준'}
+  gini_gain: {name: '최상위 변수의 기여 비중', context: '지니 불순도 감소량 기준'}
+  graded_means: {name: '{measure} 최고 평균', context: '{subject} 그룹'}
+  hop_frames: {name: '가능한 평균 곡선', context: '패널 수'}
+  loss_curve: {name: '검증 손실이 가장 작은 에포크', context: ''}
+  model_contribution: {name: '{subject} 평균 기여', context: '{label} 예측 기준'}
+  model_driver: {name: '{subject} 평균 기여', context: '{label} 예측을 가장 크게 움직인 입력'}
+  model_fit: {name: '모형 설명력', context: '{label} 변동 기준'}
+  out_of_spec: {name: '규격을 벗어난 측정값', context: ''}
+  run: {name: '중심선 한쪽의 최대 연속 집단 수', context: ''}
+  star_profiles: {name: '가장 가까운 쌍의 거리', context: '{subject}'}
+  subgroup_count_uncertain: {name: '전체와 방향이 같은 하위 집단', context: '일부 불확실'}
+  subgroup_count_unclear: {name: '전체와 방향이 같은 하위 집단', context: '{unclear} 불확실'}
+  subgroup_count_against: {name: '전체와 방향이 같은 하위 집단', context: '{against} 반대'}
+  subgroup_count_mixed: {name: '전체와 방향이 같은 하위 집단', context: '{against} 반대, {unclear} 불확실'}
+  subgroup_count_few: {name: '전체와 방향이 같은 하위 집단', context: '{clear}만 뚜렷함'}
+  subgroup_gap: {name: '{segment}의 {label} 차이', context: '{minus}'}
+  correlation: {name: '{x_name} 상관계수', context: '{label}'}
+  correlation_uncertain: {name: '{x_name} 상관계수', context: '{label}, 뚜렷하지 않음'}
+  rank_correlation: {name: '{x_name} 순위 상관계수', context: '{label}'}
+  correlation_slope: {name: '기울기', context: '{x_name} {x_step}당 {label}'}
+  subgroup_gap_unclear: {name: '{segment}의 {label} 차이', context: '{minus}, 뚜렷하지 않음'}
+  stretch_trend: {name: '{label} 추세', context: '{every}, {stretch}'}
+  stretch_trend_uncertain: {name: '{label} 추세', context: '{every}, {stretch}, 뚜렷하지 않음'}
+  stretch_trend_rows: {name: '{label} 추세', context: '{every}, {stretch}, 기간 단위로는 불확실'}
+  stretch_jump: {name: '{label} 차이', context: '{at}, 이전 추세 대비'}
+  stretch_jump_uncertain: {name: '{label} 차이', context: '{at}, 이전 추세 대비 뚜렷하지 않음'}
+  stretch_jump_rows: {name: '{label} 차이', context: '{at}, 이전 추세 대비, 기간 단위로는 불확실'}
+  goal_gap: {name: '목표와의 차이', context: '{achieved}, {goal}'}
+  goal_gap_unclear: {name: '목표와의 차이', context: '{achieved}, {goal}, 뚜렷하지 않음'}
+  level_points: {name: '지속적인 수준 변화', context: '{label}'}
+  territory_share: {name: '가장 큰 권역의 비중', context: '전체 면적 기준'}
+  uplift_gap: {name: '예측한 {label} 평균 차이', context: ''}
+  word_counts: {name: '최빈 단어 등장 횟수', context: ''}
+  word_pairs: {name: '가장 흔한 단어 쌍의 응답 수', context: ''}
+checks:
+  row_independence: "관측값의 독립성"
+  transition_tests: "이동의 독립성"
+  strong_lag: "시계열 상관"
+  undercoverage: "예측구간 포함률"
+  poor_prefit: "시행 전 적합도"
+  density_jump: "밀도 연속성"
+  flagged_curves: "이상 곡선"
+  tied_blocks: "대상별 동순위"
+  sparse_mosaic: "기대 도수"
+  censored_times: "우측 중도 절단"
+  heterogeneity: "연구 간 이질성"
+  asymmetry: "깔때기 비대칭"
+  no_hits: "경로 분석 근거"
+  control_gap: "대조군 분리도"
+  prior_only: "최근 감염력"
+  small_cells: '설문 집단 크기'
+  band_support: 점수 구간 검증
+  kupiec: VaR 검증
+  incomplete: 방문 기록 완전성
+  silhouette: 군집 분리도
+  trustworthiness: 이웃 관계 보존
+  gage_warning: 측정 정밀도
+  uses_pse: 잔차 자유도
+  pretrend: '도입 전 추세'
+  balance: '공변량 균형'
+  predictive_skill: 보류 자료 예측 성능
+  overlap: '성향점수 겹침'
+  excluded: 분석 제외 관측값
+  follow_up: 추적 관찰과 중도 절단
+  proportional_hazards: 비례 위험 가정
+  events_per_term: 변수당 사건 수
+  missing: 결측값
+  duplicate_rows: 중복 행
+  identifier_duplicates: 중복 식별자
+  value_range: 값 범위
+  time_coverage: 기간
+  sample_size: 표본 크기
+  decomposition_sum: 항목별 차이의 합계
+  assignment_ratio: 배정 비율
+  single_exposure: 단일 집단 배정
+  process_stability: 공정 안정성
+  capability_sample: 공정 능력 표본 수
+  capability_stability: 공정 능력 평가 전 안정성
+  capability_normality: 정규성
+  control_limit_basis: 관리 한계 근거
+  history_length: 과거 관측 기간
+  forecast_accuracy: 예측 정확도
+statistics: {sum: '{label} 합계', median: '{label} 중앙값', mean: '{label} 평균'}      # 어떤 통계량인지 밝혀야 하는 이름
+metric_subjects:
+  'Mean ratio per unit of ': '{feature} 단위 증가당 평균 비율'
+  'Mean absolute contribution of ': '{feature} 기여도의 절댓값 평균'
+  'RMSE increase after shuffling ': '{feature} 순열 후 예측 오차 증가량'
+  'Accuracy loss after shuffling ': '{feature} 순열 후 정확도 감소량'
+subjects:
+  mean prediction on held-out rows: 검증 자료의 평균 예측값
+  forest mean validation rmse: 포리스트 교차검증 평균 제곱 오차의 제곱근
+  boosting mean validation rmse: 부스팅 교차검증 평균 제곱 오차의 제곱근
+  forest mean validation accuracy: 포리스트 교차검증 평균 정확도
+  boosting mean validation accuracy: 부스팅 교차검증 평균 정확도
+  held-out accuracy: 검증 자료의 정확도
+  held-out rmse: 검증 자료의 평균 제곱 오차의 제곱근
+  held-out root mean squared error: 검증 자료의 평균 제곱 오차의 제곱근
+  held-out mean absolute error: 검증 자료의 평균 절대 오차
+  held-out coefficient of determination: 검증 자료의 결정계수
+  highest prediction in the explained sample: 설명 표본에서 가장 높은 예측값
+  variation explained by the first two components: 첫 두 주성분의 설명 분산 비율
+  selected penalty strength: 선택한 벌점 강도
+  mean validation squared error: 검증 자료의 평균 제곱 오차
+  share of positives detected: 실제 양성 중 검출 비율
+  error cost per case: 건당 오류 비용
+  validation score at the largest training size: 최대 훈련 표본에서의 검증 점수
+  latest population stability index: 최근 모집단 안정성 지수
+  treatment: 시험군
+  control: 대조군
+  progression-free survival: 무진행 생존
+  conversion: 전환율
+  order value: 주문 금액
+  operating costs: 운영 비용
+  weekly demand: 주간 수요
+  shaft diameter: 축 지름
+  units: 수량
+unanswered:
+  mix: '항목별 구성비 변화'
+  reversal: '하위 집단의 방향 역전 여부'
+  distribution: '전체 분포 변화와 일부 관측값의 영향 구분'
+  unusual: '통상 범위를 벗어나는 변화인지 여부'
+  volume: '수량과 단가의 기여도 구분'
+  concentration: '범주별 집중도'
+  attributes: '집단 간 차이가 가장 큰 특성'
+  difference: '집단 간 차이의 크기'
+methods:
+  MTH-008: "같은 대상의 평균 변화를 검정"
+  MTH-009: "순위 검정으로 대응 변화를 재확인"
+  MTH-269: "여러 쌍의 변화를 함께 보정해 비교"
+  MTH-270: "상태 간 이동을 추적하고 대칭성을 검정"
+  MTH-229: "반복 주기와 시차 상관 분석"
+  MTH-230: "수준 변화와 예측 오차 점검"
+  MTH-231: "시행 전후 관측값과 비교 추세 분석"
+  MTH-232: "대상 선정과 모형별 추정 차이 점검"
+  MTH-228: "산포 비교 및 특이 곡선 확인"
+  MTH-227: "대응 측정값 비교 및 대안 순위 평가"
+  MTH-226: "선형 적합 및 빈도 검토"
+  MTH-225: "관측 시간과 기준 표본 및 적합 분포 비교"
+  MTH-220: "검증 손실로 학습 시점 선택 및 어텐션 확인"
+  MTH-221: "평가 집단별 오류율과 트리 분기 확인"
+  MTH-222: "로트 합격 확률과 작동 범위 평가"
+  MTH-223: "송신기 신호와 심벌 오차 비교"
+  MTH-224: "하중 신뢰도와 피로 수명 추정"
+  MTH-215: "연구별 추정치 통합과 기관별 비율 비교"
+  MTH-216: "종양 크기와 순편익 및 검사 수치 변화 검토"
+  MTH-217: "유전자 발현과 경로 농축 비교"
+  MTH-218: "효력 추정과 검량선 및 대조군 점검"
+  MTH-219: "일별 발병 건수와 재생산수 비교"
+  MTH-214: "보정 평균 추정과 그룹별 분포 비교"
+  MTH-213: "개체별 특성과 거리 왜곡 및 결측 확인"
+  MTH-212: "시차 의존성과 충격반응 점검"
+  MTH-211: "그룹 추정치 비교와 사후예측 점검"
+  MTH-210: '지역별 발송량과 인접 지역 발송량을 비교'
+  MTH-209: '대기 시간을 추정하고 단계별 업무량을 추적'
+  MTH-208: '재고 충족률과 발주량 변동을 비교'
+  MTH-207: '평활화한 단어 오즈를 비교하고 주제별 비중을 추적'
+  MTH-206: '최고점과 최저점의 비율을 비교하고 문항 평균을 기준으로 구분'
+  MTH-004: 산포가 같다고 가정하지 않고 두 집단의 평균을 비교
+  MTH-005: 값의 순위로 두 집단을 비교
+  MTH-007: 관측 자료를 재표집해 불확실성을 추정
+  MTH-014: 두 집단의 비율을 비교
+  MTH-015: 정확 검정으로 비율 차이를 확인
+  MTH-052: 추세와 계절성, 나머지 변동을 분리
+  MTH-016: 집단에 따라 결과가 달라지는지 검정
+  MTH-019: 다중 비교를 보정
+  MTH-022: 실제 배정이 설계와 일치하는지 확인
+  MTH-029: 직선을 적합하고 강건 표준오차로 불확실성을 추정
+  MTH-040: 하위 집단별 결과를 비교
+  MTH-053: 시점 간 기울기의 대표값을 추정
+  MTH-056: 시간에 따른 수준 변화를 탐지
+  MTH-057: 평소와 다른 기간을 탐지
+  MTH-058: 기간별 합계를 비교
+  MTH-059: 과거 값을 반복해 기준 예측치를 산출
+  MTH-063: 추세와 반복되는 계절 패턴을 적합
+  MTH-066: 학습에서 제외한 기간의 예측 오차를 확인
+  MTH-068: 집단별 결과와 표본 크기를 비교
+  MTH-094: 추적 중단을 고려해 생존율을 추정
+  MTH-095: 생존 곡선을 비교
+  MTH-096: 집단 간 위험비를 추정
+  MTH-098: 시간에 따른 공정 안정성을 확인
+  MTH-099: 공정 변동을 규격과 비교
+  MTH-205: 과거 잔액 변화를 재표집해 목표와 비교
+  MTH-204: 한 번에 한 요인씩 바꿔 결과를 비교
+  MTH-203: 부도율과 연체 단계 이동 및 점수 구간을 비교
+  MTH-202: 시점별 금리와 행사가별 변동성을 비교
+  MTH-201: 누적 수익률과 사전 손실 한도를 비교
+  MTH-072: '베타 사전분포와 이항 관측으로 두 집단의 성공 확률 비교'
+  MTH-073: '도입 직전 대비 변화량을 미도입 집단과 비교'
+  MTH-074: '도입 시점별로 미도입 집단과 비교하고 집단 크기로 가중 평균'
+  MTH-075: '기준점 양쪽에 삼각 가중치로 국소 직선 적합'
+  MTH-077: '로지스틱 회귀로 추정한 배정 확률의 역수로 가중 평균'
+  MTH-078: '교차 적합한 로지스틱 확률과 선형 결과 예측을 결합'
+  MTH-083: '집단별 선형 모형의 검증 표본 예측 순위에 따라 실제 결과 비교'
+  MTH-031: 로그 연결 일반화 선형 모형을 적합하고 별도 검증 자료에서 예측을 확인
+  MTH-038: 검증 자료에서 트리 앙상블과 상수 예측의 성능을 비교
+  MTH-102: 훈련 자료를 같은 방식으로 나눠 포리스트와 부스팅의 교차검증 점수를 비교
+  MTH-105: 검증 자료의 실제값과 예측값을 비교하고 오차를 요약
+  MTH-106: 각 변수의 값을 반복해서 섞고 검증 성능이 얼마나 떨어지는지 측정
+  MTH-013: 모든 방문 기록이 있는 대상의 평균을 반복측정 분산분석으로 비교
+  MTH-033: 대상별 임의 절편을 둔 혼합모형으로 방문별 보정 평균 추정
+  MTH-088: 표준화한 변수의 K-평균 군집을 평균 실루엣 점수로 비교
+  MTH-090: 표준화한 변수를 t-SNE로 시각화하고 이웃 관계 보존 확인
+  MTH-100: 반복성과 재현성을 추정하고 기준값에 따른 편향을 회귀분석
+  MTH-101: 주효과와 두 요인 교호작용을 표준화 대비의 절댓값 순으로 비교
+  MTH-108: 훈련 자료 기준값과 예측값의 차이를 변수별 기여도로 분해
+  MTH-035: 교차검증 때마다 훈련 자료로 예측 변수를 표준화하고 릿지 또는 라쏘 회귀의 벌점 강도 선택
+  MTH-089: 특성을 표준화한 뒤 첫 두 주성분이 전체 변동을 얼마나 설명하는지 계산
+  MTH-103: 별도 평가 자료의 예측 점수와 실제 결과를 대조해 선택한 임계값에서 놓친 양성과 오탐 건수 계산
+  MTH-109: 표본 크기별 훈련 점수와 검증 점수를 비교하거나 기준 기간 대비 분포 변화 측정
+  MTH-001: 관측값 요약
+  MTH-012: 게임스–하웰 동시 신뢰구간으로 산포가 다른 집단도 모든 쌍의 평균 차이를 비교
+  MTH-080: 질문에 나온 날짜 전과 후의 추세를 각각 구간과 함께 추정
+  MTH-025: 두 값이 직선 관계를 얼마나 따르는지와 그 기울기를 추정
+  MTH-026: 극단값의 영향이 작은 순위로 관계를 다시 확인
+  MTH-020: 두 단측 검정으로 평균 차이가 미리 정한 동등성 한계 안에 드는지 확인
+  MTH-021: 두 집단을 같은 크기로 설계할 때 필요한 표본 수와 최소 검출 효과 계산
+  MTH-023: 블랜드–올트먼 분석으로 짝지은 두 측정값의 평균 차이와 일치 한계 추정
+  MTH-024: 정규성을 점검하고 분포 모양과 변환에 따라 확률도 비교
+  MTH-071: 사전에 정한 중간 분석 시점마다 오브라이언–플레밍 경계로 결과 점검
+  MTH-097: 고장 또는 수리 이력으로 신뢰성 추정
+  MTH-097:mcf: 시간에 따른 장비당 평균 누적 수리 건수 추정
+  MTH-043: 항목별 차이 분해
+  MTH-051: 항목별 기여도 순위 비교

@@ -1,0 +1,8 @@
+audience: expert
+row_meaning: One distinct response and the number of respondents who gave it.
+domain_design: d6_text_words
+column_roles:
+  response: text
+  responses: outcome
+domain_params:
+  min_frequency: 3

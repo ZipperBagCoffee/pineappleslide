@@ -1,0 +1,46 @@
+{
+  "task": "question_spec",
+  "prompt_sha256": "14f177f7a0dd42f3bce44d39069cb279b3e177a88396f6ee1ec0cc6224c81c00",
+  "response": {
+    "question_type": "W3",
+    "intent": "DEVIATION",
+    "read_mode": "summary",
+    "task_chain": [
+      "COMPUTE_DERIVED_VALUE"
+    ],
+    "measures": [
+      {
+        "field": "time_months",
+        "aggregation": "median",
+        "match_type": "implicit",
+        "evidence_span": "progression-free survival",
+        "alternatives": []
+      }
+    ],
+    "breakdowns": [
+      {
+        "field": "arm",
+        "match_type": "implicit",
+        "evidence_span": "the new treatment"
+      }
+    ],
+    "filters": [],
+    "time": null,
+    "comparison": {
+      "basis": "control",
+      "cardinality": "1:1"
+    },
+    "focus": [
+      {
+        "field": "arm",
+        "value": "treatment"
+      }
+    ],
+    "requested_chart": null,
+    "interpretations": [],
+    "chosen_interpretation_reason": null,
+    "assumption_log": [],
+    "diagnostic_charts": []
+  },
+  "origin": "Synthetic replay fixture from the example specification, T12 process fixture and fact templates. No live model."
+}

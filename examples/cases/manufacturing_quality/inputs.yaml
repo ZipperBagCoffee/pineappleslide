@@ -1,0 +1,18 @@
+# Optional inputs for this case, under the field names of RunInputs.
+# Only what the data cannot tell by itself is given.
+language: en
+audience: practitioner
+purpose: present
+row_meaning: one measured shaft; five consecutive shafts taken every two hours form a subgroup
+column_roles:
+  subgroup: subgroup
+targets:
+  - measure: diameter_mm
+    kind: lower_spec
+    value: 9.95
+  - measure: diameter_mm
+    kind: target
+    value: 10.0
+  - measure: diameter_mm
+    kind: upper_spec
+    value: 10.05

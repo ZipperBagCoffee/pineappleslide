@@ -1,0 +1,13 @@
+raw: How did the throughput outcome at the pilot depot compare with other depots after rollout?
+question_type: W1
+intent: TREND
+task_chain: [COMPUTE_DERIVED_VALUE]
+measures:
+  - {field: outcome, aggregation: mean, evidence_span: outcome}
+sub_questions:
+  - id: SQ1
+    text: How did the throughput outcome at the pilot depot compare with other depots after rollout?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Whether the post-rollout gap merits a larger controlled trial.

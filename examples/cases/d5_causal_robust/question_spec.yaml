@@ -1,0 +1,13 @@
+raw: How robust is the conversion outcome comparison and which customers should receive offers?
+question_type: W1
+intent: UNCERTAINTY
+task_chain: [COMPUTE_DERIVED_VALUE]
+measures:
+  - {field: outcome, aggregation: mean, evidence_span: outcome}
+sub_questions:
+  - id: SQ1
+    text: How robust is the conversion outcome comparison and which customers should receive offers?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Whether to test score targeting before adopting an eligibility cutoff.

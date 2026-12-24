@@ -1,0 +1,104 @@
+# The closed frame a question is moved into (ticket D001_T008).
+# The language model may only answer with values listed here or in specs/question.py;
+# the engine rejects anything else. "proposed" marks researcher proposals and engine
+# defaults that no outside source fixes.
+
+# Low-level analysis tasks. Source: research doc 17, section 1.1 (Amar, Eagan and Stasko, 10 tasks).
+tasks:
+  RETRIEVE_VALUE: "read one value"
+  FILTER: "keep the rows that meet a condition"
+  COMPUTE_DERIVED_VALUE: "aggregate or calculate a value (sum, mean, share, change)"
+  FIND_EXTREMUM: "find the largest or the smallest"
+  SORT: "put items in order"
+  DETERMINE_RANGE: "find the span of values"
+  CHARACTERIZE_DISTRIBUTION: "describe how values are spread"
+  FIND_ANOMALIES: "find values or moments that do not fit the rest"
+  CLUSTER: "find groups of similar items"
+  CORRELATE: "relate two measures, or a measure and time"
+
+# Data fact types. Source: research doc 17, section 4.3 (18 types; the list itself is a researcher proposal).
+fact_types:
+  F01: "value, including planned sample size, power, explained variance, prediction error, classifier metrics or population stability index"
+  F02: "difference between items, groups, paired readings or time points, including equivalence within a margin"
+  F03: "deviation from a reference (target, budget, average, expected range)"
+  F04: "proportion of a whole"
+  F05: "concentration in a few items"
+  F06: "rank or extreme"
+  F07: "outstanding first or last"
+  F08: "trend"
+  F09: "change point"
+  F10: "seasonality"
+  F11: "unexpected value in a time series"
+  F12: "outlier among categories"
+  F13: "distribution shape, including normality and distribution family checks"
+  F14: "evenness across categories"
+  F15: "association between measures, including principal components and regularized regression"
+  F16: "mix shift or steady share"
+  F17: "contribution to a change (drivers, detractors)"
+  F18: "common pattern and exceptions"
+
+# Message intents. Source: research doc 08, section 2.1 (12 intents; the names are in specs/base.py).
+intents:
+  MAGNITUDE: "compare the size of items"
+  RANKING: "show the order of items"
+  TREND: "show change over time"
+  PART_WHOLE: "show parts of a whole"
+  DEVIATION: "show the gap from a reference (target, budget, average)"
+  DISTRIBUTION: "show how values are spread"
+  CORRELATION: "show how two measures relate"
+  FLOW: "show movement between states or the build-up of a change"
+  SPATIAL: "show a pattern on a map"
+  UNCERTAINTY: "show how sure an estimate is"
+  LOOKUP: "let the reader look up exact values"
+  SINGLE_VALUE: "state one or two numbers"
+
+# Time grains a question may ask for (specs/profile.py TimeGrain without "irregular").
+time_grains: [day, week, month, quarter, year]
+
+# Rules for filling a slot the question leaves open. Source: research doc 17, section 2.4
+# (the table is a researcher proposal). `rule_id` in an assumption log entry must be one of these ids.
+default_rules:
+  D1: "aggregation: sum for additive measures (amounts, counts); ratios and unit prices are re-aggregated from numerator and denominator"
+  D2: "time grain: the coarsest grain that leaves 8 to 60 time points"
+  D3: "time range: the latest complete period and the one before it for 'what happened'; the whole range for trends"
+  D4: "comparison: a target when one is given; else the previous period (and the same period last year) when there is a time axis"
+  D5: "breakdown: not named in the question, left for the analysis to pick by contribution and concentration"
+  D6: "top N: 5 when presenting, 10 when reading"
+  D7: "'high', 'low', 'surge': defined on the distribution (top or bottom 10 %, or outside the expected range)"
+  D8: "task: the task of the first standard sub-question of the question type"
+  D9: "chart: none asked for, the engine's chart rules decide"
+  MODEL: "the model's reading of the wording; no table rule applies"
+# Rule ids the engine itself writes into the assumption log.
+engine_rules:
+  R2: "doc 17 section 10.3 R2: a slot marked 'default' is logged with its alternatives"
+  R5: "doc 17 section 10.3 R5: a sub-question that cannot be closed (task chain + 1-3 fact types + one comparison) is logged with the reason"
+  CUE: "doc 17 section 3.2 classification rule: the model's question type and the cue-word type differ; both are logged and the higher type is used"
+  AGENDA: "ticket D012_T001: sub-questions given by the person replace or extend the standard ones, and an intent they leave open is read from their words"
+  PAIR: "ticket D012_T001: the second column of a declared pair is a measure even when the question does not name it"
+  STATE: "ticket D012_T001: the state after a move is a measure (counted) even when the question does not name it"
+  MIXED: "doc 17 section 3.2: a mixed question uses the standard sub-questions of each of its types"
+
+# Question types. Source: research doc 17, section 3.2 (researcher proposal).
+question_types:
+  W1: "what happened (descriptive)"
+  W2: "why did it happen (diagnostic)"
+  W3: "what is different (comparison)"
+  W4: "what will happen or how well predictions hold up (predictive)"
+  W5: "what should we do (prescriptive)"
+  mixed: "more than one of the above"
+# When two readings of the type differ, the higher one is used. Source: doc 17, section 3.2. proposed
+type_precedence: [W5, W2, W4, W3, W1]
+# Cue words for cross-checking the model's type. Source: doc 17, section 3.2 gives the Korean cues
+# 왜·원인·때문 / 비교·차이·대비·보다 / 전망·예상·될까 / 해야·방안·어떻게 하면; the English cues are proposed.
+# `words` match whole words, `phrases` match anywhere. No cue found = no cross-check.
+type_cues:
+  W5: {words: [should, recommend, recommendation], phrases: ["how can we", "what to do", 해야, 방안, "어떻게 하면"]}
+  W2: {words: [why, cause, causes, caused, because, drove, driver, drivers], phrases: [왜, 원인, 때문]}
+  W4: {words: [forecast, predict, projection, outlook], phrases: ["will it", "going to", 전망, 예상, 될까]}
+  W3: {words: [compare, compared, difference, differ, versus, vs], phrases: [비교, 차이, 대비, 보다]}
+
+limits:
+  max_interpretations: 5        # Source: doc 17, section 2.3 (nvBench 2.0 caps readings at k <= 5)
+  min_readings_when_ambiguous: 2   # ticket D001_T008 AC3: the chosen reading plus at least one other
+  max_llm_sub_questions: 2      # Source: doc 17, section 2.5 rule 1. proposed
+  sample_values_in_prompt: 5    # example values shown per column in the prompt. proposed

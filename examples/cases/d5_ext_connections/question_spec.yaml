@@ -1,0 +1,15 @@
+raw: How are trips split by depot, and which depots share the most trips?
+question_type: W1
+intent: CORRELATION
+read_mode: summary
+measures:
+  - {field: trips, aggregation: sum}
+breakdowns: [{field: depot}]
+task_chain: [COMPUTE_DERIVED_VALUE]
+sub_questions:
+  - id: SQ1
+    text: How are trips split by depot, and which depots share the most trips?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01, F04]
+    decides: Where to coordinate dispatch schedules.

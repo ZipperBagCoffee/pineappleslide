@@ -1,0 +1,8 @@
+audience: expert
+domain_design: mixed
+column_roles:
+  station: unit_id
+  shift: visit
+  line: group
+  throughput: outcome
+  workload: covariate

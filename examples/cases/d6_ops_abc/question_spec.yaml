@@ -1,0 +1,18 @@
+raw: What share of items accounts for class A value?
+question_type: W1
+intent: MAGNITUDE
+task_chain:
+- COMPUTE_DERIVED_VALUE
+measures:
+- field: usage
+  aggregation: mean
+  evidence_span: usage
+sub_questions:
+- id: SQ1
+  text: What share of items accounts for class A value?
+  question_type: W1
+  task_chain:
+  - COMPUTE_DERIVED_VALUE
+  allowed_fact_types:
+  - F01
+  decides: Which items need frequent reviews.

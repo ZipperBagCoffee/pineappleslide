@@ -1,0 +1,13 @@
+raw: Which depots have similar speed and service profiles despite data gaps?
+question_type: W1
+intent: MAGNITUDE
+task_chain: [COMPUTE_DERIVED_VALUE]
+measures:
+  - {field: speed, aggregation: mean, evidence_span: speed}
+sub_questions:
+  - id: SQ1
+    text: Which depots have similar speed and service profiles despite data gaps?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Which depot comparisons need a data review.

@@ -1,0 +1,7 @@
+audience: expert
+domain_design: embedding
+column_roles:
+  acidity: feature
+  sugar: feature
+  density: feature
+  orchard: group

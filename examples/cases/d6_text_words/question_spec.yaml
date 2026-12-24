@@ -1,0 +1,18 @@
+raw: How many responses contain the most frequent word pair?
+question_type: W1
+intent: MAGNITUDE
+task_chain:
+- COMPUTE_DERIVED_VALUE
+measures:
+- field: responses
+  aggregation: mean
+  evidence_span: responses
+sub_questions:
+- id: SQ1
+  text: How many responses contain the most frequent word pair?
+  question_type: W1
+  task_chain:
+  - COMPUTE_DERIVED_VALUE
+  allowed_fact_types:
+  - F01
+  decides: Which paired terms to review in context.

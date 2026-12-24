@@ -1,0 +1,14 @@
+raw: How many customers remain at each step from a visit to a paid account?
+question_type: W1
+intent: FLOW
+read_mode: summary
+measures:
+  - {field: customers, aggregation: count_distinct}
+task_chain: [COMPUTE_DERIVED_VALUE]
+sub_questions:
+  - id: SQ1
+    text: How many customers remain at each step from a visit to a paid account?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Where to focus improvements to trial onboarding.

@@ -1,0 +1,12 @@
+channel,plan,pickup,customers
+Web,Basic,Desk,52
+Web,Basic,Locker,23
+Web,Plus,Locker,31
+App,Basic,Desk,29
+App,Plus,Desk,14
+App,Plus,Locker,87
+App,Basic,Locker,69
+Web,Plus,Desk,16
+Phone,Basic,Desk,36
+Phone,Plus,Desk,22
+Phone,Plus,Locker,14

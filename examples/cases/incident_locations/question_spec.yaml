@@ -1,0 +1,14 @@
+raw: Where are reported incidents concentrated?
+question_type: W1
+intent: SPATIAL
+read_mode: summary
+measures:
+  - {field: north, aggregation: count}
+task_chain: [COMPUTE_DERIVED_VALUE]
+sub_questions:
+  - id: SQ1
+    text: Where are reported incidents concentrated?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Which north observations deserve closer review.

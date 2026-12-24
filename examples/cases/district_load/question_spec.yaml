@@ -1,0 +1,14 @@
+raw: Which service districts handled the most calls?
+question_type: W1
+intent: SPATIAL
+read_mode: summary
+measures:
+  - {field: calls, aggregation: max}
+task_chain: [COMPUTE_DERIVED_VALUE]
+sub_questions:
+  - id: SQ1
+    text: Which service districts handled the most calls?
+    question_type: W1
+    task_chain: [COMPUTE_DERIVED_VALUE]
+    allowed_fact_types: [F01]
+    decides: Which calls observations deserve closer review.

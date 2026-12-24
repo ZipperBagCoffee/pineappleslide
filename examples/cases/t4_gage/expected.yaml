@@ -1,0 +1,6 @@
+rows: 24
+measure: diameter
+mean: 35.056667
+charts:
+  MTH-100:
+    gage_linearity: CH-2019

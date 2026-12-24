@@ -1,0 +1,54 @@
+{
+  "task": "question_spec",
+  "prompt_sha256": "38d4ed7173f399287a56e8aa13295f54cdd33067313f665dedc0f53c9c8b84a7",
+  "response": {
+    "question_type": "W1",
+    "intent": "PART_WHOLE",
+    "read_mode": "summary",
+    "task_chain": [
+      "COMPUTE_DERIVED_VALUE"
+    ],
+    "measures": [
+      {
+        "field": "revenue_usd",
+        "aggregation": "sum",
+        "match_type": "implicit",
+        "evidence_span": "revenue",
+        "alternatives": []
+      }
+    ],
+    "breakdowns": [
+      {
+        "field": "product_line",
+        "match_type": "explicit",
+        "evidence_span": "product line"
+      }
+    ],
+    "filters": [],
+    "time": {
+      "field": "month",
+      "start": "2024-12",
+      "end": "2026-11",
+      "grain": "month",
+      "complete_periods_only": true
+    },
+    "comparison": {
+      "basis": "none",
+      "cardinality": "n"
+    },
+    "focus": [],
+    "requested_chart": null,
+    "interpretations": [],
+    "chosen_interpretation_reason": null,
+    "assumption_log": [
+      {
+        "slot": "comparison.basis",
+        "chosen": "prev_period",
+        "rule_id": "D4",
+        "alternatives": []
+      }
+    ],
+    "diagnostic_charts": []
+  },
+  "origin": "Synthetic replay fixture from the example specification, T12 process fixture and fact templates. No live model."
+}

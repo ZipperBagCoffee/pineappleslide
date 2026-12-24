@@ -1,0 +1,6 @@
+row_meaning: Customers using exactly one listed combination of synthetic pickup channels.
+column_roles:
+  customers: outcome
+table_roles:
+  set: channels
+  count: customers

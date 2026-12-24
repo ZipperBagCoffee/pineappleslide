@@ -1,0 +1,67 @@
+# Settings of the report author (discussion D023). A value without a named source is an engine default.
+
+audience: "Colleagues who are sharp but new to this subject. They read the report alone and decide or explain further with it."
+languages: {en: English, ko: Korean}        # as the prompts name them; a language also needs registry/text/<code>.yaml
+
+model:                          # what differs from registry/question/llm.yaml
+  model: null                   # null = the model the Claude command line uses by default
+  effort: null                  # null = the effort the command line uses by default
+  # The calls of the drawing test of I010 took 77 to 143 s; a whole story is a longer answer.
+  timeout_seconds: 900
+pauses: [20, 60, 180]           # seconds to wait before a call that failed is made again
+parallel: 8                     # pictures worked on at once; each is one process of the command line tool, about 140 MB
+
+rounds:                         # how often the model may look at its own work and change it
+  answer: 3                     # one answer sent back because the engine cannot use it
+  analysis: 4                   # runs of the analysis code
+  expert: 2                     # looks of an expert at the finished analysis: with tests and objections, then at what became of them
+  objections: 2                 # runs left at least to answer what the expert objects to
+  story: 6                      # corrections of the pages before anything is drawn; each costs a minute, giving up costs the report
+  picture: 3                    # drawings of one picture; the test of I010 needed two to three
+  repair: 2                     # more runs or drawings when the last one failed or still has a fault the engine measured
+  # Readings of the finished pages, each followed by an edit: the first of all remarks, the others of what is false, missing or cannot be
+  # followed. There were four. Nine of thirteen remarks of the fourth had been answered before, and the answer was shortened away again; now who
+  # shortens is told of it (`keeps`), and the last edit is read on its own (D025).
+  review: 3
+  numbers: 2                    # times an editor may have numbers worked out for one edit that are not among the facts
+
+sandbox:                        # one run of code the model wrote
+  seconds: 120
+  script_seconds: 600           # make_charts.py draws every picture of a deck
+  memory_mb: 3000
+
+pages:
+  least: 3
+  most: 14
+  alike: 0.5                    # largest share of pages with one arrangement: habit, not content, makes more of them alike (D023 IA-3)
+  picture_least: {width: 260, height: 180}      # slide pixels; below this a picture with 12 pt words holds nothing
+  needed:                       # what every report must hold, whatever its order
+    evidence: "the answer must be shown in the data, not only said"
+    trust: "say how far the data and the calculation can be trusted, before the result that rests on them"
+    limits: "say what would change the answer and what was not shown"
+    method: "a last page on what the answer rests on: the few assumptions that would change it if they were wrong, drawn as what the answer becomes then"
+
+# Colors of the pictures. Blue is the accent of the theme. All five carry text on white and on the panel (contrast 4.5:1
+# or more) and stay apart for color-blind readers (checked with the validator of the dataviz skill, 2026-12-22).
+colors:
+  ink: "#14202E"
+  muted: "#526377"
+  axis: "#788A9E"
+  faint: "#C5D0DC"
+  grid: "#E7EDF3"
+  panel: "#F5F7FA"
+  white: "#FFFFFF"
+  blue: "#1B5299"
+  orange: "#BF4A0B"
+  green: "#0F7B5F"
+  purple: "#7B4F9D"
+  gold: "#8A6400"
+  red: "#B93A3C"
+  blue_light: "#DCE8F5"
+  orange_light: "#FBE6DA"
+  green_light: "#DDF0EA"
+  purple_light: "#ECE3F3"
+  gold_light: "#F6ECD2"
+  red_light: "#F9E1E1"
+series: [blue, orange, green, purple, gold]     # order in which compared things take a color
+look: [blue, orange, green, purple, gold, red, muted, ink]      # colors a thing of the story can have
