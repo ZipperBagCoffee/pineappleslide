@@ -545,9 +545,13 @@ shorten: |
     reader would act on or look up: of the assumptions and limits the ones that would change the answer. The notes hold all others.
   - `source` is as short as under a chart in a newspaper: where the numbers come from, and in a word what is assumed or a principle.
     Nobody reads there what a number counts or how it was worked out. A page that only draws on the others has none.
-  - `keeps` of a page, where it has one, names words that answer what an expert objected to: a statement of the page is false without them. Say
-    them shorter, or move them to where they fit better, and give the new words in `keeps`. Where the page can do without the statement, it goes
-    into the notes together with them: then give `keeps` without them.
+  - `keeps` of a page, and the one beside `title` and `answer` for the cover, names words that answer what an expert objected to: a statement
+    there is false without them. Say them shorter, or move them to where they fit better, and give the new words in `keeps` as {"words": "...",
+    "instead_of": "the words on the list for which they stand, letter by letter"}: when you split them, one entry for every piece without which
+    the statement would be false. Nothing else of yours comes onto the list. Where the page can do without the statement, it goes into the notes
+    together with them: then give `keeps` without them, and name them under `went` of the page. Look for the statement in all you leave there, the
+    title and the labels too: "Night trains are cheaper" still claims what "in winter" limited, and so does "Take the night train". Where it still
+    claims it, in whatever words, the words that limit it stay.
   Nothing the answer needs gets lost by this. Every step from the question to the answer, what shows it, what would change it and what
   the data cannot show stay on some page, each once and in its shortest form. And no sentence may sound surer than it is or cover
   more cases than it does: a word or two in the sentence itself set that right ("in the same wind", "probably"), not a further
@@ -556,11 +560,13 @@ shorten: |
   Answer with one JSON object:
   {"judged": [{"page": "id, or cover", "seen": "what the reader concludes from title and picture alone", "gap": "what they would still
     not understand or believe wrongly, or empty", "goes": "what leaves the page, and for a picture or a whole page that goes also which page
-    shows or says it already; empty only when nothing leaves"}], one for the cover and for every page,
+    shows or says it already; empty only when nothing leaves", "went": [{"words": "words on the list of this page that left it with their
+    statement, letter by letter", "still": "what still claims that statement without them, as it stands there; empty where nothing does"}], only
+    where words on a list left}], one for the cover and for every page,
    "pages": [every page that changes, complete under its id; a picture that stays as it is needs only its "kind" and "name", one that
     is to carry less also its new "form"],
    "order": [ids of all pages to keep, in order; only if two pages say the same and become one],
-   "title", "answer": the cover, if it changes}
+   "title", "answer", "keeps": of the cover, whichever changes; its `keeps` is given like that of a page}
 
 shorten_edited: |
 
@@ -766,7 +772,18 @@ bases: |
     one day, blocks, tests, repeats), or an earlier time in which it was otherwise.
   - "unsaid": a number or an advice cannot be read rightly without an assumption, a limit or a choice that stands only in the notes, in the
     code or in the source line. What the reader would take for granted anyway is none.
-  Count each of them: Write Python: def test(tables): ... For every finding it prints one line that begins with its number: what the page says, what
+  Then look for one thing that the pages themselves count in two ways: here a sale belongs to the month of the order and there to that of the payment; one
+  page calls a machine down when it stands still, and another one also when it runs at half its speed. A reader finds both ways on the pages, in words or
+  in a picture, takes the pages for one count, and the data can give either. None of these is meant: what only the notes or the code try out, a finer or
+  coarser step of one calculation, several fits or cases that a page sets side by side, a limit or an end that shifts by a day, and two different things, such as
+  sales and returns, or what is counted here and what somebody would have to find out. Mostly there is one such thing or none. Write it down under `ways`, with
+  each way the pages whose title, picture or advice goes by it. A page that goes by one of them and not by the other is counted again by that other one,
+  whether it says which one it goes by or not, and whether you expect a difference or not.
+  Count all of it: Write Python: def test(tables): ... For every such page it prints one line that begins with "other way 1, page 4", the number of the
+  entry under `ways` and the page. The line goes to somebody who does not know the code: in whole words what the title and the picture say, what comes out
+  for the very same thing by the other way, and in how many of the groups, days or steps that the picture shows each side is ahead by the one way and by the
+  other. What is set against each other is counted in the same way on both sides, and so is a number and what it is divided by.
+  For every finding it prints one line that begins with its number: what the page says, what
   comes out on the other basis, without these records, or with the assumption at the other end of what is plausible, how many cases lie between, and
   whether the order of two choices turns. For "differs" print both pages on each of the two bases.
   Before these lines, and also when you have no finding, the code looks where nobody has looked yet: for every number that carries the answer, that
@@ -784,6 +801,8 @@ bases: |
   {"pages": [{"page": 2, "says": "a few words of the page, letter by letter, with the number in them", "in": "which cases are counted", "out": "which
      are left out, or none", "when": "the first and the last moment, and where a limit falls", "how": "measured, filled in, calculated or assumed,
      by which rule and with what in it"}], at least one for every page that shows a number or a chart,
+   "ways": [{"what": "a few words: what is counted in more than one way", "by": [{"way": "the one way", "pages": [3, 4]}, {"way": "the other", "pages": [3]}]}], empty where
+     everything is counted in one way,
    "findings": [{"kind": "differs", "pages": [2, 8], "what": "one or two sentences: on which basis the one counts and on which the other; or which
      records are in it; or which assumption is not said", "misleads": "what a reader would wrongly conclude or do"}],
    "code": "the Python code"}
@@ -901,7 +920,15 @@ expert: |
     step or gap which the method made, or whose points and lines are said to come from one source in one place and from another in
     the next;
   - the question every expert would ask at once and the report neither answers nor names as open.
-  Do a rough calculation of your own for the numbers that carry the answer.
+  Do a rough calculation of your own for the numbers that carry the answer, and say under `checked` by which rule you counted and what came out.
+  Where the same thing can be counted by a second rule, the one another page goes by (how a distance is measured, which days, who belongs to a
+  group) or one your field would take just as well, count by that one too and hold the title and the sentences of the page against the result.
+  Where one of them is not true by it, because the order turns, the lead is gone or what is called nearly equal is far apart, write under
+  `otherwise` how that title or sentence would have to read by this count. That the page names its own rule does not settle it: nobody learns
+  from the page that the rule decides. The editor gets it as a remark of its own, so do not repeat it under `faults`. Where all of them stay true
+  as they stand, `otherwise` is empty, however far the digits part, and so it is with most checks: you left cases out, cut days or places finer,
+  fitted in another way or counted something else to see how much a number moves, and what the page says still holds. That belongs under `what`
+  and asks nothing of the page. It is empty too where a numbered objection says it already.
   Weight: "wrong" = false or misleading; "unsupported" = may be true, but nothing here shows it; "missing" = needed to judge the answer.
   A page says only its point, in as few words as it can, and the cover only the answer, in one sentence. What another page says, or the
   notes hold for whoever asks, is not missing. But where a fact, a test or a note makes a statement of the page less certain, or shows that
@@ -912,10 +939,14 @@ expert: |
   fault: report nothing that is right, no matter of taste and no wish for more. A sound report has no faults.
   Rule on each numbered objection from before, by the statement itself and not by whether something on its page changed. It is settled when
   what the pages say now is right, when the statement is gone, or when it was right all along. Where it still stands, on whatever page, it
-  goes to the editor again: do not repeat it under `faults`. One that begins with "Side by side" says that two pages, or a page and its reader, count
-  on two bases. Go by what was counted again: it is settled when a reader concludes the same on either basis, or when the title, a label or the
+  goes to the editor again: do not repeat it under `faults`. One that begins with "Side by side" says that two pages, or a page and its reader,
+  count on two bases. Go by what was counted again: it is settled when a reader concludes the same on either basis, or when the title, a label or the
   sentence at the number says the difference in words they understand; the notes and the source line do not. Else say in `why` which basis is the
   one to keep and the number on it.
+  One that begins with "Counted another way" gives what comes out for a page by another way of counting. Set its title, its sentences and what its picture
+  shows beside that. It is settled when they are true by both and a reader concludes the same, however far the digits part, or when the page itself says
+  what changes with the way. That the page names its own way settles nothing, and neither does a wording so loose that no count could contradict
+  it. Else say in `why` what the page may claim and the numbers by both.
   The lines that begin with "spread" were printed before anybody had read them. Read each: where a number that carries the answer, that a reader is
   to choose by, or that a rule rests on turns the order of two choices, or becomes clearly another size, without the cases that were filled in,
   measured in another way or lasted no time, or in the latest years alone, the page misleads unless it says so. That is a fault.
@@ -926,7 +957,8 @@ expert: |
    "pages": [{"page": 2, "says": "what the page says its numbers and its picture are", "counts": "what the code counts or calculates
      there: the cases that are in and out, what was put in", "differs": "where the two part, or where a word means something else on
      another page; empty if nowhere"}], one for every page that shows a number or a chart,
-   "checked": ["what you recalculated or verified, with the result"],
+   "checked": [{"page": 2, "what": "what you recalculated or verified, by which rule, with the result", "otherwise": "the title or sentence of the
+     page that is not true by this count, as it would have to read; empty where all of them hold"}],
    "faults": [{"page": 2, "weight": "wrong", "what": "what is wrong and why, and what one would wrongly conclude or do", "instead": "what would be
      right, with the number where one is known, or that it goes"}]}
 
@@ -965,11 +997,14 @@ editor: |
      line: nobody sees it. One that was `answered before` is still false after that answer: now the statement changes or goes, not the words
      around it.
      Where pages count the same thing on two bases, bring all of them to one, the one the reader decides by, also in the pictures; have the numbers
-     worked out if they are not there. A remark that the bases differ is only for the page whose point is the difference. Where a number holds
+     worked out if they are not there. A remark that the bases differ is only for the page whose point is the difference. One that begins with
+     "Counted another way" says that a title or sentence is not true by another rule: go by the rule the other pages go by, or, where both are
+     as good, let it claim only what holds by either. The page gets no sentence about the other count; that goes into the notes. Where a number holds
      records of another kind, the number without them takes its place. An assumption that decides goes into the sentence it carries, in a few
      words ("if one in five pays"). Look whether a page you change still counts what the others count.
   2. The answer stands. It was worked out from the raw data before a page was written, and you change how it is said, not what it says; but
-     where it claims what this data cannot show, it says where that is known from. Where pages judge the same thing differently, they come to
+     where it claims what this data cannot show, it says where that is known from, and where another count that is as good turns it, it claims
+     only what holds by both. Where pages judge the same thing differently, they come to
      agree with it; a result that speaks for it or against it is not dropped for that, but shown for what it is.
   3. What kept the reader from the answer or its reason, on a page or in the report as a whole: a missing step, a picture that shows the
      wrong thing, a wrong order, too much at once. Ask here too first whether the answer needs what could not be followed: a rule or a name of
@@ -1076,7 +1111,9 @@ last_look: |
     back together, and what was objected to is on them again.
   Then read the answer and all titles once more as they go out by this choice: where two of them disagree, choose again. Rule on each numbered
   objection by what goes out, by the statement itself and not by whether something on its page changed: it is settled when what the pages say is
-  right, when the statement is gone, or when it was right all along. What else still misleads and you could not put right stands under `open`.
+  right, when the statement is gone, or when it was right all along. One that begins with "Counted another way" is settled when a reader concludes the
+  same by both counts, or when the page says what changes with the way; that it names its own way settles nothing. What else still misleads and you
+  could not put right stands under `open`.
   Whoever gets the report is told what is not settled and what is open.
   Weight: "wrong" = false or misleading; "unsupported" = may be true, but nothing here shows it; "missing" = needed to judge the answer.
 
@@ -1087,3 +1124,44 @@ last_look: |
    "earlier": [{"claim": 1, "settled": true, "page": 3, "why": "one sentence; if it is not settled, what is still false"}], one for each numbered
     objection, else empty,
    "open": [{"page": 3, "weight": "wrong", "what": "what still misleads, and why"}]}
+
+# The conditions and doubts of the summary were written with the analysis. The pages of a hotel report were counted again and said that the gain is gone
+# between 9 and 15%, after 66 to 159 weeks; its summary still said 15%, and 5 weeks (D027). Asked for whole lines, one model wrote ten of nineteen anew in
+# the words of the pages, and what these do not say was gone (D028): so only the words that are not so any more change places.
+summary: |
+  A report is finished, and a summary for the person who asked goes out with it. The two parts of the summary below were written when the analysis was
+  done, before there was a page. Since then experts have counted again and the pages were corrected, so a line may say something else than they
+  do now. What the pages say holds.
+
+  IT ANSWERS
+  $question
+
+  WHAT THE PERSON ADDED
+  $context
+
+  THE PAGES AS THEY GO OUT, in words
+  $pages
+
+  FACTS. A name in braces stands for its value.
+  $facts
+
+  WHAT THE ANSWER HANGS ON
+  $hangs
+
+  WHAT COULD BE WRONG
+  $doubts
+
+  Set every line beside the pages and look for one thing: words in it that cannot be true together with what a page says, because the page has another
+  number, range or limit for the same thing, other cases, another time, another order or another advice, or has answered the doubt or the objection
+  since. Only these words change. `was` gives them as they stand in the line, letter by letter and no more than has to go; `now` gives what stands in
+  their place, so that the line reads as one right sentence again, in its language and no longer than it was. The rest of the line stays word for word,
+  also what no page says: the person finds it nowhere else. That a page puts the same in other words, says more or less about it, or says nothing of
+  it is no contradiction, and such a line is not named. So every change names the `page` and gives in `says` the words of it that cannot be true
+  together with the line, or that answer the doubt, as they stand there. Where nothing of a line is right any more, `was` is the whole line; where nothing takes the
+  place of the words, `now` is empty. No line is added.
+  A number in `now` is the name of a fact in braces, which brings its unit along. One that is no fact but stands in a picture is written as it stands
+  there; any other is left out.
+
+  Answer with one JSON object:
+  {"lines": [{"line": 3, "was": "the words that are not so any more", "now": "the words in their place, or empty", "page": 4, "says": "the words
+   of this page that contradict them, letter by letter"}]}, one for each place that changes; {"lines": []} when all lines agree with the pages

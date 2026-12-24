@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.4 (2026-12-24)
+
+### Changed
+
+- Where the pages count one thing in two ways, a page that goes by one of them only is counted by the other as well, before anything is drawn, and the expert rules on what comes out. Before, such a page passed when it named its own way, also where the other way turned its picture round.
+- Where the expert counts by another rule and a title or sentence of a page would not be true by it, the editor gets this as a remark that has to be answered. Before, it could stand among the things that were checked, and the page went out as it was.
+- What the answer hangs on and what could be wrong, in `record/summary.md`, is compared with the finished pages at the end of a run, and the words that a page contradicts are replaced. Both were written before the pages, and a line could still give a limit that the pages had corrected since. This takes one more call to the model. A line that could not be put right is named in the same file.
+
+### Fixed
+
+- Words without which a statement would be false no longer leave a page in silence when it is made shorter. The model names the words that stand for them, however many, or says that they went with their statement. If it does neither when asked again, this page stays as it was before. One case is left: where pages are merged and a condition is split between two others, half of it can still be lost.
+- An answer with two faults is sent back with both. Before, a picture that was gone without a reason hid that the words answering the expert stood nowhere.
+- A run no longer ends with an error when the model writes the number of a remark as `²`, or gives another value that cannot be read: the model is asked again.
+
 ## 0.2.3 (2026-12-24)
 
 ### Added

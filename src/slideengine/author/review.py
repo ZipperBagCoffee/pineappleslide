@@ -16,11 +16,13 @@ they were read, and the person is told.
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from textwrap import shorten
 from typing import Any
+from unicodedata import normalize
 
 from .analysis import NO_TESTS, PRINTED, Findings, extended, next_entry, tested
 from .ask import Doubtful, GaveUp, Model, Unusable, lines, need, prompt, settings, together
@@ -200,8 +202,9 @@ class Review:
             self.told.append("Nobody checked" + " after the last corrections" * (self.bases is not None) + " whether all pages count the same cases, times and costs: no usable answer came")
             return
         names, problems = self._names(), self.bases.problems()
-        self.claims = [*self.claims, *(Claim(names[problem["page"] - 1], problem, moved=tuple(names[page - 1] for page in item["pages"]))       # a change of any of them may bring it back
-                                       for item, problem in zip(self.bases.findings, problems))]
+        self.claims = [*self.claims, *(Claim(names[problem["page"] - 1], problem, moved=tuple(names[page - 1] for page in pages)) for problem, pages in problems)]      # a change of any of them may bring it back
+        self.told += [f"The report counts in more than one way ({self.bases.ways[number - 1]['what']}), and nobody counted by the other one what slide {page} says"
+                      for number, page in self.bases.uncounted()]
         self.model.say(f"  the pages side by side: {len(problems) or 'nothing'} to look at")
 
     def _notes(self) -> str:
@@ -279,8 +282,8 @@ class Review:
         came = after
         (folder / "edit.json").write_text(json.dumps(said, ensure_ascii=False, indent=1), encoding="utf-8")
         before, decisions = self.report, _decisions(said, reading)
-        answered = {reading.faults[number - 1]["what"]: change for number, change in _answers(said, reading).items()}
-        self.claims, self.last = ([replace(claim, answer=answered.get(claim.problem["what"], claim.answer)) for claim in claims] for claims in (self.claims, self.last))
+        answered = {(reading.faults[number - 1]["page"], reading.faults[number - 1]["what"]): change for number, change in _answers(said, reading).items()}
+        self.claims, self.last = ([replace(claim, answer=answered.get((self._place(claim), claim.problem["what"]), claim.answer)) for claim in claims] for claims in (self.claims, self.last))
         if after == before.story and not redraw:
             self.decided = [*self.decided, *decisions]
             return False
@@ -332,24 +335,26 @@ class Review:
         if unknown := set(redraw) - {picture.name for _, picture in after.pictures()}:
             raise Unusable(f"there is no picture {', '.join(sorted(unknown))} (pictures: {', '.join(sorted(picture.name for _, picture in after.pictures()))})")
         after, nowhere = self._kept(without_lost(after, self.findings.evidence), answer, reading)
-        explained(story, came, answer, value=(answer, after, redraw))
-        if nowhere:
-            raise Doubtful("These words are to answer the expert, but stand in no text of a page and in no label, in quotes, of a `form`:\n" + "\n".join(nowhere) + "\nPut them where the "
-                           "statement or the number stands, or give the words as they stand there. If the page is right without them, leave 'words' empty", (answer, after, redraw))
+        unsaid = ("These words are to answer the expert, but stand in no text of a page and in no label, in quotes, of a `form`:\n" + "\n".join(nowhere) + "\nPut them where the "
+                  "statement or the number stands, or give the words as they stand there. If the page is right without them, leave 'words' empty") if nowhere else ""
+        explained(story, came, answer, value=(answer, after, redraw), also=unsaid)
+        if unsaid:
+            raise Doubtful(unsaid, (answer, after, redraw))
         return answer, after, redraw
 
     def _kept(self, after: Story, answer: dict[str, Any], reading: Reading) -> tuple[Story, list[str]]:
         """The story with the words that answer the expert noted on the pages that say them, and those that no page says. Every remark of the expert has its answer."""
         decided, faults, names = need(answer, "decisions", list), reading.faults, [COVER_NAME, *(page.id for page in self.report.story.pages)]
-        if not all(isinstance(item, dict) and isinstance(item.get("change"), str) and isinstance(item.get("words") or "", str) for item in decided):
-            raise Unusable("every decision needs 'change', and 'words' is a text")
-        said = {number: (item.get("words") or "").strip() for item in decided if (number := _number(item.get("remark")))}
-        if open_ := [str(number) for number in range(1, len(faults) + 1) if number not in said]:
+        if not all(isinstance(item, dict) and isinstance(item.get("change"), str) and item["change"].strip() and isinstance(item.get("words") or "", str) for item in decided):
+            raise Unusable("every decision needs 'change', what you do about it or why nothing, and 'words' is a text")
+        said = [(number, (item.get("words") or "").strip()) for item in decided if 0 < (number := _number(item.get("remark"))) <= len(faults)]
+        if open_ := [str(number) for number in range(1, len(faults) + 1) if number not in dict(said)]:
             raise Unusable(f"'decisions' needs an entry for remark {', '.join(open_)} of the expert too, with its number under 'remark': what you do about it, or why nothing")
         evidence, places = self.findings.evidence, told_on(after, self.findings.evidence)
         keeps, nowhere = {COVER_NAME: list(after.keeps), **{page.id: list(page.keeps) for page in after.pages}}, []
-        for number, fault in enumerate(faults, start=1):
-            if words := said[number]:
+        for number, words in said:
+            if words:
+                fault = faults[number - 1]
                 home = names[fault["page"] - 1]
                 where = next((name for name in (home, *places) if says(places.get(name, []), fill(words, evidence).text)), None)
                 if where is None:
@@ -460,14 +465,20 @@ def _named(pages: list[Path] | None) -> list[tuple[str, Path]]:
 
 
 def _number(value: Any) -> int:
-    """The number of a remark, also where it was written as a text; 0 when there is none."""
-    digits = "".join(character for character in str(value) if character.isdigit())
-    return int(digits) if digits and not isinstance(value, (float, bool)) else 0
+    """The number of a remark or a page, also where it was written as a text or with other digits, such as ² or ①; 0 when there is none: -1 and ⅟ are none."""
+    if isinstance(value, bool) or not isinstance(value, (int, str)):
+        return 0
+    found = re.findall(r"(?:(?<!\w)[-−])?\d+⁄?", normalize("NFKC", str(value)))
+    return int(found[0]) if len(found) == 1 and found[0].isdigit() else 0
 
 
 def _answers(answer: dict[str, Any], reading: Reading) -> dict[int, str]:
-    """What the editor does about each numbered remark of the expert."""
-    return {number: item["change"] for item in answer["decisions"] if 0 < (number := _number(item.get("remark"))) <= len(reading.faults)}
+    """What the editor does about each numbered remark of the expert, all of it where one is decided on twice."""
+    said: dict[int, list[str]] = {}
+    for item in answer["decisions"]:
+        if 0 < (number := _number(item.get("remark"))) <= len(reading.faults):
+            said.setdefault(number, []).append(item["change"].strip())
+    return {number: " ".join(dict.fromkeys(changes)) for number, changes in said.items()}
 
 
 def _decisions(answer: dict[str, Any], reading: Reading) -> list[str]:
@@ -496,9 +507,23 @@ def _read_reader(answer: dict[str, Any], count: int) -> tuple[dict[str, Any], li
 
 
 def _read_expert(answer: dict[str, Any], count: int, asked: int) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """What the expert says, with a remark for every count by which a statement of a page does not hold. Under `checked` alone nobody has to answer it: twice an
+    expert counted 113 against 72 by the walking distance another page uses, beside a page that said 96 against 86 and called it a tie, noted that this was another
+    rule, and the page went out as it was (cholera, D027)."""
     need(answer, "pages", list, optional=True)              # what is counted beside what is said: to make the expert look, and for the record
     _check_rulings(answer, asked, count)
-    return answer, _problems(need(answer, "faults", list), EXPERT, count)
+    faults, checked = need(answer, "faults", list), answer.get("checked") or []
+    checked = checked if isinstance(checked, list) else [checked]                               # one alone is a list of one
+    _problems(faults, EXPERT, count)
+    faults = [{**item, "page": _number(item["page"])} for item in faults]
+    fit = [item for item in checked if isinstance(item, dict) and isinstance(item.get("what"), str) and isinstance(item.get("otherwise"), str)
+           and (not item["otherwise"].strip() or _is_page(item.get("page"), count))]
+    faults = [*faults, *({"page": _number(item["page"]), "weight": "unsupported", "what": f"Counted another way: {item['what'].strip()} By this count it would have to read: {item['otherwise'].strip()}"}
+                         for item in fit if item["otherwise"].strip())]
+    read = {**answer, "faults": faults}, _problems(faults, EXPERT, count)
+    if len(fit) < len(checked):
+        raise Unusable(f"every entry of 'checked' needs 'what' and 'otherwise', which is empty where the page still holds; where it is not, also the 'page', 1 to {count}", read)
+    return read
 
 
 def _check_rulings(answer: dict[str, Any], asked: int, count: int) -> None:
@@ -517,20 +542,20 @@ def _ruled(claims: list[Claim], answer: dict[str, Any], names: list[str]) -> lis
     said = {_number(item["claim"]): item for item in answer.get("earlier") or []} if claims else {}
 
     def now(claim: Claim, item: dict[str, Any]) -> Claim:
-        return claim.ruled(item["settled"], str(item.get("why") or ""), names[item["page"] - 1] if _is_page(item.get("page"), len(names)) else claim.page)
+        return claim.ruled(item["settled"], str(item.get("why") or ""), names[_number(item["page"]) - 1] if _is_page(item.get("page"), len(names)) else claim.page)
     return [now(claim, said[number]) if number in said else claim for number, claim in enumerate(claims, start=1)]
 
 
 def _is_page(value: Any, count: int) -> bool:
-    """Whether this is the number of a page. To Python `true` is 1."""
-    return isinstance(value, int) and not isinstance(value, bool) and 1 <= value <= count
+    """Whether this is the number of a page, also written as a text."""
+    return 0 < _number(value) <= count
 
 
 def _problems(items: list[Any], weights: tuple[str, ...], count: int) -> list[dict[str, Any]]:
     weighed = _weighed(items, weights)
     if not all(_is_page(item.get("page"), count) for item in items):
         raise Unusable(f"every problem of a page needs its number, 1 to {count}")
-    return [{"page": item["page"], **problem} for item, problem in zip(items, weighed)]
+    return [{"page": _number(item["page"]), **problem} for item, problem in zip(items, weighed)]
 
 
 def _weighed(items: list[Any], weights: tuple[str, ...]) -> list[dict[str, Any]]:

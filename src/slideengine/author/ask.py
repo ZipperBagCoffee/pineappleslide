@@ -117,7 +117,9 @@ class Model:
                 problem, doubted, left = str(doubt), [doubt.value], max(left, 1)        # it is told of the doubt also in its last try
             except Unusable as error:
                 problem, at_last = str(error), at_last if error.value is None else [error.value]
-            except (TypeError, KeyError, AttributeError) as error:                    # a field of another kind than was asked for
+            except SpecError:                               # a ValueError too, but not one of the answer
+                raise
+            except (TypeError, KeyError, AttributeError, ValueError) as error:        # a field of another kind than was asked for, or one nobody can read
                 problem = f"It does not have the form that was asked for ({type(error).__name__}: {error})."
         if doubted or at_last:                              # it could be used, and nothing better came
             return (doubted or at_last)[0]

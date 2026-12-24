@@ -5,12 +5,18 @@ day after it and another as a day before; a rate that decided held records of an
 in the notes alone. Who counts page by page in the raw data does not meet any of this (D025_T004). So somebody who knows the code writes
 down for every page what is counted there, compares these entries, and counts again on the other basis what does not go together. What they
 find is ruled on like any other objection (review.py): the expert says whether a reader is misled, and the editor answers.
+
+Left to choose what to count again, they saw that one page went by the straight line and the page before it also by the way along the streets, called
+it something the page does not say, and counted nothing. The page said which line it went by, the expert was content, and by the other way its picture
+showed the opposite (cholera, D028). So whatever the report counts in more than one way is listed (`ways`), and every page that goes by one of them alone
+is counted by the other.
 """
 
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+import re
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -33,15 +39,23 @@ class Bases:
     pages: list[dict[str, Any]]
     findings: list[dict[str, Any]]
     printed: str = ""
+    ways: list[dict[str, Any]] = field(default_factory=list)        # what is counted in more than one way, and which pages go by which
 
-    def problems(self) -> list[dict[str, Any]]:
-        """The findings as objections: to the last of the pages they are about, for there a reader meets the difference."""
-        return [{"page": max(item["pages"]), "weight": "unsupported", "what": f"Side by side, finding {number}{_places(item['pages'])}: {item['what']} {item['misleads']}".strip()}
-                for number, item in enumerate(self.findings, start=1)]
+    def problems(self) -> list[tuple[dict[str, Any], list[int]]]:
+        """What does not go together as objections, each with the pages it is about. A finding is one to the last of its pages, for there a reader meets the
+        difference. What came out for a page by the other way is one too, whatever it is: whether the page holds by both is for the expert to say."""
+        found = [({"page": max(item["pages"]), "weight": "unsupported", "what": f"Side by side, finding {number}{_places(item['pages'])}: {item['what']} {item['misleads']}".strip()}, item["pages"])
+                 for number, item in enumerate(self.findings, start=1)]
+        return found + [({"page": page, "weight": "unsupported", "what": f"Counted another way, page {page}, {self.ways[number - 1]['what']}: {line}"}, [page])
+                        for number, page in _one_way_only(self.ways) if (line := _line(self.printed, number, page))]
+
+    def uncounted(self) -> list[tuple[int, int]]:
+        """The entries of `ways` by their number, with the pages for which nothing was printed by the way they do not go by."""
+        return [(number, page) for number, page in _one_way_only(self.ways) if not _line(self.printed, number, page)]
 
     def in_words(self) -> str:
         rows = "\n".join(f"[page {row['page']}] {row['says']}: in: {row['in']}; out: {row['out']}; when: {row['when']}; how: {row['how']}" for row in self.pages)
-        none = "" if self.findings else "\nNothing was found that does not go together."
+        none = "" if self.problems() else "\nNothing was found that does not go together."
         return f"{rows}\n\nWHAT THE NUMBERS ARE MADE OF, and what does not go together, counted again on the other basis\n{self.printed}{none}"
 
 
@@ -52,7 +66,7 @@ def lay_side_by_side(model: Model, report: Report, brief: Brief, findings: Findi
                    facts=describe_facts(findings.evidence), code=findings.code, earlier=earlier)
     code, laid = model.ask("bases", words, lambda answer: _read(answer, pages, _with_numbers(report), brief))
     keep_tests(folder / "bases", code, laid.printed)
-    (folder / "bases.json").write_text(json.dumps({"pages": laid.pages, "findings": laid.findings}, ensure_ascii=False, indent=1), encoding="utf-8")
+    (folder / "bases.json").write_text(json.dumps({"pages": laid.pages, "ways": laid.ways, "findings": laid.findings}, ensure_ascii=False, indent=1), encoding="utf-8")
     return laid
 
 
@@ -65,7 +79,7 @@ def _with_numbers(report: Report) -> list[int]:
 
 
 def _read(answer: dict[str, Any], pages: list[str], wanted: list[int], brief: Brief) -> tuple[str, Bases]:
-    rows, found = need(answer, "pages", list), need(answer, "findings", list)
+    rows, found, ways = need(answer, "pages", list), need(answer, "findings", list), need(answer, "ways", list)
     if not all(isinstance(row, dict) and _page(row.get("page"), pages) and all(isinstance(row.get(key), str) and row[key].strip() for key in ENTRY) for row in rows):
         raise Unusable(f"every entry of 'pages' needs its 'page', 1 to {len(pages)}, and as texts {', '.join(ENTRY)}; write \"none\" where nothing is left out")
     if missing := [str(number) for number in wanted if number not in [row["page"] for row in rows]]:
@@ -74,12 +88,32 @@ def _read(answer: dict[str, Any], pages: list[str], wanted: list[int], brief: Br
         if not (isinstance(item, dict) and item.get("kind") in KINDS and isinstance(item.get("what"), str) and item["what"].strip() and isinstance(item.get("misleads"), str)
                 and isinstance(item.get("pages"), list) and item["pages"] and all(_page(page, pages) for page in item["pages"])):
             raise Unusable(f"every finding needs its 'kind' ({', '.join(KINDS)}), the numbers of its 'pages', 'what' and 'misleads'")
+    for item in ways:
+        if not (isinstance(item, dict) and isinstance(item.get("what"), str) and item["what"].strip() and isinstance(by := item.get("by"), list) and len(by) > 1
+                and all(isinstance(each, dict) and isinstance(each.get("way"), str) and isinstance(each.get("pages"), list) and all(_page(page, pages) for page in each["pages"]) for each in by)):
+            raise Unusable("every entry of 'ways' needs 'what' is counted in more than one way, and under 'by' each 'way' with the numbers of the 'pages' that go by it, [] where none does")
     code, printed = run_tests(answer, brief)
-    laid = code, Bases([{key: row[key] for key in ("page", *ENTRY)} for row in rows], [{key: item[key] for key in ("kind", "pages", "what", "misleads")} for item in found], printed)
+    laid = code, Bases([{key: row[key] for key in ("page", *ENTRY)} for row in rows], [{key: item[key] for key in ("kind", "pages", "what", "misleads")} for item in found], printed,
+                       [{"what": item["what"].strip(), "by": [{key: each[key] for key in ("way", "pages")} for each in item["by"]]} for item in ways])
+    if uncounted := laid[1].uncounted():
+        raise Unusable("By 'ways' these pages go by one way only, and your code prints no line for them that begins so:\n" + "\n".join(f"- other way {number}, page {page}" for number, page in uncounted)
+                       + f"\nCount them by the other way and print it. Your code printed:\n{printed}", laid)
     if nowhere := [f"- page {row['page']}: {row['says']!r}" for row in rows if not says([pages[row["page"] - 1]], row["says"])]:
         raise Doubtful("These words do not stand on their page as you give them:\n" + "\n".join(nowhere) + "\nIn 'says' give a few words of the page, letter by letter, with the number "
                        "in them, and write down what the code counts for exactly this number", laid)
     return laid
+
+
+def _one_way_only(ways: list[dict[str, Any]]) -> list[tuple[int, int]]:
+    """The entries by their number, each with the pages that go by one of its ways and not by all."""
+    return [(number, page) for number, item in enumerate(ways, start=1) for page in sorted({page for each in item["by"] for page in each["pages"]})
+            if not all(page in each["pages"] for each in item["by"])]
+
+
+def _line(printed: str, number: int, page: int) -> str:
+    """What was printed for a page by another way. A sign before a number is its own and no mark after the page: "page 2 -17%" was read as 17%."""
+    found = re.search(rf"(?im)^[^\w\n]*other way {number}, page {page}\b[^\S\n]*(?::|[.,–—-](?!\S))?[^\S\n]*(.*)$", printed)
+    return found[1].strip() if found else ""
 
 
 def _page(value: Any, pages: list[str]) -> bool:

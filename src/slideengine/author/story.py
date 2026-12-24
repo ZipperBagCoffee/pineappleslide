@@ -109,6 +109,7 @@ class Kept(Spec):
 
     words: str = Field(min_length=1)
     because: str = ""
+    instead_of: str = Field(default="", exclude=True)       # the words on the list for which these stand now: whoever makes the page shorter says so. It is read once and kept nowhere
 
 
 UNSEEN = {"id": True, "asks": True, "part": True, "notes": True, "keeps": True,                # of a page: what no reader finds on it
@@ -229,10 +230,15 @@ def told_on(story: Story, evidence: Evidence) -> dict[str, list[str]]:
     return {name: [fill(text, evidence).text for text in texts] for name, texts in places.items()}
 
 
+def kept_on(story: Story) -> dict[str, list[Kept]]:
+    """The words that answered an objection, by the cover and the pages."""
+    return {"cover": story.keeps, **{page.id: page.keeps for page in story.pages}}
+
+
 def lost_words(story: Story, evidence: Evidence) -> dict[str, list[Kept]]:
     """Words that answered an objection and that their page no longer says, by the page."""
-    told, keeps = told_on(story, evidence), {"cover": story.keeps, **{page.id: page.keeps for page in story.pages}}
-    lost = {name: [kept for kept in kepts if not says(told[name], fill(kept.words, evidence).text)] for name, kepts in keeps.items()}
+    told = told_on(story, evidence)
+    lost = {name: [kept for kept in kepts if not says(told[name], fill(kept.words, evidence).text)] for name, kepts in kept_on(story).items()}
     return {name: kepts for name, kepts in lost.items() if kepts}
 
 

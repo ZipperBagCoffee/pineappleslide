@@ -81,7 +81,7 @@ def extract_json(text: str, what: str) -> dict[str, Any]:
         raise LlmUnreadable(f"{what}: the answer contains no JSON object (it starts: {head!r})")
     try:
         data = json.loads(text[start : end + 1])
-    except json.JSONDecodeError as exc:
+    except (ValueError, RecursionError) as exc:             # also a number of thousands of digits, or brackets without end
         raise LlmUnreadable(f"{what}: the answer is not valid JSON ({exc}); it starts: {head!r}") from None
     if not isinstance(data, dict):
         raise LlmUnreadable(f"{what}: the answer is JSON but not an object (it starts: {head!r})")

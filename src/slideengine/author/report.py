@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import json
 import time
 from collections import Counter
 from collections.abc import Callable
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -13,11 +15,13 @@ from ..question.llm import LlmClient, RecordingClient
 from ..render.export import ExportResult
 from ..specs import SpecError
 from .analysis import Findings, analyse, check_again
-from .ask import GaveUp, Model, model_client
+from .ask import GaveUp, Model, Unusable, model_client, need, prompt
 from .brief import Brief, read_sources, settle_titles
-from .evidence import fill, known_numbers
+from .evidence import Evidence, Known, describe_facts, fill, known_numbers
 from .output import ANALYSIS_DIR, READ_AS, SUMMARY_NAME, Report, keep_given, move_in, place_for, summary_of, write_analysis, write_report
 from .review import Review
+from .sheets import in_words, page_words
+from .story import says
 from .turns import alone
 from .writing import write_story
 
@@ -89,7 +93,71 @@ def _made(model: Model, brief: Brief, place: Path, tell: Callable[[str], None]) 
     review.draw()
     tell("4/5 reading the finished pages as a newcomer and as an expert")
     review.improve()
-    return review.findings, review.report
+    findings, left = agreeing(model, brief, review.findings, review.report)
+    (place / "author" / "summary.json").write_text(json.dumps({"hangs on": findings.conditions, "could be wrong": findings.thought("doubts")}, ensure_ascii=False, indent=1), encoding="utf-8")
+    return findings, replace(review.report, left=[*review.report.left, *left])
+
+
+def agreeing(model: Model, brief: Brief, findings: Findings, report: Report) -> tuple[Findings, list[str]]:
+    """The findings with conditions and doubts that agree with the pages, and what the person has to know about them. Both were written when the analysis was done;
+    since then the pages were counted again and corrected. A report said that a gain is gone between 9 and 15%, and its summary still 15% (hotels, D027)."""
+    conditions, evidence = findings.conditions, report.evidence
+    lines, drawn = [*conditions, *findings.thought("doubts")], [label for picture in report.pictures.values() for label in picture.labels]
+    known = known_numbers(brief.question, "\n".join([brief.context, *drawn]), brief.sources, evidence)     # a number worked out while drawing stands on a page and is no fact
+    if not lines:
+        return findings, []
+
+    listed = [f"{number}. {line}" for number, line in enumerate(lines, start=1)]
+    words = prompt("summary", question=brief.question, context=brief.words()["context"], pages=in_words(report), facts=describe_facts(evidence),
+                   hangs="\n".join(listed[:len(conditions)]) or "(nothing)", doubts="\n".join(listed[len(conditions):]) or "(nothing)")
+    try:
+        now, refused = model.ask("summary", words, lambda answer: _corrected(lines, answer, page_words(report), evidence, known))
+    except GaveUp:
+        return findings, ["Nobody compared what the answer hangs on and what could be wrong with the finished pages: no usable answer came, and both stand in record/summary.md as the analysis left them"]
+    if changed := sum(old != new for old, new in zip(lines, now)):
+        model.say(f"  {changed} lines of the summary now agree with the pages")
+    held, doubted = ([line for line in part if any(map(str.isalnum, line))] for part in (now[:len(conditions)], now[len(conditions):]))
+    left = [f"This line of record/summary.md may say something else than the finished pages; no correction that could be used came: {fill(lines[number - 1], evidence).text}" for number in refused]
+    return replace(findings, conditions=held, understanding={**findings.understanding, "doubts": doubted}), left
+
+
+def _corrected(lines: list[str], answer: dict[str, Any], pages: list[str], evidence: Evidence, known: Known) -> tuple[list[str], list[int]]:
+    """The lines with other words in the place of those that are not so any more, and the numbers of those that were named and could not be put right. The rest of
+    a line stays: asked for whole lines, a model wrote ten of nineteen anew, and what the pages do not say was gone. So a change also gives the words of a page
+    that contradict the line: with "not mentioned" as the reason the only word on what nobody had measured went (D028)."""
+    changes: dict[int, list[tuple[int, int, str]]] = {}
+    wrong: dict[int, list[str]] = {}
+    for item in need(answer, "lines", list):
+        if not (isinstance(item, dict) and all(isinstance(item.get(key), str) for key in ("was", "now", "says")) and item["was"].strip()
+                and all(type(item.get(key)) is int and 1 <= item[key] <= len(there) for key, there in (("line", lines), ("page", pages)))):
+            raise Unusable(f"every entry of 'lines' needs its 'line', 1 to {len(lines)}, 'was', 'now' (empty when nothing takes its place), a 'page', 1 to {len(pages)}, and what that 'says'")
+        number, was = item["line"], item["was"].strip()
+        start, said = lines[number - 1].find(was), changes.setdefault(number, [])
+        if lines[number - 1].count(was) != 1:
+            problem = f"line {number} does not say {was!r}, or not only once: 'was' gives words that stand there once, letter by letter"
+        elif any(start < end and begin < start + len(was) for begin, end, _now in said):
+            problem = f"line {number}: two entries change the same words; make one of them"
+        elif not says([pages[item["page"] - 1]], item["says"]):
+            problem = (f"page {item['page']} does not say {item['says']!r}: 'says' gives the words that contradict line {number}, as they stand there. Where no page contradicts a line it "
+                       "stays, also when no page speaks of it")
+        else:
+            problem = ""
+        if problem:
+            wrong.setdefault(number, []).append(problem)
+        said.append((start, start + len(was), item["now"]))
+    now = list(lines)
+    for number in changes.keys() - wrong.keys():
+        line = lines[number - 1]
+        for start, end, words in sorted(changes[number], reverse=True):
+            line = f"{line[:start]}{words}{line[end:]}"
+        line, had = " ".join(line.split()), fill(lines[number - 1], evidence, known).wrong          # what the analysis typed itself is not the fault of this answer
+        if odd := [fault for fault in fill(line, evidence, known).wrong if fault not in had]:
+            wrong[number] = [f"line {number}: {fault}" for fault in odd]
+        else:
+            now[number - 1] = line
+    if wrong:
+        raise Unusable("\n".join(problem for number in sorted(wrong) for problem in wrong[number]), (now, sorted(wrong)))
+    return now, []
 
 
 def _spent(calls: list[dict[str, Any]]) -> str:
@@ -109,7 +177,7 @@ def _told(findings: Findings, report: Report, model: Model, calls: list[dict[str
         asked.append(f"{task} {count}{spent}")
     return {
         "What the answer hangs on": [f"- {fill(line, report.evidence).text}" for line in findings.conditions] or ["Not named."],
-        "What could be wrong": [f"- {line}" for line in findings.thought("doubts")] or ["Not named."],
+        "What could be wrong": [f"- {fill(line, report.evidence).text}" for line in findings.thought("doubts")] or ["Not named."],
         "How it was made": [f"- slideengine {__version__}, {minutes:.0f} minutes, the numbers are from run {findings.runs} of the analysis, "
                             f"{sum(picture.drawings for picture in report.pictures.values())} drawings of {len(report.pictures)} pictures",
                             *([f"- {len(calls)} calls to {', '.join(sorted({call['model'] for call in calls if call['model']}))}{_spent(calls)}"] if calls else []),
