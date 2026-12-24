@@ -343,14 +343,14 @@ def _first_row(first: list, body: list[list]) -> str:
 
 
 def _periods(row: list, body: list[list]) -> bool:
-    """Whether the numbers of a row can be those of months above amounts, 1, 2, 3 or 12, 11 or 12, 1: behind a word, one after the other, over numbers mostly
-    larger than the twelve there are."""
+    """Whether the numbers of a row can be those of months above amounts, 1, 2, 3 or 12, 11 or 12, 1: behind a word, one after the other. Two of them stand so in
+    many a record, such as the score 1, 2, and are asked about only over numbers mostly larger than the twelve months there are."""
     cells = [str(cell).strip() for cell in row]
     behind = [cell for cell in cells[1:] if cell]
     if not cells[0] or _NUMBER.match(cells[0]) or len(behind) < 2 or not all(cell.isdecimal() and 1 <= int(cell) <= 12 for cell in behind):
         return False
     below = sorted(abs(float(str(cell).replace(",", ""))) for line in body[:SNIFFED_LINES] for cell in line[1:] if _NUMBER.match(str(cell)))
-    return {(int(b) - int(a)) % 12 for a, b in zip(behind, behind[1:])} in ({1}, {11}) and bool(below) and below[len(below) // 2] > 12
+    return {(int(b) - int(a)) % 12 for a, b in zip(behind, behind[1:])} in ({1}, {11}) and bool(below) and (len(behind) > 2 or below[len(below) // 2] > 12)
 
 
 def _short_above(rows: list[list], widths: list[int], start: int, usual: int) -> int | None:

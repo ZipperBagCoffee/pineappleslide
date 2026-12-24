@@ -49,9 +49,9 @@ uvx --from git+https://github.com/ZipperBagCoffee/pineappleslide pineappleslide 
 ```
 
 Below, `pineappleslide` stands for either form. The engine asks a
-language model to think, write, draw and read. It calls the model through the
-`claude` command line tool, whichever agent you are, so that tool must be
-installed, signed in and on `PATH`.
+language model to think, write, draw and read. It calls the model through a
+command line tool, `claude`, `codex` or `agy`, whichever agent you are. One of
+them must be installed, signed in and on `PATH`.
 
 ## Make a report
 
@@ -90,13 +90,16 @@ pineappleslide run \
 | `--context` | What the data do not say. A long one can be a text file: `--context notes.md` |
 | `--audience` | Who reads it. Default: sharp colleagues who are new to the subject |
 | `--lang` | `en` (default) or `ko` |
+| `--llm` | `claude`, `codex` or `agy`: the tool that calls the model. Default: the first of them that is installed. Take the one the user works with |
+| `--model`, `--effort` | Another model of that tool, and how hard it thinks, both in the words of the tool |
 | `--strict` | Exit code 1 when a check of the finished files fails |
 
-A report takes 32 to 78 minutes and 74 to 114 calls to the model (about $17
-to $39 at list prices), as measured on nine reports made with Claude, four or
-five at a time. Say so before you start, run it in the background, and pass on
-its progress: it prints one line per step. If it stops (a usage limit, the
-network, sleep), start the same command again: it goes on where it stopped.
+A report took 98 to 144 minutes and 69 to 154 calls to the model, as measured
+with 0.2.3 on one report with each tool, three at a time (about $63 at list
+prices with Claude; Codex and agy do not tell a cost). Say so
+before you start, run it in the background, and pass on its progress: it prints
+one line per step. If it stops (a usage limit, the network, sleep), start the
+same command again: it goes on where it stopped.
 
 Do not write slides, numbers or pictures yourself, and do not repair the files
 by hand: a corrected question or context and a new run give a report whose

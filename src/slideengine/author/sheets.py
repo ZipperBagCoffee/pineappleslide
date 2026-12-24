@@ -70,7 +70,7 @@ class Claim:
     answer: str = ""                            # what an editor did about it, or why nothing
     settled: bool = False
     why: str = ""                               # what the last expert said who ruled on it
-    moved: tuple[str, ...] = ()                 # the pages it has stood on, and the one on which it was put right
+    moved: tuple[str, ...] = ()                 # the pages it is about or has stood on, and the one on which it was put right
     again: bool = False                         # it was settled, one of these has changed since, and nobody has ruled on it after that
 
     def ruled(self, settled: bool, why: str, page: str) -> Claim:
@@ -111,13 +111,18 @@ def taken_off(before: Report, after: Report) -> list[str]:
 
 def in_words(report: Report) -> str:
     """The pages as somebody would read them out who cannot show the pictures. The notes are left out: the reader does not see them."""
+    return "\n\n".join(page_words(report))
+
+
+def page_words(report: Report) -> list[str]:
+    """Every page in words, the cover first."""
     story, evidence = report.story, report.evidence
 
     def said(text: str) -> str:
         return " ".join(fill(text, evidence).text.split())
     parts = [f"[page 1] the cover\n  {said(story.title)}\n  {said(story.answer)}"]
     for number, page in enumerate(story.pages, start=2):
-        lines = [f"[page {number}] {said(page.title)}"]
+        lines = [f"[page {number}] {said(page.title)}", f"above the title: {said(page.kicker)}"]
         for block in page.blocks():
             if isinstance(block, PictureBlock):
                 drawn = report.pictures.get(block.name)
@@ -129,7 +134,7 @@ def in_words(report: Report) -> str:
             elif isinstance(block, (TextBlock, BulletsBlock)):
                 lines += [said(text) for text in [block.heading, *([block.text] if isinstance(block, TextBlock) else block.items)] if text]
         parts.append("\n  ".join(lines + ([f"source: {said(page.source)}"] if page.source.strip() else [])))
-    return "\n\n".join(parts)
+    return parts
 
 
 def _joined(words: str) -> str:

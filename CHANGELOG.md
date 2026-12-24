@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.2.3 (2026-12-24)
+
+### Added
+
+- The engine calls the model through `claude`, `codex` or `agy`. `run --llm` chooses one; without it the engine takes the first that is installed, in this order. `--model` and `--effort` choose the model and how hard it thinks. The tools are started without the hooks, plugins and rules of the person, so that a report rests on the question and the data alone. Where `agy` finds its sign-in only in the home folder of the person, what is set up there for it goes along; the run and its record say so.
+- Before anything is drawn, the pages are laid side by side. Two pages that count the same thing over other cases, another time or by another rule, a number that carries the answer and holds values that were filled in, measured in another way or come from other years, and an assumption that stood only in the notes are counted again on the other basis, and the page is corrected where the reading changes. Not every such place is found. `record/author/pages_0/bases.txt` shows the counts.
+
+### Changed
+
+- When a call to the model takes too long or is interrupted, the tool and everything it started are ended. Ctrl+C ends a run at once, also while it waits for several answers; the same command goes on from there.
+- An error of the tool is told with its beginning and its end.
+- While a command makes or writes a report in a folder, another one that names the same folder ends with an error that says so. Before, both wrote into one record.
+- Pages grow less while they are corrected. How a number was worked out is no longer asked for on the page, a remark is answered in the place of what was not understood and not beside it, and words inside a picture count as much as those beside it.
+- `export` no longer stops when only the punctuation of a description or the first letter of a word (`Flights`, `flights`) has changed. It still stops when a unit (`MW`, `mW`), a sign or a calculation has.
+
+### Fixed
+
+- A file of the person in a folder `unfinished_files` is no longer taken for the notes of the engine because of its name alone.
+- An empty folder `figures` that stood there before a run is there again when the run is stopped.
+- A unit at the end of a heading without brackets ("Power MW") is noticed where the values are in another power of ten, and month numbers over small counts are asked about.
+- The sheet `Facts` no longer names a slide for a share when a table there shows only a count with the same digits, or holds the share in a column that is not shown.
+- What 0.2.2 had moved aside when it was killed is put back too.
+- Two records that do not say for whom they were made are taken for one report only when their pages are the same.
+- The corrections of a whole round are no longer lost when the only thing missing is the reason why one picture was taken off.
+- A doubt about the last of three answers is asked about too. A wish for the layout no longer takes the rounds that corrections need. Words that answered an objection are asked for when they went into the notes and the heading changed.
+
 ## 0.2.2 (2026-12-24)
 
 ### Changed

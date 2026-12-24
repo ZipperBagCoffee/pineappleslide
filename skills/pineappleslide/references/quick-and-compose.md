@@ -14,9 +14,9 @@ time, and work without a model. A report that explains is made with `run`; see
 
 Look at the data first in both cases (`inspect`, step 1).
 
-Both commands have a language model read the question. They call it through the
-`claude` command line tool, which must be installed and on `PATH`. The tool is
-not needed with a ready question spec (`--question-spec`, or
+Both commands have a language model read the question. They call it through a
+command line tool, `claude`, `codex` or `agy`; one of them must be installed and
+on `PATH`. No tool is needed with a ready question spec (`--question-spec`, or
 `question_spec_path` in a section) or with recorded answers (`--llm replay
 --replay-dir DIR`, or `llm: replay` and `replay_dir` in a section).
 
@@ -415,11 +415,12 @@ Common options (`pineappleslide quick --help` for the full list):
 - `--inputs inputs.yaml`: Supply structured study inputs (`column_roles`,
   `table_roles`, `targets`, `pairs`, `agenda`, `domain_design`,
   `causal_design`, `model_design`, `boundary_path`, etc.).
-- `--llm claude|replay|none`: `claude` (default) calls the model through the
-  `claude` command line tool, which must be on `PATH`. Use `--llm none
-  --question-spec spec.yaml` for fully offline, deterministic runs without
-  calling an external LLM, or `--llm replay --replay-dir <earlier
-  out>/record/llm` to repeat an earlier run.
+- `--llm auto|claude|codex|agy|replay|none`: `auto` (default) calls the model
+  through the first of the tools `claude`, `codex` and `agy` that is on `PATH`;
+  a name takes that one. Use `--llm none --question-spec spec.yaml` for fully
+  offline, deterministic runs without calling an external LLM, or
+  `--llm replay --replay-dir <earlier out>/record/llm` to repeat an earlier
+  run.
 - `--strict`: Exit code other than 0 when a check fails (for CI and agents).
 
 ### Several before-after pairs

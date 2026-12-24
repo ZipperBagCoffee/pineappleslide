@@ -4,8 +4,8 @@ audience: "Colleagues who are sharp but new to this subject. They read the repor
 languages: {en: English, ko: Korean}        # as the prompts name them; a language also needs registry/text/<code>.yaml
 
 model:                          # what differs from registry/question/llm.yaml
-  model: null                   # null = the model the Claude command line uses by default
-  effort: null                  # null = the effort the command line uses by default
+  model: null                   # null = the model the command line tool uses by default
+  effort: null                  # null = the effort it uses by default
   # The calls of the drawing test of I010 took 77 to 143 s; a whole story is a longer answer.
   timeout_seconds: 900
 pauses: [20, 60, 180]           # seconds to wait before a call that failed is made again

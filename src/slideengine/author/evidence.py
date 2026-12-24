@@ -174,6 +174,15 @@ def _frame(given: dict[str, Any]) -> pd.DataFrame:
     return shaped(frame, kinds)
 
 
+def _gist(text: str) -> list[str]:
+    """What a description says: its words, its numbers and the signs one calculates with, without punctuation and the capitals of ordinary words. "MW" is
+    no "mW", "revenue - cost" is not "revenue + cost", and "(a - b) / c" is not "a - b / c"; the hyphen of a word is no sign."""
+    text = re.sub(r"\b(?:[^\W\d_]\.){2,}", lambda short: short.group().replace(".", ""), text)       # U.S.
+    text = re.sub(r"\(([^()]*\s[-–−+*×÷/]\s[^()]*)\)", r"⟨\1⟩", text)       # brackets around a calculation
+    found = re.findall(r"\d+(?:[.,]\d+)*|[^\W\d_]+|!=|(?<!\w)[-–−]|[+*×·÷/^~%‰°$€£₩¥²³<>=≠≤≥±⟨⟩]", text)
+    return ["-" if part in "–−" else part.casefold() if part[1:].islower() or part in "AI" else part for part in found]
+
+
 def differences(first: Evidence, second: Evidence, *, exact: bool = False) -> list[str]:
     """What is not the same in two lots of evidence. When it was worked out anew, sums added in another order may differ in their
     last digits, and what each entry stands for is still the same; what was only written and read back is the same to the last digit (`exact`),
@@ -186,10 +195,11 @@ def differences(first: Evidence, second: Evidence, *, exact: bool = False) -> li
             and math.isclose(one.value, other.value, rel_tol=1e-9, abs_tol=1e-12)
         if not same or one.text != other.text:
             found.append(f"{name} is {one.text} and then {other.text}" + ("" if one.text != other.text else f" ({one.value!r} and {other.value!r})"))
-        elif not exact and (one.means, one.basis) != (other.means, other.basis):
+        elif not exact and (_gist(one.means), one.basis) != (_gist(other.means), other.basis):
             found.append(f"{name} stands for {one.means!r} ({one.basis}) and then for {other.means!r} ({other.basis})")
     for name in [name for name in first.tables if name in second.tables]:
-        if not exact and (first.tables[name].means, first.tables[name].columns) != (second.tables[name].means, second.tables[name].columns):
+        said = [[_gist(table.means), {column: _gist(about) for column, about in table.columns.items()}] for table in (first.tables[name], second.tables[name])]
+        if not exact and said[0] != said[1]:
             found.append(f"what table {name} and its columns stand for is not the same")
         one, other = first.tables[name].frame, second.tables[name].frame
         if list(one.columns) != list(other.columns):
@@ -442,6 +452,13 @@ def _unit_ahead(before: str, own: Collection[str]) -> str:
     return found[1] if found and not _a_name(found[1], own) else ""
 
 
+def _last_word(title: str, held: Collection[str]) -> str:
+    """The last word of a title where it is a unit that follows from one the numbers are in, by another power of ten: "Power MW" over values in kW.
+    Any other word or sign there may be a name: "Vitamin C", "Wait min"."""
+    last = title.split()[-1] if len(title.split()) > 1 else ""
+    return last if len(last) > 1 and any(_factor(own, _meant(last)) not in (None, 1) for own in held) else ""
+
+
 def unit_of_another(titles: list[str], about: list[str], unit: str = "") -> str:
     """The first unit that is written over or beside numbers, as their unit, as a title or at the end of one, and is not the one they are said to be in. Nothing
     where that is not told, or where one of them is in it."""
@@ -450,7 +467,7 @@ def unit_of_another(titles: list[str], about: list[str], unit: str = "") -> str:
     def ends(text: str) -> list[str]:                       # "Energy / year" says what the energy is counted per
         found = [(part.strip(), slash) for groups in _UNIT_OF_TITLE.findall(text) for slash, part in zip((False, False, True, False), groups) if part]
         return [name for part, slash in found for name in ([f"{own}/{part}" for own in sorted(held) if "/" not in own] if slash and _meant(part) in _TIMES else [part])]
-    named = [unit.strip(), *ends(unit), *(name.strip() for title in titles for name in (title, *ends(title)) if not _a_name(name.strip(), held))]
+    named = [unit.strip(), *ends(unit), *(name.strip() for title in titles for name in (title, *ends(title), _last_word(title, held)) if not _a_name(name.strip(), held))]
 
     def another(typed: str) -> bool:                        # "USD/MWh" and "starts/day" count no measure
         return bool(_UNIT_ON.fullmatch(f" {typed.split('/')[0]}")) and _another_measure(typed, held)
@@ -650,18 +667,23 @@ def unbacked(texts: list[str], evidence: Evidence, tables: list[str], known: Kno
     return list(dict.fromkeys(found))
 
 
-def told_by_tables(texts: list[str], tables: list[str], evidence: Evidence) -> list[str]:
+def told_by_tables(texts: list[str], tables: list[tuple[str, dict[str, str] | None, int | None]], evidence: Evidence) -> list[str]:
     """The facts whose value stands in a cell of these tables, in no other unit, and is written in these texts. Who draws from a table shows such a number
-    without reading the fact."""
-    held = [(abs(cells), _units_in(table.columns.get(column, ""))) for name in tables if (table := evidence.tables.get(name)) for column, cells in _numbers(table.frame)]
-    there = [fact for fact in evidence.facts.values() if fact.value is not None and any(
-        np.isclose(cells, abs(fact.value), rtol=1e-9, atol=0).any() and not _another_measure(_meant(fact.unit), units) for cells, units in held)]
+    without reading the fact. Each table comes with its columns that are shown, by the unit over them, and how many rows; None where nobody knows, as with
+    a picture."""
+    held = [(abs(cells), _units_in(", ".join(filter(None, [table.columns.get(column), (shown or {}).get(column)])))) for name, shown, rows in tables
+            if (table := evidence.tables.get(name)) for column, cells in _numbers(table.frame.head(rows) if rows else table.frame) if shown is None or column in shown]
+    sure = any if all(shown is not None for _name, shown, _rows in tables) else all
+    there = [(fact, units) for fact in evidence.facts.values() if fact.value is not None and (units := [
+        units for cells, units in held if np.isclose(cells, abs(fact.value), rtol=1e-9, atol=0).any() and not _another_measure(_meant(fact.unit), units)])]
 
-    def told(line: str, match: re.Match, fact: Fact) -> bool:       # a share says that it is one, unless it stands alone in its cell: "4 of 4 flights" are no 4%
+    def told(line: str, match: re.Match, fact: Fact, units: list[set[str]]) -> bool:
+        """A share says that it is one, unless it stands alone in its cell and its column says so: "4 of 4 flights" are no 4%, and neither is the 4 under "Flights".
+        Where nobody knows the column, every one that holds the number has to say so."""
         typed = _UNIT_ON.match(line, match.end())
-        return _is(line, match, fact) and (_meant(fact.unit) != "%" or line.strip() == match.group() or bool(typed) and _meant(typed[1]) == "%")
+        return _is(line, match, fact) and (_meant(fact.unit) != "%" or line.strip() == match.group() and sure("%" in one for one in units) or bool(typed) and _meant(typed[1]) == "%")
     lines = list(map(as_read, texts))
-    return [fact.name for fact in there if any(told(line, match, fact) for line in lines for match in _NUMBER.finditer(line))]
+    return [fact.name for fact, units in there if any(told(line, match, fact, units) for line in lines for match in _NUMBER.finditer(line))]
 
 
 def as_read(text: str) -> str:

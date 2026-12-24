@@ -4,15 +4,15 @@ out and draws it again until nothing is worth changing. Pictures are independent
 
 from __future__ import annotations
 
-from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
+from functools import partial
 from pathlib import Path
 from typing import Any
 
 from .. import config
 from ..draw.icons import ICONS
 from . import sandbox
-from .ask import GaveUp, Model, Unusable, need, prompt, settings
+from .ask import GaveUp, Model, Unusable, need, prompt, settings, together
 from .brief import Brief
 from .evidence import Evidence, Known, describe_facts, describe_tables, fill, known_numbers, typed_in_code, unbacked
 from .story import BulletsBlock, NumberBlock, Page, PictureBlock, Story, TextBlock, says, words_for
@@ -62,8 +62,7 @@ def draw_all(model: Model, brief: Brief, story: Story, evidence: Evidence, sizes
         model.say(f"  picture {block.name}: {picture.drawings} drawings" + (f", still {len(picture.faults)} faults" if picture.faults else ""))
         return picture
 
-    with ThreadPoolExecutor(settings()["parallel"]) as pool:
-        return {picture.name: picture for picture in pool.map(work, jobs)}
+    return {picture.name: picture for picture in together([partial(work, job) for job in jobs], settings()["parallel"])}
 
 
 def run_picture(code: str, evidence: Evidence, language: str, size: tuple[int, int], path: Path) -> dict[str, Any]:

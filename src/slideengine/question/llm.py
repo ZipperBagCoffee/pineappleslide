@@ -1,8 +1,9 @@
-"""Language model connection: one interface, three implementations.
+"""Language model connection: one interface and what stands behind it.
 
-    ClaudeCliClient   asks the model through the `claude` command line tool
+    ClaudeCliClient, CodexCliClient, AgyCliClient
+                      ask a model through the command line tool `claude`, `codex` or `agy`
     ReplayClient      answers from recorded files, no model involved
-    RecordingClient   wraps either and writes every call to <out>/record/llm/
+    RecordingClient   wraps any of them and writes every call to <out>/record/llm/
 
 Every stage that needs the model (question spec, wording, diagram structure) goes
 through `complete_json(task, prompt) -> dict`. The model's answer is outside input:
@@ -15,16 +16,19 @@ pictures are a new call.
 from __future__ import annotations
 
 import base64
+import contextlib
 import hashlib
 import json
+import os
 import re
 import shutil
+import signal
 import subprocess
 import tempfile
 import threading
 import time
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -84,18 +88,73 @@ def extract_json(text: str, what: str) -> dict[str, Any]:
     return data
 
 
-# ---------------------------------------------------------------- Claude command line
+# ---------------------------------------------------------------- command line tools
 
-class ClaudeCliClient:
-    """Calls `claude -p` with a temporary folder outside the project as working folder,
-    so the project's CLAUDE.md, settings and hooks do not reach the call."""
+class CliClient:
+    """Asks the model through a command line tool that the person is signed in to. Each call runs in a temporary folder of its own, outside the
+    project, with the engine's words instead of the tool's and nothing of what the person has set up for other work: no project rules, hooks,
+    plugins or memory."""
+
+    name = ""                                       # as in registry/question/llm.yaml
 
     def __init__(self, settings: dict[str, Any] | None = None) -> None:
-        self.settings = settings or read_registry_yaml("question", "llm.yaml")["claude_cli"]
-        self.calls: list[dict[str, Any]] = []       # task, seconds and usage of every answered call
+        self.settings = {**llm_settings(self.name), **(settings or {})}
+        self.calls: list[dict[str, Any]] = []       # task, seconds and what was spent on every answered call
 
-    def command(self, executable: str, *, images: bool = False) -> list[str]:
-        command = [
+    def complete_json(self, task: str, prompt: str, images: Images = ()) -> dict[str, Any]:
+        executable, timeout = shutil.which(self.settings["executable"]), self.settings["timeout_seconds"]
+        if executable is None:
+            raise LlmError(f"the {self.name!r} command was not found on PATH, so the language model cannot be called. {_instead(self.name, self.settings['install'])}")
+        folder, started = Path(tempfile.mkdtemp(prefix="slideengine-llm-")), time.monotonic()
+        try:
+            command, words, own = self.prepared(executable, prompt, images, folder)
+            done = run_tool(command, words, folder / WORK if (folder / WORK).is_dir() else folder, {**os.environ, **own}, timeout)
+        except subprocess.TimeoutExpired:
+            raise LlmFailed(f"the model did not answer task {task!r} within {timeout} seconds") from None
+        except OSError as error:
+            raise LlmFailed(f"the {self.name!r} command could not be started for task {task!r} ({executable}: {error})") from None        # it may be renewing itself
+        finally:
+            shutil.rmtree(folder, ignore_errors=True)
+        try:
+            text, spent = self.answer(done, task, images, words)
+        except (AttributeError, IndexError, KeyError, TypeError) as error:      # an event of another form than this tool prints today
+            raise self.failed(task, f"its output has an unexpected form ({type(error).__name__}: {error}): {done.stdout.strip() or done.stderr}", done.returncode) from None
+        self.calls.append({"task": task, "seconds": round(time.monotonic() - started, 1), "cost_usd": None, "tokens": None,
+                           "model": self.settings.get("model") or f"the default model of {self.name}", **spent})
+        return extract_json(text, f"the model's answer to task {task!r}")
+
+    def limits(self) -> str:
+        """What the person has to know about the calls on this computer, or nothing."""
+        return ""
+
+    def prepared(self, executable: str, prompt: str, images: Images, folder: Path) -> tuple[list[str], str, dict[str, str]]:
+        """The command, what it reads from stdin, and its own environment variables. What it needs as files is put into `folder`."""
+        raise NotImplementedError
+
+    def answer(self, done: subprocess.CompletedProcess[str], task: str, images: Images, words: str) -> tuple[str, dict[str, Any]]:
+        """The model's text, and what it cost as far as the tool tells. `words` is what it read from stdin."""
+        raise NotImplementedError
+
+    def failed(self, task: str, said: str, code: int = 0) -> LlmFailed:
+        said = said.strip() if len(said.strip()) <= 800 else f"{said.strip()[:400]} ... {said.strip()[-400:]}"
+        return LlmFailed(f"the {self.name!r} command failed for task {task!r}{f' (exit code {code})' if code else ''}: {said}")
+
+    def chosen(self, *options: str) -> list[str]:
+        """The model and the effort the person asked for; without them the tool takes its own."""
+        return [part for option in options for part in (f"--{option}", str(self.settings[option])) if self.settings.get(option)]
+
+
+ENDING = 5                                          # seconds that a tool which was ended gets to go away
+WORK = "work"                                       # the working folder, when the call needs others beside it
+
+
+class ClaudeCliClient(CliClient):
+    """`claude -p`"""
+
+    name = "claude"
+
+    def prepared(self, executable: str, prompt: str, images: Images, folder: Path) -> tuple[list[str], str, dict[str, str]]:
+        return [
             executable,
             "-p",                              # print the answer and exit; the prompt comes on stdin
             # one JSON envelope with the answer in "result"; pictures only go in as a stream of JSON messages
@@ -104,39 +163,229 @@ class ClaudeCliClient:
             "--tools", "",                     # no built-in tools: words and pictures in, text out
             "--safe-mode",                     # no CLAUDE.md, plugins, hooks, skills or MCP servers
             "--no-session-persistence",        # leave no session file behind
-            "--system-prompt", self.settings["system_prompt"],
-        ]
-        if self.settings.get("model"):
-            command += ["--model", str(self.settings["model"])]
-        if self.settings.get("effort"):
-            command += ["--effort", str(self.settings["effort"])]
-        return command
+            "--system-prompt", f"{self.settings['system_prompt']} {self.settings['no_tools']}",
+            *self.chosen("model", "effort"),
+        ], _message(prompt, images) if images else prompt, {}
 
-    def complete_json(self, task: str, prompt: str, images: Images = ()) -> dict[str, Any]:
-        name, timeout = self.settings["executable"], self.settings["timeout_seconds"]
-        executable = shutil.which(name)
-        if executable is None:
-            raise LlmError(
-                f"the {name!r} command was not found on PATH, so the language model cannot be called. "
-                "Install Claude Code, or run with recorded answers (--llm replay) or a ready question spec."
-            )
-        workdir, started = tempfile.mkdtemp(prefix="slideengine-llm-"), time.monotonic()
+    def answer(self, done: subprocess.CompletedProcess[str], task: str, images: Images, words: str) -> tuple[str, dict[str, Any]]:
+        if done.returncode:
+            raise self.failed(task, done.stderr.strip() or done.stdout, done.returncode)
+        stdout = done.stdout
+        if images:                             # the result message of the stream; the whole output when there is none, so that the error shows it
+            stdout = next((json.dumps(event) for event in reversed(_events(stdout)) if event.get("type") == "result"), stdout)
         try:
-            done = subprocess.run(
-                self.command(executable, images=bool(images)), input=_message(prompt, images) if images else prompt,
-                capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=workdir, timeout=timeout,
-            )
-        except subprocess.TimeoutExpired:
-            raise LlmFailed(f"the model did not answer task {task!r} within {timeout} seconds") from None
-        finally:
-            shutil.rmtree(workdir, ignore_errors=True)
-        if done.returncode != 0:
-            said = (done.stderr.strip() or done.stdout.strip())[-600:]
-            raise LlmFailed(f"the {name!r} command failed for task {task!r} (exit code {done.returncode}): {said}")
-        text, envelope = _answer_text(_envelope(done.stdout) if images else done.stdout, task)
-        self.calls.append({"task": task, "seconds": round(time.monotonic() - started, 1), "cost_usd": envelope.get("total_cost_usd"),
-                           "model": ", ".join(envelope.get("modelUsage") or {}) or None})
-        return extract_json(text, f"the model's answer to task {task!r}")
+            envelope = json.loads(stdout)
+        except json.JSONDecodeError:
+            raise LlmError(f"the claude command did not print its JSON envelope for task {task!r} (output starts: {stdout.strip()[:200]!r})") from None
+        if not isinstance(envelope, dict) or not isinstance(envelope.get("result"), str):
+            raise LlmError(f"the claude command's output for task {task!r} has no text result: {str(envelope)[:300]}")
+        if envelope.get("is_error"):
+            raise LlmFailed(f"the model reported an error for task {task!r}: {envelope['result'][:600]}")
+        models = ", ".join(envelope.get("modelUsage") or {})
+        return envelope["result"], {"cost_usd": envelope.get("total_cost_usd"), **({"model": models} if models else {})}
+
+
+class CodexCliClient(CliClient):
+    """`codex exec`"""
+
+    name = "codex"
+
+    def prepared(self, executable: str, prompt: str, images: Images, folder: Path) -> tuple[list[str], str, dict[str, str]]:
+        (folder / "instructions.md").write_text(f"{self.settings['system_prompt']} {self.settings['no_tools']}", encoding="utf-8")
+        shown = _as_files(images, folder)
+        named = f"The pictures that come with this message are, in this order: {', '.join(f'[{label}]' for label, _ in shown)}.\n\n" if shown else ""
+        return [
+            executable, "exec",
+            "--json",                          # one JSON event a line
+            "--ephemeral",                     # leave no session file behind
+            "--skip-git-repo-check",
+            "--ignore-user-config", "--ignore-rules",
+            *(part for feature in ("hooks", "plugins", "apps", "shell_tool") for part in ("--disable", feature)),
+            "--no-subagents", "--web-search", "disabled", "--sandbox", "read-only",
+            "-c", "model_instructions_file=instructions.md",
+            *self.chosen("model", "effort"),
+            *(part for _, path in shown for part in ("-i", path.name)),
+            "-",                               # the prompt comes on stdin
+        ], named + prompt, {}
+
+    def answer(self, done: subprocess.CompletedProcess[str], task: str, images: Images, words: str) -> tuple[str, dict[str, Any]]:
+        events = _events(done.stdout)
+        wrong = [event.get("message") or (event.get("error") or {}).get("message") for event in events if event.get("type") in ("error", "turn.failed")]
+        if done.returncode or not any(event.get("type") == "turn.completed" for event in events):
+            raise self.failed(task, next(filter(None, reversed(wrong)), None) or done.stderr.strip() or done.stdout, done.returncode)
+        said = [item["text"] for event in events if (item := event.get("item") or {}).get("type") == "agent_message" and event["type"] == "item.completed"]
+        used = next(event for event in reversed(events) if event.get("type") == "turn.completed").get("usage") or {}
+        return said[-1] if said else "", {"tokens": (used.get("input_tokens") or 0) + (used.get("output_tokens") or 0)}
+
+
+class AgyCliClient(CliClient):
+    """`agy --print`, the command line tool of Antigravity"""
+
+    name = "agy"
+
+    def __init__(self, settings: dict[str, Any] | None = None) -> None:
+        super().__init__(settings)
+        self.asking = threading.Lock()
+        self.own_home: bool | None = None           # whether it is still signed in with a home folder that holds nothing
+
+    def prepared(self, executable: str, prompt: str, images: Images, folder: Path) -> tuple[list[str], str, dict[str, str]]:
+        (agents := folder / WORK / ".agents" / "agents").mkdir(parents=True)
+        (folder / "home").mkdir()
+        shown = _as_files(images, folder / WORK)
+        # An agent without the words and the tools of the tool itself. It takes no pictures with a message, but can open them as files.
+        (agents / "slideengine.md").write_text(
+            "---\nname: slideengine\ndescription: Answers one task with one JSON object.\n" + ("tools:\n  - read_file\n" if shown else "tools: []\n")
+            + f"excludeDefaultComponents: true\n---\n{self.settings['system_prompt']}{'' if shown else ' ' + self.settings['no_tools']}\n", encoding="utf-8")
+        named = "".join(f"[{label}] is the picture {path}\n" for label, path in shown) + ("\n" if shown else "")
+        open_them = "\n\nNow open every picture named at the top with read_file and look at it. Then answer the whole task with the one JSON object it asks for."
+        messages = _messages(named + prompt + (open_them if shown else ""), self.settings["message_bytes"])
+        home = self._home(executable, folder)
+        return [
+            executable, "--agent", "slideengine",
+            "--input-format", "stream-json", "--output-format", "stream-json",      # so the prompt can come on stdin
+            "--disable-slash-commands",
+            *self.chosen("model", "effort"),
+            "--print=",
+        ], "".join(json.dumps({"event": "user", "message": {"role": "user", "content": [{"type": "text", "text": text}]}}) + "\n" for text in messages), {**home, "AGY_CLI_DISABLE_AUTO_UPDATE": "true"}
+
+    def _home(self, executable: str, folder: Path) -> dict[str, str]:
+        """The home folder of a call: one that holds nothing. Where the sign-in lies in the person's own, that has to do."""
+        home = {name: str(folder / "home") for name in ("HOME", "USERPROFILE")}
+        with self.asking:
+            if self.own_home is None:
+                self.own_home = run_tool([executable, "login", "--status"], "", folder, {**os.environ, **home}, 60).returncode == 0
+        return home if self.own_home else {}
+
+    def limits(self) -> str:
+        if (executable := shutil.which(self.settings["executable"])) is None:
+            return ""
+        with tempfile.TemporaryDirectory(prefix="slideengine-llm-", ignore_cleanup_errors=True) as folder:
+            (Path(folder) / "home").mkdir()
+            try:
+                empty = self._home(executable, Path(folder))
+            except (OSError, subprocess.TimeoutExpired):    # the first call tells it better
+                return ""
+        return "" if empty else ("agy finds its sign-in only in your home folder here. So what you have set up there for agy, such as rules, plugins and memory, goes along with every "
+                                 "call and may color the report. --llm claude and --llm codex leave such things out")
+
+    def answer(self, done: subprocess.CompletedProcess[str], task: str, images: Images, words: str) -> tuple[str, dict[str, Any]]:
+        events = _events(done.stdout)
+        results = [event.get("result") or {} for event in events if event.get("event") == "result"]                 # one for each message, the last with the tokens of all
+        result = next((each for each in results if each.get("status") != "SUCCESS"), results[-1] if results else {})
+        marks = [json.loads(line)["message"]["content"][0]["text"].rpartition(MARK)[2] for line in words.splitlines()[:-1]]
+        if done.returncode or result.get("status") != "SUCCESS":
+            raise self.failed(task, str(result.get("error") or "") or done.stderr.strip() or done.stdout, done.returncode)
+        if cut := [str(number) for number, mark in enumerate(marks, 1) if len(results) <= len(marks) or mark not in str(results[number - 1].get("response"))]:
+            raise self.failed(task, f"it did not read part {', '.join(cut)} of the task to the end")
+        steps = [event.get("step_update") or {} for event in events]
+        opened = " ".join(json.dumps(step.get("tool_info")) for step in steps if step.get("tool_name") == "read_file" and step.get("state") == "DONE")
+        if unseen := [label for number, (label, _) in enumerate(images, 1) if _file_name(number) not in opened]:
+            raise LlmUnreadable(f"You did not open {', '.join(f'[{label}]' for label in unseen)} before you answered. Open every picture first")
+        return result.get("response") or "", {"tokens": (result.get("usage") or {}).get("total_tokens")}
+
+
+MARK = "\n\nMark: "                                  # after it a part of a long task ends with a word that only who read it to the end can name
+
+
+def _messages(task: str, most: int) -> list[str]:
+    """The task as one message, or in several when it is longer than so many bytes. Of a message that is too long a tool drops the end without a word, and there
+    stands what form the answer is to have."""
+    *before, last = _in_parts(task, most)
+    if not before:
+        return [task]
+    return [*(f"Part {number} of {len(before) + 1} of one task, divided only for its length; the next part goes on exactly where this one ends. Do not begin the task yet. "
+              f'Answer only {{"mark": "..."}} with the mark that stands at the end of this part.\n\n{part}{MARK}{hashlib.sha256(part.encode("utf-8")).hexdigest()[:8]}'
+              for number, part in enumerate(before, 1)), f"Part {len(before) + 1} of {len(before) + 1}, the last one. Answer the whole task now.\n\n{last}"]
+
+
+def _in_parts(text: str, most: int) -> list[str]:
+    """The text in pieces of at most so many bytes, cut where a line ends if there is such a place."""
+    rest, parts = text.encode("utf-8"), []
+    while len(rest) > most:
+        end = rest.rfind(b"\n", 0, most) + 1 or most
+        while rest[end] & 0xC0 == 0x80:                     # never within a letter
+            end -= 1
+        parts.append(rest[:end].decode("utf-8"))
+        rest = rest[end:]
+    return [*parts, rest.decode("utf-8")]
+
+
+def llm_settings(tool: str) -> dict[str, Any]:
+    """What registry/question/llm.yaml says for this tool."""
+    known = read_registry_yaml("question", "llm.yaml")
+    return {**{key: value for key, value in known.items() if key != "tools"}, **known["tools"][tool]}
+
+
+def tool_client(tool: str | None = None, settings: dict[str, Any] | None = None) -> CliClient:
+    """The client of this tool; without a name, of the first one that this computer has."""
+    clients: dict[str, type[CliClient]] = {"claude": ClaudeCliClient, "codex": CodexCliClient, "agy": AgyCliClient}
+    return clients[tool or next(iter(_there()), "claude")](settings)
+
+
+def _there() -> list[str]:
+    return [name for name in read_registry_yaml("question", "llm.yaml")["tools"] if shutil.which(llm_settings(name)["executable"])]
+
+
+def _instead(tool: str, install: str) -> str:
+    others = " or ".join(f"--llm {name}" for name in _there() if name != tool)
+    return f"Install {install}" + (f", or use a tool that is there: {others}." if others else ". `run`, `quick` and `compose` can also use another tool: see --llm in --help.")
+
+
+def run_tool(command: list[str], words: str, folder: Path, environment: dict[str, str], timeout: float) -> subprocess.CompletedProcess[str]:
+    """Runs a command with `words` on its stdin. When it takes too long it is ended with everything it started: a tool may be a script that starts
+    the real one, which would go on and keep the pipes open."""
+    apart = {} if os.name == "nt" else {"start_new_session": True}
+    process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace",
+                               cwd=folder, env=environment, **apart)
+    until, more = time.monotonic() + timeout, words
+    try:
+        while True:
+            try:
+                out, err = process.communicate(more, timeout=max(0.0, min(1.0, until - time.monotonic())))
+                break
+            except subprocess.TimeoutExpired:               # only a short wait can be ended by Ctrl+C, on Windows and in a thread
+                more = None                                 # it has the words
+                if _HALTED.is_set():
+                    raise KeyboardInterrupt from None
+                if time.monotonic() >= until:
+                    raise
+    except BaseException:
+        _end(process)
+        raise
+    return subprocess.CompletedProcess(command, process.returncode, out, err)
+
+
+def _end(process: subprocess.Popen[str]) -> None:
+    """Ends a tool and what it started. What got away from it may hold the pipes open, and nobody waits long for that."""
+    with contextlib.suppress(OSError, subprocess.SubprocessError):
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(process.pid)], capture_output=True, timeout=ENDING)
+        else:
+            os.killpg(process.pid, signal.SIGKILL)
+    process.kill()
+    with contextlib.suppress(subprocess.TimeoutExpired):
+        process.communicate(timeout=ENDING)
+
+
+_HALTED = threading.Event()                         # Ctrl+C reaches the main thread alone, and the others have to be told
+
+
+@contextlib.contextmanager
+def halted() -> Iterator[None]:
+    """Inside of this every tool that another thread waits for is ended, no pause is waited out, and whoever asks gets a KeyboardInterrupt."""
+    _HALTED.set()
+    try:
+        yield
+    finally:
+        _HALTED.clear()
+
+
+def pause(seconds: float) -> None:
+    """Waits; Ctrl+C ends it in every thread."""
+    if threading.current_thread() is threading.main_thread():
+        time.sleep(seconds)
+    elif _HALTED.wait(seconds):
+        raise KeyboardInterrupt
 
 
 def _message(prompt: str, images: Images) -> str:
@@ -150,28 +399,26 @@ def _message(prompt: str, images: Images) -> str:
     return json.dumps({"type": "user", "message": {"role": "user", "content": content}}) + "\n"
 
 
-def _envelope(stdout: str) -> str:
-    """The result message of a stream of JSON messages; the whole output when there is none, so that the error shows it."""
-    for line in reversed(stdout.splitlines()):
-        if line.startswith("{") and '"type":"result"' in line.replace(" ", ""):
-            return line
-    return stdout
+def _file_name(number: int) -> str:
+    return f"picture_{number:03d}.png"
 
 
-def _answer_text(stdout: str, task: str) -> tuple[str, dict[str, Any]]:
-    """The model's text out of the command line tool's JSON envelope, and the envelope."""
-    try:
-        envelope = json.loads(stdout)
-    except json.JSONDecodeError:
-        raise LlmError(
-            f"the claude command did not print its JSON envelope for task {task!r} "
-            f"(output starts: {stdout.strip()[:200]!r})"
-        ) from None
-    if not isinstance(envelope, dict) or not isinstance(envelope.get("result"), str):
-        raise LlmError(f"the claude command's output for task {task!r} has no text result: {str(envelope)[:300]}")
-    if envelope.get("is_error"):
-        raise LlmFailed(f"the model reported an error for task {task!r}: {envelope['result'][:600]}")
-    return envelope["result"], envelope
+def _as_files(images: Images, folder: Path) -> list[tuple[str, Path]]:
+    """The pictures of a call as files in its folder, each with what the prompt calls it."""
+    return [(label, Path(shutil.copyfile(path, folder / _file_name(number)))) for number, (label, path) in enumerate(images, 1)]
+
+
+def _events(stdout: str) -> list[dict[str, Any]]:
+    """The messages of a tool that prints one JSON object a line."""
+    found = []
+    for line in stdout.splitlines():
+        try:
+            event = json.loads(line) if line.startswith("{") else None
+        except json.JSONDecodeError:
+            continue
+        if isinstance(event, dict):
+            found.append(event)
+    return found
 
 
 # ---------------------------------------------------------------- replay and recording
@@ -197,7 +444,7 @@ class ReplayClient:
                 f"no recorded answer for task {task!r} in {self.directory} (expected file {path.name}). "
                 f"The prompt differs from every recorded one: the question, the data or the prompt wording "
                 f"changed since recording. Recorded files: {', '.join(recorded) or 'none'}. "
-                "Record again with a real call (--llm claude)."
+                "Record again with a real call (without --llm replay)."
             )
         return _recorded(path, call_hash(task, asked))
 
@@ -270,5 +517,5 @@ def client_for(inputs: RunInputs) -> LlmClient | None:
     """The client the run inputs ask for. None when the run uses no model (a ready question spec)."""
     if inputs.llm == "none":
         return None
-    inner: LlmClient = ReplayClient(inputs.replay_dir) if inputs.llm == "replay" else ClaudeCliClient()
+    inner: LlmClient = ReplayClient(inputs.replay_dir) if inputs.llm == "replay" else tool_client(None if inputs.llm == "auto" else inputs.llm)
     return RecordingClient(inner, inputs.out_dir)

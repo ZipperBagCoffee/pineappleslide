@@ -45,6 +45,7 @@ from .pages import build_deck
 from .standalone import (analysed, chosen_digits, fact_text, kinds_of, number_text, plain, printed, read_facts, read_given, read_table, said_of, shaped, usual_digits,
                          with_unit, written)
 from .story import NAME, PictureBlock, Story, TableBlock, read_story, story_problems, unit_problems
+from .turns import alone
 
 BUNDLE_FILE = "authored.json"
 ANALYSIS_NAME = "analysis.py"
@@ -52,7 +53,8 @@ ANALYSIS_DIR = "analysis"                   # inside the record: the code that w
 SUMMARY_NAME = "summary.md"                 # inside the record: the answer, what it rests on and what to check
 ASKED_NAME = "asked.json"                   # inside the record: what was asked, and from which data
 BESIDE = "unfinished_files"                 # where the files of a report lie until all of them are written and checked
-MOVES, MOVED = "slideengine_moves.txt", "slideengine_moved.txt"     # inside that: what has changed places so far, and the same when all of it has. Whose folder it is one sees by them
+MOVES, MOVED = "slideengine_moves.txt", "slideengine_moved.txt"     # inside that: what has changed places so far, and the same when all of it has
+OURS = "What slideengine has moved in the folder above this one. It is needed to put things back when a run was stopped."      # their first line: whose folder it is one sees by it
 SUMMARY = ("Answer", "What the answer hangs on", "Data", "Assumed, not measured", "Where a number comes from", "Numbers worked out while drawing", "What could be wrong", "To look at",
            "How it was made")               # the parts of the summary, in their order
 BUNDLE_VERSION = 1
@@ -272,12 +274,12 @@ def write_workbook(report: Report, path: Path) -> None:
     used: dict[str, list[str]] = {}
     drawn_from: dict[str, list[str]] = {}                   # the picture or the table on the slide takes the number from a table, not from the fact
     noted: dict[str, list[str]] = {}                        # who only sees the slides does not find these
-    shown = {slides[page.id]: [block.table for block in page.blocks() if isinstance(block, TableBlock)] for page in report.story.pages}
+    shown = {slides[page.id]: [(block.table, {column.column: column.unit for column in block.columns}, block.rows) for block in page.blocks() if isinstance(block, TableBlock)] for page in report.story.pages}
     for slide in report.deck().slides:
         pictures = [report.pictures[element.figure_id] for element in slide.elements if isinstance(element, FigureElement)]
         here = {name for picture in pictures for name in picture.used["facts"]} | {name for element in slide.elements for name in getattr(element, "fact_ids", [])}
         cells = [element.text for element in slide.elements if getattr(element, "role", "") == "table_cell"]
-        there = {name for texts, tables in [(cells, shown.get(slide.id, [])), *((picture.labels, picture.used["tables"]) for picture in pictures)]
+        there = {name for texts, tables in [(cells, shown.get(slide.id, [])), *((picture.labels, [(name, None, None) for name in picture.used["tables"]]) for picture in pictures)]
                  for name in told_by_tables(texts, tables, evidence)}
         for name in sorted({*here, *there, *slide.fact_ids}):
             (used if name in here else drawn_from if name in there else noted).setdefault(name, []).append(slide.id)
@@ -419,6 +421,11 @@ def write_again(bundle: Path, out_dir: Path, *, verify: bool = True) -> ExportRe
     report they would pass for its numbers; without `verify` nobody asks. The record of another report in this folder is set aside, and so is
     that of this one made from other data. That of an earlier export of this one loses its summary, its data and its script, also where this
     record lacks some: left beside the new numbers they would pass for what these come from."""
+    with alone(out_dir):        # its record may be the very one that another run is replacing
+        return _write_again(bundle, out_dir, verify=verify)
+
+
+def _write_again(bundle: Path, out_dir: Path, *, verify: bool) -> ExportResult:
     mend(Path(out_dir).resolve())
     report, record, there = load_bundle(bundle), Path(bundle).resolve().parent, Path(out_dir).resolve() / RECORD_DIR
     data, target, files = record / ANALYSIS_DIR / "data", there / ANALYSIS_DIR, []
@@ -477,6 +484,11 @@ def write_report(report: Report, out_dir: Path, *, verify: bool = True, checks: 
     that: until then the report that stood here is whole, and when a move fails it is put back. `add` writes what else belongs into the new record,
     `settle` moves away what must not stay in the old one."""
     out_dir = Path(out_dir).resolve()
+    with alone(out_dir):
+        return _write_report(report, out_dir, verify, checks, add, settle)
+
+
+def _write_report(report: Report, out_dir: Path, verify: bool, checks: dict[str, Any] | None, add: Callable[[Path, ExportResult], Any], settle: Callable[[Swap], Any]) -> ExportResult:
     mend(out_dir)
     files = _files(out_dir)
     free_to_write(files.values())                           # said at once, and not after some minutes
@@ -508,12 +520,15 @@ class Swap:
     def __init__(self, out_dir: Path, beside: Path) -> None:
         self.out_dir, self.beside, self.kept = out_dir, beside, count(1)
         (beside / "old").mkdir(parents=True, exist_ok=True)
-        (beside / MOVES).touch()
+        if not (beside / MOVES).exists():                   # else somebody goes on with those of a run that was stopped
+            (beside / MOVES).write_text(OURS, encoding="utf-8")
 
     def put(self, path: Path, place: Path) -> None:
         """A new file takes its place, and what stood there goes."""
         self.away(place)
-        place.parent.mkdir(parents=True, exist_ok=True)
+        for folder in reversed([folder for folder in place.parents if not folder.exists()]):
+            self._note([folder.relative_to(self.out_dir).as_posix()])
+            folder.mkdir()
         self.move(path, place, f"{place.as_posix()} cannot be written")
 
     def away(self, path: Path) -> None:
@@ -525,20 +540,20 @@ class Swap:
         _moved(path, to, problem)
 
     def _note(self, move: list[str]) -> None:
-        """One more line in the notes. An empty one says that the last move that still held has been taken back."""
+        """One more line in the notes: a move, or a folder that is made. An empty one says that the last of them that still held has been taken back."""
         with (self.beside / MOVES).open("a", encoding="utf-8") as notes:
             notes.write("\n" + json.dumps(move))           # on a line of its own, also behind one that was cut off
 
-    def _made(self) -> list[tuple[Path, Path]]:
-        """The moves that still hold, by the notes."""
-        made: list[tuple[Path, Path]] = []
-        for line in (self.beside / MOVES).read_text(encoding="utf-8").splitlines():
+    def _made(self) -> list[list[Path]]:
+        """The moves and the new folders that still hold, by the notes."""
+        made: list[list[Path]] = []
+        for line in (self.beside / MOVES).read_text(encoding="utf-8").splitlines()[1:]:
             try:
                 move = [self.out_dir / name for name in json.loads(line)]
             except ValueError:                              # empty, or killed while it was being noted
                 continue
             if move:
-                made.append((move[0], move[1]))
+                made.append(move)
             elif made:
                 made.pop()
         return made
@@ -548,34 +563,39 @@ class Swap:
         _moved(self.beside / MOVES, self.beside / MOVED, f"{(self.beside / MOVES).as_posix()} cannot be closed")
 
     def back(self) -> None:
-        """Everything where it was, and no folder left that only new files had needed: an old one may have to go there. A move that was noted and not made is
-        none. Once all is back the notes are closed, for followed a second time, with the new files gone, they would take the old ones away."""
+        """Everything where it was, and no folder left that was made for the new files: an old one may have to go there. An empty one that stood there before
+        stays. A move that was noted and not made is none. Once all is back the notes are closed, for followed a second time, with the new files gone, they would take the old ones away."""
         if not (self.beside / MOVES).is_file():
             return
-        for path, to in reversed(self._made()):
-            if to.exists():
+        for path, *moved in reversed(self._made()):
+            if not moved and path.is_dir() and not any(path.iterdir()):
+                path.rmdir()
+            elif moved and (to := moved[0]).exists():
+                if path.is_dir() and not any(inside.is_file() for inside in path.rglob("*")):       # begun for the new files and not noted by 0.2.2
+                    shutil.rmtree(path)
                 problem = f"The report that stood in {self.out_dir.as_posix()} is not whole: {path.as_posix()} cannot be put back from {to.as_posix()}"
                 if path.exists():
                     raise SpecError(f"{problem}, for something else stands there now. Move that away and run the same command again; nothing is lost.")
                 path.parent.mkdir(parents=True, exist_ok=True)
                 _moved(to, path, problem)
-            for folder in to.parents:                       # also where the folder was made and the move then failed
-                if folder == self.out_dir or folder.exists() and any(folder.iterdir()):
-                    break
-                if folder.exists():
-                    folder.rmdir()
             self._note([])                                  # so that a way back that was stopped goes on from here
         self.done()
 
 
 def mend(out_dir: Path) -> None:
     """Puts back what a run had moved that was killed on the way, and clears away what it left. A folder of that name without the engine's notes in it is the
-    person's own."""
-    for beside in sorted(out_dir.glob(f"{BESIDE}*")):
-        if (beside / MOVES).is_file():
-            Swap(out_dir, beside).back()
-        if (beside / MOVED).is_file():
-            shutil.rmtree(beside, ignore_errors=True)
+    person's own, also where a file of theirs has the name of the notes."""
+    def ours(notes: Path) -> bool:
+        if not notes.is_file():
+            return False
+        said = notes.read_bytes()
+        return said.startswith(OURS.encode()) or (notes.parent / "old").is_dir() and said.strip()[:1] in (b"", b"[")      # 0.2.2 noted the moves alone
+    with alone(out_dir):
+        for beside in sorted(out_dir.glob(f"{BESIDE}*")):
+            if ours(beside / MOVES):
+                Swap(out_dir, beside).back()
+            if ours(beside / MOVED):
+                shutil.rmtree(beside, ignore_errors=True)
 
 
 def summary_of(report: Report, result: ExportResult, told: dict[str, list[str]], *, script: bool = True) -> str:
@@ -722,14 +742,15 @@ def _json_in(path: Path) -> dict[str, Any]:
 
 
 def _one_report(one: Path, other: Path) -> bool:
-    """Whether two records belong to one report: the same question, language, code and data, and the same words added to the question. Where only one says
-    which, nobody knows, and what was tested for others would stay with it. Nor may `one` lack data that the other holds: that would be gone. Its pages may
+    """Whether two records belong to one report: the same question, language, code and data, and the same words added to the question. Where one or both do not
+    say which, nobody knows, and what was tested for others would stay with it; only two records of the very same pages are one then. Nor may `one` lack data that the other holds: that would be gone. Its pages may
     have been changed by hand."""
     def told(record: Path) -> tuple:
         report = report_in(record)
         return report.get("question"), report.get("language"), report.get("analysis"), [source.get("sha256") for source in report.get("sources") or []]
     mine, theirs = ({path.name: path.read_bytes() for path in (record / ANALYSIS_DIR / "data").glob("*") if path.is_file()} for record in (one, other))
-    return told(one) == told(other) and _asked_in(one) == _asked_in(other) and all(mine.get(name) == content for name, content in theirs.items())
+    asked = _asked_in(one)
+    return told(one) == told(other) and asked == _asked_in(other) and bool("audience" in asked or report_in(one) == report_in(other)) and all(mine.get(name) == content for name, content in theirs.items())
 
 
 def make_room(record: Path, swap: Swap) -> None:

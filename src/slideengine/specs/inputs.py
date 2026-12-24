@@ -471,7 +471,7 @@ STUDY_DESIGNS = {**FINANCE_DESIGNS, **OPERATIONS_DESIGNS, **INFERENCE_DESIGNS, *
 ModelDesign = Literal["poisson", "negative_binomial", "gamma", "forest_regression", "boosting_regression",
                       "forest_classification", "boosting_classification", "regression_evaluation"]
 CausalDesign = Literal["bayesian_ab", "did", "staggered_did", "rd", "ipw", "aipw", "uplift"]
-LlmMode = Literal["claude", "replay", "none"]
+LlmMode = Literal["auto", "claude", "codex", "agy", "replay", "none"]        # auto: the first command line tool there is
 
 
 class Target(Spec):
@@ -578,7 +578,7 @@ class RunInputs(Spec):
     requested_charts: list[str] = Field(default_factory=list)  # chart registry ids asked for by name
 
     # Language model connection.
-    llm: LlmMode = "claude"
+    llm: LlmMode = "auto"
     replay_dir: Path | None = None            # recorded model answers to replay
     question_spec_path: Path | None = None    # a ready question spec; skips the model call
 

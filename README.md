@@ -9,18 +9,19 @@ Give PineappleSlide a question and data files. It writes a report that a colleag
 | `make_charts.py` | Draws every picture again from `deck_data.xlsx` |
 | `record/summary.md` | What the report rests on: the answer and what it hangs on, assumptions, doubts, checks, time and cost |
 | `record/author/tests.py`, `tests.txt` | How an expert tested the answer on the raw data, and what came out |
+| `record/author/pages_0/bases.txt` | What the numbers that carry the answer are made of, and what comes out where two pages counted differently |
 | `record/analysis/analysis.py` | Works out every number again from the data kept beside it |
 
 ## How a report is made
 
 1. **The answer.** A language model reads the question and the data, decides what has to be explained, and writes the calculation. The engine runs it in a closed process and keeps every number with its meaning and origin.
 2. **The test.** An expert who did not do the calculation tests the answer with calculations of their own on the raw data: exactly the cases it speaks of, without doubtful records, with another cut, by another way. The model calculates again what does not hold, or takes it back, and the expert looks once more.
-3. **The pages.** The question decides their order and number. A page is a title and a picture, with only the words beside them that a reader could not do without; the rest goes into the speaker notes. A number can only be named, never typed: the engine puts in the value. Before anything is drawn, somebody who does not know the calculation takes the pages at their word and counts in the raw data what they say. Where that differs, the page is corrected, and a number that the right sentence needs is worked out first.
+3. **The pages.** The question decides their order and number. A page is a title and a picture, with only the words beside them that a reader could not do without; the rest goes into the speaker notes. A number can only be named, never typed: the engine puts in the value. Before anything is drawn, somebody who does not know the calculation takes the pages at their word and counts in the raw data what they say. Somebody who does know it lays the pages side by side: whether they all count the same cases, over the same time and by the same rule, what the numbers that carry the answer are made of (values filled in, measured in another way, from earlier years), and which assumption a reader would not find. Where something does not hold, the page is corrected, and a number that the right sentence needs is worked out first.
 4. **The pictures.** Charts and drawings of the thing itself, made for each page instead of taken from a catalog. The engine measures words that touch or run out, and shows the model its own picture until it is right.
 5. **The reading.** The finished pages are read by a newcomer, who gets nothing else, and by an expert of the field, who also gets the calculation. Up to three times they read and an editor changes what did not work: after the first reading everything, then only what is false, missing or cannot be followed. The expert reads the last change too and decides page by page whether it goes out as it is now, corrected once more, or as it was before. What stays open stands in `record/summary.md`.
 6. **The files.** Three formats that are compared page by page, and scripts that are run again in an empty folder and must give the same numbers and pictures.
 
-A report takes 32 to 78 minutes and 74 to 114 calls to the model (about $17 to $39 at list prices), as measured on nine reports made with Claude, four or five at a time.
+A report took 98 to 144 minutes and 69 to 154 calls to the model, as measured with 0.2.3 on one report with each tool, three at a time. With Claude that was about $63 at list prices; Codex and agy do not tell a cost. A run that meets the usage limit of your account stops and goes on with the same command.
 
 ## Plugin & Skill Installation (Zero Manual `pip install`)
 
@@ -71,7 +72,7 @@ python skills/pineappleslide/scripts/run_pineappleslide.py run \
   --out report
 ```
 
-The engine calls the model through the `claude` command line tool, whichever agent or shell starts it, so `run` needs that tool on `PATH`, signed in. `--lang ko` writes in Korean, `--audience` says who reads, `--context` tells what the data do not say. If a run stops, start it again with the same question, data and folder: it goes on where it stopped. A finished report in that folder stays as it is until the new one is finished. [SKILL.md](skills/pineappleslide/SKILL.md) holds the whole way from the question to the handover.
+The engine calls the model through a command line tool, whichever agent or shell starts it: `claude`, `codex` or `agy`. One of them has to be on `PATH`, signed in. `--llm` chooses one; without it the engine takes the first it finds, in this order. `--model` and `--effort` choose the model and how hard it thinks, in the words of that tool. `--lang ko` writes in Korean, `--audience` says who reads, `--context` tells what the data do not say. What you have set up for the tool, such as rules and plugins, stays out of the report; only `agy` may take it along, and the run says so then. If a run stops, start it again with the same question, data and folder: it goes on where it stopped. One command at a time works in a folder. A finished report in that folder stays as it is until the new one is finished. [SKILL.md](skills/pineappleslide/SKILL.md) holds the whole way from the question to the handover.
 
 ### By fixed rules: `quick` and `compose`
 

@@ -1,12 +1,20 @@
 # Settings of the language model connection (ticket D001_T008). Used by every stage that
-# calls the model: question spec (T008), wording (T011), diagram structure (T012).
+# calls the model: question spec (T008), wording (T011), diagram structure (T012), and the report author.
 
-claude_cli:
-  executable: claude          # looked up on PATH
-  timeout_seconds: 300        # one call is stopped after this long. proposed (engine default)
-  model: null                 # null = the model the Claude command line uses by default
-  # The system prompt replaces the command line tool's own, so the call is a plain
-  # text-in, JSON-out function and carries no coding-assistant instructions.
-  system_prompt: >-
-    You are a function inside a data pipeline. You receive one task and you reply with
-    exactly one JSON object. No prose before or after it, no markdown fence. You have no tools.
+timeout_seconds: 300          # one call is stopped after this long. proposed (engine default)
+model: null                   # null = the model the tool uses by default
+effort: null                  # null = the effort the tool uses by default
+# These words replace the command line tool's own, so the call is a plain
+# text-in, JSON-out function and carries no coding-assistant instructions.
+system_prompt: >-
+  You are a function inside a data pipeline. You receive one task and you reply with
+  exactly one JSON object. No prose before or after it, no markdown fence.
+no_tools: You have no tools.
+
+tools:                        # without a choice, the first one found on PATH is used
+  claude: {executable: claude, install: Claude Code and sign in}
+  codex: {executable: codex, install: Codex CLI and sign in}
+  agy:
+    executable: agy
+    install: Antigravity CLI and sign in
+    message_bytes: 150000     # a longer task goes in several messages. agy 1.6.3 keeps the first 191,584 bytes of one and drops the rest (measured 2026-12-24)

@@ -5,22 +5,27 @@ from __future__ import annotations
 import json
 import string
 import threading
-import time
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Sequence
+from concurrent.futures import FIRST_EXCEPTION, ThreadPoolExecutor, wait
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from functools import lru_cache, partial
 from typing import Any, TypeVar
 
 from ..config import read_registry_yaml
-from ..question.llm import ClaudeCliClient, Images, LlmClient, LlmFailed, LlmUnreadable, RecordingClient
+from ..question.llm import CliClient, Images, LlmClient, LlmFailed, LlmUnreadable, RecordingClient, halted, pause, tool_client
 from ..specs import SpecError
 
 T = TypeVar("T")
 
 
 class Unusable(Exception):
-    """An answer the engine cannot use. The text says what is wrong, for the model to correct."""
+    """An answer the engine cannot use. The text says what is wrong, for the model to correct. `value`: what the engine takes all the same when no better answer
+    comes, where the whole answer would be lost for something that does no harm."""
+
+    def __init__(self, message: str, value: Any = None) -> None:
+        super().__init__(message)
+        self.value = value
 
 
 class Doubtful(Unusable):
@@ -28,8 +33,7 @@ class Doubtful(Unusable):
     engine cannot use it cost a whole edit of the hotel report: three answers in a row had left out words that had once answered an objection (D025)."""
 
     def __init__(self, message: str, value: Any) -> None:
-        super().__init__(message)
-        self.value = value
+        super().__init__(message, value)
 
 
 @lru_cache(maxsize=None)
@@ -37,8 +41,10 @@ def settings() -> dict[str, Any]:
     return read_registry_yaml("author", "settings.yaml")
 
 
-def claude_client() -> ClaudeCliClient:
-    return ClaudeCliClient({**read_registry_yaml("question", "llm.yaml")["claude_cli"], **settings()["model"]})
+def model_client(tool: str | None = None, model: str | None = None, effort: str | None = None) -> CliClient:
+    """The command line tool that is asked, with the model and the effort the person wants. Not chosen: the first tool there is, and what it takes itself."""
+    chosen = {key: value for key, value in (("model", model), ("effort", effort)) if value}
+    return tool_client(tool, {**settings()["model"], **chosen})
 
 
 @lru_cache(maxsize=None)
@@ -89,8 +95,10 @@ class Model:
             return self._asked(task, words, read, images, tries)
 
     def _asked(self, task: str, words: str, read: Callable[[dict[str, Any]], T], images: Images, tries: int | None) -> T:
-        tries, said, problem, doubted = tries or int(settings()["rounds"]["answer"]), None, "", []
-        for left in range(tries - 1, -1, -1):
+        tries, said, problem, doubted, at_last = tries or int(settings()["rounds"]["answer"]), None, "", [], []
+        left = tries
+        while left:
+            left -= 1
             again = "" if not problem else (
                 f"\n\nYour last answer could not be used.\n{problem}\n"
                 + (f"Your last answer was:\n{json.dumps(said, ensure_ascii=False)}\n" if said is not None else "")
@@ -104,28 +112,50 @@ class Model:
             try:
                 return read(said)
             except Doubtful as doubt:
-                if doubted or not left:
+                if doubted:
                     return doubt.value
-                problem, doubted = str(doubt), [doubt.value]
+                problem, doubted, left = str(doubt), [doubt.value], max(left, 1)        # it is told of the doubt also in its last try
             except Unusable as error:
-                problem = str(error)
+                problem, at_last = str(error), at_last if error.value is None else [error.value]
             except (TypeError, KeyError, AttributeError) as error:                    # a field of another kind than was asked for
                 problem = f"It does not have the form that was asked for ({type(error).__name__}: {error})."
-        if doubted:                                         # it could be used, and nothing better came
-            return doubted[0]
+        if doubted or at_last:                              # it could be used, and nothing better came
+            return (doubted or at_last)[0]
         raise GaveUp(f"the model gave no usable answer to {task!r} in {tries} tries. Last problem:\n{problem}")
 
     def _answer(self, task: str, words: str, images: Images) -> dict[str, Any]:
         """The answer, waited for when a call fails for a reason that may pass: a report asks dozens of questions."""
-        for pause in (*settings()["pauses"], None):
+        for seconds in (*settings()["pauses"], None):
             try:
                 return self.client.complete_json(task, words, images) if images else self.client.complete_json(task, words)
             except LlmFailed as error:
-                if pause is None:
+                if seconds is None:
                     raise SpecError(f"{error}\nEverything answered so far is kept. The same command goes on from here.") from None
-                self.say(f"  no answer to {task!r}, trying again in {pause} s ({' '.join(str(error).split())[-160:]})")
-                time.sleep(pause)
+                self.say(f"  no answer to {task!r}, trying again in {seconds} s ({' '.join(str(error).split())[-160:]})")
+                pause(seconds)
         raise AssertionError("unreachable")
+
+
+def together(jobs: Sequence[Callable[[], T]], workers: int | None = None) -> list[T]:
+    """What these jobs give, done at the same time. The first that fails ends it for those that have not begun; Ctrl+C also for the calls that are waited for."""
+    if not jobs:
+        return []
+    with ThreadPoolExecutor(workers or len(jobs)) as pool:
+        futures = [pool.submit(job) for job in jobs]
+        try:
+            running = futures
+            while running:                                  # in short waits: on Windows nothing interrupts a long one
+                done, running = wait(futures, timeout=0.5, return_when=FIRST_EXCEPTION)
+                if error := next((error for future in done if (error := future.exception())), None):
+                    raise error
+        except KeyboardInterrupt:
+            with halted():
+                pool.shutdown(cancel_futures=True)
+            raise
+        except BaseException:
+            pool.shutdown(cancel_futures=True)
+            raise
+        return [future.result() for future in futures]
 
 
 def lines(answer: dict[str, Any], key: str) -> list[str]:

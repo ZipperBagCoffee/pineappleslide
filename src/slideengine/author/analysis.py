@@ -183,20 +183,26 @@ class _Expert:
 
 def tested(model: Model, task: str, words: str, brief: Brief, path: Path) -> str:
     """The code of the tests an expert wrote on the raw data, and what it printed. Both stay in the record."""
-    def read(answer: dict[str, Any]) -> tuple[str, str]:
-        code = _allowed(need(answer, "code", str), "test")
-        done = sandbox.run("tests", code, {"tables": brief.tables()}, settings()["sandbox"], entry="test")
-        if not done["ok"] or not done["printed"].strip():
-            raise Unusable(f"Your tests did not run to their end. {done.get('error') or 'They printed nothing.'}\nPrinted before that:\n{done['printed'] or '(nothing)'}")
-        if done["cut"]:                                     # the test that decides may be among what nobody would see
-            raise Unusable(f"Your tests ran, but print too much: the last {done['cut']:,} characters are cut off and reach nobody. Print for every test one line "
-                           "with the numbers that decide, and no rows of the data.")
-        return code, done["printed"]
+    code, printed = model.ask(task, words, lambda answer: run_tests(answer, brief))
+    keep_tests(path, code, printed)
+    return f"{code}{PRINTED}{printed}"
 
-    code, printed = model.ask(task, words, read)
+
+def run_tests(answer: dict[str, Any], brief: Brief) -> tuple[str, str]:
+    """The code of an answer that tests something on the raw data, and what it printed."""
+    code = _allowed(need(answer, "code", str), "test")
+    done = sandbox.run("tests", code, {"tables": brief.tables()}, settings()["sandbox"], entry="test")
+    if not done["ok"] or not done["printed"].strip():
+        raise Unusable(f"Your tests did not run to their end. {done.get('error') or 'They printed nothing.'}\nPrinted before that:\n{done['printed'] or '(nothing)'}")
+    if done["cut"]:                                         # the test that decides may be among what nobody would see
+        raise Unusable(f"Your tests ran, but print too much: the last {done['cut']:,} characters are cut off and reach nobody. Print for every test one line "
+                       "with the numbers that decide, and no rows of the data.")
+    return code, done["printed"]
+
+
+def keep_tests(path: Path, code: str, printed: str) -> None:
     path.with_suffix(".py").write_text(code, encoding="utf-8")
     path.with_suffix(".txt").write_text(printed, encoding="utf-8")
-    return f"{code}{PRINTED}{printed}"
 
 
 def _allowed(code: str, entry: str) -> str:

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "slideengine"
-version = "0.2.2"
+version = "0.2.3"
 description = "A question and data files in, a report that explains the answer out (html, pdf, pptx, xlsx, py scripts)."
 requires-python = ">=3.11"
 dependencies = [

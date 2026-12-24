@@ -17,6 +17,7 @@ from .story import COVER, Kept, Page, Story, alike, lost_words, read_story, says
 
 TITLE_LENGTH = {"ko": 70}          # characters that fit two title lines; letters of other scripts are narrower
 TITLE_LENGTH_DEFAULT = 130
+WISHED = 2                         # corrections of what a wish for the layout has spoiled, before the pages go on without it
 
 
 def write_story(model: Model, brief: Brief, findings: Findings) -> Story:
@@ -86,8 +87,9 @@ def shortened_again(model: Model, before: Story, story: Story, brief: Brief, evi
         still_right(after)
         told = [*ours, *(["cover"] if after.cover() != story.cover() else [])]
         done = after, [f"{item['page']}: {item['goes']}" for item in answer["judged"] if item["page"] in told and item.get("goes")]
-        if lost := lost_words(after, evidence):
-            listed = "\n".join(f"- {name}: {kept.words!r}. The objection: {kept.because}" for name, kepts in lost.items() for kept in kepts)
+        lost = lost_words(after, evidence)
+        if gone := [(name, kept, "") for name, kepts in lost.items() for kept in kepts] + [(name, kept, " They stand in its notes now.") for name, kept in _in_the_notes_now(story, after, answer["judged"])]:
+            listed = "\n".join(f"- {name}: {kept.words!r}. The objection: {kept.because}{where}" for name, kept, where in gone)
             raise Doubtful(f"These words answered an objection, and their page does not say them any more:\n{listed}\nWhere the statement they belong to still stands, it is "
                            "false without them: put them back, as short as you can, in a text or as a label in quotes. Where it has gone too, or other words say the same, leave "
                            "it so", done)
@@ -139,14 +141,24 @@ def _shorter(story: Story, answer: dict[str, Any], ours: list[str]) -> Story:
 
 def _with_words_to_keep(story: Story, after: Story) -> Story:
     """`after` with all words on its lists that answered an objection before, beside those it names itself. Who takes them off a page easily takes them off
-    the list as well, and then nobody would miss them. Only those that went into the notes with their statement are off the list."""
+    the list as well, and then nobody would miss them. Only those that went into the notes with their statement are off the list. Words that are new on
+    the list stand for others that were on it: whoever makes a page shorter answers no objection, and what they put there could not be shortened again."""
     def both(old: Sequence[Kept], new: Sequence[Kept], was: str = "", now: str = "") -> list[Kept]:
         named = [kept.words for kept in new]
         still = [kept for kept in old if kept.words in named or says([was], kept.words) or not says([now], kept.words)]
-        return [*still, *(kept for kept in new if kept.words not in [each.words for each in still])]
+        others = [kept for kept in new if kept.words not in [each.words for each in still]]
+        return [*still, *others[:sum(kept.words not in named for kept in old)]]
     before = {page.id: page for page in story.pages}
     pages = [page.model_copy(update={"keeps": both(before[page.id].keeps, page.keeps, before[page.id].notes, page.notes)}) if page.id in before else page for page in after.pages]
     return after.model_copy(update={"keeps": both(story.keeps, after.keeps), "pages": pages})
+
+
+def _in_the_notes_now(story: Story, after: Story, judged: list[dict[str, Any]]) -> list[tuple[str, Kept]]:
+    """Words that answered an objection and went into the notes, where nobody said that a statement left the page with them, or where the title is another
+    one: it may say the statement now, without them."""
+    now, told = {page.id: page for page in after.pages}, {item["page"] for item in judged if str(item.get("goes") or "").strip()}
+    return [(page.id, kept) for page in story.pages for kept in page.keeps if (new := now.get(page.id)) and kept.words not in [other.words for other in new.keeps]
+            and (page.id not in told or new.title != page.title)]
 
 
 def _with_less_on_the_cover(story: Story, after: Story, brief: Brief, evidence: Evidence, judged: list[dict[str, Any]]) -> Story:
@@ -198,13 +210,14 @@ def settle(model: Model, story: Story, brief: Brief, findings: Findings, task: s
 
 
 def _settled(model: Model, story: Story, brief: Brief, findings: Findings, task: str, wishes: Sequence[str]) -> Story:
-    known, right = known_numbers(brief.question, brief.context, brief.sources, findings.evidence), None         # the last version without a fault
+    known, right, spoiled = known_numbers(brief.question, brief.context, brief.sources, findings.evidence), None, 0         # the last version without a fault, and rounds since
     for left in range(settings()["rounds"]["story"], -1, -1):
         problems = faults_in(story, brief, findings.evidence, known)
         right = right if problems else story
         if not problems and not (wishes and left):
             return story
-        if not left:
+        spoiled += bool(problems and right)
+        if not left or spoiled > WISHED:                    # there is a version without a fault: what a wish has spoiled need not take all rounds
             break
         told = [*problems, *wishes]
         model.say(f"  {len(told)} faults in the pages go back to the writer")
@@ -228,16 +241,22 @@ def as_json(story: Story) -> str:
     return json.dumps(whole, ensure_ascii=False)
 
 
-def explained(before: Story, after: Story, answer: dict[str, Any]) -> Story:
-    """`after`, when the answer says of every page and picture that is no longer there why it goes. Who writes a page anew easily leaves out what
-    nobody spoke of, and with it goes what made the answer true. A page that only has another name is still there."""
+def unexplained(before: Story, after: Story, answer: dict[str, Any]) -> list[str]:
+    """The pages and pictures that are no longer there, and of which the answer does not say why they go."""
     there, drawn = {page.seen() for page in after.pages}, {picture.name for _, picture in after.pictures()}
     gone = [page.id for page in before.pages if page.id not in [other.id for other in after.pages] and page.seen() not in there]
     gone += [picture.name for _, picture in before.pictures() if picture.name not in drawn]
     told = " ".join(str(item.get("what")) for item in answer.get("goes") or [] if isinstance(item, dict) and str(item.get("why") or "").strip())
-    if silent := [name for name in gone if not re.search(rf"(?<!\w){re.escape(name)}(?!\w)", told)]:
+    return [name for name in gone if not re.search(rf"(?<!\w){re.escape(name)}(?!\w)", told)]
+
+
+def explained(before: Story, after: Story, answer: dict[str, Any], *, value: Any = None) -> Story:
+    """`after`, when the answer says of every page and picture that is no longer there why it goes. Who writes a page anew easily leaves out what
+    nobody spoke of, and with it goes what made the answer true. A page that only has another name is still there. `value` is taken when no better
+    answer comes and only a picture is gone: whoever checks the pages after the edit sees what was on them before."""
+    if silent := unexplained(before, after, answer):
         raise Unusable(f"{', '.join(silent)}: no longer there, and nothing says why. Give it back, or name it under 'goes' with the reason why the answer does not need it or the "
-                       "page that says or shows it now")
+                       "page that says or shows it now", value if {page.id for page in before.pages} <= {page.id for page in after.pages} else None)
     return after
 
 

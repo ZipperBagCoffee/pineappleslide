@@ -86,7 +86,7 @@ class SectionSpec(Spec):
     reference_text_path: Path | None = None
     boundary_path: Path | None = None
     requested_charts: list[str] | None = None
-    llm: LlmMode | None = None              # None: no model when question_spec_path is given, else claude
+    llm: LlmMode | None = None              # None: no model when question_spec_path is given, else auto
     replay_dir: Path | None = None
     question_spec_path: Path | None = None
 

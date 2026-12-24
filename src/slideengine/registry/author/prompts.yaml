@@ -80,6 +80,12 @@ analysis: |
     - Differences, ratios and shares the report will state are facts of their own. Where they will stand beside their parts, the
       printed parts must lead to the printed result. Never calculate with a rounded value, and never take a part as what is left of
       others: each is worked out from the data itself, and only `digits` rounds.
+    - One thing is counted one way in all facts and tables: the same cases, the same first and last day, the same side of a limit, the same costs
+      and assumptions. `means` says who is in it, who is left out and over which time. Only where two ways are what the reader has to
+      see are there two facts, and their `means` names the difference.
+    - Records of another kind than the answer speaks of (filled in, estimated, measured in another way, entered and withdrawn at once, a repeat, an
+      earlier time unlike the one that counts) are not mixed into a number that carries the answer; where they have to be in, a fact says how many
+      they are and what comes out without them.
     - What the data hold directly is counted there, not taken from a model. A difference or a sum of decimals is rounded to the digits of
       the data before it is compared with a limit: calculated, 8.6 may lie on either side of 8.6.
   tables: what the pictures will draw, tidy and ready, at most $tables_most.
@@ -135,6 +141,8 @@ analysis_again: |
   - If a trial or more data is advised: how much of it does it take to see an effect of this size, and how long is that here?
   - Do the tables hold what pictures will need: the steps of the mechanism, the comparison, the uncertainty, what the answer becomes
     where an assumption is wrong, enough points?
+  - Do two facts or tables speak of the same thing, or stand on two sides of one comparison, and count other cases, another time, the other side of a
+    limit, or a cost or an assumption on one side only? Bring them to one basis: the one the person decides by.
   - Is every assumption, constant and threshold in the code a fact, so that the report can name it?
   - Is every fact worked out directly and from unrounded values, none as the rest of others?
   - Is something in there that the explanation does not need? Leave it out.
@@ -182,7 +190,8 @@ tests: |
   the answer says: its direction, its size, how sure it is, for whom and when it holds. Often these are among them:
   - Exactly the cases the answer speaks of: the effect in those who get what is advised and nothing else, the risk at the size, the
     place and the time that were asked about.
-  - Without the records that are probably not what they seem: placeholders, repeats, slips of the pen, another device.
+  - Without the records that are probably not what they seem or not what the answer speaks of: placeholders, repeats, slips of the pen, values that
+    were filled in, estimated or measured in another way, what was entered and withdrawn at once, an earlier time that is unlike the last one.
   - Another cut where the data did not force the one that was made: a threshold, a window, a grouping, a setting of the method. Where
     the answer says that something cannot be told, look for the cut or the pooling that holds more cases and may tell it.
   - The number that carries the answer by another way, one that shares nothing with your colleague's code.
@@ -339,7 +348,8 @@ story: |
     told as that, not as a finding.
   - One thing has one name, one color and one number, in titles, words and pictures alike; do not vary a name for style. Where a
     model, another method or a part of the data gives a second number for the same quantity, use only one of them. Keep a ratio in
-    one direction and one unit. A share says of what it is one, and numbers side by side count the same thing.
+    one direction and one unit. A share says of what it is one, and numbers side by side count the same thing: the same cases, over the
+    same time, with the same day or value on the same side of a limit, on this page and on every other one.
   - Nothing twice. A page that repeats a message, or would show nearly the same picture, is merged or gets a new view. Once the
     reader has the answer and its reason, a check gets its own page only if its result could have changed the answer. Fewer pages
     that explain well beat many pages.
@@ -564,9 +574,9 @@ shorten_edited: |
   Whoever answers objections adds, and the point gets lost again. So set each page beside what it was: where it says more than before, find
   what the answer does not need. What was false stays corrected, as short as it can be said; but a detail that is true only with a condition
   beside it is mostly one that nobody would miss, and it goes into `notes` together with its condition. What kept the reader from following stays
-  solved, but by a better word in the title or the picture rather than by one more sentence. What else was added goes into `notes`. Look
-  hardest at the cover and at the last pages, where such additions gather: the cover needs none of them, what to do is a few words, and of the
-  assumptions and limits only those stay that would change the answer.
+  solved, but by a better word in the title or the picture and not by one more sentence, beside the picture or in it: compare also what each
+  `form` puts in quotes. What else was added goes into `notes`. Look hardest at the cover and at the last pages, where such additions gather:
+  the cover needs none of them, what to do is a few words, and of the assumptions and limits only those stay that would change the answer.
 
 # ---------------------------------------------------------------- 3. a picture
 
@@ -587,7 +597,8 @@ picture: |
   THE PICTURE shows: $shows
   Planned form: $form
   What stands in it in quotation marks is said in the picture. All else in it tells you how to draw, and none of it is written there: no name of a
-  table or a column, no count of figures. You may change the form if another one makes the idea clearer.
+  table or a column, no count of figures. You may change the form if another one makes the idea clearer, but not to add a chart, a number or a
+  remark that it does not ask for.
   Words that have to stand in it as they are, because without them it would mislead: $keeps
   Size: $width x $height px.
 
@@ -713,6 +724,70 @@ recount: |
   {"counts": [{"page": 2, "says": "the words as they stand on the page", "means": "what a reader will take them to count"}],
    "code": "the Python code"}
 
+# In a report every page can be right for itself and still count other people, another day or another cost than the page beside it, and who counts
+# page by page does not meet that. What outside reviewers still found in seven of eight reports was of these three kinds (D025, D027).
+bases: |
+  You are an expert of the field this report belongs to. Others will act on it. Lay its pages side by side: do they count the same cases, over the
+  same time and by the same rule, wherever a reader will take them to?
+
+  IT WANTS TO ANSWER
+  $question
+
+  WHAT THE PERSON ADDED
+  $context
+
+  DATA (loaded already; your code receives it as `tables`)
+  $data
+
+  THE PAGES, in words
+  $pages
+
+  WHAT THE SPEAKER NOTES OF THE PAGES ADD. Who only reads the pages does not see them.
+  $notes
+
+  FACTS (every number on the pages comes from here)
+  $facts
+
+  THE CODE THAT WORKED THEM OUT
+  $code
+
+  WHAT WAS OBJECTED TO BEFORE, and what became of it
+  $earlier
+
+  First write down, for every number, comparison and chart of every page, the cover too, what the code counts there. Read it off the code, not off
+  the words beside the number: which cases are in, which are left out, the first and the last moment, on which side of a limit what lies exactly at
+  it falls, whether the value was measured, filled in, calculated or assumed, and which costs and losses are in it.
+  Then hold these entries against each other, each one against every other one, and against what a reader will take from the pages. Look for:
+  - "differs": two pages speak of the same thing, or set two things against each other, and count on two bases: other cases, another time, the
+    other side of a limit, a cost, a loss or an ageing that is in on one side only, another assumption, another reach of a word such as "all" or
+    "whole". Also the two sides of a comparison on one page.
+  - "mixed": a number that carries the answer, or a rate by which the reader is to choose, holds records that are not what the reader takes them for:
+    values that were filled in or estimated, measured in another way or with another device, records of another kind (entered and withdrawn on
+    one day, blocks, tests, repeats), or an earlier time in which it was otherwise.
+  - "unsaid": a number or an advice cannot be read rightly without an assumption, a limit or a choice that stands only in the notes, in the
+    code or in the source line. What the reader would take for granted anyway is none.
+  Count each of them: Write Python: def test(tables): ... For every finding it prints one line that begins with its number: what the page says, what
+  comes out on the other basis, without these records, or with the assumption at the other end of what is plausible, how many cases lie between, and
+  whether the order of two choices turns. For "differs" print both pages on each of the two bases.
+  Before these lines, and also when you have no finding, the code looks where nobody has looked yet: for every number that carries the answer, that
+  a reader is to choose by, or that a rule or an exemption on the pages rests on, it prints one line that begins with "spread, page N": of how
+  many cases it is made, how many of them were filled in or estimated (a column often says so, or many cases hold the very same value), were
+  measured in another way, or lasted no time at all, and how the number comes out for each year or stretch of the data and without each of these
+  groups. Leave out what the data cannot tell, and print at most twenty such lines. Somebody else reads them and sees what you could not know yet.
+  Name what could change what a reader concludes, how large they take something to be, or what they do, the gravest first and at most eight; the count shows
+  whether it does. What was objected to before is named again only where the pages still say it. No matter of taste, no wish for more. Most
+  pages go together, and a report where all of them do has no findings.
+  Imports: numpy, pandas, scipy, statsmodels, sklearn, math, statistics, datetime, collections, itertools, functools, re. No files,
+  network, private names, eval or query. Fixed random seeds. It must finish within a minute or so.
+
+  Answer with one JSON object:
+  {"pages": [{"page": 2, "says": "a few words of the page, letter by letter, with the number in them", "in": "which cases are counted", "out": "which
+     are left out, or none", "when": "the first and the last moment, and where a limit falls", "how": "measured, filled in, calculated or assumed,
+     by which rule and with what in it"}], at least one for every page that shows a number or a chart,
+   "findings": [{"kind": "differs", "pages": [2, 8], "what": "one or two sentences: on which basis the one counts and on which the other; or which
+     records are in it; or which assumption is not said", "misleads": "what a reader would wrongly conclude or do"}],
+   "code": "the Python code"}
+
 pages_drawn: |
   The pictures above are its pages in order, named [page 1], [page 2] and so on.
 pages_in_words: |
@@ -741,7 +816,9 @@ reader: |
   - a page that wants too much at once: several messages, parts that compete, words, numbers or labels you would not have missed;
   - labels that are hard to read, touch or cover something; large empty areas; parts that do not line up;
   - a page that repeats what an earlier one said or showed, or that you would not miss.
-  A last page on the method is there to be looked up. Judge only whether one would find there what one looks for.
+  You should be able to say what a number counts, what it is compared with and why that answers the question. How it was worked out, with
+  its rules and settings, stands in the workbook that comes with the pages and is no gap. The last page is there to look up what would change
+  the answer: judge only that.
   Then think of the report as a whole: whether the answer is one plain statement that every page agrees with; where you had the answer
   and its reason and lost the thread again; pages and pictures the answer did not need; gaps, repeats, order, length.
   Weight: "blocks" = I misunderstood or could not follow; "slows" = I got it only after effort, or had to look for the point; "looks" = only its look bothers me.
@@ -792,6 +869,9 @@ expert: |
   have changed since.
   $counted
 
+  WHAT EVERY PAGE COUNTS, laid side by side by somebody who read the code. The pages may have changed since.
+  $bases
+
   WHAT THE SPEAKER NOTES OF THE PAGES ADD. Who only reads the pages does not see them.
   $notes
 
@@ -832,7 +912,13 @@ expert: |
   fault: report nothing that is right, no matter of taste and no wish for more. A sound report has no faults.
   Rule on each numbered objection from before, by the statement itself and not by whether something on its page changed. It is settled when
   what the pages say now is right, when the statement is gone, or when it was right all along. Where it still stands, on whatever page, it
-  goes to the editor again: do not repeat it under `faults`.
+  goes to the editor again: do not repeat it under `faults`. One that begins with "Side by side" says that two pages, or a page and its reader, count
+  on two bases. Go by what was counted again: it is settled when a reader concludes the same on either basis, or when the title, a label or the
+  sentence at the number says the difference in words they understand; the notes and the source line do not. Else say in `why` which basis is the
+  one to keep and the number on it.
+  The lines that begin with "spread" were printed before anybody had read them. Read each: where a number that carries the answer, that a reader is
+  to choose by, or that a rule rests on turns the order of two choices, or becomes clearly another size, without the cases that were filled in,
+  measured in another way or lasted no time, or in the latest years alone, the page misleads unless it says so. That is a fault.
 
   Answer with one JSON object:
   {"earlier": [{"claim": 1, "settled": true, "page": 2, "why": "one sentence; if it is not settled, what is still false and what would be
@@ -862,6 +948,9 @@ editor: |
   have changed since.
   $counted
 
+  WHAT EVERY PAGE COUNTS, laid side by side by somebody who read the code. The pages may have changed since.
+  $bases
+
   WHAT WAS CHANGED BEFORE, AND WHY
   $earlier
 
@@ -875,12 +964,18 @@ editor: |
      the same wind", "of those who came"). What still stands on the page and is false is not mended by a remark in the notes or in the source
      line: nobody sees it. One that was `answered before` is still false after that answer: now the statement changes or goes, not the words
      around it.
+     Where pages count the same thing on two bases, bring all of them to one, the one the reader decides by, also in the pictures; have the numbers
+     worked out if they are not there. A remark that the bases differ is only for the page whose point is the difference. Where a number holds
+     records of another kind, the number without them takes its place. An assumption that decides goes into the sentence it carries, in a few
+     words ("if one in five pays"). Look whether a page you change still counts what the others count.
   2. The answer stands. It was worked out from the raw data before a page was written, and you change how it is said, not what it says; but
      where it claims what this data cannot show, it says where that is known from. Where pages judge the same thing differently, they come to
      agree with it; a result that speaks for it or against it is not dropped for that, but shown for what it is.
   3. What kept the reader from the answer or its reason, on a page or in the report as a whole: a missing step, a picture that shows the
-     wrong thing, a wrong order, too much at once. Decide on every remark under `whole`. Where the reader had the answer and lost the
-     thread again among checks, limits and special cases, keep what could change the answer; pages that raise the same doubt become one.
+     wrong thing, a wrong order, too much at once. Ask here too first whether the answer needs what could not be followed: a rule or a name of
+     the method, a check, a further comparison mostly goes into the notes and is not explained at greater length. What the answer needs is said
+     more plainly in the place of what was not understood, not beside it. Decide on every remark under `whole`. Where the reader had the answer
+     and lost the thread again among checks, limits and special cases, keep what could change the answer; pages that raise the same doubt become one.
      The reader may be wrong; then ask what on the page misled them.
   4. What the reader did not need (`spare`) leaves the page, unless a statement would then sound surer than it is, a number would no longer
      say what it counts, or the answer would lose its reason.
@@ -888,7 +983,8 @@ editor: |
   the answer to a part of it is that the data cannot decide it; reasons nobody asked for, terms and other doubts have their pages. A page stays a title
   and a picture, with one short sentence only where these two leave a gap. So a remark is met by a better word in the title, by a clearer
   picture, or by taking out what misled, and hardly ever by a further sentence;
-  what is only good to know goes into `notes`. No page gets heavier. A page goes because the answer does not need its point; then the last
+  what is only good to know goes into `notes`. No page gets heavier, and words in a picture weigh as much as words beside it: what a `form` puts
+  in quotes or `redraw` asks for is read too. A page goes because the answer does not need its point; then the last
   page does not need it either. Most other remarks need no change: whoever is asked for remarks finds some on every page, and every
   change costs time and can break something. Where only a picture is at fault, ask for a new drawing of it.
   `keeps` of a page names words that answered an objection before: they stay as long as the statement or the number they belong to, and no longer.
@@ -952,6 +1048,9 @@ last_look: |
   WHAT A COUNT OF THE PAGES GAVE. Somebody who does not know the code took the pages at their word and counted in the raw data.
   $counted
 
+  WHAT EVERY PAGE COUNTED, laid side by side by somebody who read the code, before the last changes
+  $bases
+
   ALL PAGES AS THEY ARE NOW, in words
   $pages
 
@@ -969,7 +1068,7 @@ last_look: |
 
   Go through the changed pages. Is every statement and every number true as a reader will take it? Does the picture show what the title says?
   Did the change answer what was objected to, and did a word leave that kept a number from being misread? Does the page agree with the
-  others? Then choose for each of them:
+  others, and does it count the same cases, over the same time and by the same rule, where a reader will take it to? Then choose for each of them:
   - "now": it goes out as it is. So it is when nothing on it misleads; what could be said better still is no reason to touch it.
   - "corrected": words or a number on it mislead, and you put them right yourself, in the same place and not in a further sentence, or take
     them off where the answer does not need them. Its pictures stay as they are.

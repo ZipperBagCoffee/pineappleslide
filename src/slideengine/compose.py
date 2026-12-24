@@ -122,7 +122,7 @@ def expand_sections(report: ReportSpec, out_dir: Path) -> list[tuple[SectionSpec
             continue
         table, options = report.tables[section.table], section.run_options()
         options.setdefault("row_meaning", table.row_meaning)
-        options.setdefault("llm", "none" if section.question_spec_path else "claude")
+        options.setdefault("llm", "none" if section.question_spec_path else "auto")
         for pair in options.get("pairs", []):
             pair["label"] = pair["label"] or report.labels.get(pair["after"], "")
         options.update(question=section.question, data_path=table.path, language=report.language, labels=report.labels,

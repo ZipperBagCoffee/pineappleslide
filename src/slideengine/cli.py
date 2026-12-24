@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from contextlib import AbstractContextManager, nullcontext
 from pathlib import Path
 from typing import get_args
 
@@ -12,9 +13,10 @@ import yaml
 
 from . import __version__, config
 from .specs import RunInputs, SpecError, load_report, load_spec, read_data_file
-from .specs.inputs import CausalDesign, ColumnRole, DomainDesign, ModelDesign, TargetKind
+from .specs.inputs import CausalDesign, ColumnRole, DomainDesign, LlmMode, ModelDesign, TargetKind
 
 ROLE_HELP = ", ".join(get_args(ColumnRole))
+TOOLS = [name for name in get_args(LlmMode) if name not in ("auto", "replay", "none")]
 TARGET_HELP = ", ".join(get_args(TargetKind))
 STRICT_HELP = ("exit with code 1 when a check fails: numbers on the slides, slide rules, slides that contradict each other "
                "(blockers in record/semantic.json), html/pdf/pptx differences, or a picture that is redrawn differently. "
@@ -45,7 +47,7 @@ def build_parser() -> argparse.ArgumentParser:
         description=(
             "Make a report that answers a question from one or several data files. A language model works out the answer, tests it on "
             "the raw data, writes the pages and draws the pictures; the engine runs the calculations, puts in every number, checks "
-            "the pages and has them read and corrected. It takes 32 to 78 minutes. Started again with the same question, data and folder, it goes on where "
+            "the pages and has them read and corrected. It takes about one and a half to two and a half hours. Started again with the same question, data and folder, it goes on where "
             "it stopped."
         ),
         epilog="Options such as --role, --target or --chart belong to `quick`, which answers one question on one table by fixed rules.",
@@ -58,6 +60,9 @@ def build_parser() -> argparse.ArgumentParser:
     make.add_argument("--audience", default="", metavar="TEXT", help="who reads it and what they know (default: sharp colleagues new to the subject)")
     make.add_argument("--context", default="", metavar="TEXT",
                       help="what the data do not say: what one row is, how it was measured, what has to be decided; words, or a .md or .txt file")
+    make.add_argument("--llm", choices=TOOLS, help=f"command line tool the model is asked through; you must be signed in to it (default: the first of {', '.join(TOOLS)} that is installed)")
+    make.add_argument("--model", metavar="NAME", help="model to ask, as that tool names it (default: what the tool uses)")
+    make.add_argument("--effort", metavar="LEVEL", help="reasoning effort, as that tool names it, such as high (default: what the tool uses)")
     make.add_argument("--strict", action="store_true", help=STRICT_HELP)
 
     run = commands.add_parser(
@@ -128,9 +133,9 @@ def build_parser() -> argparse.ArgumentParser:
                           "Limit one to some columns or name its decision with `agenda` in the --inputs file")
     run.add_argument("--agenda-mode", choices=["replace", "extend"],
                      help="your sub-questions replace the standard ones (default) or follow them")
-    run.add_argument("--llm", choices=["claude", "replay", "none"],
-                     help="language model use: claude (call the model through the claude command line tool), replay (recorded answers), "
-                          "none (needs --question-spec)")
+    run.add_argument("--llm", choices=get_args(LlmMode),
+                     help=f"language model use: {', '.join(TOOLS)} (ask the model through this command line tool), auto (the first of them that is installed; "
+                          "default), replay (recorded answers), none (needs --question-spec)")
     run.add_argument("--replay-dir", type=Path, help="folder of recorded model answers (with --llm replay)")
     run.add_argument("--question-spec", type=Path, help="a ready question spec file (.json or .yaml)")
     run.add_argument("--strict", action="store_true", help=STRICT_HELP)
@@ -303,6 +308,7 @@ def inputs_from_args(args: argparse.Namespace) -> RunInputs:
 
 def _make(args: argparse.Namespace) -> int:
     """`run`: the report, its answer and where to read what it rests on. The steps are told on stderr."""
+    from .author import ask
     from .author.report import make_report
     from .pipeline import failed_checks
 
@@ -316,7 +322,7 @@ def _make(args: argparse.Namespace) -> int:
             return given
         raise SpecError(f"{option}: there is no file {given}")
     result = make_report(args.question, args.data, args.out, language=args.lang, audience=words(args.audience, "--audience"),
-                         context=words(args.context, "--context"), say=lambda line: print(line, file=sys.stderr, flush=True))
+                         context=words(args.context, "--context"), client=ask.model_client(args.llm, args.model, args.effort), say=lambda line: print(line, file=sys.stderr, flush=True))
     _print_report(result, [config.phrase(result.language, "cli", "what_it_rests_on"), config.phrase(result.language, "cli", "where_numbers_come_from")])
     return _strict_code(args.strict, failed_checks(result))
 
@@ -503,27 +509,41 @@ def main(argv: list[str] | None = None) -> int:
         parser.print_help()
         return 0
     try:
-        if args.command == "reachability":
-            return _reachability(args)
-        if args.command == "export":
-            return export_from_args(args)
-        if args.command == "inspect":
-            return _inspect(args)
-        if args.command == "compose":
-            return _compose(args)
-        if args.command == "run":
-            return _make(args)
-        inputs = inputs_from_args(args)
-        from . import pipeline          # imported here so `--help` does not load every stage
-        outcome = pipeline.run(inputs)
-        _print_report(outcome.export, [
-            config.phrase(inputs.language, "cli", "why_each_chart", path="record/decisions.md"),
-            config.phrase(inputs.language, "cli", "where_numbers_come_from"),
-        ])
-        return _strict_code(args.strict, pipeline.failed_checks(outcome.export))
+        with _alone(getattr(args, "out", None)):
+            return _done(args)
     except SpecError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
+    except KeyboardInterrupt:
+        print("stopped" + ". Everything answered so far is kept; the same command goes on from here" * (args.command == "run"), file=sys.stderr)
+        return 130
+
+
+def _alone(folder: Path | None) -> AbstractContextManager[None]:
+    """No two commands write into one folder at the same time."""
+    from .author.turns import alone
+    return alone(folder) if folder else nullcontext()
+
+
+def _done(args: argparse.Namespace) -> int:
+    if args.command == "reachability":
+        return _reachability(args)
+    if args.command == "export":
+        return export_from_args(args)
+    if args.command == "inspect":
+        return _inspect(args)
+    if args.command == "compose":
+        return _compose(args)
+    if args.command == "run":
+        return _make(args)
+    inputs = inputs_from_args(args)
+    from . import pipeline          # imported here so `--help` does not load every stage
+    outcome = pipeline.run(inputs)
+    _print_report(outcome.export, [
+        config.phrase(inputs.language, "cli", "why_each_chart", path="record/decisions.md"),
+        config.phrase(inputs.language, "cli", "where_numbers_come_from"),
+    ])
+    return _strict_code(args.strict, pipeline.failed_checks(outcome.export))
 
 
 if __name__ == "__main__":
