@@ -1,31 +1,31 @@
-# 거점 간 이동과 복귀 물량
+# Moves between depots and the loads to bring back
 
-**광주에서 나가는 화물을 먼저 찾아야 한다.** 더 구할 복귀 물량 785팔레트 가운데 550팔레트(70.1%)가 광주발이고, 그중 광주→서울이 315팔레트다. 물량이 가장 많은 서울–부산은 두 방향이 620과 585로 비슷해 35팔레트만 더 구하면 된다.
+**Look for loads that leave Gwangju first.** Of the 785 pallets still missing for the way back, 550 (70.1%) start in Gwangju, and 315 of these go from Gwangju to Seoul. Seoul and Busan, the lane with the most pallets, has nearly as many one way as the other, 620 and 585, so only 35 more are needed there.
 
-모두 만든 자료이며 실제 회사나 거점의 기록이 아니다.
+All data are made up. They are not the records of a real company or depot. The question and the names in the data are in Korean, and so is the report that comes out.
 
-## 실행
+## Run
 
-프로젝트 폴더의 PowerShell에서 실행한다. 모델은 호출하지 않는다.
+Run this in PowerShell from the project folder. It does not call a model.
 
 ```powershell
 .venv/Scripts/python.exe -m slideengine quick --question (Get-Content -Encoding utf8 examples/chart_choices/flows/question.txt -Raw).Trim() --data examples/chart_choices/flows/data.csv --inputs examples/chart_choices/flows/inputs.yaml --out examples/out/chart_choices/flows --lang ko --llm none --question-spec examples/chart_choices/flows/question_spec.yaml
 ```
 
-차트는 지정하지 않았다. 고른 이유는 출력 폴더의 `record/decisions.md`에 남는다.
+The chart was not chosen by hand. Why it was chosen stands in `record/decisions.md` of the output folder.
 
-## 자료
+## Data
 
-한 행은 한 달 동안 한 방향으로 옮긴 팔레트다. 거점 다섯 곳, 구간 10개, 방향 20개다.
+A row holds the pallets moved one way in one month. There are five depots, 10 lanes and 20 directions.
 
-| 열 | 뜻 |
+| Column | Meaning |
 |---|---|
-| `lane` | 구간과, 두 방향 중 물량이 적은 출발지 |
-| `origin`, `destination` | 출발 거점, 도착 거점 |
-| `pallets` | 그 방향으로 옮긴 팔레트 |
-| `loads_to_find` | 반대 방향 물량에서 이 방향 물량을 뺀 값. 0보다 작으면 0 |
+| `lane` | The lane, and the depot from which fewer pallets leave |
+| `origin`, `destination` | Where the pallets leave and where they arrive |
+| `pallets` | Pallets moved in this direction |
+| `loads_to_find` | Pallets of the other direction less those of this one; 0 where that is below 0 |
 
-## 한계
+## Limits
 
-- 한 달 합계라서 요일별 차이나 추세는 알 수 없다.
-- 오간 차가 같은 종류이고 같은 구간으로 돌아온다고 보았다. 운임, 거리, 차량 대수는 자료에 없다.
+- The data are totals of one month, so differences between days and trends cannot be seen.
+- It is assumed that the same kind of truck goes both ways and comes back on the same lane. Freight rates, distances and the number of trucks are not in the data.

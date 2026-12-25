@@ -17,4 +17,4 @@ tools:                        # without a choice, the first one found on PATH is
   agy:
     executable: agy
     install: Antigravity CLI and sign in
-    message_bytes: 150000     # a longer task goes in several messages. agy 1.6.3 keeps the first 191,584 bytes of one and drops the rest (measured 2026-12-24)
+    message_bytes: 150000     # no message is longer: a task that is goes in several. agy 1.6.3 keeps the first 191,584 bytes of one and drops the rest (measured 2026-12-24)

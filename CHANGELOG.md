@@ -1,5 +1,39 @@
 # Changelog
 
+## 0.2.5 (2026-12-25)
+
+### Changed
+
+- Pages carry fewer words. What holds for the whole report, such as which cases are in or how early "early" is, is said once under a short name, and no page explains it again. A picture has no heading of its own, since the title of the page says what it shows. After the last two rounds of corrections all pages are made anew, not only those that were just changed: every round left something on them, and nobody saw what had added up.
+- What the speaker notes or the conditions of the answer hold is set beside the pages in every reading, in a question of its own: is there anything by which a reader would do something else, or tell the opposite? The editor has to answer it, and after the last change it is asked once more. Before, the expert was to look for this along with everything else, and the point at which a gain is gone, or results that came out the other way, could stay in the notes.
+- Whatever the first reader of the finished pages did not need is answered, in every reading: it leaves the page, or the editor says what would be lost without it. Before, only the remarks of the expert had to be answered. So pages grew with each round of corrections, and a page that two readers in turn did not need could go out.
+- The first reader also names the pages that only show a point again or work it out further. They leave the report, and what stays gets no heavier by it, unless a reader would believe something false about the answer without them. An edit that adds a page has to say what of the answer has no reason without it. Before, what found no room on a page got one of its own, and a report on hotel bookings grew from nine pages to thirteen while it was corrected.
+- In every reading the editor is also asked to decide on every page that the first reader could not follow or took wrongly at first, or whose picture seems to say something else than its title. Before, such a remark could be dropped after the first reading: a report went out with a picture of the longer way that made it look like the shorter one, although all three readers had said so.
+- To put words onto a page in answer to the expert, the editor has to say what of the answer would be missing if the statement went instead.
+- What is to go from a page is also told to whoever draws its picture again, also when it is drawn only because it gets another size. A remark of a reader is answered by how a picture is drawn and no longer by a sentence in it. A picture whose axis leaves out cases that a number beside it counts says which part it shows.
+
+### Fixed
+
+- When pages are merged while they are made shorter and one of them goes back to what it was, half of a condition is no longer lost, and a picture that had moved neither stands on two pages nor disappears. Words that move to another page as they are stay protected there.
+- A page can go when another one, which nobody changed, says its words already. Words that end with a number are found again where the text says the unit itself, and the same words with a capital are one entry.
+- The summary follows the speaker notes as well: a number that was worked out again and stood only there kept its old value in `record/summary.md`.
+- What the first reader said of the report as a whole is ruled on by whoever looks last. Before, `record/summary.md` named it as still open although the last edit had put it right, and could name a page number that was no more.
+- Words that were put on a page in answer to the first reader no longer leave it in silence when the page is made shorter, as was so already for those that answer the expert.
+- Where a page decides something at another time than the summary says, the summary gives the time of the page: 22 weeks for a trial, where the page decides after 85.
+- When the last edit only takes pages out, the person is told that nobody read the report without them.
+- A list in another form no longer costs everything else that was found when the pages were laid side by side. A line which says that something cannot be counted is no longer taken for a count, and what a later check has counted is no longer reported as uncounted.
+- "The last 2 pages" is no longer read as page 2.
+- An edit is no longer lost when a page goes for a stated reason and a picture on another one is gone without one. The summary no longer names a picture as taken off that is still there.
+- A file of the person that has the name of a file of the engine (`unfinished_files/old`, a `.slideengine.lock` with something in it) and an empty folder of theirs are left alone. An empty `.slideengine.lock` that an older run left behind goes with the next run.
+- `export` no longer stops when a word of a description has only changed its capitals, or when a hyphen between two words has become a blank.
+- A unit is no longer written twice ("the 578 deaths undated mapped deaths").
+- Whoever compares the pages sees the values of a table as the page writes them, and no longer with all their digits.
+- The sheet `Facts` no longer names a slide for a number when the picture there shows another column with the same value.
+- When the last edit changes nothing but a table, its new numbers are counted again in the raw data too.
+- A column of years stands in a table as 2019 and no longer as 2,019.
+- Two columns of words side by side that are centered beside a picture begin at one height.
+- `--llm agy`: a long question is divided so that no part is over the limit, and an answer counts as read only when it gives the mark of its own part.
+
 ## 0.2.4 (2026-12-24)
 
 ### Changed

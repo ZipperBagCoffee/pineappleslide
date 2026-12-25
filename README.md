@@ -18,7 +18,7 @@ Give PineappleSlide a question and data files. It writes a report that a colleag
 2. **The test.** An expert who did not do the calculation tests the answer with calculations of their own on the raw data: exactly the cases it speaks of, without doubtful records, with another cut, by another way. The model calculates again what does not hold, or takes it back, and the expert looks once more.
 3. **The pages.** The question decides their order and number. A page is a title and a picture, with only the words beside them that a reader could not do without; the rest goes into the speaker notes. A number can only be named, never typed: the engine puts in the value. Before anything is drawn, somebody who does not know the calculation takes the pages at their word and counts in the raw data what they say. Somebody who does know it lays the pages side by side: whether they all count the same cases, over the same time and by the same rule, what the numbers that carry the answer are made of (values filled in, measured in another way, from earlier years), and which assumption a reader would not find. Where something does not hold, the page is corrected, and a number that the right sentence needs is worked out first.
 4. **The pictures.** Charts and drawings of the thing itself, made for each page instead of taken from a catalog. The engine measures words that touch or run out, and shows the model its own picture until it is right.
-5. **The reading.** The finished pages are read by a newcomer, who gets nothing else, and by an expert of the field, who also gets the calculation. Up to three times they read and an editor changes what did not work: after the first reading everything, then only what is false, missing or cannot be followed. The expert reads the last change too and decides page by page whether it goes out as it is now, corrected once more, or as it was before. What stays open stands in `record/summary.md`; its lines on what the answer hangs on and what could be wrong are compared with the finished pages.
+5. **The reading.** The finished pages are read by a newcomer, who gets nothing else, and by an expert of the field, who also gets the calculation. Up to three times they read and an editor changes what did not work: after the first reading everything, then what is false, missing or cannot be followed, and what the newcomer did not need. A separate question asks whether the speaker notes hold anything by which a reader of the pages would do something else. After the last two rounds all pages are made anew, so that what each correction left on them does not add up. The expert reads the last change too and decides page by page whether it goes out as it is now, corrected once more, or as it was before. What stays open stands in `record/summary.md`; its lines on what the answer hangs on and what could be wrong are compared with the finished pages.
 6. **The files.** Three formats that are compared page by page, and scripts that are run again in an empty folder and must give the same numbers and pictures.
 
 A report took 98 to 144 minutes and 69 to 154 calls to the model, as measured with 0.2.3 on one report with each tool, three at a time. With Claude that was about $63 at list prices; Codex and agy do not tell a cost. A run that meets the usage limit of your account stops and goes on with the same command.
@@ -63,7 +63,7 @@ uvx --from git+https://github.com/ZipperBagCoffee/pineappleslide pineappleslide 
   --out report
 ```
 
-Or with the bundled launcher, which needs only Python 3.11+:
+Or with the bundled launcher, which sets itself up with nothing but Python 3.11+:
 
 ```bash
 python skills/pineappleslide/scripts/run_pineappleslide.py run \
@@ -102,6 +102,10 @@ pineappleslide compose report.yaml --from-plan plan --out report        # the de
 `--from-plan` does not ask the model again. It checks that every input is still the same file, calculates the results again and stops when one is not the planned one. Your own text, the section titles and their order may change. `record/provenance.json` holds the SHA-256 of every input and the versions of the engine and its packages.
 
 Between the plan and the deck, add a `summary` that says what the sections mean together, and set `max_slides` when the report has a length to keep. Without one, the first section's headline opens the whole report. [quick-and-compose.md](skills/pineappleslide/references/quick-and-compose.md) explains when to join tables, how to order the sections and how to write the synthesis.
+
+## What it needs
+
+Python 3.11 or newer, one of the command line tools `claude`, `codex` or `agy` for `run`, and Chrome or Edge, which prints the PDF. The engine looks for the browser where Windows installs it; anywhere else, name its path under `browsers` in `src/slideengine/registry/tools.yaml` before you start a long run. The fonts are Arial and, for Korean, Malgun Gothic. So far it has been run on Windows only.
 
 ## Local Development Setup
 

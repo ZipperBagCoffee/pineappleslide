@@ -40,10 +40,10 @@ The example `replay/` folders hold synthetic responses based on the question spe
 
 ### With a live model
 
-This command has the model interpret the question and write the claims. It calls the model through the `claude` command line tool, which must be installed and signed in.
+This command has the model interpret the question and write the claims. It calls the model through a command line tool, `claude`, `codex` or `agy`; one of them must be installed and signed in. `--llm` chooses one; without it the engine takes the first that is installed.
 
 ```powershell
-.venv/Scripts/python.exe -m slideengine quick --question (Get-Content -Encoding utf8 examples/cases/product_experiment/question.txt -Raw).Trim() --data examples/cases/product_experiment/data.csv --inputs examples/cases/product_experiment/inputs.yaml --out examples/out/live/product_experiment --llm claude
+.venv/Scripts/python.exe -m slideengine quick --question (Get-Content -Encoding utf8 examples/cases/product_experiment/question.txt -Raw).Trim() --data examples/cases/product_experiment/data.csv --inputs examples/cases/product_experiment/inputs.yaml --out examples/out/live/product_experiment
 ```
 
 ## Cases

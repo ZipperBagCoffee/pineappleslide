@@ -18,7 +18,7 @@ from ..render.textfit import fit_text, line_breaks, text_width_px, two_lines
 from ..specs import Box, DeckSpec, FigureElement, ShapeElement, Slide, TextElement
 from ..specs.deck import NumberSpan
 from .ask import settings
-from .evidence import Evidence, Filled, fill
+from .evidence import Evidence, Filled, _years, fill, units_once
 from .standalone import number_text, usual_digits, with_unit
 from .story import GRID, BulletsBlock, Column, Entity, NumberBlock, Page, PictureBlock, Story, TableBlock, TextBlock
 
@@ -100,7 +100,7 @@ class _Placer:
 
     def in_lines(self, words: str, width: float, size: float) -> str:
         """A title on one line or two, broken where its reader pauses."""
-        return two_lines(self.together(words), width, lambda part: text_width_px(fill(part, self.evidence).text, self.fonts, size, True))
+        return two_lines(self.together(units_once(words, self.evidence)), width, lambda part: text_width_px(fill(part, self.evidence).text, self.fonts, size, True))
 
     def number_size(self, places: list[tuple[str, float]], usual: float, least: float) -> float:
         """One size for the large numbers of a page: the usual one, or the largest at which each number fits the width it has."""
@@ -142,7 +142,7 @@ class _Placer:
 
     def table(self, block: TableBlock, piece: _Piece, x: float, width: float) -> None:
         frame = self.evidence.tables[block.table].frame.head(block.rows)
-        cells = [[_cell(value, column) for value in frame[column.column].tolist()] for column in block.columns]
+        cells = cells_of(block, self.evidence)
         right = [pd.api.types.is_numeric_dtype(frame[column.column]) for column in block.columns]
         needs = [max(text_width_px(text, self.fonts, size, bold) for text, size, bold in
                      [(column.title, SIZES["head_cell"], True), *((cell, SIZES["cell"], True) for cell in texts)]) + CELL_PAD
@@ -215,6 +215,9 @@ class _Placer:
 
     def band(self, row: list, y: float, height: float, flex: bool) -> None:
         least = settings()["pages"]["picture_least"]
+        middles = [(height - sum(piece.height for piece in pieces) - BLOCK_GAP * (len(pieces) - 1)) / 2 for column, _, _, pieces in row
+                   if column.middle and not any(isinstance(piece.block, PictureBlock) for piece in pieces)]
+        start = min(middles, default=0.0)                   # columns of words in the middle begin at one height, that of the fullest
         for column, x, width, pieces in row:
             pad = PANEL_PAD if column.panel else 0
             if column.panel:
@@ -224,7 +227,7 @@ class _Placer:
             drawn = [piece for piece in pieces if isinstance(piece.block, PictureBlock)]
             words = sum(piece.height for piece in pieces if piece not in drawn) + BLOCK_GAP * (len(pieces) - 1)
             free, shares = height - 2 * pad - words, sum(piece.block.share for piece in drawn)
-            at = y + pad + (max(0.0, free) / 2 if column.middle and not drawn else 0)
+            at = y + (max(pad, start) if column.middle and not drawn else pad)
             for piece in pieces:
                 if piece in drawn:
                     size = (round(width - 2 * pad), max(1, math.floor(free * piece.block.share / shares)))
@@ -250,11 +253,31 @@ class _Placer:
                 at += piece.height + BLOCK_GAP
 
 
-def _cell(value: Any, column: Any) -> str:
+def cells_of(block: TableBlock, evidence: Evidence, units: bool = True) -> list[list[str]]:
+    """The cells of a table as the page writes them, column by column. Without `units` for whoever names them in the titles."""
+    frame, found = evidence.tables[block.table].frame, []
+    for column in block.columns:
+        held, written = frame[column.column], column if units else column.model_copy(update={"unit": ""})
+        years = not column.unit and not column.digits and _are_years(held)
+        found.append([_cell(value, written, years) for value in held.head(block.rows).tolist()])
+    return found
+
+
+def _are_years(column: pd.Series) -> bool:
+    """Whether the whole numbers of a column are years and no amounts. With a gap among them they are held as decimals."""
+    held = column.dropna()
+    if pd.api.types.is_float_dtype(held) and len(held) < len(column) and (held % 1 == 0).all():
+        held = held.astype("int64")
+    return pd.api.types.is_integer_dtype(held) and bool(_years(held))
+
+
+def _cell(value: Any, column: Any, year: bool = False) -> str:
     if value is None or (isinstance(value, float) and math.isnan(value)) or value is pd.NaT:
         return "–"
     if isinstance(value, bool):
         return "yes" if value else "no"
+    if year:                                                # 2019, not 2,019
+        return str(int(value))
     if isinstance(value, (int, float)):
         digits = column.digits if column.digits is not None else 0 if isinstance(value, int) else usual_digits(value)
         written = number_text(value, digits)

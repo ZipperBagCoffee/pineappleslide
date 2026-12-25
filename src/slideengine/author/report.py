@@ -20,7 +20,7 @@ from .brief import Brief, read_sources, settle_titles
 from .evidence import Evidence, Known, describe_facts, fill, known_numbers
 from .output import ANALYSIS_DIR, READ_AS, SUMMARY_NAME, Report, keep_given, move_in, place_for, summary_of, write_analysis, write_report
 from .review import Review
-from .sheets import in_words, page_words
+from .sheets import page_words
 from .story import says
 from .turns import alone
 from .writing import write_story
@@ -106,12 +106,15 @@ def agreeing(model: Model, brief: Brief, findings: Findings, report: Report) -> 
     known = known_numbers(brief.question, "\n".join([brief.context, *drawn]), brief.sources, evidence)     # a number worked out while drawing stands on a page and is no fact
     if not lines:
         return findings, []
+    # what was worked out again may stand in the notes alone: a page said nothing of it, its notes 12 and 36 weeks, and the summary still 5 and 12 (hotels, D030)
+    notes = ["", *(" ".join(fill(page.notes, evidence).text.split()) for page in report.story.pages)]
+    pages = [f"{said}\nIts speaker notes: {noted}" if noted else said for said, noted in zip(page_words(report), notes)]
 
     listed = [f"{number}. {line}" for number, line in enumerate(lines, start=1)]
-    words = prompt("summary", question=brief.question, context=brief.words()["context"], pages=in_words(report), facts=describe_facts(evidence),
+    words = prompt("summary", question=brief.question, context=brief.words()["context"], pages="\n\n".join(pages), facts=describe_facts(evidence),
                    hangs="\n".join(listed[:len(conditions)]) or "(nothing)", doubts="\n".join(listed[len(conditions):]) or "(nothing)")
     try:
-        now, refused = model.ask("summary", words, lambda answer: _corrected(lines, answer, page_words(report), evidence, known))
+        now, refused = model.ask("summary", words, lambda answer: _corrected(lines, answer, pages, evidence, known))
     except GaveUp:
         return findings, ["Nobody compared what the answer hangs on and what could be wrong with the finished pages: no usable answer came, and both stand in record/summary.md as the analysis left them"]
     if changed := sum(old != new for old, new in zip(lines, now)):

@@ -20,7 +20,7 @@ rounds:                         # how often the model may look at its own work a
   picture: 3                    # drawings of one picture; the test of I010 needed two to three
   repair: 2                     # more runs or drawings when the last one failed or still has a fault the engine measured
   # Readings of the finished pages, each followed by an edit: the first of all remarks, the others of what is false, missing or cannot be
-  # followed. There were four. Nine of thirteen remarks of the fourth had been answered before, and the answer was shortened away again; now who
+  # followed, and of what the reader did not need. There were four. Nine of thirteen remarks of the fourth had been answered before, and the answer was shortened away again; now who
   # shortens is told of it (`keeps`), and the last edit is read on its own (D025).
   review: 3
   numbers: 2                    # times an editor may have numbers worked out for one edit that are not among the facts

@@ -279,8 +279,8 @@ def write_workbook(report: Report, path: Path) -> None:
         pictures = [report.pictures[element.figure_id] for element in slide.elements if isinstance(element, FigureElement)]
         here = {name for picture in pictures for name in picture.used["facts"]} | {name for element in slide.elements for name in getattr(element, "fact_ids", [])}
         cells = [element.text for element in slide.elements if getattr(element, "role", "") == "table_cell"]
-        there = {name for texts, tables in [(cells, shown.get(slide.id, [])), *((picture.labels, [(name, None, None) for name in picture.used["tables"]]) for picture in pictures)]
-                 for name in told_by_tables(texts, tables, evidence)}
+        there = {name for texts, tables, code in [(cells, shown.get(slide.id, []), ""), *((picture.labels, [(name, None, None) for name in picture.used["tables"]], picture.code) for picture in pictures)]
+                 for name in told_by_tables(texts, tables, evidence, code)}
         for name in sorted({*here, *there, *slide.fact_ids}):
             (used if name in here else drawn_from if name in there else noted).setdefault(name, []).append(slide.id)
     drawn = []
@@ -567,11 +567,12 @@ class Swap:
         stays. A move that was noted and not made is none. Once all is back the notes are closed, for followed a second time, with the new files gone, they would take the old ones away."""
         if not (self.beside / MOVES).is_file():
             return
+        folders_noted = _begun_by_us(self.beside / MOVES)
         for path, *moved in reversed(self._made()):
             if not moved and path.is_dir() and not any(path.iterdir()):
                 path.rmdir()
             elif moved and (to := moved[0]).exists():
-                if path.is_dir() and not any(inside.is_file() for inside in path.rglob("*")):       # begun for the new files and not noted by 0.2.2
+                if not folders_noted and to.is_dir() and path.is_dir() and not any(inside.is_file() for inside in path.rglob("*")):      # begun by 0.2.2 for the new files; any other is somebody's
                     shutil.rmtree(path)
                 problem = f"The report that stood in {self.out_dir.as_posix()} is not whole: {path.as_posix()} cannot be put back from {to.as_posix()}"
                 if path.exists():
@@ -582,14 +583,27 @@ class Swap:
         self.done()
 
 
+def _begun_by_us(notes: Path) -> bool:
+    return notes.read_bytes().startswith(OURS.encode())
+
+
 def mend(out_dir: Path) -> None:
     """Puts back what a run had moved that was killed on the way, and clears away what it left. A folder of that name without the engine's notes in it is the
-    person's own, also where a file of theirs has the name of the notes."""
+    person's own, also where a file of theirs has the name of the notes. 0.2.2 noted the moves alone: such a folder is the engine's when nothing lies in it but
+    what 0.2.2 put there, its notes begin with a move that 0.2.2 made, and they name every file that was set aside."""
     def ours(notes: Path) -> bool:
         if not notes.is_file():
             return False
-        said = notes.read_bytes()
-        return said.startswith(OURS.encode()) or (notes.parent / "old").is_dir() and said.strip()[:1] in (b"", b"[")      # 0.2.2 noted the moves alone
+        if _begun_by_us(notes):
+            return True
+        said, old = notes.read_bytes(), notes.parent / "old"
+        if not old.is_dir() or not {path.name for path in notes.parent.iterdir()} <= {"new", "old", notes.name}:
+            return False
+        if not said.strip():                                # nothing says whose it is, so it goes only where nobody loses anything
+            return all(path.is_dir() or path == notes for path in notes.parent.rglob("*"))
+        here = re.escape(notes.parent.name)                 # a file that is set aside there under a number, a new one that goes from there to its place, or a record that makes room or takes its place
+        move = rf'(?:.*/)?(.*)", "{here}/old/\d+_\1|{here}/new/(.*)", "\2|{RECORD_DIR}", "{RECORD_DIR}_before_\d+|{RECORD_DIR}_unfinished_[0-9a-f]{{8}}", "{RECORD_DIR}'
+        return bool(re.match(rf'\s*\["(?:{move})"\]'.encode(), said)) and all(json.dumps(path.relative_to(out_dir).as_posix()).encode() in said for path in old.iterdir())
     with alone(out_dir):
         for beside in sorted(out_dir.glob(f"{BESIDE}*")):
             if ours(beside / MOVES):

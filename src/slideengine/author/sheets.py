@@ -11,8 +11,11 @@ from collections.abc import Collection
 from dataclasses import dataclass, replace
 from typing import Any
 
+import pandas as pd
+
 from .evidence import Evidence, fill
 from .output import Report
+from .pages import cells_of
 from .story import BulletsBlock, NumberBlock, PictureBlock, TableBlock, TextBlock, bare, seen_texts
 
 COVER_NAME = "cover"
@@ -49,7 +52,8 @@ def sheets(report: Report) -> dict[str, Sheet]:
         painted = [colors.get(block.of or "", "") for block in page.blocks() if isinstance(block, NumberBlock)]
         drawn = None if None in pictures else (*(picture.code for picture in pictures if picture), *painted)
         labels = tuple(line for picture in pictures if picture for line in picture.words.splitlines())
-        found[page.id] = Sheet(filled(seen_texts(page)), page.seen(), filled([block.form for block in page.pictures()]), drawn, labels)
+        tables = ["\n".join(_rows(block, evidence)) for block in page.blocks() if isinstance(block, TableBlock)]        # a reader sees their cells too, not only the titles
+        found[page.id] = Sheet((*filled(seen_texts(page)), *tables), page.seen(), filled([block.form for block in page.pictures()]), drawn, labels)
     return found
 
 
@@ -130,7 +134,7 @@ def page_words(report: Report) -> list[str]:
             elif isinstance(block, NumberBlock):
                 lines.append(f"{said(block.value)} {said(block.label)}")
             elif isinstance(block, TableBlock):
-                lines += [*([said(block.heading)] if block.heading else []), _rows(block, evidence)]
+                lines += [*([said(block.heading)] if block.heading else []), "\n    ".join(["table:", *_rows(block, evidence)])]
             elif isinstance(block, (TextBlock, BulletsBlock)):
                 lines += [said(text) for text in [block.heading, *([block.text] if isinstance(block, TextBlock) else block.items)] if text]
         parts.append("\n  ".join(lines + ([f"source: {said(page.source)}"] if page.source.strip() else [])))
@@ -141,7 +145,8 @@ def _joined(words: str) -> str:
     return "; ".join(repr(line) for line in words.splitlines() if line.strip())
 
 
-def _rows(block: TableBlock, evidence: Evidence) -> str:
-    frame = evidence.tables[block.table].frame[[column.column for column in block.columns]].head(block.rows)
-    frame.columns = [" ".join(filter(None, [column.title, column.unit])) for column in block.columns]
-    return "table:\n    " + "\n    ".join(frame.to_csv(index=False, float_format="%.6g").splitlines())
+def _rows(block: TableBlock, evidence: Evidence) -> list[str]:
+    """The lines of a table with its values as the page writes them, only the unit stands in the title: who compares the pages must not see 12.49 where a reader sees 12%."""
+    shown = pd.DataFrame(dict(enumerate(cells_of(block, evidence, units=False))))
+    titles = [" ".join(filter(None, [fill(column.title, evidence).text, column.unit])) for column in block.columns]
+    return shown.to_csv(index=False, header=titles).splitlines()

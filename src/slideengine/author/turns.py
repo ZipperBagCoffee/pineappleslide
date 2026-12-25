@@ -3,6 +3,7 @@
 Two commands that worked in one folder at once would write into one record, and could take back each other's moves, for each would find the other's
 notes and take them for those of a run that was killed (output.mend). So whoever makes or writes a report there holds a lock from beginning to end. The
 operating system lets go of it when the process ends, however it ends. The file that is locked lies in the folder itself, where everybody finds the same.
+It stays empty, for on Windows nobody can copy a file whose bytes are locked, and only an empty one is removed: one of that name that says anything is somebody's own.
 """
 
 from __future__ import annotations
@@ -85,10 +86,11 @@ def _locked(path: Path) -> int | None:
 
 
 def _let_go(handle: int, path: Path) -> None:
-    if os.name != "nt":
+    ours = os.fstat(handle).st_size == 0
+    if ours and os.name != "nt":
         path.unlink(missing_ok=True)                        # while it is still locked, so that nobody locks a file that is gone
     os.close(handle)
-    if os.name == "nt":
+    if ours and os.name == "nt":
         try:
             path.unlink(missing_ok=True)                    # fails when the next one has opened it, and then it is theirs
         except OSError:

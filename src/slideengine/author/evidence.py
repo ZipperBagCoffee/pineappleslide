@@ -36,6 +36,12 @@ _DIGITS = re.compile(r"\d[\d,]*(?:\.\d+)?")
 _WORD = re.compile(r"[가-힣]+|[^\W\d_가-힣]+(?:/[^\W\d_가-힣]+[²³]?)*|[%‰°$€£₩¥]")
 _LITTLE_WORDS = frozenset("a an the at by in of on to from for with and or is are was were be than about over under between up down after before per "
                           "as that this it its only just nearly almost around more less most least".split())
+# What stands in no description of a thing: behind one of these another thing is spoken of. "More" may stand there, "578 more deaths". Of the verbs only those that help others are
+# here, for there is no end to them.
+_JOINING = _LITTLE_WORDS - {"more", "less"} | frozenset(
+    "but nor not no if when while where which who whose because since until although so then without within among against versus vs via into through during across behind beyond except "
+    "both either neither each every all any some these those their his her our your my they we you he she i nobody everybody has have had do does did can could may might must shall should will "
+    "would cannot there here above below plus minus including excluding".split())
 _LABEL = re.compile(r"(?i)\b(?:step|stage|phase|case|option|panel|part|scenario|round|level|figure|page|no\.|#)\s*\d{1,2}\b(?!\s?[%‰°])|"
                     r"^\s*(?:[1-9]|1[0-2])\s*$|^\s*\d{1,2}[.)]\s|\d{1,2}\s?(?:단계|번째)")
 _FORMAT_SPEC = re.compile(r"%[-+ #0]*\d*(?:\.\d+)?[a-zA-Z%]|\{[^{}]*\}")
@@ -174,13 +180,30 @@ def _frame(given: dict[str, Any]) -> pd.DataFrame:
     return shaped(frame, kinds)
 
 
-def _gist(text: str) -> list[str]:
-    """What a description says: its words, its numbers and the signs one calculates with, without punctuation and the capitals of ordinary words. "MW" is
-    no "mW", "revenue - cost" is not "revenue + cost", and "(a - b) / c" is not "a - b / c"; the hyphen of a word is no sign."""
+def _alike(one: str, other: str) -> bool:
+    """Whether two descriptions say the same, however they are punctuated and whatever is in capitals. "MW" is no "mW", "revenue - cost" is not "revenue + cost", and "(a - b) / c"
+    is not "a - b / c". The hyphen of a word is no sign and may be missing; in "revenue-cost" nobody can tell, so it is also read as one."""
+    return any(len(first := _gist(one, blank)) == len(second := _gist(other, blank)) and all(map(_same_word, first, second)) for blank in (r"\s", ""))
+
+
+def _gist(text: str, blank: str) -> list[str]:
+    """The words of a description, its numbers and the signs one calculates with. `blank` is what stands around a "-" that is one, and around any sign in brackets that hold a calculation."""
     text = re.sub(r"\b(?:[^\W\d_]\.){2,}", lambda short: short.group().replace(".", ""), text)       # U.S.
-    text = re.sub(r"\(([^()]*\s[-–−+*×÷/]\s[^()]*)\)", r"⟨\1⟩", text)       # brackets around a calculation
-    found = re.findall(r"\d+(?:[.,]\d+)*|[^\W\d_]+|!=|(?<!\w)[-–−]|[+*×·÷/^~%‰°$€£₩¥²³<>=≠≤≥±⟨⟩]", text)
-    return ["-" if part in "–−" else part.casefold() if part[1:].islower() or part in "AI" else part for part in found]
+    text = re.sub(rf"\(([^()]*{blank}[-–−+*×÷/]{blank}[^()]*)\)", r"⟨\1⟩", text)
+    minus = r"(?<!\w)[-–−]" if blank else "[-–−]"
+    found = re.findall(rf"\d+(?:[.,]\d+)*|[^\W\d_]+|!=|{minus}|[+*×·÷/^~%‰°$€£₩¥²³<>=≠≤≥±⟨⟩]", text)
+    return ["-" if part in "–−" else part for part in found]
+
+
+def _same_word(one: str, other: str) -> bool:
+    """Whether two words differ in their capitals at most, unless these make another unit of it: "MW" and "mW", and any single letter but an article or "I". No list holds
+    every unit, but one that is on none looks like one, "mΩ" or "MWp". Any other word with capitals within it is a name, "eBay" or "NoSQL", and somebody may write it larger."""
+    if one == other or one.casefold() != other.casefold():
+        return one == other
+    if len(one) == 1:
+        return one in "AaIi"
+    signs = all(re.fullmatch(_SYMBOL, word) for word in (one, other)) or any(_LIKE_A_UNIT.fullmatch(word) and not word.isupper() for word in (one, other))
+    return not signs or _symbol(one) == _symbol(other)
 
 
 def differences(first: Evidence, second: Evidence, *, exact: bool = False) -> list[str]:
@@ -195,11 +218,11 @@ def differences(first: Evidence, second: Evidence, *, exact: bool = False) -> li
             and math.isclose(one.value, other.value, rel_tol=1e-9, abs_tol=1e-12)
         if not same or one.text != other.text:
             found.append(f"{name} is {one.text} and then {other.text}" + ("" if one.text != other.text else f" ({one.value!r} and {other.value!r})"))
-        elif not exact and (_gist(one.means), one.basis) != (_gist(other.means), other.basis):
+        elif not exact and not (_alike(one.means, other.means) and one.basis == other.basis):
             found.append(f"{name} stands for {one.means!r} ({one.basis}) and then for {other.means!r} ({other.basis})")
     for name in [name for name in first.tables if name in second.tables]:
-        said = [[_gist(table.means), {column: _gist(about) for column, about in table.columns.items()}] for table in (first.tables[name], second.tables[name])]
-        if not exact and said[0] != said[1]:
+        said, then = ({"": table.means, **table.columns} for table in (first.tables[name], second.tables[name]))
+        if not exact and not (said.keys() == then.keys() and all(_alike(said[column], then[column]) for column in said)):
             found.append(f"what table {name} and its columns stand for is not the same")
         one, other = first.tables[name].frame, second.tables[name].frame
         if list(one.columns) != list(other.columns):
@@ -329,8 +352,13 @@ _UNIT_AHEAD = re.compile(rf"(?:\bin\s|[(\[]\s?)({_UNIT_TYPED})\s?[)\]]?\s*(?:(?:
 _UNIT_OF_TITLE = re.compile(r"[(\[]([^()\[\]]+)[)\]]|,\s*([^,()\[\]]+)$|\s/\s*([^,()\[\]\s]+)$|\bin\s+([^,()\[\]]+)$")      # "Output (MW)", "Output, MW", "Output / MW", "Output in megawatts"
 _UNIT_IN = re.compile(rf"(?<![A-Za-z0-9_/.-])({_MEASURE}(?:{_PER}|\sper\s{_MEASURE})*)")
 _MEASURED = re.compile(rf"(?>(?![{_MONEY}])({_MEASURE}))\s(?!(?:{_SYMBOL}){_ENDS})")           # the measure of "tonnes of CO2", but "N m" is one
+_POINTS_TO = re.compile(r"\s+(?:to|at|out|towards?|away|back)\b(?!\s*[{\d])")      # there "points" is what something does
+_NEXT_WORD = r"[^\S\n]+"                                                     # not in the next line: the items of a list stand in one each, and each says something of its own
 _SAID_OF = {"°": ("°C", "°F"), "lb": ("£",)}                                # "15 degrees" and "42 pounds" may mean these
 _PREFIX = {"n": -9, "µ": -6, "m": -3, "c": -2, "d": -1, "": 0, "k": 3, "K": 3, "M": 6, "G": 9, "T": 12, "P": 15}        # the power of ten each stands for
+# What a unit looks like that is on no list: a prefix, maybe the gram, tonne or metre it belongs to, and one or two capitals with no more than three small letters behind them, as in "mΩ", "mWp",
+# "MMBtu", "kWhel" and the "MtCO" of "MtCO2". "eBay", "NoSQL", "PhD", "mRNA" and "nVidia" do not, "pH" counts no henries, and "KPIs" are several of something.
+_LIKE_A_UNIT = re.compile(rf"(?!(?:pH|[A-Z]{{2,}}s)$)[{''.join(_PREFIX)}μp](?:eV|[gmt]?[A-Z\u03a9\u2126]{{1,2}}[a-z]{{0,3}})")
 
 
 def _scales(words: dict[int, str], before: str = "", behind: str = r"(?![A-Za-z0-9])") -> re.Pattern:
@@ -495,7 +523,7 @@ def _unit_beside(before: str, after: str, fact: Fact, bare: bool) -> list[str]:
         return marks + [typed[1]] * signs
     if not bare:                                                                    # after the whole fact a word or a letter may begin something else
         if unit == "points" and not signs:                                          # "{share} points to trouble"
-            other = not re.match(r"\s+(?:to|at|out|towards?|away|back)\b(?!\s*[{\d])", rest)
+            other = not _POINTS_TO.match(rest)
         else:                                                                       # "{wait} year after year", "{share} T cells"
             other = signs or _factor(own, unit) is not None or "/" in unit or len(unit) > 1 and bool(re.fullmatch(_SYMBOL, typed[1]))
         return marks + [typed[1]] * other
@@ -521,9 +549,28 @@ def _dressed(before: str, after: str, fact: Fact, bare: bool) -> list[str]:
     return marks + _unit_beside(before, after, fact, bare)
 
 
+def _says_unit_itself(after: str, fact: Fact) -> bool:
+    """Whether the words behind a fact say its unit once more, of the same thing, as in "the {n} undated mapped deaths": it was printed as "the 578 deaths undated mapped deaths" (D027,
+    D029). Only words that describe the thing stand between them. "{n} and 12 other deaths" speaks of two things."""
+    if not fact.text.endswith(f" {fact.unit}") or len(fact.unit) < 2 or fact.unit in _JOINING:             # "42%", "12 A" and "4 in" repeat no word
+        return False
+    again = re.match(rf"((?:{_NEXT_WORD}[^\W\d_]+(?:-[^\W\d_]+)*)*?){_NEXT_WORD}{re.escape(fact.unit)}{_ENDS}", after)
+    return again is not None and _JOINING.isdisjoint(again[1].lower().split()) and not (fact.unit == "points" and _POINTS_TO.match(after, again.end()))
+
+
+def units_once(text: str, evidence: Evidence) -> str:
+    """The text with `{fact:number}` where it says the unit of the fact itself. For whoever breaks it into lines before it is filled: `fill` takes what stands behind a line end for the next
+    item of a list."""
+    def slot(match: re.Match) -> str:
+        name = match.group(1).strip().partition(":")[0]
+        fact = evidence.facts.get(name)
+        return f"{{{name}:number}}" if fact is not None and _says_unit_itself(text[match.end():], fact) else match.group()
+    return _SLOT.sub(slot, text)
+
+
 def fill(text: str, evidence: Evidence, known: Known | None = None, *, formulas: bool = False) -> Filled:
-    """The text with every `{fact}` replaced by its value. `{fact:number}` leaves the unit out. With `known`, digits typed into the
-    text are judged too; those of `formulas` may stay."""
+    """The text with every `{fact}` replaced by its value. `{fact:number}` leaves the unit out, and so does `{fact}` where the text says the unit itself.
+    With `known`, digits typed into the text are judged too; those of `formulas` may stay."""
     out, spans, wrong, last = "", [], [], 0
     bare = _SLOT.sub(lambda match: " " * len(match.group()), text)
     if formulas:
@@ -536,7 +583,7 @@ def fill(text: str, evidence: Evidence, known: Known | None = None, *, formulas:
             wrong.append(f"{{{match.group(1)}}} is not a fact")
             out += match.group()
         else:
-            shown = fact.number if part.strip() == "number" else fact.text
+            shown = fact.number if part.strip() == "number" or _says_unit_itself(text[match.end():], fact) else fact.text
             wrong += [f"{mark!r} is typed beside {match.group()}, which is written {shown!r}: that makes another number of it. A fact brings its own sign and "
                       f"unit; {{{name}:number}} leaves the unit out" for mark in _dressed(text[:match.start()], text[match.end():], fact, part.strip() == "number")]
             spans.append((len(out), len(out) + len(shown), name))
@@ -667,15 +714,25 @@ def unbacked(texts: list[str], evidence: Evidence, tables: list[str], known: Kno
     return list(dict.fromkeys(found))
 
 
-def told_by_tables(texts: list[str], tables: list[tuple[str, dict[str, str] | None, int | None]], evidence: Evidence) -> list[str]:
+def told_by_tables(texts: list[str], tables: list[tuple[str, dict[str, str] | None, int | None]], evidence: Evidence, code: str = "") -> list[str]:
     """The facts whose value stands in a cell of these tables, in no other unit, and is written in these texts. Who draws from a table shows such a number
     without reading the fact. Each table comes with its columns that are shown, by the unit over them, and how many rows; None where nobody knows, as with
-    a picture."""
-    held = [(abs(cells), _units_in(", ".join(filter(None, [table.columns.get(column), (shown or {}).get(column)])))) for name, shown, rows in tables
-            if (table := evidence.tables.get(name)) for column, cells in _numbers(table.frame.head(rows) if rows else table.frame) if shown is None or column in shown]
+    a picture. Its `code` tells: where it names columns of numbers of a table, the others are not shown. Where it names none, as in "iloc[:, 2]" or a loop over them, each may be."""
+    named, held = {node.value if isinstance(node, ast.Constant) else node.attr for node in ast.walk(ast.parse(code)) if isinstance(node, (ast.Constant, ast.Attribute))}, []
+    for name, shown, rows in tables:
+        if (table := evidence.tables.get(name)) is not None:
+            numbers = _numbers(table.frame.head(rows) if rows else table.frame)
+            seen = shown if shown is not None else named.intersection(column for column, _cells in numbers) or table.frame.columns
+            held += [(abs(cells), _units_in(", ".join(filter(None, [table.columns.get(column), (shown or {}).get(column)]))), column in seen) for column, cells in numbers]
     sure = any if all(shown is not None for _name, shown, _rows in tables) else all
-    there = [(fact, units) for fact in evidence.facts.values() if fact.value is not None and (units := [
-        units for cells, units in held if np.isclose(cells, abs(fact.value), rtol=1e-9, atol=0).any() and not _another_measure(_meant(fact.unit), units)])]
+    there = []
+    for fact in evidence.facts.values():
+        if fact.value is not None:
+            own = _meant(fact.unit)
+            holding = [(units, seen) for cells, units, seen in held if np.isclose(cells, abs(fact.value), rtol=1e-9, atol=0).any() and not _another_measure(own, units)]
+            units = [units for units, seen in holding if seen]
+            if any(own in one for one in units) or units and not any(own in one for one, _seen in holding):          # else it is of a column that is not shown: that one has its unit
+                there.append((fact, units))
 
     def told(line: str, match: re.Match, fact: Fact, units: list[set[str]]) -> bool:
         """A share says that it is one, unless it stands alone in its cell and its column says so: "4 of 4 flights" are no 4%, and neither is the 4 under "Flights".

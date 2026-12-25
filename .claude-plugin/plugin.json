@@ -1,6 +1,6 @@
 {
   "name": "pineappleslide",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "description": "Turn a question and data files into an expert report (matching HTML, PDF and PPTX, the data behind every picture as XLSX, and Python scripts that calculate and draw everything again): `run` works out the answer from one or several tables, explains it with drawings and charts made for the content, and corrects its own pages; `inspect` shows the data; `quick` and `compose` answer by fixed rules in minutes.",
   "author": {
     "name": "PineappleSlide Contributors"

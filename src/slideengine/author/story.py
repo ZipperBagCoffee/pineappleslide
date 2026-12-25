@@ -94,7 +94,7 @@ class Column(Spec):
     width: int = Field(ge=2, le=GRID)
     blocks: list[Block] = Field(min_length=1, max_length=6)
     panel: bool = False                         # a light ground that holds the column together
-    middle: bool = False                        # center the blocks on the height of the band
+    middle: bool = False                        # center the blocks on the height of the band. Such columns of words side by side begin at one height
 
 
 class Band(Spec):
@@ -223,6 +223,13 @@ def says(texts: Iterable[str], words: str) -> bool:
     return bool(wanted.strip()) and any(wanted in bare(text) for text in texts)
 
 
+def as_said(words: str, texts: Iterable[str], evidence: Evidence) -> str:
+    """These words with their numbers, as they stand in one of the texts; empty where none of them says them. Behind a fact its unit is left out where the text
+    says it itself ("{fits} tested fits"), and words that end right there do not show that."""
+    texts, without = list(texts), re.sub(r"\{([^{}:]*)\}(?=[^{}]*\Z)", r"{\1:number}", words)
+    return next((said for each in (words, without) if says(texts, said := fill(each, evidence).text)), "")
+
+
 def told_on(story: Story, evidence: Evidence) -> dict[str, list[str]]:
     """What the cover and every page say, their pictures included, with the numbers in it."""
     places = {"cover": [story.title, story.answer]}
@@ -238,7 +245,7 @@ def kept_on(story: Story) -> dict[str, list[Kept]]:
 def lost_words(story: Story, evidence: Evidence) -> dict[str, list[Kept]]:
     """Words that answered an objection and that their page no longer says, by the page."""
     told = told_on(story, evidence)
-    lost = {name: [kept for kept in kepts if not says(told[name], fill(kept.words, evidence).text)] for name, kepts in kept_on(story).items()}
+    lost = {name: [kept for kept in kepts if not as_said(kept.words, told[name], evidence)] for name, kepts in kept_on(story).items()}
     return {name: kepts for name, kepts in lost.items() if kepts}
 
 
@@ -252,8 +259,7 @@ def without_lost(story: Story, evidence: Evidence) -> Story:
 def words_for(page: Page, picture: PictureBlock, evidence: Evidence) -> list[str]:
     """Words that answered an objection and that this picture has to carry: they are a label in its form and stand in no text of the page."""
     texts, drawn = ([fill(text, evidence).text for text in found] for found in (seen_texts(page), labels(picture.form)))
-    wanted = [fill(kept.words, evidence).text for kept in page.keeps]
-    return [words for words in wanted if not says(texts, words) and says(drawn, words)]
+    return [said for kept in page.keeps if not as_said(kept.words, texts, evidence) and (said := as_said(kept.words, drawn, evidence))]
 
 
 def alike(story: Story) -> list[str]:

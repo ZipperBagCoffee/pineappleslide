@@ -13,7 +13,7 @@ from .ask import Doubtful, GaveUp, Model, Unusable, need, prompt, settings
 from .brief import Brief, describe
 from .evidence import Evidence, Known, describe_facts, describe_tables, fill, known_numbers
 from .pages import build_deck
-from .story import COVER, Kept, Page, Story, alike, bare, kept_on, lost_words, read_story, says, seen_texts, story_problems, told_on
+from .story import COVER, Kept, Page, Story, alike, as_said, bare, kept_on, lost_words, read_story, says, seen_texts, story_problems, told_on
 
 TITLE_LENGTH = {"ko": 70}          # characters that fit two title lines; letters of other scripts are narrower
 TITLE_LENGTH_DEFAULT = 130
@@ -64,18 +64,21 @@ def _no_worse_than(story: Story, brief: Brief, evidence: Evidence) -> Callable[[
     return passed
 
 
-def shortened_again(model: Model, before: Story, story: Story, brief: Brief, evidence: Evidence, reasons: Sequence[str]) -> tuple[Story, list[str]]:
+def shortened_again(model: Model, before: Story, story: Story, brief: Brief, evidence: Evidence, reasons: Sequence[str], *, whole: bool = False) -> tuple[Story, list[str]]:
     """The same for what an editor changed: who answers objections adds, and does not see either what a reader can do without.
-    Everything else stays, only the cover may always be said shorter. Also says what was taken out, so that it does not come back with the
-    next edit."""
+    Everything else stays, only the cover may always be said shorter. `whole`: all pages are made anew, for what every edit leaves on a page adds up, and who sees
+    only what has just changed does not see that; `reasons` are then only what was false on them or stopped their reader. Also says what was taken out, so that it does not come back with
+    the next edit."""
     changed, cover = [page.id for page in story.pages if page not in before.pages], story.cover() != before.cover()
-    if not changed and not cover:
+    if not changed and not cover and not whole:
         return story, []
     earlier = ([before.cover()] if cover else []) + [page.model_dump(exclude_none=True) for page in before.pages if page.id in changed]
-    edited = prompt("shorten_edited", ids=", ".join(changed) or "none", reasons="\n".join(f"- {line}" for line in reasons),
-                    earlier=json.dumps(earlier, ensure_ascii=False) if earlier else "(they are new)")
+    new = [name for name in changed if name not in {page.id for page in before.pages}]
+    told_new, why = ", ".join(new) or "none", "\n".join(f"- {line}" for line in reasons) or "(nothing)"
+    edited = prompt("shorten_whole", new=told_new, false=why) if whole else prompt(
+        "shorten_edited", ids=", ".join(changed) or "none", new=told_new, reasons=why, earlier=json.dumps(earlier, ensure_ascii=False) if earlier else "(they are new)")
 
-    ours, still_right = [*(["cover"] if cover else []), *changed], _no_worse_than(story, brief, evidence)
+    ours, still_right = [*(["cover"] if cover else []), *([page.id for page in story.pages] if whole else changed)], _no_worse_than(story, brief, evidence)
 
     def taken(after: Story, judged: list[dict[str, Any]], as_edited: Sequence[str] = ()) -> tuple[Story, list[str]]:
         now = _with_pages_of(story, after, as_edited)
@@ -101,8 +104,9 @@ def shortened_again(model: Model, before: Story, story: Story, brief: Brief, evi
                             + "\nGive the old ones under 'instead_of', or leave the new ones out of `keeps`")
         if problems:
             back = [*lost]                                  # a page that goes back can take the words of another one with it, that had left them there and gone
-            while more := [name for name in _unaccounted(story, _with_pages_of(story, after, back), answer["judged"], evidence) if name not in back]:
-                back += more
+            while more := [name for name in (*_unaccounted(story, _with_pages_of(story, after, back), answer["judged"], evidence), *_moved_with(story, after, back))
+                           if name not in back]:
+                back += dict.fromkeys(more)
             raise Doubtful("\n".join(problems), taken(after, answer["judged"], back))
         return taken(after, answer["judged"])
     try:
@@ -117,6 +121,17 @@ def _with_pages_of(edited: Story, after: Story, names: Sequence[str]) -> Story:
     now = {page.id: page for page in after.pages}
     pages = [page if page.id in names else now[page.id] for page in edited.pages if page.id in names or page.id in now]
     return after.model_copy(update={"pages": pages, **({**edited.cover(), "keeps": edited.keeps} if "cover" in names else {})})
+
+
+def _moved_with(edited: Story, after: Story, back: Sequence[str]) -> list[str]:
+    """The pages that cannot stay as `after` has them, or gone, once these go back: one with a picture that a page which goes back shows again, one whose picture
+    went to such a page, and every page that is gone, for what it said may have been left to one of them."""
+    now = _with_pages_of(edited, after, back)
+    shown, drawn = {picture.name for page in edited.pages if page.id in back for picture in page.pictures()}, {picture.name for _, picture in now.pictures()}
+    twice = [page.id for page in now.pages if page.id not in back and not shown.isdisjoint(picture.name for picture in page.pictures())]
+    lost = {picture.name for _, picture in after.pictures()} - drawn
+    gone = [page.id for page in edited.pages if page.id not in {left.id for left in now.pages}] if any(name != "cover" for name in back) else []
+    return [*twice, *(page.id for page in edited.pages if page.id not in back and any(picture.name in lost for picture in page.pictures())), *gone]
 
 
 def _turned_back(before: Story, edited: Story, after: Story) -> list[str]:
@@ -142,7 +157,12 @@ def _shorter(story: Story, answer: dict[str, Any], ours: list[str], evidence: Ev
     kept = {page.id: page for page in after.pages}
     if list(kept) != [name for name in names if name in kept]:
         raise Unusable("'order' must keep the pages in their order; it only leaves out one that says the same as another")
-    if others := [page.id for page in story.pages if page.id not in ours and kept.get(page.id) != page]:     # what was to move there would be lost
+    carried = [one for page in story.pages if page.id not in kept for one in page.keeps]
+
+    def as_it_was(page: Page) -> bool:                      # that its list now also names what it says in the place of a page that is gone changes nothing on it
+        now = kept.get(page.id)
+        return now is not None and now.model_copy(update={"keeps": [one for one in now.keeps if one in page.keeps or one not in carried]}) == page
+    if others := [page.id for page in story.pages if page.id not in ours and not as_it_was(page)]:     # what was to move there would be lost
         raise Unusable(f"Only {', '.join(ours)} may change{'' if 'cover' in ours else ', and the cover where it says less'}. You changed or left out {', '.join(others)} "
                        "too: nothing can move there, and a page of yours goes only if what it says stands on another one already")
     reasons, drawn = {item["page"]: str(item.get("goes") or "").strip() for item in judged}, {picture.name for _, picture in after.pictures()}
@@ -162,17 +182,19 @@ def _with_words_to_keep(story: Story, after: Story, judged: Sequence[dict[str, A
     """`after` with the words on its lists that answered an objection: those from before, and in the place of some the words that stand for them now. Who takes
     words off a page easily takes them off the list as well, and then nobody would miss them. So a word leaves the list only where others are named for it
     (`instead_of`), however many: "in light wind on equal masts" can become two labels, and both have to stay. Or where it is said to have gone with its
-    statement (`went`). New words that name none answer nothing: whoever makes a page shorter answers no objection, and what they put there could not be
+    statement (`went`). The words of a page that is gone stay on the list of every page that says them now, whether somebody lists them there or not. New words that name none answer nothing: whoever makes a page shorter answers no objection, and what they put there could not be
     shortened again. Only where old ones are missing they may stand for these: they are kept, and also given alone, to be asked about."""
     places, went, loose = told_on(after, evidence), _went(judged), []
     moved = [kept for page in story.pages if page.id not in places for kept in page.keeps]          # a page that goes can leave its words to another one
 
     def both(name: str, old: Sequence[Kept], new: Sequence[Kept]) -> list[Kept]:
         def missing(kept: Kept) -> bool:
-            return not says(places[name], fill(kept.words, evidence).text)
-        named, had = {kept.words for kept in new}, {kept.words for kept in old}
+            return not as_said(kept.words, places[name], evidence)
+        came = [kept for kept in {kept.words: kept for kept in moved}.values() if name != "cover" and bare(kept.words) not in {bare(one.words) for one in old} and not missing(kept)]
+        old = [*old, *came]
+        named, had = {kept.words for kept in [*new, *came]}, {kept.words for kept in old}
         unlisted = [kept for kept in old if kept.words not in named]
-        added = [(kept, _meant(kept.instead_of, [*unlisted, *moved])) for kept in {kept.words: kept for kept in new}.values() if kept.words not in had]
+        added = [(kept, _meant(kept.instead_of, [*unlisted, *moved])) for kept in {(kept.words, kept.instead_of): kept for kept in new}.values() if kept.words not in had]
         linked = [kept.model_copy(update={"because": one.because, "instead_of": one.words}) for kept, one in added if one]
         replaced, left = {kept.instead_of for kept in linked}, {one.words for words, _still in went.get(name, []) if (one := _meant(words, unlisted)) and missing(one)}
         others = [kept for kept, one in added if not one] if any(missing(kept) for kept in unlisted if kept.words not in left) else []
@@ -207,8 +229,8 @@ def _unaccounted(story: Story, after: Story, judged: Sequence[dict[str, Any]], e
     for name, kepts in kept_on(story).items():
         place, kept_there = (now[name], kept_now[name]) if name in now else (sum(now.values(), []), sum(kept_now.values(), []))
         for kept in kepts:
-            words = fill(kept.words, evidence).text
-            if says(place, words) or kept.words in [other.instead_of for other in kept_there]:
+            words = as_said(kept.words, was[name], evidence) or fill(kept.words, evidence).text
+            if as_said(kept.words, place, evidence) or kept.words in [other.instead_of for other in kept_there]:
                 continue
             still = next((still for said, still in went.get(name, []) if _meant(said, kepts) is kept), None)
             stands = still or _stands_without(words, was[name], place)
@@ -235,15 +257,14 @@ def _with_less_on_the_cover(story: Story, after: Story, brief: Brief, evidence: 
     known = known_numbers(brief.question, brief.context, brief.sources, evidence)
     before, new = ([fill(text, evidence, known) for text in (told.title, told.answer)] for told in (story, after))
     was, now, there = [text.text for text in before], [text.text for text in new], told_on(after, evidence)
-    kept_there = [(page.id, fill(kept.words, evidence).text) for page in story.pages for kept in page.keeps]
-    moved = [words for page, words in kept_there if says(now, words) and not says([*was, *there.get(page, [])], words)]
+    moved = [said for page in story.pages for kept in page.keeps
+             if (said := as_said(kept.words, now, evidence)) and not as_said(kept.words, [*was, *there.get(page.id, [])], evidence)]
     shorter = len("".join(was)) - len("".join(now))
     if moved or shorter < 0 or len(now[1]) > len(was[1]):
         raise Unusable("The cover may only say less than it does, and so may its answer alone. Nothing can move there: what a page says stays on that page"
                        f"{': ' + ', '.join(map(repr, moved)) if moved else ''}")
     reason = any(item["page"] == "cover" and isinstance(item.get("goes"), str) and item["goes"].strip() for item in judged)
-    answered = [fill(kept.words, evidence).text for kept in story.keeps]
-    good = shorter and reason and not any(text.wrong for text in new) and all(says(now, words) for words in answered if says(was, words))
+    good = shorter and reason and not any(text.wrong for text in new) and all(as_said(kept.words, now, evidence) for kept in story.keeps if as_said(kept.words, was, evidence))
     return after.model_copy(update={"keeps": story.keeps, **({} if good else story.cover())})
 
 
@@ -320,15 +341,15 @@ def explained(before: Story, after: Story, answer: dict[str, Any], *, value: Any
     answer: named alone, the one thing hides the other until the answer is taken."""
     if silent := unexplained(before, after, answer):
         raise Unusable(f"{', '.join(silent)}: no longer there, and nothing says why. Give it back, or name it under 'goes' with the reason why the answer does not need it or the "
-                       "page that says or shows it now" + f"\n{also}" * bool(also), value if {page.id for page in before.pages} <= {page.id for page in after.pages} else None)
+                       "page that says or shows it now" + f"\n{also}" * bool(also), value if {page.id for page in before.pages}.isdisjoint(silent) else None)
     return after
 
 
 def merged(story: Story, answer: dict[str, Any]) -> Story:
     """The story with the parts of an answer put in. A page replaces the page with its id; a new id goes after the page before it
     in the answer; `order` puts the pages in a new order and leaves out the ones it does not name. Of a picture that the story
-    holds, only the name and what changes has to be given. What a page `keeps` and its notes hold until the answer gives them anew, and so does a
-    cover for which it gives nothing but blanks."""
+    holds, only the name and what changes has to be given. What a page `keeps` and its notes hold until the answer gives them anew, and so do a
+    cover and the words above a title for which it gives nothing but blanks."""
     whole = story.model_dump(exclude_none=True)
     answer = _with_pictures(answer, {picture.name: picture.model_dump(exclude_none=True) for _, picture in story.pictures()})
     whole.update({key: answer[key] for key in ("look", "terms", "keeps") if answer.get(key) is not None})             # [] clears it
@@ -346,7 +367,8 @@ def merged(story: Story, answer: dict[str, Any]) -> Story:
         if page["id"] not in pages:
             place.insert(place.index(before) + 1 if before in place else len(place), page["id"])
         old = pages.get(page["id"], {})
-        pages[page["id"]] = {**page, **{key: old[key] for key in ("keeps", "notes") if page.get(key) is None and key in old}}
+        same = [key for key in ("keeps", "notes") if page.get(key) is None] + ["kicker"] * (not str(page.get("kicker") or "").strip())      # [] and "" clear the first two
+        pages[page["id"]] = {**page, **{key: old[key] for key in same if key in old}}
         before = page["id"]
     if order := answer.get("order"):
         if not isinstance(order, list) or not all(isinstance(name, str) for name in order) or not set(order) <= set(pages) or len(set(order)) != len(order):

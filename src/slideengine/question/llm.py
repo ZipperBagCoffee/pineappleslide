@@ -275,8 +275,12 @@ class AgyCliClient(CliClient):
         marks = [json.loads(line)["message"]["content"][0]["text"].rpartition(MARK)[2] for line in words.splitlines()[:-1]]
         if done.returncode or result.get("status") != "SUCCESS":
             raise self.failed(task, str(result.get("error") or "") or done.stderr.strip() or done.stdout, done.returncode)
-        if cut := [str(number) for number, mark in enumerate(marks, 1) if len(results) <= len(marks) or mark not in str(results[number - 1].get("response"))]:
+        if len(results) != len(marks) + 1:
+            raise self.failed(task, f"it gave {len(results)} answers to {len(marks) + 1} messages, so nobody knows which of them is the one to the task")
+        if cut := [str(number) for number, (mark, each) in enumerate(zip(marks, results), 1) if mark not in str(each.get("response"))]:       # who names it, in whatever form, has read to there
             raise self.failed(task, f"it did not read part {', '.join(cut)} of the task to the end")
+        if _mark_in(result.get("response")) in marks:
+            raise self.failed(task, "in the place of the answer it gave the mark of an earlier part once more")
         steps = [event.get("step_update") or {} for event in events]
         opened = " ".join(json.dumps(step.get("tool_info")) for step in steps if step.get("tool_name") == "read_file" and step.get("state") == "DONE")
         if unseen := [label for number, (label, _) in enumerate(images, 1) if _file_name(number) not in opened]:
@@ -284,22 +288,38 @@ class AgyCliClient(CliClient):
         return result.get("response") or "", {"tokens": (result.get("usage") or {}).get("total_tokens")}
 
 
+LETTER = 4                                          # bytes of the longest letter in UTF-8
 MARK = "\n\nMark: "                                  # after it a part of a long task ends with a word that only who read it to the end can name
+
+
+def _mark_in(answer: Any) -> str | None:
+    """The mark an answer gives in the form that was agreed, {"mark": "..."}, or None. One that only holds it somewhere may be about something else."""
+    try:
+        said = extract_json(str(answer), "a part")
+    except LlmUnreadable:
+        return None
+    return str(said["mark"]) if set(said) == {"mark"} else None
 
 
 def _messages(task: str, most: int) -> list[str]:
     """The task as one message, or in several when it is longer than so many bytes. Of a message that is too long a tool drops the end without a word, and there
-    stands what form the answer is to have."""
-    *before, last = _in_parts(task, most)
-    if not before:
+    stands what form the answer is to have. So no message is longer, with the words around a part in it, and its mark is made from its number too: parts can be alike."""
+    whole = len(task.encode("utf-8"))
+    if whole <= most:
         return [task]
-    return [*(f"Part {number} of {len(before) + 1} of one task, divided only for its length; the next part goes on exactly where this one ends. Do not begin the task yet. "
-              f'Answer only {{"mark": "..."}} with the mark that stands at the end of this part.\n\n{part}{MARK}{hashlib.sha256(part.encode("utf-8")).hexdigest()[:8]}'
-              for number, part in enumerate(before, 1)), f"Part {len(before) + 1} of {len(before) + 1}, the last one. Answer the whole task now.\n\n{last}"]
+
+    def message(number: int, of: int, part: str) -> str:
+        return (f"Part {number} of {of} of one task, divided only for its length; the next part goes on exactly where this one ends. Do not begin the task yet. "
+                f'Answer only {{"mark": "..."}} with the mark that stands at the end of this part.\n\n{part}{MARK}{hashlib.sha256(f"{number} {part}".encode("utf-8")).hexdigest()[:8]}')
+    *before, last = _in_parts(task, most - len(message(whole, whole, "").encode("utf-8")))          # there are never more parts than bytes
+    of = len(before) + 1
+    return [*(message(number, of, part) for number, part in enumerate(before, 1)), f"Part {of} of {of}, the last one. Answer the whole task now.\n\n{last}"]
 
 
 def _in_parts(text: str, most: int) -> list[str]:
     """The text in pieces of at most so many bytes, cut where a line ends if there is such a place."""
+    if most < LETTER:
+        raise LlmError(f"message_bytes in registry/question/llm.yaml is too small: beside the words around it a part of a long task has {most} bytes left, and one letter takes up to {LETTER}")
     rest, parts = text.encode("utf-8"), []
     while len(rest) > most:
         end = rest.rfind(b"\n", 0, most) + 1 or most
