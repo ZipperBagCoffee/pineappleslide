@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.6 (2026-12-25)
+
+### Changed
+
+- A report that advises something says on its pages what somebody needs who does it: what changes and what stays as it is, by what one sees that it does harm, when one can stop and when it is decided. Before, only what would turn a decision came from the speaker notes onto a page, so a page could say "try it" while only the notes said when to stop. It takes the place of something the reader can do without, and an editor no longer takes it off again because somebody who only wants the answer did not need it.
+- Whoever counts again in the raw data what the pages say also tries the ways of counting that are as good and that no page shows, such as bookings in the place of nights, and gives the range of the one that comes closest to turning.
+- All pages are counted again in the raw data before the third and last reading, and not only what changed after it. Before, that the first comes second by another count could come out after the last edit, when no picture is drawn anew.
+- Where whoever looks last finds something that only another picture could show, the title claims no more than the picture and the count bear out.
+
 ## 0.2.5 (2026-12-25)
 
 ### Changed

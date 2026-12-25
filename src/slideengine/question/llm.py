@@ -392,7 +392,11 @@ _HALTED = threading.Event()                         # Ctrl+C reaches the main th
 
 @contextlib.contextmanager
 def halted() -> Iterator[None]:
-    """Inside of this every tool that another thread waits for is ended, no pause is waited out, and whoever asks gets a KeyboardInterrupt."""
+    """Inside of this every tool that another thread waits for is ended, no pause is waited out, and whoever asks gets a KeyboardInterrupt. Another thread that
+    has threads of its own is one of those, and does not take it back while the main thread still waits for the others."""
+    if threading.current_thread() is not threading.main_thread():
+        yield
+        return
     _HALTED.set()
     try:
         yield

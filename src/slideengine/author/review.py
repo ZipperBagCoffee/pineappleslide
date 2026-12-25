@@ -6,8 +6,9 @@ nothing else, so what they cannot say is what the pages do not tell. The expert 
 what is false. The editor knows everything and decides what to change; a number that the right statement needs and nobody has worked out is
 worked out then. Only changed pages and pictures are made again. The first edit answers to all remarks, every later one to what is
 false, missing or cannot be followed and to what the reader did not need. From the last reading but one on an edit is followed by all pages being made anew, not only by those it changed: what every
-edit leaves on them adds up, and the last newcomer reads them about as light as they go out. And somebody sets the speaker notes beside the pages: do they hold
-anything by which a reader would do something else?
+edit leaves on them adds up, and the last newcomer reads them about as light as they go out. Before that last reading they are counted in the raw data once
+more: what comes out otherwise then can still be drawn. And somebody sets the speaker notes beside the pages: do they hold anything by which a reader
+would do something else, or without which nobody can do what the pages advise?
 
 What an edit added without need is taken off again, and words that answer an objection are not lost by an oversight (story.Kept). What was called
 false stays open until an expert who reads the pages later says that it is settled. The last change is read as well, by the expert, who sees every changed page
@@ -52,6 +53,7 @@ BASES_AGAIN = 2                         # the reading before which the pages are
 BECAUSE = 220                           # characters of an objection that are noted beside the words that answer it
 WHOLE = "the report as a whole"         # stands for the page of what is said about all of them
 STOPPED = "Its reader could not go on: "   # how a decision begins that answers what the newcomer could not follow after the first reading
+COUNTED_BEFORE = "(This is the count of the pages as they were before. Nobody could count what they say now.)"
 ONLY_NOTES = "Only the notes say it: "  # how an objection begins that names what the pages keep from their reader
 
 
@@ -133,6 +135,8 @@ class Review:
         self.whole: list[Claim] = []                        # what the newcomer could not follow in the last one as a whole
         self.changed: list[str] = []                        # the pages the last edit changed
         self.counted, self.gone = NO_TESTS, "(nothing)"
+        self.behind = False                                 # whether that count is of the pages as they were before, because a later one did not run
+        self.uncounted: list[str] = []                      # that nobody counted what the pages say as they are now
         self.bases: Bases | None = None                     # what every page counts
         self.unlaid: list[str] = []                         # what nobody could say of that when they were laid side by side last
         self.unkept: list[str] = []                         # that nobody could set the notes beside the pages as they are now
@@ -144,9 +148,7 @@ class Review:
         """The pages are counted again in the raw data and corrected while nothing is drawn yet."""
         folder = self.record / "pages_0"
         folder.mkdir(parents=True, exist_ok=True)
-        counted, _laid = together([lambda: self._count(folder, "Count what all of them say."), lambda: self._lay(folder)])
-        if not counted:
-            self.told.append("Nobody counted again in the raw data what the pages say: the tests that were to do it did not run")
+        together([lambda: self._count_all(folder), lambda: self._lay(folder)])
         try:
             judged, kept_back = together([lambda: self._judge(None), lambda: self._kept_back(folder)])
             reading = self._noted(folder, _with(kept_back, *judged))
@@ -166,7 +168,7 @@ class Review:
         for number in range(1, rounds + 1):
             folder, before = self.record / f"pages_{number}", self.report
             pages = look_at(before, folder)
-            if (reading := self._read(pages, number)) is None:
+            if (reading := self._read(pages, number, last=number == rounds)) is None:
                 self.told.append("Nobody read the finished pages: no usable answer came" if number == 1 else f"Nobody read what was changed after reading {number - 1}: no usable answer came")
                 break
             reading = self._noted(folder, reading)
@@ -189,7 +191,7 @@ class Review:
             return (f"{self._where(claim, 'slide')}, {claim.problem['weight']}: {claim.problem['what']}"
                     + (f" The editor's answer: {claim.answer}" if claim.answer else "") + (f" The expert who read it last: {claim.why}" if claim.why else "")
                     + " An expert had settled it; its page has changed since, and nobody has ruled on it again." * claim.again)
-        return list(dict.fromkeys([*(told(claim) for claim in [*self.whole, *self.claims, *self.last] if not claim.settled), *self.told, *self.unlaid, *self.unkept]))
+        return list(dict.fromkeys([*(told(claim) for claim in [*self.whole, *self.claims, *self.last] if not claim.settled), *self.told, *self.uncounted, *self.unlaid, *self.unkept]))
 
     def _names(self) -> list[str]:
         """The pages as they are numbered now, the cover first."""
@@ -211,15 +213,27 @@ class Review:
 
     # -- somebody reads or counts
 
-    def _count(self, folder: Path, which: str) -> bool:
-        """Whether somebody took the pages at their word and counted in the raw data; what they found is in `counted`."""
+    def _count(self, folder: Path, which: str, what: str) -> bool:
+        """Whether somebody took the pages at their word and counted in the raw data; what they found is in `counted`. Where that does not run, the count from
+        before stays and is named as that wherever it is shown, and the person is told that nobody counted `what`."""
         words = prompt("recount", question=self.brief.question, context=self.words["context"], data=self.data, pages=in_words(self.report), which=which)
         try:
-            self.counted = tested(self.model, "recount", words, self.brief, folder / "count")
+            self.counted, self.behind, self.uncounted = tested(self.model, "recount", words, self.brief, folder / "count"), False, []
         except GaveUp:
             self.model.say("  the count of what the pages say does not run")
+            self.behind, self.uncounted = self.counted != NO_TESTS, [f"Nobody counted again in the raw data what {what}: the tests that were to do it did not run"]
             return False
         return True
+
+    def _count_all(self, folder: Path) -> bool:
+        """All pages as they are now."""
+        if self.counted == NO_TESTS:
+            return self._count(folder, "Count what all of them say.", "the pages say")
+        return self._count(folder, "They were counted last before they were drawn. Count what all of them say now.", "the pages say since they were drawn")
+
+    def _counts(self, *, code: bool = True) -> str:
+        """What the last count gave, as somebody reads it who has the pages of now before them."""
+        return f"{COUNTED_BEFORE}\n" * self.behind + (self.counted if code else self.counted.rpartition(PRINTED)[2])
 
     def _lay(self, folder: Path) -> None:
         """The pages side by side. What does not go together is an objection that the expert rules on next."""
@@ -244,20 +258,17 @@ class Review:
     def _side_by_side(self) -> str:
         return self.bases.in_words() if self.bases else "(nobody did)"
 
-    def _judge(self, pages: list[Path] | None, lay: Path | None = None) -> tuple[dict[str, Any], list[dict[str, Any]]]:
-        """What the expert says, and what they object to. They are told what the notes hold, or every detail that was left to them would be asked for on the page.
-        `lay`: where the pages are laid side by side before."""
-        if lay:
-            self._lay(lay)
+    def _judge(self, pages: list[Path] | None) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+        """What the expert says, and what they object to. They are told what the notes hold, or every detail that was left to them would be asked for on the page."""
         story, findings, asked = self.report.story, self.findings, self._to_rule_on()
         shown = prompt("pages_drawn") if pages else prompt("pages_in_words", pages=in_words(self.report))
         words = prompt("expert", shown=shown.strip(), question=self.brief.question, context=self.words["context"], data=self.data, findings=findings.in_words(),
                        facts=describe_facts(findings.evidence), tables=describe_tables(findings.evidence), code=findings.code, tests=findings.tested,
-                       counted=self.counted, bases=self._side_by_side(), notes=self._notes(), gone=self.gone, earlier=self._numbered(asked))
+                       counted=self._counts(), bases=self._side_by_side(), notes=self._notes(), gone=self.gone, earlier=self._numbered(asked))
         return self.model.ask("expert", words, lambda answer: _read_expert(answer, len(story.pages) + 1, len(asked)), _named(pages))
 
     def _kept_back(self, folder: Path) -> list[dict[str, Any]] | None:
-        """What only the notes, or the conditions of the answer, hold and by which a reader of the pages would do or tell something else, as objections; None when
+        """What only the notes, or the conditions of the answer, hold and without which a reader of the pages does or tells something else, as objections; None when
         nobody could say. It is asked anew of the pages as they are, so nobody has to rule on what was named before."""
         conditions, story, notes, self.unkept = self.findings.conditions, self.report.story, self._notes(), []
         if not conditions and not any(page.notes.strip() for page in story.pages):
@@ -269,10 +280,10 @@ class Review:
             said = self.model.ask("kept_back", words, lambda answer: _read_kept_back(answer, len(story.pages) + 1))
         except GaveUp:
             self.model.say("  nobody could set the speaker notes beside the pages")
-            self.unkept = ["Nobody checked whether the speaker notes hold something by which a reader of the pages would decide otherwise: no usable answer came"]
+            self.unkept = ["Nobody checked whether the speaker notes hold something without which a reader of the pages decides otherwise or cannot do what they advise: no usable answer came"]
             return None
         if lost := said["unread"]:
-            self.unkept = [f"{lost} of the things that only the speaker notes say, and by which a reader of the pages would decide otherwise, could not be read: compare the notes with the pages"]
+            self.unkept = [f"{lost} of the things that only the speaker notes say, and without which a reader of the pages decides otherwise or cannot do what they advise, could not be read: compare the notes with the pages"]
         (folder / "kept_back.json").write_text(json.dumps(said, ensure_ascii=False, indent=1), encoding="utf-8")
         return [{"page": item["page"], "weight": "missing", "what": f"{ONLY_NOTES}{item['only'].strip()} The page has: {item['there'].strip()} A reader who knew it: {item['then'].strip()}",
                  "instead": item["say"].strip()} for item in said["kept_back"]]
@@ -281,17 +292,25 @@ class Review:
         """What is open. What was settled is open again when its page has changed since: it may be back."""
         return [claim for claim in self.claims if not claim.settled]
 
-    def _read(self, pages: list[Path], number: int) -> Reading | None:
-        """All readings at the same time: none knows of the others, and it goes on without one. None when neither the newcomer nor the expert gave a usable answer."""
+    def _read(self, pages: list[Path], number: int, *, last: bool) -> Reading | None:
+        """All readings at the same time: none knows of the others, and it goes on without one. None when neither the newcomer nor the expert gave a usable answer.
+        The expert waits for what is counted. Before the last reading all pages are counted again: the first count is of pages that three edits have changed since, and after
+        the last edit no picture is drawn anew. That by another count the lead on a page was gone came out only there (hotels, D031)."""
         def heard(ask: Callable[[], Any]) -> Any:
             try:
                 return ask()
             except GaveUp:
                 return None
+        def judged() -> tuple[dict[str, Any], list[dict[str, Any]]]:
+            jobs = [lambda: self._lay(folder)] if number == BASES_AGAIN else []
+            if last:
+                jobs.append(lambda: self._count_all(folder))
+            together(jobs)
+            return self._judge(pages)
         folder = self.record / f"pages_{number}"
         newcomer, expert, kept_back = together([
             lambda: heard(lambda: self.model.ask("reader", prompt("reader", question=self.brief.question), lambda answer: _read_reader(answer, len(pages)), _named(pages))),
-            lambda: heard(lambda: self._judge(pages, folder if number == BASES_AGAIN else None)), lambda: self._kept_back(folder)])
+            lambda: heard(judged), lambda: self._kept_back(folder)])
         if missing := [who for who, answer in (("newcomer", newcomer), ("expert", expert)) if answer is None]:
             if len(missing) == 2:
                 return None
@@ -369,7 +388,7 @@ class Review:
             story = self.report.story
             words = prompt("editor", before=story_task(self.brief, self.findings), ids=", ".join(page.id for page in story.pages), story=as_json(story),
                            shown=prompt("editor_sees" if pages else "editor_reads").strip(), reading=reading.newcomer(), faults=reading.expert(),
-                           counted=self.counted.rpartition(PRINTED)[2], bases=self._side_by_side(),
+                           counted=self._counts(code=False), bases=self._side_by_side(),
                            earlier="\n".join(f"- {line}" for line in self.decided) or "(nothing yet)", numbers=prompt("editor_numbers", gave=gave, more=offer) if gave else offer)
             said = self.model.ask("editor", words, lambda answer: self._added(answer, left) or self._changes(answer, reading, drawn=bool(pages)), _named(pages))
             if len(said) == 3:
@@ -504,15 +523,18 @@ class Review:
             images += [(f"page {number} before", earlier[name])] if name in earlier and name in changed else []
             images += [(f"page {number} {'now' if name in changed else 'unchanged'}", now[number - 1])]
         listed = ", ".join(map(str, changed.values()))
-        if any(name not in old or (new[name].numbers(), new[name].drawn) != (old[name].numbers(), old[name].drawn) for name in changed) \
-                and not self._count(folder, f"Only these have changed since they were counted last: page {listed}. Count what they say; the others are there so that you know what they rest on."):
-            self.counted = f"(This is the count of the pages as they were before. Nobody could count what they say now.)\n{self.counted}"
-            self.told.append(f"Nobody counted again in the raw data what slide {listed} says after the last change: the tests that were to do it did not run")
+        if any(name not in old or (new[name].numbers(), new[name].drawn) != (old[name].numbers(), old[name].drawn) for name in changed):
+            whole = "" if self.behind or self.counted == NO_TESTS else self._counts(code=False)
+            if not whole:
+                self._count_all(folder)
+            elif self._count(folder, f"Only these have changed since they were counted last: page {listed}. Count what they say; the others are there so that you know what they rest on.",
+                             f"slide {listed} says after the last change"):
+                self.counted = f"All pages, before the last change and by their numbers of then:\n{whole}\n\nPage {listed} after it:\n{self.counted}"
         evidence, story = self.findings.evidence, self.report.story
         written = as_json(story.model_copy(update={"pages": [page for page in story.pages if page.id in seen]}))
         asked = [*self._to_rule_on(), *self.last, *self.whole]
         words = prompt("last_look", question=self.brief.question, context=self.words["context"], data=self.data, facts=describe_facts(evidence), code=self.findings.code,
-                       tests=self.findings.tested, counted=self.counted, bases=self._side_by_side(), pages=in_words(self.report), story=written, reasons="\n".join(f"- {line}" for line in self.decided),
+                       tests=self.findings.tested, counted=self._counts(), bases=self._side_by_side(), pages=in_words(self.report), story=written, reasons="\n".join(f"- {line}" for line in self.decided),
                        gone=self.gone, earlier=self._numbered(asked))
         try:
             chosen, after, said = self.model.ask("last_look", words, lambda answer: self._chosen(answer, before, seen, changed, len(asked)), images)
