@@ -8,16 +8,17 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterable, Iterator
+from dataclasses import replace
 from typing import Annotated, Any, Literal, Union
 
 from pydantic import BeforeValidator, Field, StringConstraints, ValidationError
 
 from ..specs import Spec
 from .ask import Unusable, settings
-from .evidence import Evidence, Known, fill, unit_of_another
+from .evidence import YEARS, Evidence, Known, fill
 
 Part = Literal["answer", "background", "mechanism", "evidence", "comparison", "trust", "limits", "next", "method"]
-NEEDED: tuple[str, ...] = ("evidence", "trust", "limits", "method")        # the answer stands on the cover
+NEEDED: tuple[str, ...] = ("evidence", "trust", "limits")        # the answer stands on the cover
 NAME = r"^[a-z][a-z0-9_]{1,39}$"        # of a page or a picture
 _LABEL = re.compile(r"\"([^\"]+)\"|“([^”]+)”|‘([^’]+)’|「([^」]+)」|«([^»]+)»|(?<!\w)'((?:[^']|(?<=\w)'(?=\w))+)'(?!\w)")        # in quotation marks; an apostrophe is none
 GRID = 12
@@ -165,7 +166,7 @@ FORMER = ("subtitle", "question", "numbers")    # stood on the cover once, too m
 class Story(Spec):
     title: Said = Field(min_length=5)           # the question in a few words; with the answer it makes the cover
     answer: Said = Field(min_length=20)
-    look: list[Entity] = Field(default_factory=list, max_length=8)      # the same thing has the same color and shape everywhere
+    look: list[Entity] = Field(default_factory=list, max_length=12)     # the same thing has the same color and shape everywhere
     terms: list[Term] = Field(default_factory=list)                     # ... and a word has the same meaning on every page and in every picture
     keeps: list[Kept] = Field(default_factory=list)                     # of the cover
     pages: list[Page]
@@ -279,6 +280,7 @@ def story_problems(story: Story, evidence: Evidence, known: Known | None = None,
     """What the engine cannot accept in these pages. With `known`, typed numbers are judged too; `whole` also judges what the
     pages must hold together."""
     limits, wrong = settings()["pages"], []
+    in_source = known and replace(known, alone=known.alone.union(map(str, YEARS)))         # when a book came out stands in no data
     things = [entity.name for entity in story.look]
 
     def number_faults(where: str, number: NumberBlock) -> list[str]:
@@ -302,7 +304,7 @@ def story_problems(story: Story, evidence: Evidence, known: Known | None = None,
     for page in story.pages:
         where = f"page {page.id}"
         for place, text in written_texts(page):
-            wrong += [f"{where}, {place} {text[:50]!r}: {problem}" for problem in fill(text, evidence, known, formulas="method" in page.part).wrong]
+            wrong += [f"{where}, {place} {text[:50]!r}: {problem}" for problem in fill(text, evidence, in_source if place == "source" else known, formulas=not {"trust", "limits", "method"}.isdisjoint(page.part)).wrong]
         for band in page.bands:
             total = sum(column.width for column in band.columns)
             if total != GRID:
@@ -320,24 +322,4 @@ def story_problems(story: Story, evidence: Evidence, known: Known | None = None,
                           if column.column not in evidence.tables[block.table].frame.columns]
         if not page.pictures() and not set(page.part) & {"trust", "limits", "next", "method"}:
             wrong.append(f"{where}: it has no picture; only a page about trust, limits, next steps or the method may do without one")
-    return list(dict.fromkeys(wrong + unit_problems(story, evidence) * whole))
-
-
-def unit_problems(story: Story, evidence: Evidence) -> list[str]:
-    """Tables and big numbers of the pages that say another unit than the one their values are in: 547 kW stood on a slide as 547 MW."""
-    wrong = []
-    for page in story.pages:
-        for block in page.blocks():
-            fact = evidence.facts.get(block.value.strip()[1:-1].removesuffix(":number")) if isinstance(block, NumberBlock) else None
-            if fact and (unit := unit_of_another([block.label], [fact.unit])):
-                wrong.append(f"page {page.id}: the label {block.label!r} says {unit!r} of a number in {fact.unit!r}: nobody converts it. Write the unit it is in, or none")
-            elif fact and block.value.strip().endswith(":number}") and not re.match(r"[A-Z]\b", block.label):         # the label goes on where the number ends; "A year earlier" does not
-                wrong += [f"page {page.id}: {line}" for line in fill(f"{block.value.strip()} {block.label}", evidence).wrong]
-            if not isinstance(block, TableBlock) or block.table not in evidence.tables:
-                continue
-            about = {column.column: evidence.tables[block.table].columns.get(column.column, "") for column in block.columns}
-            found = [(column.column, unit) for column in block.columns if (unit := unit_of_another([column.title], [about[column.column]], column.unit))]
-            found += [("heading", unit)] * bool(unit := unit_of_another([block.heading or ""], list(about.values())))
-            wrong += [f"page {page.id}: the table {block.table} says {unit!r} of its {name!r}, whose values are {about.get(name) or '; '.join(filter(None, about.values()))!r}: nobody "
-                      "converts them. Write the unit the values are in, or none" for name, unit in found]
-    return wrong
+    return list(dict.fromkeys(wrong))

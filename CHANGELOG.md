@@ -1,5 +1,43 @@
 # Changelog
 
+## 0.2.8 (2026-12-26)
+
+An investigation looked for what in the engine is more than it needs to be: small matters taken for big ones, rules made for one case, work done twice, and instructions that hold the model back. This is what came of it.
+
+### Changed
+
+- One question decides about every remark of a reader or an expert: would somebody who trusts the pages answer wrongly, be unable to say why, or do the wrong thing? What is false always goes or becomes right. Everything else stays as it is. The instructions for the editor, who used to be told how to meet each kind of remark, are a quarter shorter. In six earlier reports most of the words that they brought onto a page were taken off again later.
+- Before anything is drawn, a newcomer reads the pages in words and names those they could do without. Before, such pages were drawn, read and counted, and left the report only then.
+- All pages are made shorter once, after the second reading, and no longer a second time after the third, when nobody was left to read them all.
+- A report ends when its question is answered. A last page on the method is no longer required, and an assumption that would change the answer stands where the result stands that rests on it. A report on what happened gives its reader no tasks. Two pages can be a report.
+- A report that advises a trial advises one, the simplest that settles what matters most: one change against what is done today, one thing that is counted, one point at which it is decided, one sign to stop before that. More only where the question asks for it or harm would go unseen. Where records that the person has can show it, no trial is needed. For something that happens or not, it is decided after so many cases on both sides together and not after so many days or tries, so that the trial also works where it is rarer than in the data. With 0.2.7 a trial was worked out for each part that is decided separately, and two reports grew to 12 and 15 pages. What could come after it stands in the notes.
+- The expert who looks last adds words only where something is false without them, and names the rest as open. A sign to stop by or a way to measure a saving that nobody worked out is no longer made up at this point: a word on the page says that it is open.
+- The advice stays the one whose gain was counted. Where a word makes it take in others, or more or fewer, than were counted, the gain is worked out anew, or the word is another one.
+- A group that was set aside in the calculation, and that a reader would count in, is named in the answer on the cover.
+- The expert who reads the pages also looks for a picture that draws all of one kind and only some of another, such as every failure and a seventh of the sound runs, and does not say so.
+- Answers are no longer sent back for their form: a year in the name of a source, a number with a word behind it ("4 of 20"), a cover that is no longer than before, a page that goes together with its pictures, words quoted a little otherwise.
+- A picture stays when only the description of it changed and it already shows that.
+
+### Fixed
+
+- A report with more pages than allowed could not lose one: whoever was to correct it was not asked for what takes a page out.
+
+### Removed
+
+- The checks for a wrong unit beside a number and for numbers typed into the code of a picture. In more than 6,000 recorded calls to the model they had found nothing that was wrong, and all 25 numbers that one of them named were right. A number in a picture that belongs to no fact and no table is still named to the model.
+- The repair of report folders that a stopped run of 0.2.2 had left half moved. Those of 0.2.3 and later are still put right.
+
+### Known
+
+- The page that tells how a trial goes still holds much at once: when to begin, when to stop and when to decide.
+- A trial that shows no effect leads back to today's way, although it says little where the change helps less than was worked out.
+- An editor may still make a rule a little wider than the one whose gain was counted.
+- A wrong unit beside a right number, such as MW for kW, is no longer noticed by the program. The readers and the expert may still see it.
+- That a trial is decided after so many cases was tried on the analysis of three questions, and not yet on a whole report.
+- Making a page shorter can take off the words that say what its drawing means for the question, or that a number rests on an assumption. It happened on three pages of one report in four, and nobody who read them later put the words back. They still stand in the speaker notes and in `record/summary.md`.
+- A report can still hold a page on a question nobody asked. One of four did, and had nine pages where 0.2.7 had made six, each with a little less on it.
+- A year in a source line that is followed by the name of something counted ("1854; houses") is still taken for a count and sent back once. That costs a call to the model and changes nothing in the report.
+
 ## 0.2.7 (2026-12-25)
 
 ### Changed

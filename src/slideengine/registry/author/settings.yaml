@@ -31,15 +31,14 @@ sandbox:                        # one run of code the model wrote
   memory_mb: 3000
 
 pages:
-  least: 3
+  least: 2
   most: 14
   alike: 0.5                    # largest share of pages with one arrangement: habit, not content, makes more of them alike (D023 IA-3)
   picture_least: {width: 260, height: 180}      # slide pixels; below this a picture with 12 pt words holds nothing
   needed:                       # what every report must hold, whatever its order
     evidence: "the answer must be shown in the data, not only said"
-    trust: "say how far the data and the calculation can be trusted, before the result that rests on them"
+    trust: "say how far the data and the calculation can be trusted, where the result stands that rests on them"
     limits: "say what would change the answer and what was not shown"
-    method: "a last page on what the answer rests on: the few assumptions that would change it if they were wrong, drawn as what the answer becomes then"
 
 # Colors of the pictures. Blue is the accent of the theme. All five carry text on white and on the panel (contrast 4.5:1
 # or more) and stay apart for color-blind readers (checked with the validator of the dataviz skill, 2026-12-22).

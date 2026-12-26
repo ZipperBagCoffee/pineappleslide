@@ -14,10 +14,11 @@ from ..draw.icons import ICONS
 from . import sandbox
 from .ask import GaveUp, Model, Unusable, need, prompt, settings, together
 from .brief import Brief
-from .evidence import Evidence, Known, describe_facts, describe_tables, fill, known_numbers, typed_in_code, unbacked
+from .evidence import Evidence, Known, describe_facts, describe_tables, fill, known_numbers, unbacked
 from .story import BulletsBlock, NumberBlock, Page, PictureBlock, Story, TextBlock, says, words_for
 
 SHOWN_FAULTS = 8
+OTHER_FORM = "Nobody objected to this picture, but it is described otherwise now. Where it shows this already, leave `problems` empty: "       # begins what is said of it then
 
 
 @dataclass
@@ -83,8 +84,6 @@ def measured(name: str, code: str, idea: str, size: tuple[int, int], evidence: E
                          ("These words are smaller than 12 pt", found["small"]), ("No font has these signs; write them another way", found["missing"])):
         if items:
             picture.faults.append(f"{words}: {_some(items)}")
-    if typed := typed_in_code(code, texts, known):
-        picture.faults.append(f"Numbers are typed into these words; take them from facts or work them out from tables: {_some(typed)}")
     if found["blank"]:
         picture.faults.append("The picture is empty")
     if found["over_marks"]:
@@ -139,11 +138,11 @@ class _Drawer:
             if not complaint and latest.rank <= before.rank and _kinds(latest) <= _kinds(before):
                 return latest                               # judged before, and just as sound at its new size
             if complaint:
-                latest.remarks.insert(0, f"A reader of the finished page says: {complaint}")
-        best, earlier, first, asked = latest, latest, latest.drawings, ""
+                latest.remarks.insert(0, complaint if complaint.startswith(OTHER_FORM) else f"A reader of the finished page says: {complaint}")
+        best, earlier, first, asked, sound = latest, latest, latest.drawings, "", complaint.startswith(OTHER_FORM)
         while latest.drawings - first + 1 < rounds["picture"] + (rounds["repair"] if best.error or best.faults else 0):
             try:
-                again = self.model.ask("picture", self._look_prompt(latest), lambda answer: self._read_again(answer, latest, complaint),
+                again = self.model.ask("picture", self._look_prompt(latest), lambda answer: self._read_again(answer, latest, "" if sound else complaint),
                                        [("your picture", latest.path)] if latest.path else ())
             except GaveUp:                                  # what is drawn stays; one that could not be drawn is begun anew
                 self._unseen(best)
@@ -151,9 +150,9 @@ class _Drawer:
             if again is None:
                 break
             earlier, latest = latest, self._run(again[1], again[0] or latest.idea, latest.drawings + 1)
-            if complaint or latest.rank <= best.rank:       # of two equally sound versions the later one, which answers the criticism
+            if complaint and not sound or latest.rank <= best.rank:       # of two equally sound versions the later one, which answers the criticism
                 best = latest
-            asked, complaint = complaint or asked, ""       # answered by a new drawing, which is judged like any other
+            asked, complaint = complaint.removeprefix(OTHER_FORM) or asked, ""       # answered by a new drawing, which is judged like any other
             if asked:
                 latest.remarks.insert(0, f"It was drawn to answer this, and must still do so: {asked}")
         else:                                               # the last drawing has not been looked at yet
@@ -206,11 +205,9 @@ class _Drawer:
             return self._read_code(answer)
         if not isinstance(answer.get("problems"), list):
             raise Unusable("Answer with \"problems\" and \"code\", or with an empty list of problems when nothing is worth changing.")
-        named = [str(problem) for problem in answer["problems"]]
-        if latest.error or latest.faults or complaint or named:
-            raise Unusable("The picture must be changed: " + "; ".join([*filter(None, [latest.error, complaint]), *latest.faults, *named])
-                           + ". Answer with the whole corrected code.")
-        return None
+        if latest.error or latest.faults or complaint:
+            raise Unusable("The picture must be changed: " + "; ".join([*filter(None, [latest.error, complaint]), *latest.faults]) + ". Answer with the whole corrected code.")
+        return None                                         # a new `form` that the old picture fulfils too: sent back for a new one, five of five came with a paler grey or slimmer bars (I012)
 
     def _look_prompt(self, latest: Picture) -> str:
         seen = f"IT DID NOT RUN\n{latest.error}" if latest.error else "The picture it drew is above, under the name [your picture], at twice its size on the page."

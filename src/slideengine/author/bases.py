@@ -21,12 +21,12 @@ from pathlib import Path
 from typing import Any
 
 from .analysis import Findings, keep_tests, run_tests
-from .ask import Doubtful, Model, Unusable, need, prompt
+from .ask import Model, Unusable, need, prompt
 from .brief import Brief, describe
 from .evidence import describe_facts
 from .output import Report
 from .sheets import page_words
-from .story import TableBlock, says
+from .story import TableBlock
 
 KINDS = ("differs", "mixed", "unsaid")          # two pages on two bases, records of another kind, an assumption no reader finds
 ENTRY = ("says", "in", "out", "when", "how")    # what is written down for a number
@@ -106,9 +106,6 @@ def _read(answer: dict[str, Any], pages: list[str], wanted: list[int], brief: Br
     if uncounted := laid[1].uncounted():
         raise Unusable("By 'ways' these pages go by one way only, and your code prints no line for them that begins so and gives a number:\n" + "\n".join(f"- other way {number}, page {page}" for number, page in uncounted)
                        + f"\nCount them by the other way and print it. Your code printed:\n{printed}", laid)
-    if nowhere := [f"- page {row['page']}: {row['says']!r}" for row in rows if not says([pages[row["page"] - 1]], row["says"])]:
-        raise Doubtful("These words do not stand on their page as you give them:\n" + "\n".join(nowhere) + "\nIn 'says' give a few words of the page, letter by letter, with the number "
-                       "in them, and write down what the code counts for exactly this number", laid)
     return laid
 
 

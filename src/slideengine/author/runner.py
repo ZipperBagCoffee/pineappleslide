@@ -20,7 +20,7 @@ import types
 import warnings
 
 CODE_NAME = "written_code.py"
-PRINTED_MAX = 16000                     # characters of printed output handed back; an expert's count of the pages printed 13,478 (stroke, D025)
+PRINTED_MAX = 24000                     # characters of printed output handed back. Counts are asked for 16,000 and print 8,000 to 15,000; of seven that went beyond 16,000 six had less than 24,000 (I012)
 LOOK_DPI = 192                          # the picture that is looked at: two pixels per slide pixel
 SMALL_TEXT_PT = 11.9                    # a hair under the 12 pt the picture rules ask for
 INKED = 60                              # opacity (of 255) from which a pixel belongs to a letter
@@ -28,7 +28,7 @@ HALO_PX = 2                             # what the light rim of a text adds to i
 BUSY_SHARE = 0.05                       # share of a label's area that may differ from its background
 BUSY_LEVEL = 60                         # summed red, green and blue distance that counts as another color
 TIGHT_PX, TIGHT_SHARE = 3, 0.5          # a line or edge this close beside a label, along this share of its height, touches it
-MARGIN_SHARE = 0.10                     # an empty edge wider than this share of the picture is reported
+MARGIN_SHARE = 0.25                     # an empty edge wider than this share of the picture is reported; at a tenth, five of seven were drawn anew for a bar a little wider (I012)
 EDGE_PX = 2                             # a shape that reaches further than this over the edge of the picture is cut
 GROUND_SHARE = 0.9                      # a shape along this share of a side is a ground of the picture and may run out of it
 BLOCKED_EVENTS = ("socket.", "subprocess.", "ctypes.", "winreg.", "urllib.", "http.", "ftplib.", "smtplib.", "imaplib.",

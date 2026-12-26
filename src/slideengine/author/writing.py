@@ -248,10 +248,11 @@ def _stands_without(words: str, was: Sequence[str], now: Sequence[str]) -> str:
 
 def _with_less_on_the_cover(story: Story, after: Story, brief: Brief, evidence: Evidence, judged: list[dict[str, Any]]) -> Story:
     """The story with the cover it goes on with, where no editor had touched that. It was not to change then, and in five of seventeen reports a shorter
-    one was refused: the first page stayed heavier than it need be (D024, D025). It may say less, and it takes nothing up: the last expert chooses
-    between two versions page by page, and with the cover from before that would be gone from the report. A shorter cover is a gain and no need. One
-    that came without a reason, with a wrong number or without words that answered an objection is left out and the old one stays, so that it never
-    costs the edit."""
+    one was refused: the first page stayed heavier than it need be (D024, D025). It takes no more words than it has, and nothing up: the last expert
+    chooses between two versions page by page, and with the cover from before that would be gone from the report. A plainer cover is a gain and no
+    need. One that came without a reason, with a wrong number or without words that answered an objection is left out and the old one stays, so that
+    it never costs the edit. Words count and not letters: "confirm" was sent back for being longer than "commit", and the last reader thought of paying
+    (hotels, I012)."""
     if after.cover() == story.cover():
         return after.model_copy(update={"keeps": story.keeps})
     known = known_numbers(brief.question, brief.context, brief.sources, evidence)
@@ -259,12 +260,11 @@ def _with_less_on_the_cover(story: Story, after: Story, brief: Brief, evidence: 
     was, now, there = [text.text for text in before], [text.text for text in new], told_on(after, evidence)
     moved = [said for page in story.pages for kept in page.keeps
              if (said := as_said(kept.words, now, evidence)) and not as_said(kept.words, [*was, *there.get(page.id, [])], evidence)]
-    shorter = len("".join(was)) - len("".join(now))
-    if moved or shorter < 0 or len(now[1]) > len(was[1]):
+    if moved or len(" ".join(now).split()) > len(" ".join(was).split()) or len(now[1].split()) > len(was[1].split()):
         raise Unusable("The cover may only say less than it does, and so may its answer alone. Nothing can move there: what a page says stays on that page"
                        f"{': ' + ', '.join(map(repr, moved)) if moved else ''}")
-    reason = any(item["page"] == "cover" and isinstance(item.get("goes"), str) and item["goes"].strip() for item in judged)
-    good = shorter and reason and not any(text.wrong for text in new) and all(as_said(kept.words, now, evidence) for kept in story.keeps if as_said(kept.words, was, evidence))
+    reason = len(" ".join(now).split()) == len(" ".join(was).split()) or any(item["page"] == "cover" and isinstance(item.get("goes"), str) and item["goes"].strip() for item in judged)
+    good = reason and not any(text.wrong for text in new) and all(as_said(kept.words, now, evidence) for kept in story.keeps if as_said(kept.words, was, evidence))
     return after.model_copy(update={"keeps": story.keeps, **({} if good else story.cover())})
 
 
@@ -326,12 +326,13 @@ def as_json(story: Story) -> str:
 
 
 def unexplained(before: Story, after: Story, answer: dict[str, Any]) -> list[str]:
-    """The pages and pictures that are no longer there, and of which the answer does not say why they go."""
+    """The pages and pictures that are no longer there, and of which the answer does not say why they go. A page takes its pictures with it: asked about each of them again, ten
+    editors gave none of eighteen back (I012)."""
     there, drawn = {page.seen() for page in after.pages}, {picture.name for _, picture in after.pictures()}
-    gone = [page.id for page in before.pages if page.id not in [other.id for other in after.pages] and page.seen() not in there]
-    gone += [picture.name for _, picture in before.pictures() if picture.name not in drawn]
+    gone = {page.id: page for page in before.pages if page.id not in [other.id for other in after.pages] and page.seen() not in there}
     told = " ".join(str(item.get("what")) for item in answer.get("goes") or [] if isinstance(item, dict) and str(item.get("why") or "").strip())
-    return [name for name in gone if not re.search(rf"(?<!\w){re.escape(name)}(?!\w)", told)]
+    lost = [*gone, *(picture.name for page, picture in before.pictures() if picture.name not in drawn and page.id not in gone)]
+    return [name for name in lost if not re.search(rf"(?<!\w){re.escape(name)}(?!\w)", told)]
 
 
 def explained(before: Story, after: Story, answer: dict[str, Any], *, value: Any = None, also: str = "") -> Story:

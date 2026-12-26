@@ -44,7 +44,7 @@ from .figures import Picture, measured, picture_style
 from .pages import build_deck
 from .standalone import (analysed, chosen_digits, fact_text, kinds_of, number_text, plain, printed, read_facts, read_given, read_table, said_of, shaped, usual_digits,
                          with_unit, written)
-from .story import NAME, PictureBlock, Story, TableBlock, read_story, story_problems, unit_problems
+from .story import NAME, PictureBlock, Story, TableBlock, read_story, story_problems
 from .turns import alone
 
 BUNDLE_FILE = "authored.json"
@@ -568,13 +568,10 @@ class Swap:
         stays. A move that was noted and not made is none. Once all is back the notes are closed, for followed a second time, with the new files gone, they would take the old ones away."""
         if not (self.beside / MOVES).is_file():
             return
-        folders_noted = _begun_by_us(self.beside / MOVES)
         for path, *moved in reversed(self._made()):
             if not moved and path.is_dir() and not any(path.iterdir()):
                 path.rmdir()
             elif moved and (to := moved[0]).exists():
-                if not folders_noted and to.is_dir() and path.is_dir() and not any(inside.is_file() for inside in path.rglob("*")):      # begun by 0.2.2 for the new files; any other is somebody's
-                    shutil.rmtree(path)
                 problem = f"The report that stood in {self.out_dir.as_posix()} is not whole: {path.as_posix()} cannot be put back from {to.as_posix()}"
                 if path.exists():
                     raise SpecError(f"{problem}, for something else stands there now. Move that away and run the same command again; nothing is lost.")
@@ -584,27 +581,11 @@ class Swap:
         self.done()
 
 
-def _begun_by_us(notes: Path) -> bool:
-    return notes.read_bytes().startswith(OURS.encode())
-
-
 def mend(out_dir: Path) -> None:
     """Puts back what a run had moved that was killed on the way, and clears away what it left. A folder of that name without the engine's notes in it is the
-    person's own, also where a file of theirs has the name of the notes. 0.2.2 noted the moves alone: such a folder is the engine's when nothing lies in it but
-    what 0.2.2 put there, its notes begin with a move that 0.2.2 made, and they name every file that was set aside."""
+    person's own, also where a file of theirs has the name of the notes."""
     def ours(notes: Path) -> bool:
-        if not notes.is_file():
-            return False
-        if _begun_by_us(notes):
-            return True
-        said, old = notes.read_bytes(), notes.parent / "old"
-        if not old.is_dir() or not {path.name for path in notes.parent.iterdir()} <= {"new", "old", notes.name}:
-            return False
-        if not said.strip():                                # nothing says whose it is, so it goes only where nobody loses anything
-            return all(path.is_dir() or path == notes for path in notes.parent.rglob("*"))
-        here = re.escape(notes.parent.name)                 # a file that is set aside there under a number, a new one that goes from there to its place, or a record that makes room or takes its place
-        move = rf'(?:.*/)?(.*)", "{here}/old/\d+_\1|{here}/new/(.*)", "\2|{RECORD_DIR}", "{RECORD_DIR}_before_\d+|{RECORD_DIR}_unfinished_[0-9a-f]{{8}}", "{RECORD_DIR}'
-        return bool(re.match(rf'\s*\["(?:{move})"\]'.encode(), said)) and all(json.dumps(path.relative_to(out_dir).as_posix()).encode() in said for path in old.iterdir())
+        return notes.is_file() and notes.read_bytes().startswith(OURS.encode())
     with alone(out_dir):
         for beside in sorted(out_dir.glob(f"{BESIDE}*")):
             if ours(beside / MOVES):
@@ -675,7 +656,6 @@ def _write_all(report: Report, folder: Path, *, verify: bool, checks: dict[str, 
         attention += [Attention("note", name, note) for note in result.get("notes", [])]
     attention += [Attention("note", source["file"], f"check that it was read as it is meant. {source[READ_AS]}") for source in report.sources if source.get(READ_AS)]
     attention += [Attention("note", f"picture {picture.name}", fault) for picture in report.pictures.values() for fault in picture.faults]
-    attention += [Attention("note", "unit", line) for line in unit_problems(report.story, report.evidence)]         # a new report has none, an older record may
     attention += [Attention("note", "reading", line) for line in report.left]
     (record / "needs_attention.json").write_text(json.dumps([asdict(item) for item in attention], ensure_ascii=False, indent=2), encoding="utf-8")
     return ExportResult(out_dir=folder, language=report.language, files=files, slide_count=len(fitted.slides), chart_count=len(report.pictures),

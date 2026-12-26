@@ -5,8 +5,8 @@ do they all count the same cases by the same rule (bases.py)? An expert judges w
 nothing else, so what they cannot say is what the pages do not tell. The expert has the facts, the code and the counts as well and looks for
 what is false. The editor knows everything and decides what to change; a number that the right statement needs and nobody has worked out is
 worked out then. Only changed pages and pictures are made again. The first edit answers to all remarks, every later one to what is
-false, missing or cannot be followed and to what the reader did not need. From the last reading but one on an edit is followed by all pages being made anew, not only by those it changed: what every
-edit leaves on them adds up, and the last newcomer reads them about as light as they go out. Before that last reading they are counted in the raw data once
+false, missing or cannot be followed and to what the reader did not need. After the last reading but one all pages are made anew, not only those that the edit changed: what every
+edit leaves on them adds up, and the last newcomer still reads them so. Before that last reading they are counted in the raw data once
 more: what comes out otherwise then can still be drawn. And somebody sets the speaker notes beside the pages: do they hold anything by which a reader
 would do something else, or without which nobody can do what the pages advise?
 
@@ -33,7 +33,7 @@ from .ask import Doubtful, GaveUp, Model, Unusable, lines, need, prompt, setting
 from .bases import Bases, lay_side_by_side
 from .brief import Brief, describe
 from .evidence import describe_facts, describe_tables, fill, known_numbers
-from .figures import draw_all, lacking
+from .figures import OTHER_FORM, draw_all, lacking
 from .output import Report, look_at
 from .pages import build_deck
 from .sheets import COVER_NAME, Claim, changed_pages, in_words, new_names, sheets, taken_off
@@ -124,7 +124,7 @@ class Reading:
     def line(self) -> str:
         weights = [problem["weight"] for problem in self.problems]
         counts = [", ".join(f"{weights.count(name)} {name}" for name in kinds if name in weights) or "nothing" for kinds in (READER, EXPERT)]
-        return (f"the newcomer met {counts[0]}; " if self.said else "") + f"the expert found {counts[1]}"
+        return (f"the newcomer met {counts[0]}; " if self.said and self.said["pages"] else "") + f"the expert found {counts[1]}"
 
     def newcomer(self) -> str:
         """What the newcomer says, with a number for everything they did not need: that has to be answered too."""
@@ -169,8 +169,8 @@ class Review:
         folder.mkdir(parents=True, exist_ok=True)
         together([lambda: self._count_all(folder), lambda: self._lay(folder)])
         try:
-            judged, kept_back = together([lambda: self._judge(None), lambda: self._kept_back(folder)])
-            reading = self._noted(folder, _with(kept_back, *judged))
+            judged, kept_back, needless = together([lambda: self._judge(None), lambda: self._kept_back(folder), self._needless])
+            reading = self._noted(folder, _with(kept_back, *judged, needless))
         except GaveUp:                                      # they are read three times yet
             self.model.say("  the expert who was to check the pages gave no usable answer")
             return
@@ -195,7 +195,8 @@ class Review:
             told = reading if number == 1 else reading.only(GRAVE)
             if told.flawless:
                 break
-            changed = self._answer(folder, told, pages, whole=number >= rounds - 1)
+            # All pages are made shorter once, and early enough to be read again: after the last reading too, it had 28 pictures of six reports drawn anew that nobody had objected to (I012).
+            changed = self._answer(folder, told, pages, whole=number == max(1, rounds - 1))
             if changed is None:
                 self.told.append(f"What reading {number} found was not answered: no usable correction came, and the pages are as they were read")
             if not changed:
@@ -335,15 +336,23 @@ class Review:
         (reader, stops, to_answer), (checked, faults) = newcomer or (None, [], []), expert or ({"checked": [], "faults": []}, [])
         return _with([*(kept_back or []), *to_answer], checked, stops + faults, reader)
 
-    def _newcomer(self, pages: list[Path]) -> tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]]] | None:
+    def _needless(self) -> dict[str, Any] | None:
+        """The pages that a newcomer could do without, while nothing is drawn yet, as an editor hears of them after a reading. Every fifth drawing was of a page that left the report after the first
+        reading; asked about the pages in words, the newcomer named three of the six that three reports then lost (I012). What else they say waits for the pictures: most of it is about them."""
+        newcomer = self._newcomer(None)
+        return {"pages": [], "whole": [], "could_not_say": [], "fewer": newcomer[0]["fewer"]} if newcomer and newcomer[0]["fewer"] else None
+
+    def _newcomer(self, pages: list[Path] | None) -> tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]]] | None:
         """What somebody says who sees nothing but the pages, and of that what an editor has to answer like a remark of the expert. None when no usable answer came."""
-        return _heard(lambda: self.model.ask("reader", prompt("reader", question=self.brief.question), lambda answer: _read_reader(answer, len(pages)), _named(pages)))
+        shown = prompt("pages_drawn") if pages else prompt("pages_in_words", pages=in_words(self.report))
+        words = prompt("reader", question=self.brief.question, shown=shown.strip())
+        return _heard(lambda: self.model.ask("reader", words, lambda answer: _read_reader(answer, len(self.report.story.pages) + 1), _named(pages)))
 
     def _noted(self, folder: Path, reading: Reading) -> Reading:
         """The reading, kept in the record, with what was called false before and is not settled: that goes to the editor again."""
         (folder / "reading.json").write_text(json.dumps({"reader": reading.said, "expert": reading.checked}, ensure_ascii=False, indent=1), encoding="utf-8")
         names, asked = self._names(), self._to_rule_on()
-        if reading.said:
+        if reading.said and reading.said["pages"]:
             self.slowed.append(_stops(reading.said, names))
         ruled = _ruled(asked, reading.checked, names)
         new = [Claim(names[problem["page"] - 1], problem) for problem in reading.problems if problem["weight"] in GRAVE]
@@ -385,7 +394,7 @@ class Review:
             self.decided = [*self.decided, *decisions]
             return False
         task, wishes = story_task(self.brief, self.findings), [f"The picture {name} is drawn again: {what}" for name, what in redraw.items()]
-        reasons = self._put_right(decisions) if whole else [*self.decided, *decisions, *wishes]
+        reasons = self._put_right(decisions) if whole else [*self._put_right([]), *decisions, *wishes]
         after, gone = shortened_again(self.model, before.story, after, self.brief, self.findings.evidence, reasons, whole=whole)
         self.decided = [*self.decided, *decisions, *(f"{TAKEN_OFF}{line}" for line in gone)]
         after = without_lost(settle(self.model, after, self.brief, self.findings, task), self.findings.evidence)
@@ -443,16 +452,6 @@ class Review:
         changes, (left, doubts) = (answer, after, redraw), self._left_there(answer, reading, came, redraw)
         doubts += [("These words are to answer an objection, but stand in no text of a page and in no label, in quotes, of a `form`:\n" + "\n".join(nowhere) + "\nPut them where the "
                    "statement or the number stands, or give the words as they stand there. If the page is right without them, leave 'words' empty")] if nowhere else []
-        def silent_on(key: str) -> str:
-            """The remarks for which words are added and this is not said."""
-            return ", ".join(str(_number(item.get("remark"))) for item in answer["decisions"]
-                             if 0 < _number(item.get("remark")) <= len(reading.faults) and (item.get("words") or "").strip() and not str(item.get(key) or "").strip())
-        if added := silent_on("needed"):
-            doubts.append(f"Remark {added}: words are added, and 'needed' does not say what of the answer or its reason would be missing without the statement they belong to. "
-                          "Say it, or let the statement go into the notes together with them")
-        if added := silent_on("gives_way"):
-            doubts.append(f"Remark {added}: words are added, and 'gives_way' does not say what leaves that page for them. Take off what its reader can best do without, and name it, or say why "
-                          "nothing on the page can go")
         there, comes = {page.id for page in story.pages}, _comes(answer)
         if len(came.pages) > len(there) and (silent := [page.id for page in came.pages if page.id not in there and not comes.get(page.id)]):
             doubts.append(f"The report gets longer by {', '.join(silent)}, and 'comes' does not say what of the answer has no reason without it, and why no page that is there can say "
@@ -523,7 +522,10 @@ class Review:
                    other and f"It must show something else now: {block.shows} Form: {block.form}", missing and not other and f"These words have to stand in it: {'; '.join(map(repr, missing))}"]
             if any(why) or sizes[name] != tuple(before.pictures[name].size):
                 off = (spared or {}).get(page.id)
-                wanted[name] = "; ".join(filter(None, [*why, off and f"Its reader did not need this on the page, and where the picture still has it, it goes: {'; '.join(off)}"]))
+                if other and not (off or redraw.get(name) or looks) and _drawing(block)[2:] == _drawing(blocks[name])[2:]:          # the same data, and nobody objected
+                    wanted[name] = f"{OTHER_FORM}{block.shows} Form: {block.form}"
+                else:
+                    wanted[name] = "; ".join(filter(None, [*why, off and f"Its reader did not need this on the page, and where the picture still has it, it goes: {'; '.join(off)}"]))
         if before.pictures and wanted:
             self.model.say(f"  {len(wanted)} pictures are drawn again")
         drawn = draw_all(self.model, self.brief, after, evidence, sizes, self.record / "pictures", wanted, before.pictures)

@@ -90,12 +90,12 @@ analysis: |
       earlier time unlike the one that counts) are not mixed into a number that carries the answer; where they have to be in, a fact says how many
       they are and what comes out without them.
     - What the data hold directly is counted there, not taken from a model. A difference or a sum of decimals is rounded to the digits of
-      the data before it is compared with a limit: calculated, 8.6 may lie on either side of 8.6.
+      the data before it is compared with a limit: calculated, 0.3 may lie on either side of 0.3.
   tables: what the pictures will draw, tidy and ready, at most $tables_most.
     "name": {"data": DataFrame, "means": "what one row is and what the table shows", "columns": {"column": "what it holds, unit"}}
     - Enough points for a smooth curve, the intermediate steps of the mechanism, the case it is compared with, the range of the
       uncertainty, what the answer becomes where an assumption is wrong. What you calculate stays within what can exist, or the table
-      says where it leaves it; a curve you calculate shows nothing the method made: no ripple, step or gap. At most $rows_most rows;
+      says where it leaves it; a curve you calculate shows nothing that only the method made. At most $rows_most rows;
       thin out long series. Labels in the language of the report ($language).
   notes: what you noticed: checks passed or failed, surprises, limits.
 
@@ -141,11 +141,17 @@ analysis_again: |
   - Is anything surprising left unexplained? Is another explanation, or one of your doubts, still open that this data could settle?
   - Is the point where the answer changes computed, for each part that is decided for separately? Does the answer survive another
     reasonable assumption, leaving out the records you call doubtful, and leaving out the few that carry it?
-  - If a trial or more data is advised: how much of it does it take to see an effect of this size, and how long is that here, for each part that is decided for
-    separately? By what can it be split, so that each gets the one or the other as a whole (a patient, a shop, a day), and does the count go by that?
+  - What still has to be found out before one acts is found out in the simplest way that settles what matters most: in records the person would have
+    but did not give, where these can show it, else by one trial: one change against what is done today, one thing that is counted, one point at which
+    it is decided, one sign to stop before that; more only where the question asks for it or harm would go unseen. What is counted is, if it can be,
+    all that the person wants less or more of, and no part that must first be told apart. For something that happens or not, the point is how often it
+    has happened on both sides together, and not a number of days or tries: so it holds also where it is rarer than in this data. How much of it does
+    it take to see an effect of this size, and how long is that here? By what can it be split, so that each gets the one or the other as a whole (a
+    patient, a shop, a day), and does the count go by that? Where it takes longer than anybody would wait, that is what there is to say, and not a
+    larger plan.
   - If something is advised, or was done and is judged: how large is what it brings beside the whole it is a part of, what does it cost in goods, time or
     effort, and by what should it work? Where this data cannot tell the last, a finding says what the field knows, and calls it that. What something has
-    brought is what would have come without it, less what really came: a model with it less the same model without it never comes out as nothing.
+    brought is the difference between what really came and what would have come without it: a model with it less the same model without it never comes out as nothing.
   - Do the tables hold what pictures will need: the steps of the mechanism, the comparison, the uncertainty, what the answer becomes
     where an assumption is wrong, enough points?
   - Do two facts or tables speak of the same thing, or stand on two sides of one comparison, and count other cases, another time, the other side of a
@@ -158,7 +164,7 @@ analysis_again: |
   If the results are right and sufficient, answer
   {"done": true, "findings": ["what was found, one step per sentence, in the order that explains it best; facts by {name}"],
    "answer": "the answer as you would say it aloud to somebody who has to act on it: one short plain sentence, as strong as the results
-    are, with a number only where the question asks how much; facts by {name}. How you know it stands in the findings",
+    are, with a number only where the question asks how much or nobody could act without it; facts by {name}. How you know it stands in the findings",
    "conditions": ["what the answer hangs on: for whom and when it holds, how sure it is, what would change it, and where it advises something, by what one sees
     that it does harm, when it is decided or over, and which of these the data cannot give; one sentence each, the weightiest first. The person reads them as they
     are: every number in them is a fact, by {name}"]}
@@ -341,7 +347,8 @@ story: |
 
   THE STORY
   - The cover holds the question in a few words, as its title, and the answer in one sentence, as you would give it to somebody who
-    passes you in the corridor. It is made of `title` and `answer` alone; `pages` begins with the page after it. That one says neither
+    passes you in the corridor. A group that the calculation set aside and a reader would count in is named there ("apart from the
+    school buses, ..."). The cover is made of `title` and `answer` alone; `pages` begins with the page after it. That one says neither
     again: it shows the reason in one picture, and its title is the reason.
   - Then lead the reader from what they know to what they do not know yet. Every page settles the question that the page before it
     raises. Titles are full sentences that say what is found; read one after the other they are the whole argument. Carry one
@@ -350,31 +357,32 @@ story: |
     large it is and where it stops. To judge whether something is real, show what chance or an artifact would look like, then what
     was seen. To choose, show what differs, what it costs and where the better choice changes. To find a cause, show what each
     finding rules out and what remains. Mix or leave these as the question needs.
-  - Show why the data and the calculation can be trusted before the result that rests on them: the check itself, not the assurance
-    that it was checked. Keep apart what was measured, what was calculated, what is a general principle and what is assumed. Show
+  - Show why the data and the calculation can be trusted where the result stands that rests on them, by a mark or a few words in its picture: the check
+    itself, not the assurance that it was checked. Only one that could have changed the answer has a page of its own, before that result. Keep apart what was measured, what was calculated, what is a general principle and what is assumed. Show
     what would change the answer, and say what this data cannot show.
   - Where a result rests on a model or a conversion, let the picture on the page where it first counts show what goes in, what is
     done to it and what comes out, so that the reader could describe the step. What holds only because the model is built so is
     told as that, not as a finding.
   - One thing has one name, one color and one number, in titles, words and pictures alike; do not vary a name for style. Where a
-    model, another method or a part of the data gives a second number for the same quantity, use only one of them. Keep a ratio in
+    model, another method or a part of the data gives a second number for the same quantity, use only one of them, unless a page is there to compare the two.
+    Keep a ratio in
     one direction and one unit. A share says of what it is one, and numbers side by side count the same thing: the same cases, over the
     same time, with the same day or value on the same side of a limit, on this page and on every other one.
-  - Nothing twice. A page that repeats a message, or would show nearly the same picture, is merged or gets a new view. Once the
-    reader has the answer and its reason, a check gets its own page only if its result could have changed the answer. Fewer pages
+  - Nothing twice. A page that repeats a message, or would show nearly the same picture, is merged or gets a new view. Fewer pages
     that explain well beat many pages.
-  - End where the reader can go on: what follows from the answer, for whom and under which condition, or what is worth finding out
-    next, not the findings once more. A list of what is missing is no end. Only a question that asks what to do ends with instructions; one about what
-    happened, what something is or how it works ends with the one thing that follows from the answer, said in the title.
+  - End when the question is answered. One that asks what to do ends with the page that tells it. One about what happened, what something is or how it works
+    ends with the last thing the answer needs, such as what this data leaves open, and gives its reader no task: nobody asked for one. The end is neither the findings once more nor a list of
+    what is missing.
   - Where the report advises something, the page that tells it settles one thing: what the reader does. Earlier pages have shown why it is right and by what
     it should work: where the data cannot tell this, what the field knows, and called that. No chart of the findings stands beside the instructions. The
     picture is the doing itself, in the order in which it happens, with the few words of each step at their place. The reader can set about it with the
     pages alone and one case in hand: what changes and on what (each patient, each shop, each day), with every limit in what they read off or set there, or
     the step from the one to the other; by what one sees that it does harm and what one does then; what a result means for the next step; and when it is
     decided or over. All pages tell them the same for the same case. What of this the findings do not give is not made up: a word says that it is open.
-    Where two things are decided separately, each has its page, or the report advises the one that matters more and the notes hold the other.
-  - The last page, part "method", is there to be looked up: the few assumptions that would change the answer if they were wrong, drawn
-    as what the answer becomes then, and beside it, in a few words each, those that no number shows.
+    Of several things one could do, the report advises the one that matters most, and the notes hold the others, unless the question asks for each. A trial
+    is one trial with one point at which it is decided, unless the question asks for more; what could come after it, or in the place of it, is for the notes.
+  - An assumption that would change the answer if it were wrong is told where the result that rests on it stands, in a few words. Only where there are
+    several and the reader has to weigh them does a last page, part "method", draw what the answer becomes then.
 
   A PAGE
   - A page is a title and a picture. The title says in plain words what is found, as you would say it aloud. The picture lets the
@@ -413,10 +421,7 @@ story: |
                 the depot's day as a line from noon to night, the evening run at its place: the crew change moves from 17:30 to 16:00; at the
                 afternoon run "late now? change back", at the end of the line "decide after 20 evenings"
                 Nothing beside it: why it helps, the page before has shown.
-      method    The other days show the same delay; that the crew causes it comes from the roster
-                the delay at the first stop on five days, the day shown here in orange
-                One line below it: Late means behind the printed timetable.
-    The notes hold how lateness was measured, the two runs without data and the test against chance. Whoever saw these pages once can
+    The notes hold how lateness was measured, the four other days with the same delay, the two runs without data and the test against chance. Whoever saw these pages once can
     retell them.
   - The body is a stack of bands. A band is a row of columns whose widths add up to 12. A column is a stack of blocks. Words take the
     height they need; pictures get all the height that is left. `share` divides that height when several bands or several pictures in
@@ -469,7 +474,7 @@ story: |
     {"kind": "number", "value": "{name}", "label": "...", "of": "optional: a thing named in look"}
     {"kind": "bullets", "items": ["...", "..."], "heading": "optional"}
     {"kind": "table", "table": "...", "columns": [{"column": "...", "title": "...", "unit": "", "digits": 1}], "rows": 6, "strong": null}
-  All of these parts must be held by some page: evidence, trust, limits, method. Between $least and $most pages.
+  All of these parts must be held by some page: evidence, trust, limits. Between $least and $most pages.
 
 story_fix: |
   $before
@@ -483,6 +488,7 @@ story_fix: |
   Correct this without weakening the explanation and without adding to the pages. Answer with one JSON object that holds only what
   changes:
   {"pages": [the complete corrected pages, under the same ids; a picture that stays as it is needs only its "kind" and "name"],
+   "order": [ids of all pages to keep, in order; only if a page goes],
    "goes": [{"what": "a page or a picture that is no longer there", "why": "why it can go, and which page says or shows it now"}],
    and "title", "answer", "look" or "terms" if they change}
 
@@ -552,20 +558,16 @@ shorten: |
     closing   Change the crews of line 7 at 16:00 and leave the timetable alone
               picture: the depot's day as a line, the crew change moves from 17:30 to 16:00; labels "late now? change back" at the afternoon run
               and "decide after 20 evenings" at the end
-    method    The other days show the same delay; that the crew causes it comes from the roster
-              picture: the delay at the first stop on five days, the day shown here in orange
-              text: Late means behind the printed timetable.
-  The page needs no sentence: one sees that the road is not to blame. How delay is measured nobody asks at this point; if somebody
-  does, the speaker knows.
+  The page needs no sentence: one sees that the road is not to blame. The page on the method is gone: how delay is measured and what the other days gave
+  changes nothing for this reader; if somebody asks, the speaker knows. Only what would turn the answer would have stayed, where the result stands.
 
   So it is with every page, each in its own way: one that explains a mechanism may need its sentence, a chart that speaks for itself
   does not.
   - The cover is the question and one sentence that answers what was asked, so plain that whoever hears it once can say it again. If the
     data cannot decide a part of what was asked, that is the answer to it. Of several answers it gives the one that counts most, or what they
     have in common. The others have their pages, and so have reasons nobody asked for, numbers that need a clause of their own to be right,
-    how sure it is, on which terms it holds and what else is open.
-  - A title says one thing, as one would say it aloud, and its page shows this and no second thing beside it. A word in it for which the page gives no
-    reason any more, such as "first" or "best", goes too. A number the picture shows need not stand in it as well, and what the cover
+    how sure it is, on which terms it holds and what else is open. A group that was set aside and that one would count in stays named.
+  - A title says one thing, as one would say it aloud, and its page shows this and no second thing beside it. A number the picture shows need not stand in it as well, and what the cover
     says no page says again in the same words.
   - A page that tells the reader what to do does not show once more why. Where a chart of the findings stands on it beside the instructions and another page
     makes its point, that chart goes, and the picture becomes the doing itself: the steps in their order, each with its few words, so that nothing has to stand
@@ -637,9 +639,10 @@ shorten_whole: |
   Readers and an expert have seen these pages, and editors answered what they said. Every answer left something: a condition, a longer name, a line that
   says again what an earlier page said. Each has its reason. Together they hide the point. So all pages are yours now, also those that nobody has touched
   for long. What they say is right: nothing new comes in, and the point at which the answer turns stays where it can be seen.
-  Most of these words are in the pictures. So give every picture of yours a new `form`, written from an empty picture: what has to be drawn so that one sees that
+  Most of these words are in the pictures. So think of every picture of yours anew, from an empty one, and write that down as its new `form`: what has to be drawn so that one sees that
   the title is true, then the few things that need a name to be recognized, then the one or two numbers that make the point. Do not go by the old one and
-  take away; what you do not miss stays out.
+  take away; what you do not miss stays out. Where the new one would show the same with no fewer words, give only "kind" and "name" of the old one: it is there
+  already, and nobody has to draw it again.
   Then lay the pages side by side. What two of them explain, the first one explains, and from there on its short name says it. Look hardest at the cover and
   at the last pages: what to do, and by what one stops, is a few words, and of the assumptions and limits only those stay that would change the answer. New
   since the last reading: $new. Where another page can say the point of a new one by a word or in its picture, it says it there, and the new page is left out of `order`;
@@ -792,7 +795,7 @@ recount: |
   - says what this data cannot show: name it as that.
 
   Write Python: def test(tables): ... It prints for each of these one line: the page, what is counted, the number of the page, yours with its
-  range, and how many cases stand behind it. Print only what decides, about eighty lines in all.
+  range, and how many cases stand behind it. Print only what decides, about eighty short lines and at most 16,000 characters in all.
   Imports: numpy, pandas, scipy, statsmodels, sklearn, math, statistics, datetime, collections, itertools, functools, re. No files,
   network, private names, eval or query. Fixed random seeds. It must finish within a minute or so.
 
@@ -861,7 +864,7 @@ bases: |
   a reader is to choose by, or that a rule or an exemption on the pages rests on, it prints one line that begins with "spread, page N": of how
   many cases it is made, how many of them were filled in or estimated (a column often says so, or many cases hold the very same value), were
   measured in another way, or lasted no time at all, and how the number comes out for each year or stretch of the data and without each of these
-  groups. Leave out what the data cannot tell, and print at most twenty such lines. Somebody else reads them and sees what you could not know yet.
+  groups. Leave out what the data cannot tell, and print at most twenty such lines. All you print has at most 16,000 characters. Somebody else reads them and sees what you could not know yet.
   Name what could change what a reader concludes, how large they take something to be, or what they do, the gravest first and at most eight; the count shows
   whether it does. What was objected to before is named again only where the pages still say it. No matter of taste, no wish for more. Most
   pages go together, and a report where all of them do has no findings.
@@ -893,8 +896,10 @@ editor_reads: |
 
 reader: |
   You are a sharp colleague from another field. Someone sends you this report; you know nothing about its subject and nobody is
-  there to explain. The pictures above are its pages in order, named [page 1], [page 2] and so on. It wants to answer:
+  there to explain. It wants to answer:
   $question
+
+  $shown
 
   Read every page once, at normal reading speed, as in a meeting. Then answer honestly from the pages alone. Do not be polite and
   do not fill gaps with what you happen to know: a gap you had to fill is a fault of the page.
@@ -906,8 +911,8 @@ reader: |
   - a page that wants too much at once: several messages, parts that compete, words, numbers or labels you would not have missed;
   - labels that are hard to read, touch or cover something; large empty areas; parts that do not line up.
   You should be able to say what a number counts, what it is compared with and why that answers the question. How it was worked out, with
-  its rules and settings, stands in the workbook that comes with the pages and is no gap. The last page is there to look up what would change
-  the answer: judge only that.
+  its rules and settings, stands in the workbook that comes with the pages and is no gap. A last page may be there only to look up what would change
+  the answer: judge it by that.
   Then think of the report as a whole: whether the answer is one plain statement that every page agrees with; where you had the answer
   and its reason and lost the thread again; gaps and order.
   All you could do without stands under `spare` of its page, each thing for itself: a sentence, a label, a number, a row, one of two pictures.
@@ -917,13 +922,13 @@ reader: |
   stands, would have given you all you needed of a point, it stands under `fewer` together with the others: with those that show the point again in another
   way, settle a doubt you did not have, or work out further what you had understood. So does a page alone that gave you nothing you needed. Where you
   took something of its own from each, they are no such group: two light pages are better than a full one. That a page is right or was much work is no
-  reason to spare it. The cover and the last page stay. Where every page gave you something of its own, `fewer` is empty.
-  Where the pages advise something, do it once in your mind, tomorrow, with nothing but the pages and one case that you make up, with its numbers as you
+  reason to spare it. The cover stays. Where every page gave you something of its own, `fewer` is empty.
+  Where the question asks what to do and the pages tell it, do it once in your mind, tomorrow, with nothing but the pages and one case that you make up, with its numbers as you
   would have them there and close to where the pages draw a line: this customer, this machine, this day. `does` tells it step by step, with these numbers
   worked out from the pages: what you change and on what or whom, by what you see that it goes wrong and what you do then, and when it is over.
   Every step at which you had to guess, could not work a number out from the pages, or were told two things by two pages, and at which a wrong guess would do harm, spoil what is to
   be learned or let it go on without end, stands under `stuck`, with the page that should have told you. What anybody who does such work settles for themselves is none,
-  nor is what would only be good to know. Where the pages advise nothing, both are empty.
+  nor is what would only be good to know. Where the question asks for no advice or the pages give none, both are empty.
   Weight: "blocks" = I could not follow; or I first took from it something that is not so, even where I found that out later, for in a meeting nobody turns back; or
   the page does not show what its title says: its picture seems to say otherwise, or the size, order or difference the title names is not to be seen there.
   "crowded" = I took it right, but the page wants two things or more of me at once and they are in each other's way, such as a chart that argues and a list that
@@ -1061,15 +1066,16 @@ expert: |
   - a method, an assumption or a comparison an expert would not accept here, or one the answer depends on and no page says; numbers
     set beside each other that rest on different bases, such as a measured one and one from a simple law, without a word about it;
     values outside what can exist, shown without a word;
-  - advice that reaches others than the number beside it, and a trial that could not show what it is meant to show, for one of the parts it decides for
-    separately, or because it is split by something that cannot be given the one or the other (single pupils, where a class is taught as one);
+  - advice that takes in others, or more or fewer, than were counted in the number that says what it brings, on whatever page that number stands;
+  - a trial that could not show what it is meant to show, for one of the parts it decides for separately, or because it is split by something that cannot be
+    given the one or the other (single pupils, where a class is taught as one);
   - a figure marked as recalled that a page shows as if this data held it, or in the place of what the data can show itself;
-  - a picture whose sizes, areas, scale or baseline make the reader conclude something else than the data says, that shows a ripple,
-    step or gap which the method made, or whose points and lines are said to come from one source in one place and from another in
+  - a picture whose sizes, areas, scale or baseline make the reader conclude something else than the data says, that draws all of one kind and only some of
+    another without a word, that shows what only the method made, or whose points and lines are said to come from one source in one place and from another in
     the next;
   - the question every expert would ask at once and the report neither answers nor names as open.
   Do a rough calculation of your own for the numbers that carry the answer, and say under `checked` by which rule you counted and what came out.
-  Where the same thing can be counted by a second rule, the one another page goes by (how a distance is measured, which days, who belongs to a
+  Where the same thing can be counted by a second rule, the one another page goes by (which days, who belongs to a
   group) or one your field would take just as well, count by that one too and hold the title and the sentences of the page against the result.
   Where one of them is not true by it, because the order turns, the lead is gone or what is called nearly equal is far apart, write under
   `otherwise` how that title or sentence would have to read by this count. That the page names its own rule does not settle it: nobody learns
@@ -1111,6 +1117,8 @@ expert: |
    "faults": [{"page": 2, "weight": "wrong", "what": "what is wrong and why, and what one would wrongly conclude or do", "instead": "what would be
      right, with the number where one is known, or that it goes"}]}
 
+# Told how each kind of remark is to be met, and what else could be meant by it, an editor added words to the pages for three of four remarks, and most of them were taken off again: 28 of
+# 100 decisions stood on the pages as they had been made (six reports, I012). So one question comes before all kinds, and what the instructions for the pages say is not said again.
 editor: |
   $before
 
@@ -1139,78 +1147,60 @@ editor: |
   WHAT WAS CHANGED BEFORE, AND WHY
   $earlier
 
-  You are the editor. Compare what the reader understood with what is true, look at the pages yourself, and decide what to change so
-  that the next reader gets the point of every page at one look and the expert has nothing to object to.
-  1. What is false comes first. The expert may be wrong too: check against the facts and the count. Where they are right, ask first whether
-     the answer needs the statement at all. A detail that is true only with a further condition beside it is mostly one that nobody would miss:
-     it goes into the notes, put right, and the page says its point more plainly than before. What the answer needs becomes right itself: the
-     right number takes the place of the other one, the right name for what is counted the place of the wrong name, or the claim is taken back
-     to what does hold. Only where none of this will do, a word or two is added where the number is read, in the title or its label ("in
-     the same wind", "of those who came"). What still stands on the page and is false is not mended by a remark in the notes or in the source
-     line: nobody sees it. One that was `answered before` is still false after that answer: now the statement changes or goes, not the words
-     around it. So before you put anything onto a page to answer a remark, say under `needed` what of the answer or of its reason would be missing if the
-     statement went from the page instead. Where nothing would, it goes, and its condition with it. This holds as well for a remark that asks for more, such as
-     another range, another week or how something was selected. One that begins with "Only the notes say it" is another matter: by
-     what it names a reader would do or tell something else, so the notes are no answer to it. Where it is the point at which the answer turns, the page says
-     it in a few words, in its title, at its place in the picture or in its one sentence, and what the answer needs less goes for it. Where a page shows
-     one side of what came out both ways, its title claims only what holds for both and its picture shows one of each, or the page calls what it
-     shows what it is ("the lowest of five"). Where it is what somebody needs who does what the pages advise, such as the sign at which they stop, it stands
-     where they are told what to do, and something they can do without goes for it. `words` gives what says it now.
-     One that begins with "Who does what the pages advise gets stuck" comes from somebody who had nothing but the pages. Look into the notes, the findings and the
-     facts. What settles it there is said on the page in the place of something else, or a word there becomes exact ("every second class" and not "half the pupils").
-     Where two pages tell different things, the one that the findings bear out stays and the other is changed to it, its picture too. Where nothing settles
-     it, have it worked out, or narrow the advice to what can be done without it, or say in two or three words that it is open and who settles it.
-     A limit, a date or a sign that nobody worked out is never made up. Set also what the reader says under `does` beside what the notes mean: where they part, a word of the page misled.
-     One that begins with "Too much at once" is answered by taking away and never by explaining. The second thing goes, because another page shows it or the answer
-     does not need it; or it moves to the page it belongs to; or, where the reader has to take in both, it gets a page of its own and neither says the other's part
-     again. `change` says which. That both stay together needs the reason why the one cannot be understood without the other beside it.
-     Whatever words come onto a page, something goes for them: `gives_way` names it, or says why nothing on the page can go.
-     Where pages count the same thing on two bases, bring all of them to one, the one the reader decides by, also in the pictures; have the numbers
-     worked out if they are not there. A remark that the bases differ is only for the page whose point is the difference. One that begins with
-     "Counted another way" says that a title or sentence is not true by another rule: go by the rule the other pages go by, or, where both are
-     as good, let it claim only what holds by either. The page gets no sentence about the other count; that goes into the notes. But where the point of
-     a page is that something holds in several ways, years, places or groups, its picture shows among them the one that comes out the other way. Where a number holds
-     records of another kind, the number without them takes its place. An assumption that decides goes into the sentence it carries, in a few
-     words ("if one in five pays"). Look whether a page you change still counts what the others count.
-  2. The answer stands. It was worked out from the raw data before a page was written, and you change how it is said, not what it says; but
-     where it claims what this data cannot show, it says where that is known from, and where another count that is as good turns it, it claims
-     only what holds by both. Where pages judge the same thing differently, they come to
-     agree with it; a result that speaks for it or against it is not dropped for that, but shown for what it is. Set what the reader says under `answer`
-     beside the facts too, part by part of the question: where they have a part wrong, or name one group where the data have another that counts as much,
-     the page that let them think so says it right in the place of something else, though nobody named it.
-  3. What kept the reader from the answer or its reason, on a page or in the report as a whole: a missing step, a picture that shows the
-     wrong thing, a wrong order, too much at once. Ask here too first whether the answer needs what could not be followed: a rule or a name of
-     the method, a check, a further comparison, the details of a plan that can be carried out without them mostly go into the notes and are not explained at greater length. A question that nobody
-     asked and only the report has raised is answered by taking away what raised it. What the answer needs is said
-     more plainly in the place of what was not understood, not beside it. Decide on every remark under `whole` and on every one that "blocks". Of what
-     slowed the readers so far decide on what this one met and one before them had met at the same place: the answer given then did not reach them. A better
-     word takes the place of the one there, or what raises the question goes. What only one of them met needs nothing. Where the reader had the answer
-     and lost the thread again among checks, limits and special cases, keep what could change the answer. What they name under `could_not_say` is no order to say
-     it. Where they need it to judge the answer or to act, and the facts have it, it takes the place of something else where the question came up. Where the
-     data cannot tell but the field knows, such as by what a thing that is advised should work, the page says that in a few words and calls it known from
-     elsewhere. Where nobody can tell, the page that raises it stops doing so, or says so. Else nothing changes.
-  4. What the reader did not need leaves the page. Each such thing has its number under `spare`, and you answer each: it goes, or it stays, because
-     without it a statement would sound surer than it is, a number would no longer say what it counts, the answer would lose its reason, or somebody who
-     does what the pages advise would change the wrong thing or not know by what to stop or to decide; then `why` names that statement, number, reason or sign. What
-     anybody who does such work settles for themselves goes, and so does how a plan was worked out. That it is right, that the
-     expert asked for it or that it took work is no reason: where the reader does without what the expert objects to, both are answered when it goes. What
-     stayed before and is named again goes, unless without it a statement would be false or nobody could tell by what to stop. What was put there because an
-     earlier reader had stopped goes only together with what had stopped them, or the next one asks again. A trifle in a picture that is not drawn anew
-     anyway, such as a decimal, may stay as such. With pages it is the same: where the reader says under `fewer` that one would do, the others go,
-     and the one that stays gets no heavier by it. That is the one whose picture shows the point best, and which it is, you decide. What the others held goes
-     into the notes. Only the point at which the answer turns, and that without which a reader would believe something false about the answer or not know by what to
-     stop, is taken up by the page that stays, by a word in its title or in its picture and in the place of something else. Where no word can, the page that says it stays
-     too, and `why` says what would go wrong.
-  The cover stays the question and one sentence that answers what was asked, so plain that whoever hears it once can say it again, also where
-  the answer to a part of it is that the data cannot decide it; reasons nobody asked for, terms and other doubts have their pages. A page stays a title
-  and a picture, with one short sentence only where these two leave a gap. So a remark is met by a better word in the title, by a clearer
-  picture, or by taking out what misled, and hardly ever by a further sentence or a further page;
-  what is only good to know goes into `notes`. What holds for the whole report is said once, where it first counts, under a short name that carries it from
-  there on; a remark that a later page does not say it is met where the name is explained. Neither a page nor the report gets heavier: what has no room beside the point of a page is no reason
-  for a page of its own. Only a page that wants two things of its reader becomes two light ones. Words in a picture weigh as much as words beside it: what a `form` puts
-  in quotes or `redraw` asks for is read too. A page goes because the answer does not need its point; then the last
-  page does not need it either. Most other remarks need no change: whoever is asked for remarks finds some on every page, and every
-  change costs time and can break something. Where only a picture is at fault, ask for a new drawing of it.
+  You are the editor. Compare what the reader understood with what is true, look at the pages yourself, and decide what changes, so that the next reader
+  gets the point of every page at one look and nobody who trusts the pages is misled. How a page is made stands at the top and holds here too.
+
+  What is false on a page goes or becomes right there, always. Of the rest most needs no change: whoever is asked for remarks finds some on every page. Put one
+  question to each of these: would somebody who trusts the pages as they stand answer the question wrongly, be unable to say why it is so, or do the wrong
+  thing, because of this?
+  - No: nothing comes onto a page for it, and what is worth knowing goes into `notes`. So it is with most of what is called missing or unsupported: a further
+    range, week or group, how something was counted or selected, a condition for a case that hardly comes up, a finer way to do what the pages advise.
+  - Yes, and the answer does without the statement: it goes, with all that stands there only for its sake, and the page says its point more plainly than before.
+  - Yes, and the answer needs it: it becomes right itself. The right number, name or picture takes the place of the wrong one, or the claim is taken back to what does
+    hold. Only where none of this will do, or where no page says at all what they need, such as by what to stop, come a word or two, where the number is read ("in the same wind", "of those who came", "if one in five pays"), and
+    something the answer needs less goes for them.
+  What is false is never mended by a further sentence, by the source line or by a note: nobody looks for it there. The expert may be wrong too: check against the facts and the
+  count. What was `answered before` and is objected to again was not settled by that answer: now the statement changes or goes, not the words around it.
+
+  Some remarks begin with words that tell their kind:
+  - "Only the notes say it": by what it names a reader would do or tell something else. Where you find that so, the page says it in a few words, in its title, at its place in
+    the picture or in its one sentence, in the place of something the answer needs less. Where a page shows one side of what came out both ways, its title claims
+    only what holds for both, and its picture shows one of each or calls what it shows what it is ("the lowest of five").
+  - "Who does what the pages advise gets stuck": somebody had nothing but the pages. Where a wrong guess would do harm or spoil what is to be learned, an exact word takes the
+    place of a loose one ("every second class" and not "half the pupils"), out of the notes, the findings or the facts. Where two pages tell different things, both come to
+    tell what the findings bear out, the pictures too. Where nothing settles it, have it worked out, narrow the advice to what can be done without it, or say in two or three words that it
+    is open. A limit, a date or a sign that nobody worked out is never made up, and the advice stays the one whose gain was counted: where a word makes it
+    take in others, or more or fewer, than were counted, have that gain worked out anew, or choose another word. Any other guess is theirs to make: the pages
+    say what to do and when to stop, and are no manual,
+    with no second trial and no way round for a case that may not come.
+  - "Too much at once" is answered by taking away and never by explaining. The second thing goes, or moves to the page it belongs to; or, where the reader has to take in both, it gets a page
+    of its own, and neither says the other's part again.
+  - "Side by side", or that pages count the same thing on two bases: all come to the one the reader decides by, also in the pictures; have the numbers worked out if they are not there. Where a number
+    holds records of another kind, the number without them takes its place.
+  - "Counted another way": a title or a sentence is not true by another rule. Go by the rule the other pages go by, or, where both are as good, claim only what holds by either. The other
+    count goes into the notes. Only where the point of a page is that something holds in several ways, years or places does its picture show the one that comes out the other way.
+
+  The answer stands. It was worked out from the raw data before a page was written: you change how it is said, not what it says. But where it claims what this data cannot show, it says where that
+  is known from, and where another count that is as good turns it, it claims only what holds by both. What speaks against it is not dropped, but shown for what it is. Set what the reader
+  says under `answer`, part by part of the question, and under `does` beside the facts and the notes: where they have a part wrong, a word of the pages misled them, and it changes, though nobody
+  named it.
+
+  What stopped the reader: decide on every remark under `whole`, on every one that "blocks", and on what slowed this reader and one before them at the same place, for the answer given then did not reach
+  them. What only one of them met needs nothing, and what they name under `could_not_say` only something where they cannot judge the answer or act without it. A plainer word takes the
+  place of the one there, a missing step comes in by the title or the picture, or what raised the question goes. A rule or a name of the method, a check, a further comparison go into the notes and are not
+  explained at greater length. What this data cannot tell but the field knows, such as by what a thing that is advised should work, a page says in a few words and calls it known from elsewhere.
+
+  What the reader did not need leaves the page. Answer each numbered thing under `spare`: it goes, or it stays, because without it a statement would be false or sound surer than it is, a number would no longer say
+  what it counts, the answer would lose its reason, or somebody who does what the pages advise would change the wrong thing or not know when to stop or to decide; then `why` names that statement, number, reason or
+  sign. That it is right, that the expert asked for it or that it took work is no reason. What stayed before and is named again goes, unless a statement would
+  be false or nobody would know when to stop without it. What was put
+  there because an earlier reader had stopped goes only together with what had stopped them. A trifle in a picture that is not drawn anew anyway may stay as such. With pages it is the same: where the reader says under
+  `fewer` that one would do, the one whose picture shows the point best stays, the others go, also where one of them is the last, and what they held goes into
+  the notes; only the point at which the answer turns, the one
+  number that says how large the finding is, and what would leave a reader with something false without it move to a page that stays, in the place of something else.
+
+  When you are done, set the pages beside what they were. No page is heavier than before, and what a `form` puts in quotes or `redraw` asks for is read like any other word. A new page is one that was
+  split off because the old one wanted two things of its reader, and hardly ever anything else. A page you changed still counts what the others count. Where only a picture is at fault, ask for a new drawing of it.
   `keeps` of a page names words that answered an objection before: they stay as long as the statement or the number they belong to, and no longer.
 
   $numbers
@@ -1218,10 +1208,10 @@ editor: |
   {"decisions": [{"remark": 3, "problem": "...", "change": "what you do about it, or why nothing", "needed": "...", "gives_way": "...", "words": "..."}], one for each numbered
     remark of the expert, with its number, and one without a number for each remark under `whole`, for each that "blocks" the newcomer, for each place where
     this reader stopped like one before them, and for each part of the question they have wrong; these last two with `"not_again": true`, so that whoever
-    makes the pages shorter knows what must not come back. `words`: the few words without which the statement that stands there now would be false, or nobody could tell how long something takes or by what to stop, as they stand in a text of a page or
-    as a label, in quotes, in the `form` of a picture that
-    is drawn anew; they are kept when the page is shortened. Empty when something went or was replaced, or when the expert is wrong. `needed`: what 1
-    asks for, whenever something comes onto a page for this remark, also without `words`. `gives_way`: what leaves that page for it, or why nothing can,
+    makes the pages shorter knows what must not come back. Where words come onto a page for it, `needed` says what somebody would answer or do wrongly without the
+    statement they belong to, and `gives_way` what leaves that page for them. `words`: the few words without which the statement that stands there now would be false, or nobody could tell how long something takes or
+    when to stop, as they stand in a text of a page or as a label, in quotes, in the `form` of a picture that is drawn anew; they are kept when the page is
+    shortened. Empty when something went or was replaced, or when nothing changes,
    "spare": [{"item": 1, "goes": true, "why": "empty when it goes; else what would be lost without it"}], one for each numbered thing the reader did not need;
     an item under `fewer` goes when fewer of its pages are left,
    "redraw": {"picture_name": "what is wrong with it and what it has to show instead"}; a number or a label it is to show more stands in its `form` too.
@@ -1229,7 +1219,7 @@ editor: |
    "pages": [complete changed or new pages; a page keeps its id; a picture that stays as it is needs only its "kind" and "name", one
     whose content changes also its new "form" and "shows"],
    "order": [ids of all pages to keep, in order; only if the order changes or a page goes],
-   "goes": [{"what": "the id of a page or the name of a picture that is no longer there", "why": "why the answer does not need it, or which
+   "goes": [{"what": "the id of a page that is no longer there, or the name of a picture that left a page that stays", "why": "why the answer does not need it, or which
     page says or shows it now"}],
    "comes": [{"page": "the id of a new page", "why": "what of the answer has no reason without it, and why no page that is there can say it in the
     place of something else; or which two things one page had wanted of its reader"}], only where the report gets a page more,
@@ -1307,41 +1297,40 @@ last_look: |
   $slowed
 
   Go through these pages. Is every statement and every number true as a reader will take it? Does the picture show what the title says?
-  Did the change answer what was objected to, is gone what was to go, and did a word or a page leave that kept a number from being misread? Does the page agree with the
-  others, and does it count the same cases, over the same time and by the same rule, where a reader will take it to? A short name carries what an earlier
-  page says of it. Does the count name something by which who follows a page would do the wrong thing: splits a trial by what cannot be split, decides by a
-  result that chance alone can give, trusts a number that is another one? Does a line of it turn the order that a title claims? Then the page says what does
-  hold, by your correction, or `why` says for what reason a reader is right all the same.
+  Where the count gives another number, a result that chance alone can give, a trial split by what cannot be split, or another order than a title claims, the page
+  comes to say what does hold, or `why` says for what reason a reader is right all the same. Did the change answer what was objected to, and did a word or a
+  page leave that kept a number from being misread? Does the page count the same cases, over the
+  same time and by the same rule as the others, where a reader will take it to? A short name carries what an earlier page says of it.
   Choose for each of them:
-  - "now": it goes out as it is. So it is when nothing on it misleads or is said twice; what could be said better still is no reason to touch it.
-  - "corrected": words or a number on it mislead, and you put them right yourself, in the same place and not in a further sentence, or take
-    them off where the answer does not need them. A sentence that only says again what the title, the picture or another page says goes too. Words come only
-    where a reader would otherwise conclude or do something else. They stand in the title, at the number or in the one sentence, for nobody looks for them
-    in the source line, and others go for them, so that the page is as light afterwards as it was: `gives_way` names these. Something on it nearly always
-    counts for less than what comes. Where the title says more than its picture and the count bear out, it names the group, the measure or the time for
-    which it holds ("of the runs on weekdays the evening ones are latest"
-    and not "the evening runs are latest").
+  - "now": it goes out as it is. So it is when nothing on it is false and nobody who trusts it would answer the question wrongly or do the wrong thing. That it could be better said, more careful or more complete, that
+    it does not speak of a case that hardly comes up, or that whoever does what it advises has something left to settle for themselves is no reason to touch it.
+  - "corrected": words or a number on it are false or mislead somebody so, and you put them right yourself, in their own place: the right number, the right name, a smaller claim, or the
+    statement goes. Where the title says more than its picture and the count bear out, it names the group, the measure or the time for which it holds ("of the runs on
+    weekdays the evening ones are latest" and not "the evening runs are latest"). A title stays one statement, as one would say it aloud, and takes in no second one. New words come only where
+    nothing else will do, at the number or in the one sentence, for nobody looks for them in the source line, and others go for them, so that the page is as light afterwards as it was: `gives_way`
+    names these. A sentence that only says again what the title, the picture or another page says goes too.
     Its pictures stay as they are, but for one that itself makes the reader believe something false, or lacks something without which they would do the wrong
     thing and which no word of the page can say. Have that one drawn again: `redraw` says what is wrong with it and what it shows instead, and a line, a number
     or a label that it is to have or to lose stands so in its new `form`. It is drawn once more and set beside the old one. How it looks is no reason.
   - "before": the change made it worse and words cannot mend that, mostly because of its picture. Pages that were changed for one reason go
     back together, and what was objected to is on them again.
-  Then read the answer and all pages once more as they go out by this choice. Where two of them disagree, or tell the reader to do different things with the
-  same case, choose again. Set what the last reader answered beside the facts, part by part of the question: where they have a part wrong, or name one group
+  Then read the answer and all pages once more as they go out by this choice. Where two of them disagree, tell the reader to do different things with the
+  same case, or give what another rule would bring than the one they advise, choose again. What nobody worked out is not made up now, such as a sign to stop
+  by, by what a saving is measured, or a second plan for another case: where one cannot begin without it, a word on the page says that it is open, and
+  `open` says what is missing. Set what the last reader answered beside the facts, part by part of the question: where they have a part wrong, or name one group
   where the data have another that counts as much, the page that let them think so says it right. Of what slowed the readers look only at what the last one
   met and one before them had met at the same place: a better word takes the place of the one there, and where only more words would help, it stays as it
-  is, for they got on all the same. Rule on each numbered objection by what goes out, by the statement itself and not by whether something on its page
-  changed: it is settled when what the pages say is
-  right, when the statement is gone, or when it was right all along. Each gets its ruling, by the version you let out, also where several name the same
-  thing. One that begins with "Counted another way" is settled when a reader concludes the same by both counts, when the page claims only what holds by both, or when it says what changes with the way; that it names its own way settles nothing. One that begins with "Only the notes
-  say it" names something without which a reader does or tells something else than they would with it: it is settled when a page says it in words they
-  understand, or when no page claims, shows or advises any more what it is about. So it is with one that begins with "Who does what the pages advise gets stuck", which is
-  settled too when the page says that this is open. One that begins with "Too much at once" is settled when what was in the way is gone; you can take words off, and
-  no page can become two any more. One about the report as a whole is settled when nobody who reads from the cover
-  to the last page would say it any more. Where that is not so, correct the page yourself, by a few words in the place of others. No reader of the pages
-  sees `open`: it goes to the person who asked. So what a few words can put right is put right on the page, also that the data leave something open, or that
-  the reader has to settle it before they begin. Under `open` stands what still misleads and no words on a page can put right, such as a number that nobody
-  has worked out.
+  is, for they got on all the same.
+  Rule on each numbered objection by what goes out, by the statement itself and not by whether something on its page changed: it is settled when what the pages say is
+  right, when the statement is gone, or when it was right all along. Each gets its ruling, by the version you let out, also where several name the same thing. Some begin with words that tell their kind:
+  - "Counted another way" is settled when a reader concludes the same by both counts, when the page claims only what holds by both, or when it says what changes with the way; that it names its own way settles
+    nothing.
+  - "Only the notes say it" is settled when a page says it in words they understand, when no page claims, shows or advises any more what it is about, or when a reader would do and tell the same without it.
+  - "Who does what the pages advise gets stuck" is settled when the pages tell it, when they say that this is open, or when what one would guess does no harm.
+  - "Too much at once" is settled when what was in the way is gone; you can take words off, and no page can become two any more.
+  One about the report as a whole is settled when nobody who reads from the cover to the last page would say it any more.
+  Where one is not settled and a few other words can put it right, correct the page yourself. No reader of the pages sees `open`: it goes to the person who asked. There stands what still misleads and no words
+  on a page can put right, such as a number that nobody has worked out.
   Weight: "wrong" = false or misleading; "unsupported" = may be true, but nothing here shows it; "missing" = needed to judge the answer.
 
   Answer with one JSON object:
@@ -1419,8 +1408,7 @@ summary: |
   since. Only these words change. `was` gives them as they stand in the line, letter by letter and no more than has to go; `now` gives what stands in
   their place, so that the line reads as one right sentence again, in its language and no longer than it was. The rest of the line stays word for word,
   also what no page says: the person finds it nowhere else. That a page puts the same in other words, says more or less about it, or says nothing of
-  it is no contradiction, and such a line is not named. Only one silence misleads: a line says how long something takes or when it is decided, and a page
-  decides it at another time, which the line leaves out. There the page's time, with what it decides, takes the place of the line's, and nothing else of the line changes. So every
+  it is no contradiction, and such a line is not named. So every
   change names the `page` and gives in `says` the words of it that cannot be true
   together with the line, or that answer the doubt, as they stand there. Where nothing of a line is right any more, `was` is the whole line; where nothing takes the
   place of the words, `now` is empty. No line is added.

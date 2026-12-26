@@ -94,11 +94,11 @@ pineappleslide run \
 | `--model`, `--effort` | Another model of that tool, and how hard it thinks, both in the words of the tool |
 | `--strict` | Exit code 1 when a check of the finished files fails |
 
-A report took 126 to 202 minutes and 115 to 189 calls to the model, as
-measured with 0.2.7 on three questions at the same time ($45 to $92 at list
-prices with Claude; Codex and agy do not tell a cost). Say so
-before you start, run it in the background, and pass on its progress: it prints
-one line per step. If it stops (a usage limit, the network, sleep), start the
+A report took 137 to 176 minutes and 109 to 142 calls to the model, as
+measured with drafts of 0.2.8 on four questions, two or three at a time ($46 to
+$71 at list prices with Claude; Codex and agy do not tell a cost). Say so before
+you start, run it in the background, and pass on its progress: it prints one
+line per step. If it stops (a usage limit, the network, sleep), start the
 same command again: it goes on where it stopped.
 
 Do not write slides, numbers or pictures yourself, and do not repair the files
