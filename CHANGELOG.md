@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.9 (2026-12-26)
+
+### Fixed
+
+- Making a page shorter no longer takes off words that its reader needs. Whoever shortens it asked only of the old page what a newcomer would miss, and then left out of the new picture what they did not miss themselves. Now the page is read once more as it is left, by the eyes of somebody who never saw the old one: do its words tell what each part of the picture means for the question, of how many a number is, and on which assumption it hangs, where another one would change it much?
+- An assumption that would change a result stands at the number or in the title, and no longer in the source line alone, where hardly anybody reads it.
+
+The step was asked again with recorded pages of three reports. An assumption that had stood in the source line alone came to its number in four answers of four, and what two scenes mean for the question was written on the page in three of four. The pages of two reports became no longer (600 words for 620, and 756 for 766), those of the third by up to 24 words on 426.
+
+### Known
+
+- This was tried on the step that shortens the pages, and not yet on a whole report with its pictures.
+- One answer in thirteen named another page by its internal name in the description of a picture, where it could be drawn as a label.
+- What is listed as known under 0.2.8 still holds, apart from the words that shortening took off.
+
 ## 0.2.8 (2026-12-26)
 
 An investigation looked for what in the engine is more than it needs to be: small matters taken for big ones, rules made for one case, work done twice, and instructions that hold the model back. This is what came of it.

@@ -496,6 +496,8 @@ story_fix: |
 # reason to stay (five reports of D023). Now it does not cut a page down but makes it anew from its title and its picture (D024).
 # Told that what a number counts may also stand in the source line, the model wrote footnotes and left the loose word where it was: 11 to 18 words of
 # source per page, where it had been 5 to 9 (three reports, D025).
+# It asked what the reader misses only of the old page, and then left out of the new picture what it did not miss itself. So the words went that say what a
+# drawing means for the question, and an assumption was left to the source line alone, and the last reader stopped at both (cholera, H006).
 shorten: |
   A colleague who is sharp but new to the subject will read the pages below alone. What they say is right. But their author knows the
   subject and no longer sees what this reader can do without, so there is too much on every page and the point has to be searched
@@ -527,6 +529,10 @@ shorten: |
      what they see to the question, an assumption the result hangs on. What they merely do not know yet is no gap.
   3. Close the gap in the shortest way: by a plainer title, by a label at its place in the picture, else by one short sentence
      beside it. Where there is no gap, nothing comes back.
+  4. Be that reader once more, with the page as you leave it: its new title, the words its `form` puts in quotes, what stands beside the picture. You remember
+     what stood there before, and they never saw it. Do these words alone tell them what each part of the picture means for the question, of how many a number
+     is, and under which assumption, where another one would change it much? Where a word that left had told them, a word comes back: under two drawings of why a
+     bus is late "earlier crews help" and "earlier crews change nothing".
   All the rest goes into `notes`, for a speaker: how something was measured, worked out or checked, what was left out without changing what
   one concludes, other cases, second findings, numbers beside the point. But the words by which a number is read name what it counts:
   "evening runs" and not "runs", "of those who answered" and not "of all", "forecast" where nothing was measured. Where the right word is
@@ -574,7 +580,7 @@ shorten: |
     beside it. Where no other page makes the point, both stay.
   - Of a picture stays what makes the point. Most words of a page stand in its picture. So give each one that holds more than its point a new `form`,
     written from an empty picture and not from the old one: what has to be drawn so that one sees that the title is true, then the few things that
-    need a name to be recognized, each in one to three words, then the one or two numbers that make the point. What you do not miss stays out, a
+    need a name to be recognized, each in one to three words, then the one or two numbers that make the point. What this reader would not miss stays out, a
     second panel too. A picture has no heading, for the title says what it shows; what is counted stands once, as the name of an axis or at the first
     number. How a group was put together or made comparable is for the notes. Where two pictures on a page say the same, one goes.
   - Of the assumptions under which something was worked out the page says the one by which the result would be another, in a few words of the title or
@@ -582,9 +588,9 @@ shorten: |
   - A page of words alone has as few of them as a picture would: who does what, and what then shows it.
   - Where points stand one below the other, each is a few words and no sentence with its reason, and only those stand there that the
     reader would act on or look up: of the assumptions and limits the ones that would change the answer. The notes hold all others.
-  - `source` is as short as under a chart in a newspaper: where the numbers come from, and in a word what is assumed or a principle.
-    Nobody reads there what a number counts, how it was worked out, or that it was recalled and not looked up: a word at the number says this last. A page
-    that only draws on the others has none.
+  - `source` is as short as under a chart in a newspaper: where the numbers come from, and in a word what is a principle.
+    Nobody reads there what a number counts, how it was worked out, on which assumption it hangs, or that it was recalled and not looked up: a few words at
+    the number or in the title say these last two. A page that only draws on the others has none.
   - `keeps` of a page, and the one beside `title` and `answer` for the cover, names words that answer what an expert objected to: a statement
     there is false without them. Say them shorter, or move them to where they fit better, and give the new words in `keeps` as {"words": "...",
     "instead_of": "the words on the list for which they stand, letter by letter"}: when you split them, one entry for every piece without which
@@ -600,7 +606,7 @@ shorten: |
   wind", "probably"), not a further sentence. What the cover answers, the findings, the numbers that are kept and the order of the argument stay as they are.
 
   Answer with one JSON object:
-  {"judged": [{"page": "id, or cover", "seen": "what the reader concludes from title and picture alone", "gap": "what they would still
+  {"judged": [{"page": "id, or cover", "seen": "what the reader concludes from the new title and picture alone, and which words there tell them so", "gap": "what they would still
     not understand or believe wrongly, or empty", "goes": "what leaves the page, and for a picture or a whole page that goes also which page
     shows or says it already; empty only when nothing leaves", "went": [{"words": "words on the list of this page that left it with their
     statement, letter by letter", "still": "what still claims that statement without them, as it stands there; empty where nothing does"}], only
@@ -641,7 +647,7 @@ shorten_whole: |
   for long. What they say is right: nothing new comes in, and the point at which the answer turns stays where it can be seen.
   Most of these words are in the pictures. So think of every picture of yours anew, from an empty one, and write that down as its new `form`: what has to be drawn so that one sees that
   the title is true, then the few things that need a name to be recognized, then the one or two numbers that make the point. Do not go by the old one and
-  take away; what you do not miss stays out. Where the new one would show the same with no fewer words, give only "kind" and "name" of the old one: it is there
+  take away; what this reader would not miss stays out. Where the new one would show the same with no fewer words, give only "kind" and "name" of the old one: it is there
   already, and nobody has to draw it again.
   Then lay the pages side by side. What two of them explain, the first one explains, and from there on its short name says it. Look hardest at the cover and
   at the last pages: what to do, and by what one stops, is a few words, and of the assumptions and limits only those stay that would change the answer. New
