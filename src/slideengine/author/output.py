@@ -55,7 +55,8 @@ ASKED_NAME = "asked.json"                   # inside the record: what was asked,
 BESIDE = "unfinished_files"                 # where the files of a report lie until all of them are written and checked
 MOVES, MOVED = "slideengine_moves.txt", "slideengine_moved.txt"     # inside that: what has changed places so far, and the same when all of it has
 OURS = "What slideengine has moved in the folder above this one. It is needed to put things back when a run was stopped."      # their first line: whose folder it is one sees by it
-SUMMARY = ("Answer", "What the answer hangs on", "Data", "Assumed, not measured", "Where a number comes from", "Numbers worked out while drawing", "What could be wrong", "To look at",
+RECALLED = "Not from this data, recalled and not looked up"
+SUMMARY = ("Answer", "What the answer hangs on", "Data", "Assumed, not measured", RECALLED, "Where a number comes from", "Numbers worked out while drawing", "What could be wrong", "To look at",
            "How it was made")               # the parts of the summary, in their order
 BUNDLE_VERSION = 1
 READ_AS = "how it was read"                 # of a source, where the file itself does not tell which way is right
@@ -292,9 +293,9 @@ def write_workbook(report: Report, path: Path) -> None:
             elif isinstance(block, PictureBlock):
                 picture = report.pictures[block.name]
                 drawn.append({"picture": block.name, **where, "what it shows": fill(block.shows, evidence).text, "tables": ", ".join(picture.used["tables"]), "facts": ", ".join(picture.used["facts"]),
-                              "why this form": next((option.why for option in block.options if option.form == block.form), block.options[0].why),
+                              "forms that were weighed": "\n".join(f"{fill(option.form, evidence).text}: {fill(option.why, evidence).text}" for option in block.options),
                               "numbers worked out while drawing": "; ".join(picture.unbacked)})
-    pictures = pd.DataFrame(drawn, columns=["picture", "slide", "slide title", "what it shows", "tables", "facts", "why this form", "numbers worked out while drawing"])
+    pictures = pd.DataFrame(drawn, columns=["picture", "slide", "slide title", "what it shows", "tables", "facts", "forms that were weighed", "numbers worked out while drawing"])
     meanings = pd.DataFrame([{"sheet": table.name, "column": column, "holds": table.columns.get(column, ""), "sheet means": table.means if first == 0 else ""}
                              for table in evidence.tables.values() for first, column in enumerate(table.frame.columns)], columns=["sheet", "column", "holds", "sheet means"])
     facts = pd.DataFrame([{"name": fact.name, "value": fact.value, "unit": fact.unit, "written": fact.text, "number": fact.number, "means": fact.means,
@@ -616,12 +617,13 @@ def summary_of(report: Report, result: ExportResult, told: dict[str, list[str]],
     """What the report rests on and how it was made, for whoever wants to check it. `told` is what only the run knows that made it, `script` whether the record
     holds the calculation."""
     evidence = report.evidence
-    assumed = [f"- {fact.text}: {fact.means}" for fact in evidence.facts.values() if fact.basis == "assumed"]
+    assumed, recalled = ([f"- {fact.text}: {fact.means}" for fact in evidence.facts.values() if fact.basis == basis] for basis in ("assumed", "recalled"))
     worked = [f"- {picture.name}: {'; '.join(picture.unbacked)}" for picture in report.pictures.values() if picture.unbacked]
     parts = {
         "Answer": [fill(report.story.answer, evidence).text],
         "Data": [f"- {source['file']}: {source['rows']:,} rows, sha256 {source.get('sha256', 'not noted')}" for source in report.sources] or ["Not named."],
         "Assumed, not measured": assumed or ["Nothing."],
+        **({RECALLED: recalled} if recalled else {}),
         "Where a number comes from": ["- Sheet Facts of deck_data.xlsx lists the numbers with the slides whose words or pictures use them, those that show the same number from a table, and those "
                                       "that hold it only in their notes" + f"; {ANALYSIS_DIR}/{ANALYSIS_NAME} works them out again from the data" * script + ".",
                                       "- What a picture or a table on a slide is made from is in the sheets that sheet Index names beside it; make_charts.py holds the code of each picture."],

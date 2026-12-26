@@ -8,6 +8,7 @@ import threading
 from collections.abc import Callable, Iterator, Sequence
 from concurrent.futures import FIRST_EXCEPTION, ThreadPoolExecutor, wait
 from contextlib import contextmanager
+from copy import deepcopy
 from dataclasses import dataclass, field
 from functools import lru_cache, partial
 from typing import Any, TypeVar
@@ -110,7 +111,7 @@ class Model:
                 said, problem = None, str(error)
                 continue
             try:
-                return read(said)
+                return read(deepcopy(said))                 # who reads it may change it, and it goes back as it came
             except Doubtful as doubt:
                 if doubted:
                     return doubt.value
@@ -172,7 +173,7 @@ def lines(answer: dict[str, Any], key: str) -> list[str]:
 def need(answer: dict[str, Any], key: str, kind: type | tuple[type, ...], *, optional: bool = False) -> Any:
     """One field of an answer, of the right kind. To Python `true` is a number; to whoever asked for one it is none."""
     value = answer.get(key)
-    if value is None and optional:
+    if optional and value in (None, ""):
         return None
     kinds = (kind,) if isinstance(kind, type) else kind
     if not isinstance(value, kinds) or isinstance(value, bool) and bool not in kinds:

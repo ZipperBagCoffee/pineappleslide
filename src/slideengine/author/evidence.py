@@ -20,7 +20,9 @@ import pandas as pd
 from .brief import Source
 from .standalone import chosen_digits, fact_text, number_text, printed, said_of, shaped, written
 
-BASES = {"measured": "read from the data", "computed": "worked out from the data", "assumed": "assumed"}        # as they are told: a design value in a file was read, not measured
+# As they are told: a design value in a file was read, not measured, and what a model knows of the world was looked up by nobody. That stood among what was assumed, and a page
+# gave three figures of a published count beside two of the data as if all five came from it (cholera, D033).
+BASES = {"measured": "read from the data", "computed": "worked out from the data", "assumed": "assumed", "recalled": "not in the data: recalled from elsewhere and not looked up"}
 FACTS_MAX, TABLES_MAX, ROWS_MAX, COLUMNS_MAX = 90, 25, 6000, 30          # what the analysis is asked to stay within
 SLACK = 4 / 3                           # it goes back only beyond this: writing it anew for a few facts too many helps no reader
 SHEET_NAME_MAX = 31                     # Excel's limit; every table becomes a sheet

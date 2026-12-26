@@ -240,7 +240,7 @@ def _task(brief: Brief, story: Story, evidence: Evidence, page: Page, block: Pic
     others = [f"{picture.name} (page {home.title!r}): {picture.form}" for home, picture in story.pictures() if picture.name != block.name]
     named = [fact for text in [page.title, *words, block.shows, block.form] for _, _, fact in fill(text, evidence).spans]
     chosen = list(dict.fromkeys([*block.facts, *named]))
-    rest = [name for name in evidence.facts if name not in chosen]
+    rest = [name for name, fact in evidence.facts.items() if name not in chosen and fact.basis != "recalled"]      # by its name nobody sees that it was not looked up
     return prompt("picture", answer=said(story.answer), titles="\n".join(f"- {said(each.title)}" for each in story.pages),
                   look="\n".join(f"- {entity.name}: {entity.color}. {entity.drawn_as}" for entity in story.look) or "(free)",
                   terms="\n".join(f"- {term.term}: {said(term.means)}" for term in story.terms) or "(none fixed)",

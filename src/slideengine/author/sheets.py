@@ -76,6 +76,7 @@ class Claim:
     why: str = ""                               # what the last expert said who ruled on it
     moved: tuple[str, ...] = ()                 # the pages it is about or has stood on, and the one on which it was put right
     again: bool = False                         # it was settled, one of these has changed since, and nobody has ruled on it after that
+    late: bool = False                          # it was named after the last edit: no editor has seen it
 
     def ruled(self, settled: bool, why: str, page: str) -> Claim:
         """The claim after somebody ruled on it who names this page."""

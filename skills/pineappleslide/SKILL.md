@@ -26,7 +26,7 @@ few words; details are in the speaker notes, the workbook and the record.
 | It writes | What it is for |
 | --- | --- |
 | `deck.html`, `deck.pdf`, `deck.pptx` | The same pages in three formats |
-| `deck_data.xlsx` | The table behind every picture, and the sheet `Facts` with every number, what it means, which slides use it by name, which show the same number from a table, and whether it was read from the data, worked out from it or assumed |
+| `deck_data.xlsx` | The table behind every picture, and the sheet `Facts` with every number, what it means, which slides use it by name, which show the same number from a table, and whether it was read from the data, worked out from it, assumed, or recalled by the model from elsewhere |
 | `make_charts.py` | Draws every picture again from `deck_data.xlsx` |
 | `record/summary.md` | What the report rests on: the answer and what it hangs on, assumptions, doubts, checks, time and cost. Read this first |
 | `record/author/tests.py`, `tests.txt` | How an expert tested the answer on the raw data, and what came out |
@@ -94,8 +94,8 @@ pineappleslide run \
 | `--model`, `--effort` | Another model of that tool, and how hard it thinks, both in the words of the tool |
 | `--strict` | Exit code 1 when a check of the finished files fails |
 
-A report took 98 to 144 minutes and 69 to 154 calls to the model, as measured
-with 0.2.3 on one report with each tool, three at a time (about $63 at list
+A report took 126 to 202 minutes and 115 to 189 calls to the model, as
+measured with 0.2.7 on three questions at the same time ($45 to $92 at list
 prices with Claude; Codex and agy do not tell a cost). Say so
 before you start, run it in the background, and pass on its progress: it prints
 one line per step. If it stops (a usage limit, the network, sleep), start the
@@ -107,8 +107,8 @@ numbers can still be traced.
 
 ### 3. Look at it before you hand it over
 
-1. Read `record/summary.md`: the answer and what it hangs on, what was assumed,
-   what could be wrong, and `To look at`, which holds everything the engine
+1. Read `record/summary.md`: the answer and what it hangs on, what was assumed
+   or recalled from elsewhere without being looked up, what could be wrong, and `To look at`, which holds everything the engine
    could not settle. A line such as "slide 4, wrong: ..." there is what the
    engine's own expert still objects to on that slide, with the editor's answer
    where there is one; "nobody ..." names a check that did not take place. Look

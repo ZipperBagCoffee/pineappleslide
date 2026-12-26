@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.2.7 (2026-12-25)
+
+### Changed
+
+- A page wants one thing of its reader. Why something is right and what to do are different pages, and the picture of a page that advises something is the doing itself, step by step, instead of a chart with a list beside it. Where the question only asks what happened, no page is to give instructions. An editor may split a page that wants two things, and it is not merged again when the pages are made shorter.
+- That a page is too much at once is a remark of its own, which the editor has to answer in every reading by taking something away. Before, it stood among what only slows a reader: later readings did not pass it on, and three readers in turn said it of a page that then went out so.
+- The first reader goes through what the report advises with nothing but the pages. Where a wrong guess would do harm or spoil the result, such as whether a trial is split by tool or by run, the page says it, or says that it is open. No limit is made up for it.
+- What the first reader could not answer, and what they say of the report as a whole, goes to the editor along with every later edit.
+- Whoever puts words onto a page says what goes for them. Whoever looks for what only the speaker notes say knows what was taken off the pages and why, so that it does not come back without a reason.
+- Somebody new reads all pages after the last edit, and what changed is always counted again in the raw data. A picture that still shows something false is drawn once more and set beside the old one, and the better one goes out. Before, no picture could be changed at this point, and the report went out with a note on it that the readers of the slides do not see.
+- Whoever sets two pictures side by side also rules on what was objected to there, and what was objected to before the last edit is ruled on even where nobody names it again. Where a picture cannot be drawn at this point, the pages whose picture was to be another one go out without their last correction, and the others with it.
+- The one number that carries the answer says how much it is of the whole, or how wide its range is, where a reader would otherwise expect far more of it.
+- A trial is worked out for each part that is decided separately, and by what can be given the one or the other as a whole.
+- A number that the model knows from elsewhere and nobody looked up is marked as such in the sheet `Facts`, in `record/summary.md` and on its page. It takes the place of nothing the data can show.
+- What one reader after the other stumbles over at the same place gets an answer, also when it only slowed them, and that answer is not taken off again when the pages are made shorter. Whoever corrects the pages, and the expert who looks last, also set what the last reader takes for the answer beside the facts, part by part of the question. Before, such remarks went to nobody after the first reading, and a report could go out whose readers all gave the same wrong answer to a part of the question.
+- The expert who looks last sees and can correct every page, not only those that the last edit changed, and puts what a reader needs onto the page, in the place of something else, and not into the source line or a note to the person who asked. What only a correction had settled is open again where that correction cannot go out.
+- Making a page shorter no longer makes it vaguer: "after 20 evenings" does not become "after some evenings", and what was put there because a reader had stopped goes only together with what had stopped them.
+- Whoever tries what the report advises does it with one made-up case close to a limit and its numbers. So a missing step from what one reads off to the limit on the page, or two pages that say different things for the same case, come out.
+- What a change brings is tested as hard as the finding: it could also have come out as nothing, its own price stands beside that of the other choices, a wait that only one choice needs is laid on that one alone, and where the data cannot tell why it should work, the page says what the field knows and calls it that.
+- The sheet `Index` of the workbook names all forms that were weighed for a picture, each with its reason. Before, it gave one reason, which could belong to a form that was not drawn.
+
+### Known
+
+- A report that advises a trial has become longer and takes more time and calls than with 0.2.6: 12 and 15 pages in two of the three measured runs. Its pages on how the trial goes hold when to start, when to stop and when to decide in one picture, which is a lot to take in at once.
+- Whoever looks last may still add something to do to a report that was only asked what happened.
+
 ## 0.2.6 (2026-12-25)
 
 ### Changed
