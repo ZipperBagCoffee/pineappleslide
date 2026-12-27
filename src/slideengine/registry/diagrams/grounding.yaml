@@ -1,9 +1,9 @@
-# Rules for checking a diagram's elements against their evidence (ticket D001_T012).
+# Rules for checking a diagram's elements against their evidence.
 # Read by slideengine/diagrams/registry.py; applied by diagrams/ground.py.
-# Sources: research doc 13 (docs/research/13-diagram-auto-generation-grounding.md) sections 4.2
+# Sources: research doc 13 (doc 13) sections 4.2
 # (quoted words checked by string match), 4.6 (claim status and line style) and 6.3 (numbers only
-# from facts; conservation of counts); research I002 synthesis 4 and 5. The research proposes the
-# rules; the concrete normalisation below is a default of ticket D001_T012 (proposed).
+# from facts; conservation of counts). The research proposes the
+# rules; the concrete normalisation below is a default of the engine (proposed).
 
 quote_match:
   # A text_span quote must be found in the reference text character for character, after both
@@ -24,7 +24,7 @@ profile_counts:
   # The number shown in such a node is that count.
   "@rows_in_file": "rows as read from the file (DataProfile.n_rows_in_file)"
   "@rows_analysed": "rows analysed (DataProfile.n_rows)"
-  "@rows_removed": "rows removed before the analysis (n_rows_in_file minus n_rows; exact duplicate rows, D001 plan Values)"
+  "@rows_removed": "rows removed before the analysis (n_rows_in_file minus n_rows; exact duplicate rows)"
 
 claim_status:
   dashed: [hypothesis]            # doc 13 section 4.6: a hypothesised line is drawn dashed
@@ -36,7 +36,7 @@ claim_status:
     needs_fact_causal_language: true       # that fact has causal_language_allowed
     lowered_to: hypothesis
 
-# Words by which a text says where a result comes from (ticket D018_T002). A lane whose quote names only another
+# Words by which a text says where a result comes from. A lane whose quote names only another
 # status than the one it is given is refused: a simulation must not be shown as something that was recorded. A lane
 # whose quote names no status, or several that could each be meant, is drawn without one.
 status_words:
@@ -76,5 +76,5 @@ number_words:
   10: 'ten|열(?= |개|번|곳|명|건)'
 
 proposal:
-  max_format_retries: 1           # T12 default: a model answer that breaks the format is asked for once more
+  max_format_retries: 1           # engine default: a model answer that breaks the format is asked for once more
   evidence_ref: reference_text    # the ref written on quotes from the reference text

@@ -1,0 +1,9 @@
+{
+  "task": "story",
+  "prompt_sha256": "b62b2a98ae2829e5c3161d223dd7e9b986e0663eed6dd3b2ae3155eace8046e8",
+  "response": {
+    "conclusion": "Operating costs exceeded budget by {fact:MTH-043.actual_usd.gap}, including Cloud infrastructure ({fact:MTH-043.actual_usd.variance.cost_category.Cloud infrastructure}) and Contractors ({fact:MTH-043.actual_usd.variance.cost_category.Contractors})",
+    "title/A05": "Engineering ranks {fact:STAT.rank.actual_usd.department} among departments by total actual operating costs"
+  },
+  "origin": "Recorded from a live model (claude), 2026-12-27, on the synthetic data of this example."
+}

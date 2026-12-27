@@ -4,7 +4,7 @@ The items live in `registry/charts/items/*.yaml`. Adding a chart means adding an
 item there (and a drawing archetype only if no existing one fits). Selection code
 never branches on a chart's name.
 
-Unit (D001 plan): one item = one chart row of the research documents. The same
+Unit: one item = one chart row of the research documents. The same
 chart found in two documents is one item that keeps both source ids as aliases.
 Variants such as sort order, orientation or 100 % stacking are options of the
 item's drawing archetype, not separate drawing functions.
@@ -38,6 +38,7 @@ SHAPE_VARS = (
     "category_type",        # field type of the category axis: N, O or T
     "geo_kind",             # point, region or route
     "is_rate", "is_rank", "is_integer", "is_stage_ordered", "is_edge_list", "is_matrix",
+    "is_bridge",            # a start value, signed changes and an end value
     "has_gaps", "paired", "has_model", "has_censoring", "has_score_label", "has_treatment",
 )
 

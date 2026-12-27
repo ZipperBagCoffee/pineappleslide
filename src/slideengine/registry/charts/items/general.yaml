@@ -1226,7 +1226,7 @@
   draw_function: line_band
   draw_options: {band: quantile, forecast_style: dashed, forecast_divider: true}
   status: not_yet
-  sources: [doc 14 GEN-035, '[FT]', '[DVP]', '[FLO]', '[VL]', '[DW]', docs/research/15-chart-catalog-specialized.md#SPC-042, 'doc 05 #2, §3.1', 'doc 02 #12', doc 06 §4.2, doc 08 C12, '[SM-ARPRED][GGD-R]']
+  sources: [doc 14 GEN-035, '[FT]', '[DVP]', '[FLO]', '[VL]', '[DW]', doc 15 SPC-042, 'doc 05 #2, §3.1', 'doc 02 #12', doc 06 §4.2, doc 08 C12, '[SM-ARPRED][GGD-R]']
   notes: 'Doc 08 section 2.2 row(s) that doc 14 cites for this chart: C12. Roles, draw function and draw options are the registry builder''s reading of doc 14. Field names follow the drawing archetype (was -> now): time -> x, value -> y, low -> lower, high -> upper. Merged with SPC-042 (Fan chart (multi-level quantile bands)): same chart: fan chart; doc 14 GEN-035 already allows 1 to 3 pairs of bounds. Doc 15 places SPC-042 in the body. Intents of SPC-042: TREND, UNCERTAINTY. Conditions of SPC-042 (kept here as text; the item''s own conditions decide): has_interval == True, point forecast plus several quantile pairs. Chart substitutes doc 15 names for SPC-042: GEN-026. Draw options of SPC-042 before the merge: {levels: multiple, forecast_divider: true}. Fields of SPC-042 as its worker wrote them: time (T), actual (Q), forecast (Q), lower (Q), upper (Q). From SPC-042: Message: an outlook and its widening uncertainty.'
 
 - id: CH-0036
@@ -1332,7 +1332,7 @@
   draw_function: line
   draw_options: {highlight: latest, direct_labels: true}
   status: not_yet
-  sources: [doc 14 GEN-038, '[FLO]', '[IBCS]', '[08:C11]', docs/research/15-chart-catalog-specialized.md#SPC-058, 'doc 05 #3', doc 08 C11, 'proposal (researcher): number of lines']
+  sources: [doc 14 GEN-038, '[FLO]', '[IBCS]', '[08:C11]', doc 15 SPC-058, 'doc 05 #3', doc 08 C11, 'proposal (researcher): number of lines']
   notes: 'Intent qualifiers in doc 14: TREND (seasonality). Doc 08 section 2.2 row(s) that doc 14 cites for this chart: C11. Conditions the data-shape variables cannot test yet: the cycle length (period_len) can be determined. Roles, draw function and draw options are the registry builder''s reading of doc 14. Field names follow the drawing archetype (was -> now): position -> x, cycle -> series, value -> y. Left out of draw_options at unification: series=multi, x=position_in_cycle (implied by the fields). Merged with SPC-058 (Seasonal plot (lines overlaid by year)): same chart: seasonal plot = lines overlaid by cycle (year-over-year line). Doc 15 places SPC-058 in the body. Intents of SPC-058: TREND. Conditions of SPC-058 (kept here as text; the item''s own conditions decide): n_series <= 8 (proposed), lines to overlay; doc 15 marks the line count as a proposal. Chart substitutes doc 15 names for SPC-058: GEN-026. Draw options of SPC-058 before the merge: {x: season, series: cycle, highlight: latest, end_labels: true}. Fields of SPC-058 as its worker wrote them: season (OT), value (Q), year (ON). From SPC-058: Message: the seasonal pattern and the years that differ. Data shape not encoded as a condition: at least 2 full seasonal cycles. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-052.'
 
 - id: CH-0039
@@ -1370,7 +1370,7 @@
   draw_function: small_multiples
   draw_options: {panel: line, by: position_in_cycle, mean_line: true, panel_measure: same, value_axes: shared}
   status: not_yet
-  sources: [doc 14 GEN-039, '[XENO]', '[FLO]', docs/research/15-chart-catalog-specialized.md#SPC-059, 'doc 05 #3', '[SM-MONTH][SM-G]', 'proposal (researcher): number of cycles']
+  sources: [doc 14 GEN-039, '[XENO]', '[FLO]', doc 15 SPC-059, 'doc 05 #3', '[SM-MONTH][SM-G]', 'proposal (researcher): number of cycles']
   notes: 'Intent qualifiers in doc 14: TREND (seasonality and long-term trend). Roles, draw function and draw options are the registry builder''s reading of doc 14. Merged with SPC-059 (Seasonal subseries plot (cycle plot, month plot)): same chart: cycle plot / seasonal subseries plot. Doc 15 places SPC-059 in the appendix. Intents of SPC-059: TREND. Chart substitutes doc 15 names for SPC-059: SPC-058. Draw options of SPC-059 before the merge: {inner: line, mean_line: true}. Fields of SPC-059 as its worker wrote them: season (OT), value (Q), year (ON). From SPC-059: Message: year-to-year change seen season by season. Lay substitute (doc 15): seasonal plot (SPC-058). Data shape not encoded as a condition: monthly or quarterly series with at least 3 cycles (proposal). method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-052.'
 
 - id: CH-0040
@@ -1445,7 +1445,7 @@
   draw_function: horizon
   draw_options: {}
   status: not_yet
-  sources: [doc 14 GEN-041, '[KIRK]', '[XENO]', '[VL]', '[FLO]', docs/research/15-chart-catalog-specialized.md#SPC-072, '[HEER][WIKI: Horizon chart intro]']
+  sources: [doc 14 GEN-041, '[KIRK]', '[XENO]', '[VL]', '[FLO]', doc 15 SPC-072, '[HEER][WIKI: Horizon chart intro]']
   notes: 'Intent qualifiers in doc 14: TREND (scanning many series). Conditions the data-shape variables cannot test yet: vertical space is short. Roles, draw function and draw options are the registry builder''s reading of doc 14. Merged with SPC-072 (Horizon chart): same chart: horizon chart. Intents of SPC-072: TREND. Conditions of SPC-072 (kept here as text; the item''s own conditions decide): n_series >= 10 (proposed), doc 15: many series, 10 to a few dozen; no source given. Chart substitutes doc 15 names for SPC-072: CMP-01, GEN-080. Fields of SPC-072 as its worker wrote them: time (T), value (Q), series (N). From SPC-072: Message: trends and extremes of many series in little height.'
 
 - id: CH-0042
@@ -1875,7 +1875,7 @@
   draw_function: waffle
   draw_options: {layout: grid, grid_total: 100}
   status: not_yet
-  sources: [doc 14 GEN-053, '[FT]', '[DVC]', '[DVP]', '[D2V]', '[KIRK]', '[ANY]', '[DWG]', '[FLO]', '[OPL]', docs/research/15-chart-catalog-specialized.md#SPC-055, doc 06 §4.3 V1·V2, doc 08 D7, '[PYPI]']
+  sources: [doc 14 GEN-053, '[FT]', '[DVC]', '[DVP]', '[D2V]', '[KIRK]', '[ANY]', '[DWG]', '[FLO]', '[OPL]', doc 15 SPC-055, doc 06 §4.3 V1·V2, doc 08 D7, '[PYPI]']
   notes: 'Roles, draw function and draw options are the registry builder''s reading of doc 14. Merged with SPC-055 (Icon array (natural-frequency grid)): same chart: doc 14 GEN-053 names the icon array among its names; a grid of units coloured by share. Intents of SPC-055: PART_WHOLE, UNCERTAINTY. Conditions of SPC-055 (kept here as text; the item''s own conditions decide): n_categories <= 2 (proposed), doc 15: one or two proportions; no source given. Fields of SPC-055 as its worker wrote them: label (N), share (Q). From SPC-055: Message: ''N out of 100 people''. Lay substitute (doc 15): usable as is (already a lay form).'
 
 - id: CH-0054
@@ -2350,7 +2350,7 @@
   draw_function: violin
   draw_options: {}
   status: not_yet
-  sources: [doc 14 GEN-066, '[FT]', '[DVC]', '[DVP]', '[D2V]', '[KIRK]', '[FLO]', '[MPL]', '[ML]', docs/research/15-chart-catalog-specialized.md#SPC-026, doc 08 F4, '[SNS][MPL][ML:violinplot]', 'proposal (researcher): n']
+  sources: [doc 14 GEN-066, '[FT]', '[DVC]', '[DVP]', '[D2V]', '[KIRK]', '[FLO]', '[MPL]', '[ML]', doc 15 SPC-026, doc 08 F4, '[SNS][MPL][ML:violinplot]', 'proposal (researcher): n']
   notes: 'Conditions the data-shape variables cannot test yet: the distribution is multimodal or asymmetric. Roles, draw function and draw options are the registry builder''s reading of doc 14. Merged with SPC-026 (Violin plot (including split violin)): same chart: violin plot; the split violin of doc 15 is an option of the same drawing. Intents of SPC-026: DISTRIBUTION. Conditions of SPC-026 (kept here as text; the item''s own conditions decide): obs_per_group >= 30 (proposed), doc 15 marks n as a proposal. Chart substitutes doc 15 names for SPC-026: GEN-065. Fields of SPC-026 as its worker wrote them: value (Q), group (N). From SPC-026: Message: distribution shape that a mean alone does not summarize. Lay substitute (doc 15): box plot.'
 
 - id: CH-0067
@@ -2421,7 +2421,7 @@
   draw_function: strip
   draw_options: {layout: swarm}
   status: not_yet
-  sources: [doc 14 GEN-068, '[DVP]', '[KIRK]', '[FLO]', '[PGG]', '[ML]', docs/research/15-chart-catalog-specialized.md#SPC-023, '[SNS][ML:swarmchart]', doc 04 §3, 'proposal (researcher): upper limit of n']
+  sources: [doc 14 GEN-068, '[DVP]', '[KIRK]', '[FLO]', '[PGG]', '[ML]', doc 15 SPC-023, '[SNS][ML:swarmchart]', doc 04 §3, 'proposal (researcher): upper limit of n']
   notes: 'Roles, draw function and draw options are the registry builder''s reading of doc 14. Merged with SPC-023 (Beeswarm (swarm) plot): same chart: beeswarm in both documents; one dot per observation, moved sideways to avoid overlap. Doc 15 places SPC-023 in the body. Intents of SPC-023: DISTRIBUTION. Conditions of SPC-023 (kept here as text; the item''s own conditions decide): obs_per_group <= 200 (proposed), doc 15 marks the upper n as a proposal. Chart substitutes doc 15 names for SPC-023: GEN-067. Draw options of SPC-023 before the merge: {layout: swarm}. Fields of SPC-023 as its worker wrote them: value (Q), group (N). From SPC-023: Message: every individual observation. Lay substitute (doc 15): strip or dot plot. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-010.'
 
 - id: CH-0069
@@ -2553,7 +2553,7 @@
   draw_function: ecdf
   draw_options: {}
   status: not_yet
-  sources: [doc 14 GEN-072, '[FT]', '[VL]', '[PLY]', '[MPL]', docs/research/15-chart-catalog-specialized.md#SPC-007, '[MPL][MPL-ECDF][SNS][ML:cdfplot][ML:ecdf]', doc 08 F1·F5, 'doc 01 #25', 'proposal (researcher): number of categories']
+  sources: [doc 14 GEN-072, '[FT]', '[VL]', '[PLY]', '[MPL]', doc 15 SPC-007, '[MPL][MPL-ECDF][SNS][ML:cdfplot][ML:ecdf]', doc 08 F1·F5, 'doc 01 #25', 'proposal (researcher): number of categories']
   notes: 'Intent qualifiers in doc 14: DISTRIBUTION (concentration). Conditions the data-shape variables cannot test yet: for a Lorenz curve: cumulative share in value order. Roles, draw function and draw options are the registry builder''s reading of doc 14. Merged with SPC-007 (Empirical cumulative distribution (ECDF)): same chart: doc 14 GEN-072 is the cumulative curve / ECDF; same encoding (cumulative share against the value) and the same one-quantity table. Doc 15 places SPC-007 in the body. Intents of SPC-007: DISTRIBUTION. Conditions of SPC-007 (kept here as text; the item''s own conditions decide): n_groups <= 4 (proposed), doc 15 marks the category count as a proposal. Chart substitutes doc 15 names for SPC-007: GEN-063. Fields of SPC-007 as its worker wrote them: value (Q), group (N). From SPC-007: Message: share at or below a threshold; compares whole distributions without choosing bins. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-024.'
 
 - id: CH-0073
@@ -2636,7 +2636,7 @@
   draw_function: ridgeline
   draw_options: {}
   status: not_yet
-  sources: [doc 14 GEN-074, '[D2V]', '[KIRK]', '[PGG]', docs/research/15-chart-catalog-specialized.md#SPC-025, doc 08 F4·C13, '[AZ][PYPI]', 'proposal (researcher): number of categories']
+  sources: [doc 14 GEN-074, '[D2V]', '[KIRK]', '[PGG]', doc 15 SPC-025, doc 08 F4·C13, '[AZ][PYPI]', 'proposal (researcher): number of categories']
   notes: 'Roles, draw function and draw options are the registry builder''s reading of doc 14. Merged with SPC-025 (Ridgeline plot (joyplot)): same chart: ridgeline in both documents; one density per group on a shared axis. Intents of SPC-025: DISTRIBUTION. Conditions of SPC-025 (kept here as text; the item''s own conditions decide): n_groups between [5, 30] (proposed), doc 15 marks the category count as a proposal. Chart substitutes doc 15 names for SPC-025: CMP-01, GEN-063. Fields of SPC-025 as its worker wrote them: value (Q), group (NOT). From SPC-025: Message: very many distributions; change of a distribution over time. Lay substitute (doc 15): small-multiple histograms.'
 
 - id: CH-0075
@@ -2680,7 +2680,7 @@
   draw_function: interval_plot
   draw_options: {mark: point}
   status: not_yet
-  sources: [doc 14 GEN-075, '[DVC]', '[DVP]', '[ANY]', '[VL]', '[PLY]', '[MPL]', '[ML]', docs/research/15-chart-catalog-specialized.md#SPC-039, doc 08 J1·F7, doc 06 §4.1 U2~U4, doc 04 §6.2, '[MPL][SNS][ML:errorbar]']
+  sources: [doc 14 GEN-075, '[DVC]', '[DVP]', '[ANY]', '[VL]', '[PLY]', '[MPL]', '[ML]', doc 15 SPC-039, doc 08 J1·F7, doc 06 §4.1 U2~U4, doc 04 §6.2, '[MPL][SNS][ML:errorbar]']
   notes: 'Doc 08 section 2.2 row(s) that doc 14 cites for this chart: F7. Roles, draw function and draw options are the registry builder''s reading of doc 14. Field names follow the drawing archetype (was -> now): low -> lower, high -> upper. Merged with SPC-039 (Point with error bars (SD / SE / CI / PI)): same chart: point estimate with error bars. Doc 15 places SPC-039 in the body. Intents of SPC-039: UNCERTAINTY. Fields of SPC-039 as its worker wrote them: label (N), estimate (Q), lower (Q), upper (Q). From SPC-039: Message: an estimate and its interval. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-004. Doc 15 data shape: interval columns, or one quantitative by one nominal field from which the interval is computed.'
 
 - id: CH-0076
@@ -2760,7 +2760,7 @@
   draw_function: scatter
   draw_options: {fit: linear}
   status: not_yet
-  sources: [doc 14 GEN-077, '[TC]', '[MEK]', '[VL]', '[FLO]', '[PLY]', '[OPL]', docs/research/15-chart-catalog-specialized.md#SPC-030, doc 08 G1, doc 06 §2, '[SNS]', 'memory (not re-verified): MATLAB `plot(mdl)`']
+  sources: [doc 14 GEN-077, '[TC]', '[MEK]', '[VL]', '[FLO]', '[PLY]', '[OPL]', doc 15 SPC-030, doc 08 G1, doc 06 §2, '[SNS]', 'memory (not re-verified): MATLAB `plot(mdl)`']
   notes: 'Roles, draw function and draw options are the registry builder''s reading of doc 14. Field names follow the drawing archetype (was -> now): color -> group. Merged with SPC-030 (Scatter plot with regression line and confidence band): same chart: scatter with a fitted line; the confidence band of doc 15 is an option. Doc 15 places SPC-030 in the body. Intents of SPC-030: CORRELATION. Conditions of SPC-030 (kept here as text; the item''s own conditions decide): n_rows >= 10 (proposed), no source given in doc 15. Chart substitutes doc 15 names for SPC-030: GEN-076. Draw options of SPC-030 before the merge: {fit_line: true, band: confidence}. Fields of SPC-030 as its worker wrote them: x (Q), y (Q). From SPC-030: Message: relation of two continuous variables and its uncertainty. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-029.'
 
 - id: CH-0078
@@ -2906,7 +2906,7 @@
   draw_function: heatmap
   draw_options: {transform: correlation, triangle: lower, palette: diverging}
   status: not_yet
-  sources: [doc 14 GEN-081, '[D2V]', '[KIRK]', '[PGG]', docs/research/15-chart-catalog-specialized.md#SPC-029, doc 08 G5, '[SNS][SM-G][ML:corrplot][ML:heatmap]', 'proposal (researcher): number of variables']
+  sources: [doc 14 GEN-081, '[D2V]', '[KIRK]', '[PGG]', doc 15 SPC-029, doc 08 G5, '[SNS][SM-G][ML:corrplot][ML:heatmap]', 'proposal (researcher): number of variables']
   notes: 'Roles, draw function and draw options are the registry builder''s reading of doc 14. Merged with SPC-029 (Correlation matrix heatmap (correlogram)): same chart: correlation matrix drawn as a heatmap; ordering and annotation are options. Intents of SPC-029: CORRELATION. Conditions of SPC-029 (kept here as text; the item''s own conditions decide): n_measures between [3, 20] (proposed), doc 15 marks the variable count as a proposal. Chart substitutes doc 15 names for SPC-029: GEN-002. Draw options of SPC-029 before the merge: {palette: diverging, range: [-1, 1], annotate: true, triangle: true, order: cluster}. Fields of SPC-029 as its worker wrote them: variable (Q). From SPC-029: Message: correlation structure across many pairs of variables. Lay substitute (doc 15): sorted bars of the top correlated pairs. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-027.'
 
 - id: CH-0082
@@ -3249,7 +3249,7 @@
   conditions:
     - {var: has_geo, op: ==, value: true, proposed: true, note: no source key in doc 14}
     - {var: n_categories, op: between, value: [5, 300], proposed: true, note: number of regions}
-    - {var: has_boundary, op: ==, value: true, source: D001 plan (Risks), note: a map chart is a candidate only when a boundary file is given}
+    - {var: has_boundary, op: ==, value: true, source: engine rule, note: a map chart is a candidate only when a boundary file is given}
     - {var: geo_kind, op: ==, value: region, proposed: true, note: no source key in doc 14}
     - {var: is_rate, op: ==, value: true, source: '[FT]', note: rates and ratios}
   required_elements:
@@ -3287,7 +3287,7 @@
   conditions:
     - {var: has_geo, op: ==, value: true, proposed: true, note: no source key in doc 14}
     - {var: n_categories, op: <=, value: 100, proposed: true, note: number of locations}
-    - {var: has_boundary, op: ==, value: true, source: D001 plan (Risks), note: a map chart is a candidate only when a boundary file is given}
+    - {var: has_boundary, op: ==, value: true, source: engine rule, note: a map chart is a candidate only when a boundary file is given}
     - {var: geo_kind, op: in, value: [point, region], proposed: true, note: points or region centroids; no source key in doc 14}
     - {var: is_rate, op: ==, value: false, source: '[FT]', note: totals}
   required_elements:
@@ -3325,7 +3325,7 @@
     - {name: label, types: [N], required: false}
   conditions:
     - {var: has_geo, op: ==, value: true, proposed: true, note: no source key in doc 14}
-    - {var: has_boundary, op: ==, value: true, source: D001 plan (Risks), note: a map chart is a candidate only when a boundary file is given}
+    - {var: has_boundary, op: ==, value: true, source: engine rule, note: a map chart is a candidate only when a boundary file is given}
     - {var: geo_kind, op: ==, value: point, proposed: true, note: no source key in doc 14}
   required_elements:
     - base map
@@ -3360,7 +3360,7 @@
     - {name: value, types: [Q]}
   conditions:
     - {var: has_geo, op: ==, value: true, proposed: true, note: implied by the geographic data kind in doc 14; no source key in doc 14}
-    - {var: has_boundary, op: ==, value: true, source: D001 plan (Risks), note: a map chart is a candidate only when a boundary file is given}
+    - {var: has_boundary, op: ==, value: true, source: engine rule, note: a map chart is a candidate only when a boundary file is given}
     - {var: geo_kind, op: ==, value: region, proposed: true, note: no source key in doc 14}
   required_elements:
     - dots scattered inside each region
@@ -3395,7 +3395,7 @@
     - {name: value, types: [Q], required: false}
   conditions:
     - {var: has_geo, op: ==, value: true, proposed: true, note: implied by the geographic data kind in doc 14; no source key in doc 14}
-    - {var: has_boundary, op: ==, value: true, source: D001 plan (Risks), note: a map chart is a candidate only when a boundary file is given}
+    - {var: has_boundary, op: ==, value: true, source: engine rule, note: a map chart is a candidate only when a boundary file is given}
     - {var: geo_kind, op: ==, value: route, proposed: true, note: 'doc 14 writes geo_kind = od (origin, destination, amount); no source key in doc 14'}
   required_elements:
     - base map
@@ -3479,7 +3479,7 @@
     - {name: color_value, types: [Q], required: false}
   conditions:
     - {var: has_geo, op: ==, value: true, proposed: true, note: implied by the geographic data kind in doc 14; no source key in doc 14}
-    - {var: has_boundary, op: ==, value: true, source: D001 plan (Risks), note: a map chart is a candidate only when a boundary file is given}
+    - {var: has_boundary, op: ==, value: true, source: engine rule, note: a map chart is a candidate only when a boundary file is given}
     - {var: geo_kind, op: ==, value: region, proposed: true, note: no source key in doc 14}
   required_elements:
     - region area (or circle) distorted in proportion to the value
@@ -3519,7 +3519,7 @@
     - {name: longitude, types: [Q]}
   conditions:
     - {var: has_geo, op: ==, value: true, proposed: true, note: implied by the geographic data kind in doc 14; no source key in doc 14}
-    - {var: has_boundary, op: ==, value: true, source: D001 plan (Risks), note: a map chart is a candidate only when a boundary file is given}
+    - {var: has_boundary, op: ==, value: true, source: engine rule, note: a map chart is a candidate only when a boundary file is given}
     - {var: geo_kind, op: ==, value: point, proposed: true, note: no source key in doc 14}
   required_elements:
     - base map
@@ -3564,7 +3564,7 @@
     - {name: value, types: [Q]}
   conditions:
     - {var: has_geo, op: ==, value: true, proposed: true, note: 'implied: the chart is a map; no source key in doc 14'}
-    - {var: has_boundary, op: ==, value: true, source: D001 plan (Risks), note: a map chart is a candidate only when a boundary file is given}
+    - {var: has_boundary, op: ==, value: true, source: engine rule, note: a map chart is a candidate only when a boundary file is given}
   required_elements:
     - isolines or filled bands
     - colour legend
@@ -3599,7 +3599,7 @@
     - {var: has_geo, op: ==, value: true, proposed: true, note: implied by the geographic data kind in doc 14; no source key in doc 14}
     - {var: n_categories, op: <=, value: 15, proposed: true, note: number of locations}
     - {var: n_measures, op: between, value: [1, 4], proposed: true, note: quantities per location; no source key in doc 14}
-    - {var: has_boundary, op: ==, value: true, source: D001 plan (Risks), note: a map chart is a candidate only when a boundary file is given}
+    - {var: has_boundary, op: ==, value: true, source: engine rule, note: a map chart is a candidate only when a boundary file is given}
     - {var: geo_kind, op: in, value: [region, point], proposed: true, note: no source key in doc 14}
   required_elements:
     - light base map
@@ -4638,7 +4638,7 @@
   draw_function: scatter
   draw_options: {marginals: histogram}
   status: not_yet
-  sources: [doc 14 CMP-09, '[D2V]', '[VL]', '[SNS]', '[MPL]', '[PLY]', '[ML]', docs/research/15-chart-catalog-specialized.md#SPC-031, '[SNS][ML:scatterhistogram][ML:scatterhist]']
+  sources: [doc 14 CMP-09, '[D2V]', '[VL]', '[SNS]', '[MPL]', '[PLY]', '[ML]', doc 15 SPC-031, '[SNS][ML:scatterhistogram][ML:scatterhist]']
   notes: 'Composite form (a layout or combination rule, not a single chart type). Composition: A scatterplot with histograms on the top and right margins. Doc 14 gives composite forms no message intent and no familiarity grade; the familiarity here is the registry builder''s judgement. Conditions the data-shape variables cannot test yet: the relation between two variables and each one''s distribution are shown together. Roles, draw function and draw options are the registry builder''s reading of doc 14. Merged with SPC-031 (Joint (marginal) plot): same chart: scatter with marginal distributions (joint plot). Intents of SPC-031: CORRELATION, DISTRIBUTION. Chart substitutes doc 15 names for SPC-031: GEN-076. Fields of SPC-031 as its worker wrote them: x (Q), y (Q), group (N). From SPC-031: Message: a relation together with each variable''s distribution. Lay substitute (doc 15): scatter plot only.'
 
 - id: CH-0131
@@ -4687,7 +4687,7 @@
     - {name: boundary_y, types: [Q]}
   conditions:
     - {var: has_geo, op: ==, value: true, proposed: true, note: 'implied: one slot is a map; no source key in doc 14'}
-    - {var: has_boundary, op: ==, value: true, source: D001 plan (Risks), note: a map chart is a candidate only when a boundary file is given}
+    - {var: has_boundary, op: ==, value: true, source: engine rule, note: a map chart is a candidate only when a boundary file is given}
   required_elements:
     - same colour scale
     - highlighted regions matched between the two

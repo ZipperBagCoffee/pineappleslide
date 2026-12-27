@@ -1,4 +1,4 @@
-# Deck-level rules of chart selection (ticket D001_T010): what one chart decision takes from the others.
+# Deck-level rules of chart selection: what one chart decision takes from the others.
 # Source: doc 16 section 5.4 (DK-1 to DK-8, all proposals there) and doc 17 section 7.2. Only the rules this
 # stage needs are built; DK-5 to DK-7 (diversity inside a tie, deck summary figures, order of sibling charts)
 # wait for the story stage and for weighted scores.

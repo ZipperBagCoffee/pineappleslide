@@ -19,25 +19,80 @@ from .timeaxis import describe_time
 def profile_data(path: Path, inputs: RunInputs) -> tuple[pd.DataFrame, DataProfile]:
     """Return the data with typed columns and its profile. Stops with the reason on a file it cannot trust.
 
-    Domain designs, pairs and state transitions retain replicate observations. Otherwise (engine default, D001)
-    the returned table and every number in the profile, `n_rows` included, are without them.
-    The duplicate-rows check says how many were removed and how many rows the file had.
+    An exact copy of a row is a mistake only where a column tells the rows apart: then the returned table and every number
+    in the profile, `n_rows` included, are without the copies. Without such a column two equal rows are two cases that came
+    out the same, and all of them count, as they do in domain designs, pairs and state transitions.
+    The duplicate-rows check says how many were removed, or how many were counted all the same.
     """
     rules = read_registry_yaml("question", "profile_rules.yaml")
     in_file, source = read_table(Path(path), rules["reading"]["csv_encoding"])
-    # Identical measurements may be real replicates. Longitudinal methods check
-    # subject/visit uniqueness themselves, including identical rows.
-    raw = in_file if inputs.keep_replicates else in_file[~in_file.duplicated(keep="first")].reset_index(drop=True)
     roles = dict(inputs.column_roles)
     paired = [name for pair in inputs.pairs for name in (pair.before, pair.after)]
     for what, names in (("column role(s)", roles), ("lower_is_better", inputs.lower_is_better), ("pairs", paired)):
-        unknown = sorted(set(names) - set(raw.columns))
+        unknown = sorted(set(names) - set(in_file.columns))
         if unknown:
             raise SpecError(
                 f"{what} given for column(s) not in the data: {', '.join(unknown)} "
-                f"(columns: {', '.join(raw.columns)})"
+                f"(columns: {', '.join(in_file.columns)})"
             )
 
+    # Identical measurements may be real replicates. Longitudinal methods check
+    # subject/visit uniqueness themselves, including identical rows.
+    raw = in_file if inputs.keep_replicates else in_file[~in_file.duplicated(keep="first")].reset_index(drop=True)
+    kinds = _kinds(raw, inputs, roles, paired, rules)
+    repeats = len(in_file) - len(raw)
+    if repeats and not _tells_rows_apart(kinds, roles, repeats, in_file, rules["types"]["identifier"]):
+        raw, kinds = in_file, _kinds(in_file, inputs, roles, paired, rules)
+    table = pd.DataFrame({name: kind.values for name, kind in kinds.items()})
+    columns = [_column_profile(name, kind, rules["stats"]) for name, kind in kinds.items()]
+
+    time_field = _time_field(columns, roles) if not inputs.domain_design else None
+    profile = DataProfile(
+        source=source,
+        n_rows=len(table),
+        n_rows_in_file=len(in_file),
+        n_cols=len(columns),
+        columns=columns,
+        time_field=time_field,
+        quality_checks=run_quality_checks(table, len(in_file), columns, roles, time_field, rules,
+                                          keep_replicates=inputs.keep_replicates,
+                                          counted_repeats=repeats if len(raw) == len(in_file) else 0),
+    )
+    return table, profile
+
+
+def _tells_rows_apart(
+    kinds: dict[str, Kind], roles: dict[str, str], repeats: int, in_file: pd.DataFrame, limits: dict[str, Any],
+) -> bool:
+    """Is each row named, so that an exact copy is one case written twice? `kinds` holds the rows without the copies.
+
+    The unit id the person gave names it, an identifier with nearly one value per row does, and in a table that is not small so
+    does any column of dates, words or whole numbers in which no value comes back. Not where more rows would go than stay:
+    a product code stands once in what is left of its equal sales, too. Unless the same rows follow in the same order again:
+    that is a file put together from copies of itself.
+    A ledger has one row per month, department and category. Its dates and words name the row together, and an amount that is
+    like hardly another one does not come back by chance. Equal sales at a fixed price do, so the words alone are not enough."""
+    if "unit_id" in roles.values():
+        return True
+    rows = len(next(iter(kinds.values())).values)
+    if repeats > rows and not in_file.iloc[rows:].reset_index(drop=True).equals(in_file.iloc[:-rows].reset_index(drop=True)):
+        return False
+    for kind in kinds.values():
+        present = kind.values.dropna()
+        unique = int(present.nunique())
+        if kind.is_identifier and unique > limits["key_min_unique_ratio"] * len(present):
+            return True
+        if rows > limits["key_min_rows"] and unique == rows and (kind.type != "Q" or (present % 1 == 0).all()):
+            return True
+    words = pd.DataFrame({name: kind.values for name, kind in kinds.items() if kind.type != "Q" and kind.semantic != "flag"})
+    amounts = [kind.values.nunique() for kind in kinds.values() if kind.type == "Q"]
+    return (rows > limits["key_min_rows"] and words.shape[1] > 1 and not words.duplicated().any()
+            and max(amounts, default=0) > limits["key_min_unique_ratio"] * rows)
+
+
+def _kinds(
+    raw: pd.DataFrame, inputs: RunInputs, roles: dict[str, str], paired: list[str], rules: dict[str, Any],
+) -> dict[str, Kind]:
     kinds: dict[str, Kind] = {}
     for name in raw.columns:
         cells = parse_cells(raw[name], name, rules["reading"])
@@ -55,21 +110,7 @@ def profile_data(path: Path, inputs: RunInputs) -> tuple[pd.DataFrame, DataProfi
         if name in paired:
             role = "pair"
         kinds[name] = classify(name, cells, role, len(raw), rules)
-    table = pd.DataFrame({name: kind.values for name, kind in kinds.items()})
-    columns = [_column_profile(name, kind, rules["stats"]) for name, kind in kinds.items()]
-
-    time_field = _time_field(columns, roles) if not inputs.domain_design else None
-    profile = DataProfile(
-        source=source,
-        n_rows=len(table),
-        n_rows_in_file=len(in_file),
-        n_cols=len(columns),
-        columns=columns,
-        time_field=time_field,
-        quality_checks=run_quality_checks(table, len(in_file), columns, roles, time_field, rules,
-                                          keep_replicates=inputs.keep_replicates),
-    )
-    return table, profile
+    return kinds
 
 
 def _time_field(columns: list[ColumnProfile], roles: dict[str, str]) -> str | None:

@@ -13,10 +13,10 @@ bullets:
   max_lines_per_item: 2        # research doc 07, section 2.4 row 10
 
 conclusion:
-  max_points: 3                # D001 plan, Reader Structure
+  max_points: 3                # engine default
 
-evidence_slide:                # D001 plan, Values (engine default; 30 words derived from
-  min_figure_share: 0.70       # D002 T005: usable body includes the gutter and notes
+evidence_slide:                # engine default (engine default; 30 words derived from
+  min_figure_share: 0.70       # usable body includes the gutter and notes
   max_annotations: 3
   max_words_outside_figure:
     en: 30
@@ -25,7 +25,7 @@ evidence_slide:                # D001 plan, Values (engine default; 30 words der
   uncounted_roles: [kicker, source, page_number]   # slide furniture; the source line also carries the sample size
 
 deck:
-  min_share_of_figure_slides: 0.5    # D001 plan, Values (engine default); cover and appendix excluded
+  min_share_of_figure_slides: 0.5    # engine default (engine default); cover and appendix excluded
   uncounted_layouts: [executive_summary, section_divider]   # the metric cards and the divider stand in for a picture
 
 text_fit:

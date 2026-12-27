@@ -1,0 +1,10 @@
+{
+  "task": "story",
+  "prompt_sha256": "b439bebfbd7c237094d27f0a02bf0f945493d9b0040a61544ccbcd63ff2123e9",
+  "response": {
+    "conclusion": "Total monthly revenue rose {fact:MTH-058.revenue_usd.change_first_to_last} over the period, from {fact:MTH-058.revenue_usd.first_period} to {fact:MTH-058.revenue_usd.last_period}",
+    "note/C01/MTH-058.revenue_usd.first_period": "Total monthly revenue started at {fact:MTH-058.revenue_usd.first_period} in the first month of the period.",
+    "title/A03": "Revenue in the West region typically rose by {fact:STAT.trend.revenue_usd.region.West} each month"
+  },
+  "origin": "Recorded from a live model (claude), 2026-12-27, on the synthetic data of this example."
+}

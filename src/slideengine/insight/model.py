@@ -8,6 +8,7 @@ from typing import Any, Literal
 import pandas as pd
 
 from ..analysis.registry import ChartLink
+from ..question.answer import Answer
 from ..specs import Fact, FactLedger
 
 Placement = Literal["body", "appendix"]
@@ -85,6 +86,7 @@ class FactSelection:
     skipped: list[str] = field(default_factory=list)          # what the detectors did not make, and why
 
     needs_attention: list[str] = field(default_factory=list)
+    answer: Answer | None = None               # which facts answer the question, as the model read them
 
     def body(self) -> list[Exhibit]:
         return [e for e in self.exhibits if e.placement == "body"]

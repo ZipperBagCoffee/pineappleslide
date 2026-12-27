@@ -1,4 +1,4 @@
-"""Example data for the gallery: the archetypes of ticket D001_T005.
+"""Example data for the gallery: the first archetypes.
 
     SAMPLES = {"<archetype>": function}      function(options) -> (pandas.DataFrame, fields)
 

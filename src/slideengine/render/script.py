@@ -30,7 +30,7 @@ DATA_NAME = "deck_data.xlsx"
 FIGURES_DIR = "figures"
 SCRIPT_PACKAGES = ("numpy", "pandas", "matplotlib", "openpyxl")   # everything the script imports or reads with
 # A placed diagram is drawn by this archetype: nodes sheet as `data`, the edges and texts
-# sheets as lists of rows in options["edges"] and options["texts"]. (Drawing function: ticket T12.)
+# sheets as lists of rows in options["edges"] and options["texts"].
 SCENE_ARCHETYPE = "diagram"
 
 _MAIN = '''

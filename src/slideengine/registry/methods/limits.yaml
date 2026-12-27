@@ -1,7 +1,7 @@
-# Thresholds, levels and defaults the analysis stage uses (ticket D001_T009).
+# Thresholds, levels and defaults the analysis stage uses.
 # Every value names its source. `proposed: true` marks a researcher's or engine proposal that no
 # outside source fixes; such values are meant to be tuned on the examples.
-# "doc 18" = docs/research/18-analysis-method-catalog-selection.md, "doc 01/03/05" = the field documents.
+# "doc 18" = doc 18, "doc 01/03/05" = the field documents.
 
 confidence_level: {value: 0.95, source: "doc 01 section 4.3 (default confidence level 95 %)"}
 significance_level: {value: 0.05, source: "doc 01 section 4.3; doc 18 section 1.2 (Tea default)"}
@@ -58,12 +58,16 @@ subgroups:
 
 decomposition:
   sum_tolerance: {value: 1.0e-6, proposed: true, source: "doc 18 section 8.3 GUARD-DECOMP-SUM (rounding tolerance); relative to the total"}
+  category_levels_max: {value: 8, proposed: true, source: "the range of SIMP-1 in registry/insight/filters.yaml (2 to 8 categories); a column the question names may hold more"}
+  rows_per_period_min: {value: 10, proposed: true, source: "TRV-4 in registry/insight/filters.yaml (min_n): a mean of fewer rows is fragile"}
+  categories_told: {value: 3, proposed: true, source: "engine default: the largest categories get facts of their own, the table holds all of them"}
+  steps_max: {value: 8, source: "chart GEN-087: 3 to 10 bars, two of which are the first and the last period"}
   concentration_shares: {value: [0.5, 0.8], source: "doc 17 section 4.3 F05: a few members hold 50 % or more [TAB-PULSE]; the Pareto chart marks the 50 % and 80 % points"}
 
 time_series:
-  holdout_span_factor: {value: 2, proposed: true, source: "T009 hold-out policy: training history longer than evaluation window"}
-  moving_min_fraction: {value: 0.5, proposed: true, source: "T009 rolling mean requires half a cycle, rounded down"}
-  daily_year: {value: 365.25, source: "D001_T016 review #10, average annual period in days"}
+  holdout_span_factor: {value: 2, proposed: true, source: "hold-out policy: training history longer than evaluation window"}
+  moving_min_fraction: {value: 0.5, proposed: true, source: "rolling mean requires half a cycle, rounded down"}
+  daily_year: {value: 365.25, source: "average annual period in days"}
   acf_z: {value: 1.96, source: "doc 18 section 4.2, white noise 95% bounds"}
   season_period:          # periods per seasonal cycle, by time grain
     value: {day: 7, week: 52.18, month: 12, quarter: 4}
@@ -91,7 +95,7 @@ time_series:
     penalty_factor:         # a split must lower the squared error by factor x noise variance x ln(n)
       value: 4.0
       proposed: true
-      source: "engine default; doc 18 MTH-056 warns that a small penalty finds too many. Simulated by the T009 worker on pure noise: about 3 % false alarms for 24 to 30 points (6 % at factor 3), 87 % detection of a 2-sigma shift in 30 points"
+      source: "engine default; doc 18 MTH-056 warns that a small penalty finds too many. Simulated with the engine on pure noise: about 3 % false alarms for 24 to 30 points (6 % at factor 3), 87 % detection of a 2-sigma shift in 30 points"
     min_segment: {value: 3, proposed: true, source: "engine default: shortest segment, in periods"}
     max_changes: {value: 3, proposed: true, source: "engine default"}
 
@@ -143,9 +147,9 @@ control_chart:
     proposed: true
 
 capability:
-  percentile_n_min: {value: 1000, proposed: true, source: "D001_T016 review #8, empirical 0.135% tails"}
-  range_df_factor: {value: 0.9, proposed: true, source: "D001_T016 review #7, approximate range effective df per within-group df"}
-  mr_df_factor: {value: 0.62, proposed: true, source: "D001_T016 review #7, overlapping moving range effective df"}
+  percentile_n_min: {value: 1000, proposed: true, source: "empirical 0.135% tails"}
+  range_df_factor: {value: 0.9, proposed: true, source: "approximate range effective df per within-group df"}
+  mr_df_factor: {value: 0.62, proposed: true, source: "overlapping moving range effective df"}
   guideline: {value: 1.33, source: "doc 03 section 4.3: with no value given the engine uses 1.33 and says so [W3][M2]"}
   n_min: {value: 50, source: "doc 03 section 4.3: about 50 or more independent values [N2]"}
   ci_n_min: {value: 25, source: "doc 03 section 4.3: the interval approximation needs n >= 25 [N2]"}
@@ -246,12 +250,12 @@ operations:
   ratings: {value: [1, 2, 3, 4, 5], proposed: true, source: "SPC-315, five ordered responses from worst to best"}
   topics: {value: {top_n: 10, terms_per_topic: 5, smoothing: 1.0}, proposed: true, source: "SPC-317/319/321, ten leading terms, five per topic and a Laplace prior per term"}
   supply: {value: {}, source: "SPC-286, both inventory policies come from the caller"}
-  value_cuts: {value: [0.8, 0.95], proposed: true, source: "D004 SPC-284, cumulative value before including the next SKU"}
-  cv_cuts: {value: [0.5, 1.0], proposed: true, source: "D004 SPC-284, sample demand CV upper bounds for X and Y"}
+  value_cuts: {value: [0.8, 0.95], proposed: true, source: "SPC-284, cumulative value before including the next SKU"}
+  cv_cuts: {value: [0.5, 1.0], proposed: true, source: "SPC-284, sample demand CV upper bounds for X and Y"}
   flow: {value: {}, source: "SPC-283, service capacity and proposed load come from the caller"}
   curve_points: {value: 51, proposed: true, source: "SPC-283, sample the stable queue curve in fifty equal steps up to the largest supplied load"}
   spatial: {value: {}, source: "SPC-297, queen adjacency from supplied boundaries"}
-  permutations: {value: 199, proposed: true, source: "D004 SPC-297, conditional randomization with minimum pseudo-p of 0.005"}
+  permutations: {value: 199, proposed: true, source: "SPC-297, conditional randomization with minimum pseudo-p of 0.005"}
 
 inference:
   d6_qual_subgroups: {value: {}, proposed: true, source: "Doc 15, SPC-187, SPC-199, explicit study inputs"}

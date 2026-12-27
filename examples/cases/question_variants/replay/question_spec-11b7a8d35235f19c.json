@@ -1,6 +1,6 @@
 {
   "task": "question_spec",
-  "prompt_sha256": "0bf1a2c696650a39969cba66172d027a0edae8517fc6ecb35e5f2597a532391d",
+  "prompt_sha256": "11b7a8d35235f19c4c4d0c0c0b10fd47cbdd334a61fe8c7e06e9975648fef4b3",
   "response": {
     "question_type": "W1",
     "intent": "TREND",
@@ -79,5 +79,5 @@
     ],
     "diagnostic_charts": []
   },
-  "origin": "Synthetic replay fixture from the example specification, T12 process fixture and fact templates. No live model."
+  "origin": "Synthetic replay fixture from the example specification, process fixture and fact templates. No live model."
 }

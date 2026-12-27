@@ -7,6 +7,7 @@ subgroup effects (MTH-040), repeated measures (MTH-013) and mixed models (MTH-03
 
 from __future__ import annotations
 
+import re
 from dataclasses import replace
 from itertools import combinations
 from typing import Any, Callable
@@ -29,7 +30,7 @@ from ...config import load_text, read_registry_yaml
 from ...specs import PairedSpec
 from ...units import name_and_unit, uncertainty_decimals, with_unit
 from ..base import FactDraft, MethodOutput, MethodTask, NotApplicable, attention, level_text, passed, sign_word
-from ..context import GroupInfo, goals_in
+from ..context import GroupInfo, _plural, goals_in
 
 
 def _two_groups(task: MethodTask, describes: bool = False) -> tuple[GroupInfo, pd.Series, pd.Series]:
@@ -79,7 +80,7 @@ def games_howell(task: MethodTask) -> MethodOutput:
     """All simultaneous contrasts of group means without assuming equal variances (Games-Howell).
 
     Like the Welch interval for two groups, it is the only form used: no test of equal variance picks the method
-    (docs/research/18-analysis-method-catalog-selection.md, section 4.1, rule 2)."""
+    (doc 18, section 4.1, rule 2)."""
     group, m = task.data.group, task.measure
     frame = task.complete(group.column, m.field)
     labels = frame[group.column].astype(str)
@@ -408,7 +409,8 @@ def rank_two_sample(task: MethodTask) -> MethodOutput:
                     f"{group.baseline} row (50 % = no difference; ties count half)"),
         number=superiority, unit="%", decimals=task.limit("display.decimals")["percent"], n=len(base) + len(other),
         direction=sign_word(superiority - 50), breakdown=group.column, focus=[(group.column, group.others[0])],
-        params={"u_statistic": float(test.statistic), "p_value": float(test.pvalue), "test": "Mann-Whitney U"},
+        params={"u_statistic": float(test.statistic), "p_value": float(test.pvalue), "test": "Mann-Whitney U",
+                "baseline": group.baseline},
         compares_groups=True, headline=True, null_value=50.0, scale="probability_of_superiority")
     return MethodOutput(facts=[fact], rejects_null=bool(test.pvalue < task.limit("significance_level")))
 
@@ -528,6 +530,49 @@ def _moved(readings: pd.DataFrame) -> dict[str, int]:
             "units_unchanged": int((difference == 0).sum())}
 
 
+NAMED_EXCEPTIONS = 3        # engine default: as many units as the cards of the first slide are named with their own change
+
+
+def _unit_words(task: MethodTask, n: int) -> dict[str, Any]:
+    """What the units of a pair are called ("teams"), from what the person said one row is or from the column that names them."""
+    counted = task.data.row_unit
+    column = next((c for c, role in task.data.inputs.column_roles.items() if role == "unit_id"), None)
+    noun = counted.many if counted else _plural(re.sub(r"[\s_-]+(id|no|code|name)$", "", column.replace("_", " "), flags=re.I)) if column else ""
+    return {"units": noun, "of_units": n}
+
+
+def _unit_facts(task: MethodTask, pair: PairedSpec, readings: pd.DataFrame, key: str) -> list[FactDraft]:
+    """How many units went which way and which ones, and by how much the few that went against the others moved. A mean
+    says none of this: 24 of 36 units can fall by the same mean as 12 of 36. `key`: the fact of the mean change."""
+    n, moved, unit = len(readings), _moved(readings), _difference_unit(task.measure.unit)
+    words = {**_pair_params(pair, pair.name), **_unit_words(task, n)}
+    named = next((c for c, role in task.data.inputs.column_roles.items() if role == "unit_id"), None)
+    few = task.limit("paired.lines_max")
+    sides = {"units_down": (readings["difference"] < 0, "lower"), "units_up": (readings["difference"] > 0, "higher"),
+             "units_unchanged": (readings["difference"] == 0, "the same")}
+    facts = []
+    for side, (rows, how) in sides.items():
+        names = readings["unit"][rows].tolist() if named and moved[side] <= few else []
+        listed = f" ({', '.join(names)})" if names else ""
+        facts.append(FactDraft(
+            key=f"{key}.{side}", type="F01", number=float(moved[side]), decimals=0, n=n, aggregation="count", measure=pair.after,
+            definition=(f"Number of {words['units'] or 'units'}, of {n} in all, whose {pair.after} is {how} "
+                        f"{'as' if side == 'units_unchanged' else 'than'} their {pair.before}{listed}"),
+            params={**words, "names": names}))
+    # The side that fewer units took. With as many on either side there is no exception.
+    against = "units_up" if moved["units_up"] < moved["units_down"] else "units_down"
+    if named and 0 < moved[against] <= NAMED_EXCEPTIONS and moved["units_up"] != moved["units_down"]:
+        for row in readings[sides[against][0]].to_dict("records"):
+            facts.append(FactDraft(
+                key=f"{key}.unit.{row['unit']}", type="F02", number=row["difference"], unit=unit, decimals=task.measure.decimals, n=1,
+                definition=(f"Change in {pair.after} from {pair.before} of {row['unit']}, which went "
+                            f"{'up' if row['difference'] > 0 else 'down'} while more {words['units'] or 'units'} went the other way"),
+                direction=sign_word(row["difference"]), focus=[(named, row["unit"])],
+                params={**{k: v for k, v in words.items() if k != "of_units"}, "one_unit": True,
+                        "favorable": task.measure.favorable(row["difference"])}))
+    return facts
+
+
 def _unclear(clear: bool) -> str:
     """The end of a definition when the change could be zero: the slides then state it as uncertain."""
     return "" if clear else ", not clearly different from zero"
@@ -541,7 +586,19 @@ def paired_t(task: MethodTask) -> MethodOutput:
     level, unit = task.limit("confidence_level"), measure.unit
     dec, mdec = task.limit("display.decimals"), measure.decimals + 1
     readings, notes = _paired_readings(task, pair)
-    est = _paired_estimate(readings, pair, level)
+    counts = _unit_facts(task, pair, readings, "difference")
+    try:
+        est = _paired_estimate(readings, pair, level)
+    except NotApplicable as exc:
+        # Every unit moved by the same amount: there is nothing to test, and the change itself is known exactly.
+        change = float(readings["difference"].mean())
+        return MethodOutput(facts=[FactDraft(
+            key="difference", type="F02", definition=f"Mean paired change in {pair.after} from {pair.before}", number=change,
+            unit=_difference_unit(unit), decimals=mdec, n=len(readings), direction=sign_word(change), aggregation="mean",
+            focus=[("pair", pair.name)], headline=True, null_value=0.0, scale="mean_difference",
+            params={**_pair_params(pair, pair.name), **_moved(readings), "rejects_null": change != 0, "null_value": 0.0,
+                    "favorable": measure.favorable(change)}), *counts],
+            limitations=[f"No test was made: {exc}."], assumptions=notes)
     verdict = _pair_verdict(task, est["p_value"], lambda other, spec: _paired_estimate(other, spec, level)["p_value"])
     params = {**_pair_params(pair, pair.name), **verdict}
     facts = [FactDraft(key=key, type="F01", definition=f"Mean {column} of the paired units", number=est[key], unit=unit,
@@ -565,9 +622,12 @@ def paired_t(task: MethodTask) -> MethodOutput:
         number=est["d_z"], decimals=dec["ratio"], n=est["n"], ci=(est["d_low"], est["d_high"]), ci_level=level,
         ci_kind="confidence", direction=sign_word(est["mean"]), focus=[("pair", pair.name)],
         params={**params, "null_value": 0.0, "interval": "noncentral t"}))
+    facts += counts
     tables = {}
     if len(readings) <= task.limit("paired.lines_max"):
-        tables["paired_lines"] = readings.assign(lower=est["low"], upper=est["high"], interval_level=level)
+        # The picture has one interval beside the lines: that of the mean change, with the mean itself in `difference`.
+        tables["paired_lines"] = readings.assign(change=readings["difference"], difference=est["mean"], lower=est["low"],
+                                                 upper=est["high"], interval_level=level)
     elif _stands_alone(task):
         # Too many units for a line each: how their changes spread, every unit counted once, around the same mean and interval.
         tables["paired_changes"] = readings.assign(mean_difference=est["mean"], lower=est["low"], upper=est["high"],

@@ -1,6 +1,6 @@
 """Chart and diagram specs: what to draw. Drawing itself is done by the generated script.
 
-Chart: research doc 17 section 10.2. Diagram: research I002 synthesis 1-4, doc 12 section 6.
+Chart: research doc 17 section 10.2. Diagram: doc 12 section 6.
 """
 
 from __future__ import annotations

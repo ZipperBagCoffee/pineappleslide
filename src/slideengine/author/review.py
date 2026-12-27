@@ -44,10 +44,10 @@ from .writing import as_json, explained, faults_in, merged, settle, shortened_ag
 # expert: false, not shown, not said. What only slows the reader is answered once: a reader who is asked finds it on every page, 17 to 34 times in each of
 # thirteen readings of four reports, and as often after the pages were changed for it as before (2026-12-22). What a reader could do without is another
 # matter: it makes a page lighter. It went on with the first reading only, needed no answer there, and every remark of the expert did. So the pages grew
-# with each edit, from 442 words to 541, and a page that two readers in turn did not need went out (cholera, D029). That a page wants two things at once stood among what slows:
-# three readers in turn said it of the page that told them what to do, two of them were not heard, the first got no answer, and it went out so (milling, D033).
-# And what several readers in turn meet at the same place is no longer the taste of one: why bad air would strike evenly, what type L is, how much 3.9 rooms are
-# (D033). So the editor and the last look see where all readers so far had to stop, and answer what the last one and one before them met.
+# with each edit, from 442 words to 541, and a page that two readers in turn did not need went out (cholera). That a page wants two things at once stood among what slows:
+# three readers in turn said it of the page that told them what to do, two of them were not heard, the first got no answer, and it went out so (milling).
+# And what several readers in turn meet at the same place is no longer the taste of one: why bad air would strike evenly, what type L is, how much 3.9 rooms are.
+# So the editor and the last look see where all readers so far had to stop, and answer what the last one and one before them met.
 READER, EXPERT = ("blocks", "crowded", "slows", "looks"), ("wrong", "unsupported", "missing")
 GRAVE, FALSE = {"blocks", "crowded", *EXPERT}, {"wrong", "unsupported"}
 WAYS = ("now", "corrected", "before")   # how a page that was changed last can go out
@@ -97,14 +97,14 @@ class Reading:
         """What the newcomer did not need: single things in the order of the pages, then groups of pages of which one would have done. Its place here is the number
         under which an editor answers it. Asked which pages they took the answer from, a reader leaves out others each time and may leave out all that make one point. Asked
         for pages that could be one, they name nearly all, and the page they become is a full one. Asked where one page as it stands was enough, they name the same each
-        time (hotels and cholera, D030); the editor chooses which of them stays."""
+        time (hotels and cholera); the editor chooses which of them stays."""
         said = self.said or {}
         return [*({"page": _number(page["page"]), "what": what} for page in said.get("pages", []) for what in page.get("spare") or []),
                 *({"pages": group["pages"], "what": group["enough"]} for group in said.get("fewer") or [])]
 
     def only(self, weights: set[str]) -> Reading:
         """The same with nothing but problems of these weights, what the reader did not need, and what they say of the report as a whole and could not answer from it: for
-        an editor who is to add as little as possible. Of the last two there are three to eleven in a reading, and those of the second came back in the third (D033). They go
+        an editor who is to add as little as possible. Of the last two there are three to eleven in a reading, and those of the second came back in the third. They go
         along with an edit and start none."""
         def kept(problems: list[dict[str, Any]]) -> list[dict[str, Any]]:
             return [problem for problem in problems if problem["weight"] in weights]
@@ -195,7 +195,7 @@ class Review:
             told = reading if number == 1 else reading.only(GRAVE)
             if told.flawless:
                 break
-            # All pages are made shorter once, and early enough to be read again: after the last reading too, it had 28 pictures of six reports drawn anew that nobody had objected to (I012).
+            # All pages are made shorter once, and early enough to be read again: after the last reading too, it had 28 pictures of six reports drawn anew that nobody had objected to.
             changed = self._answer(folder, told, pages, whole=number == max(1, rounds - 1))
             if changed is None:
                 self.told.append(f"What reading {number} found was not answered: no usable correction came, and the pages are as they were read")
@@ -320,7 +320,7 @@ class Review:
     def _read(self, pages: list[Path], number: int, *, last: bool) -> Reading | None:
         """All readings at the same time: none knows of the others, and it goes on without one. None when neither the newcomer nor the expert gave a usable answer.
         The expert waits for what is counted. Before the last reading all pages are counted again: the first count is of pages that three edits have changed since, and after
-        the last edit no picture is drawn anew. That by another count the lead on a page was gone came out only there (hotels, D031)."""
+        the last edit no picture is drawn anew. That by another count the lead on a page was gone came out only there (hotels)."""
         def judged() -> tuple[dict[str, Any], list[dict[str, Any]]]:
             jobs = [lambda: self._lay(folder)] if number == BASES_AGAIN else []
             if last:
@@ -338,7 +338,7 @@ class Review:
 
     def _needless(self) -> dict[str, Any] | None:
         """The pages that a newcomer could do without, while nothing is drawn yet, as an editor hears of them after a reading. Every fifth drawing was of a page that left the report after the first
-        reading; asked about the pages in words, the newcomer named three of the six that three reports then lost (I012). What else they say waits for the pictures: most of it is about them."""
+        reading; asked about the pages in words, the newcomer named three of the six that three reports then lost. What else they say waits for the pictures: most of it is about them."""
         newcomer = self._newcomer(None)
         return {"pages": [], "whole": [], "could_not_say": [], "fewer": newcomer[0]["fewer"]} if newcomer and newcomer[0]["fewer"] else None
 
@@ -409,7 +409,7 @@ class Review:
 
     def _put_right(self, decisions: list[str]) -> list[str]:
         """What was false on the pages, kept from their reader or stopped them, with what an editor did about it, and what a new page is there for. Told of nothing, somebody took off a footer that had been put there
-        against a false statement (stroke, 2026-12-23); told of all that was ever said about the pages, they left nearly everything there for it (hotels, D031)."""
+        against a false statement (stroke, 2026-12-23); told of all that was ever said about the pages, they left nearly everything there for it (hotels)."""
         return list(dict.fromkeys([*(f"{claim.problem['what']} -> {claim.answer}" for claim in self.claims if claim.answer and claim.problem["weight"] in FALSE),
                                    *(line for line in [*self.decided, *decisions] if line.startswith((*ASKED_ANEW, TO_READER, NEW_PAGE)))]))
 
@@ -484,7 +484,7 @@ class Review:
 
     def _kept(self, after: Story, answer: dict[str, Any], reading: Reading) -> tuple[Story, list[str]]:
         """The story with the words that answer an objection noted on the pages that say them, and those that no page says. Every remark of the expert has its answer. What
-        answered the newcomer was noted nowhere, and the next who made the page shorter took it off: 3 of 6 times in two reports (D031)."""
+        answered the newcomer was noted nowhere, and the next who made the page shorter took it off: 3 of 6 times in two reports."""
         decided, faults, names = need(answer, "decisions", list), reading.faults, [COVER_NAME, *(page.id for page in self.report.story.pages)]
         if not all(isinstance(item, dict) and isinstance(item.get("change"), str) and item["change"].strip() and isinstance(item.get("words") or "", str) for item in decided):
             raise Unusable("every decision needs 'change', what you do about it or why nothing, and 'words' is a text")
@@ -509,7 +509,7 @@ class Review:
         evidence, language = self.findings.evidence, self.brief.language
         sizes, blocks = build_deck(after, evidence, language)[1], {block.name: block for _, block in before.story.pictures() if block.name in before.pictures}
         # A color must mean the same thing in every picture. A new thing, or other words for how one is drawn, changes none that was drawn already: that was the
-        # only reason for 32 drawings in three of seven reports, and no color had changed (D024).
+        # only reason for 32 drawings in three of seven reports, and no color had changed.
         colors = {entity.name: entity.color for entity in before.story.look}
         looks = "; ".join(f"{entity.name}: {entity.color}. {entity.drawn_as}" for entity in after.look if colors.get(entity.name, entity.color) != entity.color)
         wanted = {}
@@ -539,7 +539,7 @@ class Review:
         """The expert sees every page as it is now, and what the last change touched also as it was read, and decides which goes out. Of eight pages that were called false after
         the last edit of seventeen reports three had been made false by it or after it, and nobody had read them (2026-12-23). A page that went may have held what
         a reader has to know, so the notes are set beside the pages once more, and somebody new reads them all: after the third reading 22 of 23 pictures of three
-        reports had changed, and no reader had seen them (D033). What misled that reader can stand on a page that did not change, so the expert can correct all of them."""
+        reports had changed, and no reader had seen them. What misled that reader can stand on a page that did not change, so the expert can correct all of them."""
         folder, old, new = self.record / "pages_last", sheets(before), sheets(self.report)
         now, names = look_at(self.report, folder), list(new)
         changed = {name: number for number, name in enumerate(new, start=1) if name in self.changed}
@@ -613,7 +613,7 @@ class Review:
 
     def _named_last(self, folder: Path, names: list[str], kept_back: list[dict[str, Any]] | None, newcomer: tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]]] | None) -> set[str]:
         """The pages that somebody names who looked at them after the last edit. What they say joins what the expert rules on last. What was named before stays with it, also
-        where nobody names it again: a page has up to four different things of one kind (D033), and one that goes back has its old ones again."""
+        where nobody names it again: a page has up to four different things of one kind, and one that goes back has its old ones again."""
         said, stops, to_answer = newcomer or (None, [], [])
         if newcomer:
             (folder / "reading.json").write_text(json.dumps({"reader": said, "to answer": to_answer}, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -857,7 +857,7 @@ def _read_kept_back(answer: dict[str, Any], count: int) -> dict[str, Any]:
 def _read_expert(answer: dict[str, Any], count: int, asked: int) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     """What the expert says, with a remark for every count by which a statement of a page does not hold. Under `checked` alone nobody has to answer it: twice an
     expert counted 113 against 72 by the walking distance another page uses, beside a page that said 96 against 86 and called it a tie, noted that this was another
-    rule, and the page went out as it was (cholera, D027)."""
+    rule, and the page went out as it was (cholera)."""
     need(answer, "pages", list, optional=True)              # what is counted beside what is said: to make the expert look, and for the record
     _check_rulings(answer, asked, count)
     faults, checked = need(answer, "faults", list), answer.get("checked") or []

@@ -21,7 +21,7 @@ from .brief import Source
 from .standalone import chosen_digits, fact_text, number_text, printed, said_of, shaped, written
 
 # As they are told: a design value in a file was read, not measured, and what a model knows of the world was looked up by nobody. That stood among what was assumed, and a page
-# gave three figures of a published count beside two of the data as if all five came from it (cholera, D033).
+# gave three figures of a published count beside two of the data as if all five came from it (cholera).
 BASES = {"measured": "read from the data", "computed": "worked out from the data", "assumed": "assumed", "recalled": "not in the data: recalled from elsewhere and not looked up"}
 FACTS_MAX, TABLES_MAX, ROWS_MAX, COLUMNS_MAX = 90, 25, 6000, 30          # what the analysis is asked to stay within
 SLACK = 4 / 3                           # it goes back only beyond this: writing it anew for a few facts too many helps no reader
@@ -331,8 +331,8 @@ _NEXT_WORD = r"[^\S\n]+"                                                     # n
 
 
 def _says_unit_itself(after: str, fact: Fact) -> bool:
-    """Whether the words behind a fact say its unit once more, of the same thing, as in "the {n} undated mapped deaths": it was printed as "the 578 deaths undated mapped deaths" (D027,
-    D029). Only words that describe the thing stand between them. "{n} and 12 other deaths" speaks of two things."""
+    """Whether the words behind a fact say its unit once more, of the same thing, as in "the {n} undated mapped deaths": it was printed as "the 578 deaths undated mapped deaths".
+    Only words that describe the thing stand between them. "{n} and 12 other deaths" speaks of two things."""
     if fact.unit in ("%", "‰", "°"):
         return after.startswith(fact.unit) and fact.text.endswith(fact.unit)
     if not fact.text.endswith(f" {fact.unit}") or len(fact.unit) < 2 or fact.unit in _JOINING:             # "12 A" and "4 in" repeat no word
@@ -511,7 +511,7 @@ def _says_unit(words: str, unit: str, alike: Callable[[str], str] = str) -> bool
 def _stands_for(number: str, values: np.ndarray) -> bool:
     """Whether a number in a picture is one of these values, rounded as it is written there: as it is, a share as a percentage or the other way round, or counted in
     thousands or more. What unit stands beside it is not read. "9 points less" may stand for -9, "-9" not for 9. No share is more than 1 and no percentage more
-    than 100, or 2,498.9 hours would be the source of a 25 that was worked out in the code (milling, D032)."""
+    than 100, or 2,498.9 hours would be the source of a 25 that was worked out in the code (milling)."""
     values = values if number[0] in "-+−" else abs(values)
     ways = [values, values[abs(values) <= 1] * 100, values[abs(values) <= 100] / 100, *(way for times in COUNTED_IN for way in (values * times, values / times))]
     return any(_rounded(number, way).any() for way in ways)

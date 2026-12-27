@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.2.11 (2026-12-27)
+
+`quick` and `compose` gave numbers that were right and did not answer the question, and called the report ready. Eight teams were timed in October and in November. Asked how many had become faster, and whether any had not, 0.2.10 gave the mean of October as the answer. That team D had become slower stood nowhere. Six questions of this kind were put to 0.2.10, and none of the six was answered. `run` is not changed by this version.
+
+### Changed
+
+- The model that reads the question now reads the list of calculated facts too. It names those that answer the question, and says what none of them answers. It chooses facts and writes no numbers. The title of the first slide, its cards and the first chart follow from that choice; `record/answer.json` keeps it (`compose`: `record/sections/<id>/answer.json`). Without a model the main result of the analysis is the title, and no longer a number that was needed on the way to it.
+- What the data cannot answer is said before anything else. "Why did the teams get faster?" cannot be told from two columns of times. The first line of the output says so, and so does the first slide, or the slide of limits where only a part stays open. The files are still written, with what the data do show, and the command ends with exit code 3. An automatic run that takes every code but 0 for a failure stops there, which is what the code is for. Only what a person asked counts, and not the further questions of the engine itself.
+- A question about the same teams, shops or people before and after names the two columns, and no file with pairs is needed. The answer says how many went which way ("6 of 8 teams got faster"), and names those that went against the others when they are three or fewer, in the text and in the chart.
+- "Why did the share of jobs done on time fall?" is answered as far as the table can: how much of the change comes from a different mix of jobs, and how much from changes within each kind of job. For a total, the change is split into what each category adds. A waterfall chart shows the parts, and they add up to the whole change.
+- With a model, a single number that is no part of the answer gets no slide of its own.
+
+### Fixed
+
+- A question about a median, a minimum or a maximum is answered with that value for every period or group. It was answered with means, which can say the opposite: in one table the median rose from 11 to 21 while the report said that it had fallen.
+- "Which machine has more defects per part?" is answered with the two means. A column of a few whole numbers, such as counts from 0 to 7 or a score from 1 to 5, was taken for names, and nothing could be measured in it.
+- Rows that are equal are counted when no column tells the rows apart. Of 200 measurements in a table of two columns most were taken for copies and removed. In a table with an identifier copies are still removed, also where a file holds all of its rows several times over, and the data page says which of the two was done.
+- A column of yes and no could stop the command with an error. It gives the same results as one of 1 and 0 now, and the report says which word counts as 1.
+- A chart is no longer left out of the report because it rests on few rows, where it is the one that holds the answer. The main chart that holds the answer has it as its title, and an interval of a difference is no longer titled with the mean of one group.
+- How much something changed from one period to another is drawn between the periods. It was one large number that repeated the title, with an unfilled label ("Difference in {name}") where the column was called `minutes`.
+- The card of the mean or the median of one group counts the rows of that group. It gave the number of all rows.
+- A comparison of survival says so when the new group fares worse ("was shorter with ..."). That sentence was refused, and a bare hazard ratio stood in its place. A lower hazard is no longer written as a lower survival.
+
+### Known
+
+- The questions to the model have changed. Answers recorded with an earlier version (`--llm replay`) and plans made with one (`--from-plan`) have to be made again.
+- The model can choose a fact that is not the best answer. The numbers are checked as before; whether a fact answers the question is not.
+- A failed check of the numbers still ends with exit code 0 unless `--strict` is given.
+- What is listed as known under 0.2.10 still holds.
+
 ## 0.2.10 (2026-12-26)
 
 A report made with 0.2.9 drew a distribution as two dots, although the data held many percentiles. The forms that had been weighed were alike, the comparison for which one was chosen was not in the finished picture, and a picture that was hard to read passed. An investigation of 54 finished pictures of six reports found the same: the reason for the form was not, or not whole, true of 20, a spread that the data held was lost in 13, 14 had been weighed against a form that stood there only to be turned down, and 18 gave their point only after some effort to somebody who saw nothing else.

@@ -1,5 +1,5 @@
 # Chart registry items: specialist charts, second half.
-# Source: docs/research/15-chart-catalog-specialized.md, sections 2.H-2.M (rows SPC-186 to SPC-325).
+# Source: doc 15, sections 2.H-2.M (rows SPC-186 to SPC-325).
 # One item per source row, in document order: SPC-186 = CH-2001 ... SPC-325 = CH-2140.
 # A row that describes a chart already in general.yaml was merged into that item and has no item here;
 # its id is missing from the sequence and mapping.csv says where it went.

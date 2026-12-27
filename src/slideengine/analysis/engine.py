@@ -56,6 +56,7 @@ class AnalysisResult:
     limitations: list[str] = field(default_factory=list)
     cross_check_of: list[str] = field(default_factory=list)      # ids of the results this one cross-checks
     agreement: dict[str, dict[str, str]] = field(default_factory=dict)   # checked result id -> verdict and basis
+    headline_ids: list[str] = field(default_factory=list)        # the facts that state its result, where the method marks them
 
 
 @dataclass
@@ -277,7 +278,8 @@ class _Run:
                 fact_ids=fact_ids[run_id], tables=output.tables, charts=list(implementation.charts),
                 exclusions=self.exclusions[run_id], diagnostics=diagnostics, limitations=limitations, cross_check_of=list(run.parents),
                 agreement={parent: self.agreement[parent][run_id] for parent in run.parents
-                           if run_id in self.agreement.get(parent, {})}))
+                           if run_id in self.agreement.get(parent, {})},
+                headline_ids=[f"{run_id}.{d.key}" for d in output.facts if d.headline and _finite(d.number)]))
         if not randomized:
             given = "not given" if inputs.randomized is None else "false"
             assumptions.append(
@@ -341,7 +343,8 @@ def _fact(fact_id: str, draft: FactDraft, run: PlannedRun, code_ref: str, limita
         subspace=[FieldValue(field=f, value=str(v)) for f, v in draft.subspace],
         focus=[FieldValue(field=f, value=str(v)) for f, v in draft.focus],
         value=value, direction=draft.direction,
-        params=_plain({**draft.params, "selected_by": run.rows, **({"variant": run.ref.variant} if run.ref.variant else {})}),
+        params=_plain({**run.measure.stated_in(draft.definition), **draft.params, "selected_by": run.rows,
+                       **({"variant": run.ref.variant} if run.ref.variant else {})}),
         method_id=run.ref.id, code_ref=code_ref,
         answers=draft.answers or allowed or [sq.id for sq in run.sub_questions],
         checks=_plain(checks), causal_language_allowed=causal, cross_checks=cross_checks, limitations=limitations)

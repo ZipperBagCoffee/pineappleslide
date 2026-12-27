@@ -1,4 +1,4 @@
-# Prompt frame for proposing a diagram structure from a reference text (ticket D001_T012).
+# Prompt frame for proposing a diagram structure from a reference text.
 # Blanks are written $name and filled by diagrams/propose.py. A recorded answer is found by the
 # hash of the filled prompt, so any change to this wording (or to selection.yaml, whose rows are
 # listed in the prompt) makes earlier recordings unusable; replay then says which one is missing.
@@ -78,7 +78,7 @@ structures:
     "y_axis": {same keys}, "quadrants": {"top_left": {"label": "...", "evidence": {...}}, "top_right": {...},
     "bottom_left": {...}, "bottom_right": {...}}}. Axis and quadrant evidence follows rule 5.
 
-# ---------------------------------------------------------------- D018_T001: what a reader of a report has to piece together
+# ---------------------------------------------------------------- what a reader of a report has to piece together
 # One question about the whole report, asked after its sections are analysed (diagrams/propose.py, compose.py). It is a
 # prompt of its own: the wording above must stay as it is, or the recorded answers to it are lost.
 explanations: |

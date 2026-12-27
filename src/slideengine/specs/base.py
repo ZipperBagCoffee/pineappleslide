@@ -28,7 +28,7 @@ FieldType = Literal["N", "O", "Q", "T"]
 Audience = Literal["executive", "practitioner", "expert"]
 Purpose = Literal["present", "read"]
 
-# How strongly a statement may be worded (research I002, synthesis 4).
+# How strongly a statement may be worded .
 ClaimStatus = Literal["observed", "associated", "hypothesis", "verified"]
 
 

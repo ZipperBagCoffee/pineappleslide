@@ -1,0 +1,15 @@
+{
+  "task": "answer",
+  "prompt_sha256": "9d7e92cf2c9787c6660269828d23679b85b27e4c87cdc2dce653a91e6c5f7efd",
+  "response": {
+    "Q": {
+      "answer": [
+        "MTH-051.revenue_usd.top.region.2",
+        "MTH-051.revenue_usd.value.region.West",
+        "MTH-051.revenue_usd.value.region.North"
+      ],
+      "missing": []
+    }
+  },
+  "origin": "Recorded from a live model (claude), 2026-12-27, on the synthetic data of this example."
+}

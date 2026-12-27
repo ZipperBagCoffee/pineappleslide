@@ -1,8 +1,8 @@
-# Standard sub-questions per question type (ticket D001_T008).
+# Standard sub-questions per question type.
 # Source: research doc 17, section 3.2 (the table "질문 유형 -> 하위 질문 -> 분석 -> 사실 유형") and
 # section 2.5 (rules for splitting). The sub-questions, their task chains, fact types and the
 # `decides` sentences are proposed: the research table is a researcher proposal, and the
-# task chains and `decides` sentences were written in T008 from that table.
+# task chains and `decides` sentences were written from that table.
 #
 # Blanks the engine fills from the question spec:
 #   {measure}   the measure(s) with their aggregation, e.g. "total revenue"

@@ -12,7 +12,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from ..analysis.context import DataContext, dated_levels
+from ..analysis.context import DataContext, MeasureContext, dated_levels
 from ..analysis.methods.timeseries import rate_in_percent
 from ..specs import Fact
 from .rules import InsightRules
@@ -64,6 +64,33 @@ def _paired_change(fact: Fact, frame: pd.DataFrame) -> pd.Series | None:
     return (frame[after].astype(float) - frame[before].astype(float)).dropna()
 
 
+def _per_group(grouped, measure: MeasureContext | None) -> pd.Series:
+    """One value per group as the analysis states it, and the mean for a column that is no measure of the question."""
+    return grouped.mean() if measure is None else measure.aggregate(grouped)
+
+
+def _loss_of_each(values: pd.Series, groups: pd.Series, measure: MeasureContext | None) -> pd.Series:
+    """How the value of its group (`_per_group`) moves when this one row is left out. NaN for the only row of a mean or an
+    order statistic."""
+    grouped = values.groupby(groups)
+    size = grouped.transform("size")
+    if measure is not None and measure.additive:
+        return -values
+    if measure is None or not measure.order_statistic:
+        return (grouped.transform("mean") - values) / (size - 1)
+
+    def others(rows: pd.Series) -> pd.Series:
+        n = len(rows)
+        if n < 2:
+            return rows * np.nan
+        ordered, place = np.sort(rows.to_numpy(float)), rows.rank(method="first").to_numpy().astype(int) - 1
+        low, high = {"min": (0, 0), "max": (n - 2, n - 2)}.get(measure.measure.aggregation, ((n - 2) // 2, (n - 1) // 2))
+        # Among the rows that are left, everything from the removed place on moves up by one.
+        left = (ordered[low + (place <= low)] + ordered[high + (place <= high)]) / 2
+        return pd.Series(left, index=rows.index)
+    return grouped.transform(others) - grouped.transform(measure.measure.aggregation)
+
+
 def _effect(fact: Fact, ctx: DataContext, frame: pd.DataFrame) -> float | None:
     """Repeat the directional comparison on one slice, including any reference subtraction."""
     if frame.empty:
@@ -94,13 +121,11 @@ def _effect(fact: Fact, ctx: DataContext, frame: pd.DataFrame) -> float | None:
         if split is None:
             return None
         grouped = values.groupby(axis)
-        additive = measure and measure.additive and not (ctx.subgroup and fact.origin != "stats_only")
-        series = (grouped.sum(min_count=1) if additive else grouped.mean()).dropna()
+        series = _per_group(grouped, None if ctx.subgroup and fact.origin != "stats_only" else measure).dropna()
         return series[series.index >= split].mean() - series[series.index < split].mean()
     if ctx.time and fact.type in ("F02", "F08", "F16"):
         periods = pd.PeriodIndex(frame[ctx.time.column], freq=ctx.time.freq)
-        grouped = values.groupby(periods)
-        series = (grouped.sum(min_count=1) if measure and measure.additive else grouped.mean()).dropna()
+        series = _per_group(values.groupby(periods), measure).dropna()
         if len(series) < 2:
             return None
         if fact.type == "F16":
@@ -177,12 +202,11 @@ def _single_record(fact, ctx, frame, values):
         return changed(without(ctx.time.periods[-half:]) - without(ctx.time.periods[:half]))
 
     grouped = values.groupby(periods)
-    additive = any(m.field == fact.measure and m.additive for m in ctx.measures)
+    measure = next((m for m in ctx.measures if m.field == fact.measure), None)
     if fact.type == "F09" and ctx.subgroup and fact.origin != "stats_only":
-        additive = False
-    series = grouped.sum() if additive else grouped.mean()
-    counts = grouped.transform("size")
-    delta = -values if additive else (grouped.transform("mean") - values) / (counts - 1)
+        measure = None                          # the subgroup means of a process
+    series, counts = _per_group(grouped, measure), grouped.transform("size")
+    delta = _loss_of_each(values, periods, measure)
     if fact.type == "F08":
         # Covariance numerator, adjusting both means if a whole period disappears.
         times = pd.Series(series.index.asi8, index=series.index)
@@ -210,6 +234,12 @@ def evidence_checks(fact: Fact, ctx: DataContext, rules: InsightRules) -> dict[s
     if fact.measure not in ctx.frame or not pd.api.types.is_numeric_dtype(ctx.frame[fact.measure]):
         return {}
     gate = rules.filters.trivial["fragile"]
+    if fact.type == "F17" and "first_period" in fact.params:
+        # A part of the change between two periods (analysis/methods/decompose.py) is no rank and has no reference. A sum
+        # counts the rows there are, however few, and the method itself asks for enough rows behind a mean.
+        held = _scope(fact, ctx)[fact.measure]
+        return {"small_n": False, "missing_rate": float(held.isna().mean()) if len(held) else 0.0,
+                "single_record_driven": False, "baseline_explained": False}
     frame = _scope(fact, ctx, include_focus=False)
     values = frame[fact.measure].astype(float)
     if ctx.reference and (fact.type in ("F03", "F17") or fact.params.get("series", fact.measure) != fact.measure):
@@ -261,9 +291,9 @@ def evidence_checks(fact: Fact, ctx: DataContext, rules: InsightRules) -> dict[s
             measure = next((m for m in ctx.measures if m.field == fact.measure), None)
             if measure is not None:
                 points = points * rate_in_percent(measure, ctx.limits)[1]       # in the unit of the expected value
-            additive = any(m.field == fact.measure and m.additive for m in ctx.measures)
-            before = points.sum() if additive else points.mean()
-            after = points.sum() - points if additive else (points.sum() - points) / (len(points) - 1)
+            one = pd.Series(0, index=points.index)
+            before = _per_group(points.groupby(one), measure).iloc[0]
+            after = before + _loss_of_each(points, one, measure)
             checks["single_record_driven"] = bool((np.sign(after - expected) != np.sign(before - expected)).any())
     return checks
 

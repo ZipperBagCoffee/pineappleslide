@@ -535,7 +535,7 @@ class RunInputs(Spec):
     data_path: Path
     out_dir: Path
 
-    language: str = "en"                    # user decision, 2026-12-19: default is English
+    language: str = "en"                    # English unless another one is given
     audience: Audience = "practitioner"     # engine default
     purpose: Purpose = "present"            # engine default
 

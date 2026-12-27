@@ -1,4 +1,4 @@
-"""Decides whether a diagram goes into the deck, for the three cases of the D001 plan.
+"""Decides whether a diagram goes into the deck, in three cases.
 
     count_flow      the checks slide shows how the data was filtered: rows in the file ->
                     rows removed -> rows analysed, plus any later filtering steps of the analysis

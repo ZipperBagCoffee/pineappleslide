@@ -182,5 +182,7 @@ builds a report from sections that you describe in a YAML file. Both pick
 statistics and one of 425 chart kinds by fixed rules. They explain no
 mechanism, draw nothing but charts, and follow one order of slides. Use them
 for a fast look at a table, for a recurring report that must look the same
-every time, or offline with a ready question spec. How:
+every time, or offline with a ready question spec. When the data cannot answer
+what was asked, their first line says so and the exit code is 3; the files hold
+what the data do say. How:
 [references/quick-and-compose.md](references/quick-and-compose.md).

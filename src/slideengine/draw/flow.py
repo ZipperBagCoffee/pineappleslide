@@ -16,7 +16,7 @@ WF_MARKER_PX = 9              # visible dot diameter: at least 8 px
 WF_RING_PX = 2                # surface-coloured ring around a dot
 WF_LABEL_GAP_PX = 6           # between a mark and its direct label
 WF_HAIRLINE_PX = 1            # connectors and the zero line
-WF_BASE_VALUE_SHARE = 0.05    # steps that span less than this share of the total are drawn from a base level (ticket D011_T002)
+WF_BASE_VALUE_SHARE = 0.05    # steps that span less than this share of the total are drawn from a base level
 WF_WORDS = {"no_zero": "Axis does not start at zero"}      # options["words"] replaces it
 WF_CHAR_SHARE = 0.55          # average width of a character, in font sizes (Arial and Malgun Gothic digits and
                               # Latin letters; measured widths are checked after drawing by the layout tests)
@@ -34,7 +34,7 @@ def _wf_number(value, decimals=None, unit=""):
 def _wf_labels(values, totals, decimals, unit, language):
     """The printed totals and signed steps, and whether their currency is left to one note beside the picture.
 
-    Large totals and large steps are each shortened on their own scale."""
+    Large totals and large steps are each shortened on their own scale. A step between two percentages is in points."""
     values, totals = np.asarray(values, dtype=float), np.asarray(totals, dtype=bool)
     labels = [""] * len(values)
     apart = any(currency_apart(unit, pick_scale(values[chosen], language)) for chosen in (totals, ~totals))
@@ -43,8 +43,8 @@ def _wf_labels(values, totals, decimals, unit, language):
         scale = None if unit == "%" else pick_scale(values[chosen], language)
         places = scale_decimals(values[chosen], scale) if scale else decimals
         for index in np.flatnonzero(chosen):
-            value = values[index]
-            labels[index] = (chart_number(value, places, said, scale=scale) if scale else _wf_number(value, places, said))
+            value, shown = values[index], "pp" if said == "%" and not totals[index] else said
+            labels[index] = (chart_number(value, places, shown, scale=scale) if scale else _wf_number(value, places, shown))
             if not totals[index] and value > 0:
                 labels[index] = "+" + labels[index]
     return labels, apart

@@ -20,6 +20,8 @@ from ..insight import Exhibit, FactSelection, load_insight_rules, novelty, selec
 from ..insight.model import Source, plain
 from ..insight.select import diagnostic_placement
 from ..profile import profile_data
+from ..question.answer import Answer
+from ..question.llm import LlmClient
 from ..specs import ChartSpec, DataProfile, Fact, FactLedger, QuestionSpec, RunInputs, Size
 from ..specs.record import Candidate, ChartDecisionRecord, DecisionLog
 from .deck_rules import apply_deck_rules
@@ -70,6 +72,11 @@ class FigurePlan:
 
     needs_attention: list[str] = field(default_factory=list)
     group_colors: dict[str, dict[str, str]] = field(default_factory=dict)    # {column: {group: color}} for every chart
+
+    @property
+    def answer(self) -> Answer | None:
+        """Which facts answer the question, as the model read them; None when the rules have to choose."""
+        return self.selection.answer
 
     def body(self) -> list[Figure]:
         return [f for f in self.figures if f.placement == "body"]
@@ -300,6 +307,8 @@ def _request(exhibit: Exhibit, selection: FactSelection, spec: QuestionSpec, pro
             # One group of a comparison is not an answer without the other, and a plain table of the shares has no
             # place for the counts behind them.
             intent = "MAGNITUDE"
+        elif intent == "SINGLE_VALUE" and lead.type in ("F02", "F08", "F09") and any("T" in table.types.values() for _, table in linked):
+            intent = "TREND"        # how much it changed is seen between its periods; the number alone is in the title already
         elif intent == "SINGLE_VALUE":
             view = facts_table([lead])
     else:
@@ -353,14 +362,15 @@ def _picture_key(decision: ChartDecision) -> tuple:
 
 def plan_figures(analysis_output: AnalysisOutput, question_spec: QuestionSpec, profile: DataProfile, inputs: RunInputs,
                  slot_size: Size | tuple[int, int], require_drawable: bool = True, *,
-                 frame: pd.DataFrame | None = None) -> FigurePlan:
+                 frame: pd.DataFrame | None = None, client: LlmClient | None = None) -> FigurePlan:
     """`slot_size` is the size of the slide slot a figure goes into. `frame` is the data as the profile stage
-    returned it; when it is not given it is read again from `inputs.data_path` the same way."""
+    returned it; when it is not given it is read again from `inputs.data_path` the same way. `client`: the model that
+    says which facts answer the question."""
     size = slot_size if isinstance(slot_size, Size) else Size(width=slot_size[0], height=slot_size[1])
     if frame is None:
         frame, _ = profile_data(inputs.data_path, inputs)
     rules = load_selection_rules()
-    selection = select_facts(analysis_output, question_spec, profile, inputs, frame)
+    selection = select_facts(analysis_output, question_spec, profile, inputs, frame, client)
     # Prefer an exhibit already answering the question over reinterpreting
     # an incompatible lead (e.g. ranking categories rather than time points).
     # A user agenda fixes the order instead: its questions are answered as they were asked.

@@ -2,7 +2,7 @@
 
     decide(request, context) -> ChartDecision | Rejection
 
-Three paths (D001 plan, research doc 16 section 9.2 and doc 17 section 6.3):
+Three paths (research doc 16 section 9.2 and doc 17 section 6.3):
   requested  a chart the person asked for by name; the only way a discouraged chart is drawn
   method     the analysis method has standard output charts: one of them
   intent     decision table rows whose intent and conditions match give the candidates; hard rules and

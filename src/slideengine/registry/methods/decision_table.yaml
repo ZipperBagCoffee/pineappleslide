@@ -1,7 +1,7 @@
 # Method decision table: research doc 18, section 2 (tables A to H, rules A01 to H08), as data.
-# Ticket D001_T009. The combination and order of the rules is the researcher's proposal (doc 18,
+# The combination and order of the rules is the researcher's proposal (doc 18,
 # section 2 opening); `source` repeats the row's basis column. Rows with `proposed: true` are not
-# in doc 18: the T009 worker added them and says why in `source`.
+# in doc 18: they were added later, and `source` says why.
 #
 # How the engine uses it (analysis/select.py):
 #   For every sub-question and measure it builds the variables below, then walks each table in the
@@ -13,7 +13,7 @@
 #   data and inputs it has (`needs` says what is missing), so they never fire.
 #   Main and cross-check entries may carry `when` (same variables) or `needs`. A cross-check can also specify
 #   `uses` (a table of the main result it works on).
-# The `when` conditions are the T009 worker's translation of each row's condition text into the
+# The `when` conditions translate each row's condition text into the
 # variables below; the mapping from sub-question fact types to rows is a proposal.
 
 variables:
@@ -35,6 +35,7 @@ variables:
   question_type: "W1 to W5 of the sub-question (doc 17, section 3)"
   fact_types: "fact types the sub-question allows (doc 17, section 4.3)"
   basis: "comparison basis of the sub-question"
+  order_statistic_by: "the question asks for the median, lowest or highest value of each category of a column it names"
   requested_series: "Counts or inferred multi-group means requested directly by the question"
   outcome_type: "binary (two distinct values) | continuous | count | time_to_event (duration and event roles given)"
   additive: "true when the measure is aggregated by sum or count"
@@ -62,16 +63,16 @@ variables:
 operators: ["==", "!=", ">=", "<=", ">", "<", in, not_in, any_in, none_in]
 
 tables:
-  - {id: T, name: "Risk, operations, geography and survey studies", source: "D006, doc 15"}
-  - {id: Q, name: "Clinical and genomic studies", source: "D006, doc 15"}
-  - {id: R, name: "Quality and reliability studies", source: "D006, doc 15"}
-  - {id: P, name: "Model and multivariate studies", source: "D005, doc 15"}
-  - {id: O, name: "Time series and intervention studies", source: "D005, doc 15"}
-  - {id: N, name: "Distribution diagnostics and uncertainty", source: "D005, doc 15"}
-  - {id: M, name: "Model diagnostics and engineering studies", source: "D004, doc 15"}
-  - {id: L, name: "Biomedical and assay studies", source: "D004, doc 15"}
-  - {id: K, name: "Statistical inference and diagnostics", source: "D004, doc 15"}
-  - {id: J, name: "Text, surveys, operations and geography", source: "D004, doc 15"}
+  - {id: T, name: "Risk, operations, geography and survey studies", source: "doc 15"}
+  - {id: Q, name: "Clinical and genomic studies", source: "doc 15"}
+  - {id: R, name: "Quality and reliability studies", source: "doc 15"}
+  - {id: P, name: "Model and multivariate studies", source: "doc 15"}
+  - {id: O, name: "Time series and intervention studies", source: "doc 15"}
+  - {id: N, name: "Distribution diagnostics and uncertainty", source: "doc 15"}
+  - {id: M, name: "Model diagnostics and engineering studies", source: "doc 15"}
+  - {id: L, name: "Biomedical and assay studies", source: "doc 15"}
+  - {id: K, name: "Statistical inference and diagnostics", source: "doc 15"}
+  - {id: J, name: "Text, surveys, operations and geography", source: "doc 15"}
   - {id: S, name: "Summary (engine addition)", source: "doc 18 section 8.2 step 3 and section 7.1: MTH-001 is the floor and part of every quick bundle"}
   - {id: A, name: "Group comparison", source: "doc 18 section 2.2"}
   - {id: B, name: "Relationship and explanatory models", source: "doc 18 section 2.3"}
@@ -81,7 +82,7 @@ tables:
   - {id: F, name: "Predictive models and their evaluation", source: "doc 18 section 2.7"}
   - {id: G, name: "Structure and segmentation", source: "doc 18 section 2.8"}
   - {id: H, name: "Survival, reliability, quality", source: "doc 18 section 2.9"}
-  - {id: I, name: "Finance and risk", source: "D004, doc 15 finance and credit charts"}
+  - {id: I, name: "Finance and risk", source: "doc 15 finance and credit charts"}
 
 rows:
   # ---------------------------------------------------------------- S: summary (engine addition)
@@ -108,6 +109,18 @@ rows:
       - {var: fact_types, op: any_in, value: [F01, F02, F04, F05, F06, F08, F09]}
       - {var: forecast_horizon, op: "==", value: 0}
     source: "MTH-001 descriptive summary by the requested dimensions"
+
+  - id: S03a
+    table: S
+    kind: additive
+    proposed: true
+    question: "What is the median, lowest or highest value of each group?"
+    methods: [MTH-001]
+    when:
+      - {var: order_statistic_by, op: "==", value: true}
+      - {var: fact_types, op: any_in, value: [F01, F02, F04, F05, F06]}
+      - {var: forecast_horizon, op: "==", value: 0}
+    source: "engine addition: the tests between groups compare their means, or their ranks, and state no median"
 
   - id: S02
     table: S
@@ -157,7 +170,7 @@ rows:
       - {var: paired_agreement, op: "==", value: true}
       - {var: independent, op: "==", value: true}
       - {var: fact_types, op: any_in, value: [F02, F13]}
-    source: "row A21 for the pairs of RunInputs.pairs (ticket D012_T001)"
+    source: "row A21 for the pairs of RunInputs.pairs"
   - id: A23
     table: A
     auto: true
@@ -167,7 +180,7 @@ rows:
     when:
       - {var: multi_pair, op: "==", value: true}
       - {var: fact_types, op: any_in, value: [F01, F02, F03]}
-    source: "row A05 for two or more pairs; correction as in row A19 (ticket D012_T001)"
+    source: "row A05 for two or more pairs; correction as in row A19"
   - id: A24
     table: A
     auto: true
@@ -177,7 +190,7 @@ rows:
     when:
       - {var: transition, op: "==", value: true}
       - {var: fact_types, op: any_in, value: [F01, F02, F04, F16]}
-    source: "rows A14 to A16 name Bowker and McNemar type tests for paired categories (ticket D012_T001)"
+    source: "rows A14 to A16 name Bowker and McNemar type tests for paired categories"
   - id: A24b
     table: A
     auto: true
@@ -270,7 +283,7 @@ rows:
     when: [{var: unpaired_repeat, op: "==", value: true}, {var: model_tasks, op: none_in, value: [prediction]},
            {var: causal_design, op: "==", value: null}, {var: outcome_type, op: "==", value: binary},
            {var: n_groups, op: "==", value: 2}, {var: fact_types, op: any_in, value: [F01, F02]}]
-    source: "row A14 without its pairing key: the rates and their difference are known, McNemar's test needs the pairs (D015_T003)"
+    source: "row A14 without its pairing key: the rates and their difference are known, McNemar's test needs the pairs"
   - id: A26
     table: A
     auto: true
@@ -281,7 +294,7 @@ rows:
            {var: causal_design, op: "==", value: null}, {var: outcome_type, op: "==", value: continuous},
            {var: n_groups, op: "==", value: 2}, {var: fact_types, op: any_in, value: [F01, F02]},
            {var: has_reference, op: "==", value: false}]
-    source: "row A05 without its pairing key: the means and their difference are known, a paired interval needs the pairs (D015_T003)"
+    source: "row A05 without its pairing key: the means and their difference are known, a paired interval needs the pairs"
   - id: A28
     table: A
     auto: true
@@ -292,7 +305,7 @@ rows:
            {var: causal_design, op: "==", value: null}, {var: outcome_type, op: in, value: [binary, continuous]},
            {var: n_groups, op: ">", value: 2}, {var: fact_types, op: any_in, value: [F02]},
            {var: has_reference, op: "==", value: false}]
-    source: "rows A25 and A26 for more than two groups: each group's own value is known, a test needs the pairs (D016_T002)"
+    source: "rows A25 and A26 for more than two groups: each group's own value is known, a test needs the pairs"
   - {id: A14, table: A, question: "Binary outcome, paired two conditions", methods: [MTH-017],
      auto: false, needs: "a paired structure", source: "[C01]"}
   - {id: A15, table: A, question: "Binary outcome, paired three or more conditions", methods: [MTH-017], cross_checks: [MTH-034],
@@ -416,20 +429,48 @@ rows:
   # ---------------------------------------------------------------- C: explaining a change, decomposition
   - {id: C01, table: C, question: "Revenue = price x volume by item, two points in time or plan and actual", methods: [MTH-041], cross_checks: [MTH-045],
      auto: false, needs: "price and quantity columns per item", source: "[D02 §2.2]"}
-  - {id: C02, table: C, question: "A mean or rate metric by segment, numerator and denominator at two points in time", methods: [MTH-042], cross_checks: [MTH-045],
-     auto: false, needs: "numerator and denominator columns", source: "[D01 §2.4]"}
+  - id: C02
+    table: C
+    question: "A mean or rate metric by segment, numerator and denominator at two points in time"
+    methods: [MTH-042]
+    cross_checks: [{id: MTH-045, needs: "a formula of three or more components; with two, both orders are averaged in MTH-042 itself"}]
+    note: "fires on one row per case: the share of a category is its share of the rows, the first period is set against the last. A question about the size of a change alone allows none of these fact types"
+    when:
+      - {var: additive, op: "==", value: false}
+      - {var: outcome_type, op: in, value: [binary, continuous]}
+      - {var: has_time, op: "==", value: true}
+      - {var: n_periods, op: ">=", value: 2}
+      - {var: forecast_horizon, op: "==", value: 0}
+      - {var: n_category_dims, op: ">=", value: 1}
+      - {var: basis, op: in, value: [prev_period, yoy]}
+      - {var: fact_types, op: any_in, value: [F16, F17, F18]}
+    source: "[D01 §2.4]"
   - id: C03
     table: C
     question: "A total by one or more dimensions, at two points in time or as plan and actual"
     methods: [MTH-043]
     cross_checks: [{id: MTH-051, variant: of_gap, uses: variance_by_segment}]
-    note: "fires on the plan-and-actual form (a reference column); two points in time need a period pair the question spec does not carry yet"
+    note: "fires on the plan-and-actual form (a reference column); two points in time are row C03a"
     when:
       - {var: has_reference, op: "==", value: true}
       - {var: additive, op: "==", value: true}
       - {var: basis, op: in, value: [plan, target]}
       - {var: fact_types, op: any_in, value: [F03, F06]}
     source: "[D01 §2.4]"
+  - id: C03a
+    table: C
+    question: "Which categories does the change of a total between two points in time sit in?"
+    methods: [{id: MTH-043, variant: between_periods}]
+    when:
+      - {var: additive, op: "==", value: true}
+      - {var: has_time, op: "==", value: true}
+      - {var: n_periods, op: ">=", value: 2}
+      - {var: forecast_horizon, op: "==", value: 0}
+      - {var: n_category_dims, op: ">=", value: 1}
+      - {var: basis, op: in, value: [prev_period, yoy]}
+      - {var: fact_types, op: any_in, value: [F17]}
+    proposed: true
+    source: "the two-points-in-time half of row C03 [D01 §2.4]"
   - {id: C04, table: C, question: "A chain of products and ratios (revenue = visits x conversion x order value)", methods: [MTH-044], cross_checks: [MTH-045],
      auto: false, needs: "the metric's formula and its component columns", source: "[D01 §2.4]"}
   - {id: C05, table: C, question: "Three or more components, interaction terms shared fairly", methods: [MTH-045], cross_checks: [MTH-044],

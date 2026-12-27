@@ -5,7 +5,7 @@ so everything here uses only what `_base` provides and the module-level names
 below. Those names start with `_hi_` / `HI_` so that they cannot collide with the
 helpers of another drawing module inside one generated script.
 
-Shared rules (dataviz skill; D001 plan): no title inside the picture, a surface gap
+Shared rules (dataviz skill): no title inside the picture, a surface gap
 instead of a border between touching marks, colour for the top-level group only,
 labels only where they fit (never clipped, never rotated), text on a fill in
 near-black or the surface colour by the fill's luminance.

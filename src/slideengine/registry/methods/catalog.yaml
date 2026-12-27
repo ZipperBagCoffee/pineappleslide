@@ -1,12 +1,12 @@
 # Analysis method catalog: the 109 methods of research doc 18, section 3 (MTH-001 to MTH-109).
-# Transcribed row by row from docs/research/18-analysis-method-catalog-selection.md (tables 3.1 to 3.9).
+# Transcribed row by row from doc 18 (tables 3.1 to 3.9).
 # The descriptive columns keep the research document's Korean text and its source marks
 # ([Cxx] = read by the researcher, [기억] = from memory, [제안] = researcher's proposal).
 # - family: the section of doc 18 the row belongs to.
 # - question_types: D/E/I/P/C of the row spelled out; `diagnostic` marks a check, not an answer.
 # - chart_ids: source ids of the charts whose registry item names this method (registry/charts/items).
 # - report.interval_kind: the kind of interval the method's estimate is reported with (doc 18 section 6.1);
-#   derived from the row's "output facts" text by the T009 worker, `none` = an identity or a test only.
+#   derived from the row's "output facts" text, `none` = an identity or a test only.
 # What the engine implements (function, output tables, chart links) is in implemented.yaml, not here.
 
 - id: MTH-001

@@ -1,8 +1,8 @@
 """Everything chart selection evaluates, read once: the registry, the decision table with its
-added conditions, the hard rules, the priority list, and the rule files of ticket D001_T010
+added conditions, the hard rules, the priority list, and the rule files
 (`selection.yaml`, `decision_table_extra.yaml`, `complexity.yaml`, `deck_rules.yaml`).
 
-`rules.py` (ticket D001_T004) owns the formats of the first three; this module gives the new
+`rules.py` owns the formats of the first three; this module gives the new
 files a checked form and puts all of it behind one object, so that selection code has no numbers
 and no names of its own.
 """

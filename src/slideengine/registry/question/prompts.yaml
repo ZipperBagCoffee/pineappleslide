@@ -1,4 +1,4 @@
-# Prompt frames for the question spec call (ticket D001_T008).
+# Prompt frames for the question spec call.
 # Blanks are written $name and filled by question/spec.py. A recorded answer is found by the
 # hash of the filled prompt, so any change to this wording makes earlier recordings unusable
 # (replay then says which recording is missing).
@@ -51,8 +51,8 @@ question_spec: |
   7. When question_type is "mixed", list the types it combines in "mixed_types" (e.g. ["W1", "W3"]); otherwise use [].
   8. Dates are written YYYY, YYYY-MM or YYYY-MM-DD. Filter values are strings.
   9. requested_chart is the chart type only if the question asks for one by name; otherwise null.
-
-  10. diagnostic_charts lists only the specific diagnostics directly asked about. Use the diagnostic chart name (for example "Normal Q-Q plot") or its registry ID if supplied. Use [] for routine checks and general analysis questions.
+  10. "pairs" is for a table that holds two readings of the same thing side by side, one column per moment (before and after, October and November, visit 1 and visit 2), when the question asks how the units changed between them. Give the earlier column as "before", the later one as "after", and as "unit" the column that names the units (null when there is none). A plan and its actual, two different quantities, or readings that stand in rows of their own under one date column are no pair: use [].
+  11. diagnostic_charts lists only the specific diagnostics directly asked about. Use the diagnostic chart name (for example "Normal Q-Q plot") or its registry ID if supplied. Use [] for routine checks and general analysis questions.
 
   STANDARD SUB-QUESTIONS (added by the engine)
   $standard_sub_questions
@@ -69,6 +69,7 @@ question_spec: |
     "time": {"field": "...", "start": null, "end": null, "grain": null, "complete_periods_only": true},
     "comparison": {"basis": "...", "cardinality": "..."},
     "focus": [{"field": "...", "value": "..."}],
+    "pairs": [{"before": "...", "after": "...", "unit": "..."}],
     "diagnostic_charts": [],
     "requested_chart": null,
     "interpretations": [{"id": "I1", "diff_from_primary": "chosen: ...", "outcome_differs": false}],
@@ -89,3 +90,30 @@ question_spec_retry: |
   $problems
 
   Answer again with the complete corrected JSON object.
+
+# Which of the calculated facts answer the question (question/answer.py). The model returns ids, never a number: what it
+# picks becomes the title of the first slide, and what it names as missing is said before anything else.
+answer: |
+  An engine calculated the facts below from a data table. Say which of them answer what a person asked, and what nobody
+  can read from them. Answer with one JSON object and nothing else.
+
+  ASKED (id: text)
+  $asked
+
+  FACTS (id | what the number is | the number | the cases behind it)
+  $facts
+
+  RULES
+  - "answer": the ids of the facts that answer it, at most $most. The first one becomes the title of the report: take the
+    one that says most of the answer when it stands alone, so a change before the two values it lies between.
+    A fact answers only when it states what was asked. An average does not say how many cases, how many cases do not say
+    which ones, and how large a change is does not say where it came from. When a fact names the exceptions the question
+    asks about, or the two sides of a comparison, it belongs to the answer. Facts that are merely about the same thing are
+    no answer: leave them out. Use [] when none answers.
+  - "missing": what is asked and none of the facts states, each in a few plain words of the person's own question, in
+    $language, without numbers. Use [] when all of it is answered. Nothing is missing because it could be known more
+    exactly, because the cause behind an answer stays unproven, or because the person asks what to do and the facts that
+    settle it are there.
+
+  OUTPUT: one JSON object with one entry per id under ASKED
+  {$shape}

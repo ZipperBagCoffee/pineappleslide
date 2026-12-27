@@ -17,6 +17,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import hypergeom
 
+from ..config import read_registry_yaml
 from ..specs import DataProfile, Measure, PairedSpec, QuestionSpec, RunInputs, SpecError, SubQuestion
 from ..specs.inputs import STUDY_DESIGNS
 from ..units import column_unit
@@ -28,6 +29,8 @@ if TYPE_CHECKING:
 
 _PERIOD_FREQ = {"day": "D", "week": "W", "month": "M", "quarter": "Q", "year": "Y"}
 _COUNTS = ("count", "count_distinct")
+# The one value of a period or group that is neither a total nor a mean, as a definition calls it.
+_ORDER_STATISTICS = {"median": "median", "min": "lowest", "max": "highest"}
 FAMILY_KEY = "pairs"
 
 
@@ -134,7 +137,28 @@ class MeasureContext:
             return grouped.nunique()
         if self.measure.aggregation == "count":
             return grouped.count()
+        if self.order_statistic:
+            return getattr(grouped, self.measure.aggregation)()
         return grouped.sum(min_count=1) if self.additive else grouped.mean()
+
+    @property
+    def order_statistic(self) -> str | None:
+        """"median", "lowest" or "highest" where the question asks for that value, else None."""
+        return _ORDER_STATISTICS.get(self.measure.aggregation)
+
+    @property
+    def told(self) -> str:
+        """The measure as a definition names what `aggregate` gives. A bare name reads as a total or a mean."""
+        return f"{self.order_statistic} {self.field}" if self.order_statistic else self.field
+
+    def stated_in(self, definition: str) -> dict[str, str]:
+        """The parameter that tells the wording which statistic a definition is about, where it is about `told`."""
+        return {"statistic": self.measure.aggregation} if self.order_statistic and self.told in definition else {}
+
+    @property
+    def is_share(self) -> bool:
+        """Is one value per period or group the share of rows with a 1? The mean of a 0/1 outcome is."""
+        return self.outcome_type == "binary" and not self.additive and not self.order_statistic
 
     @property
     def has_spec(self) -> bool:
@@ -294,6 +318,8 @@ class DataContext:
             "outcome_type": measure.outcome_type,
             "additive": measure.additive,
             "requested_series": self.requested_series(measure),
+            "order_statistic_by": measure.order_statistic is not None and any(
+                b.match_type != "default" and b.field != measure.field for b in self.spec.breakdowns),
             "randomized": self.inputs.randomized is True,
             "planned_monitoring": self.interim_look is not None,
             "recurrent_events": self.event_time == measure.field,
@@ -339,6 +365,7 @@ def build_context(
     if inputs.domain_design:
         return _domain_context(frame, profile, spec, inputs, limits, roles)
 
+    frame = _flags_as_numbers(frame, profile, spec, roles, assumptions)
     duration, event = _one(roles, "duration"), _one(roles, "event")
     if (duration is None) != (event is None):
         raise SpecError("time-to-event analysis needs both column roles, `duration` and `event`; only one was given")
@@ -808,6 +835,27 @@ def _apply_filters(frame: pd.DataFrame, spec: QuestionSpec) -> pd.DataFrame:
     if frame.empty:
         raise SpecError("the question's filters leave no rows to analyse")
     return frame.reset_index(drop=True)
+
+
+def _flags_as_numbers(
+    frame: pd.DataFrame, profile: DataProfile, spec: QuestionSpec, roles: dict[str, list[str]], assumptions: list[str],
+) -> pd.DataFrame:
+    """The frame with every yes/no column that is measured as 1 and 0. The methods, the scan of all data, its checks and the
+    pictures read this one frame, so the words stand for the same numbers in all of them. A column that splits the rows
+    keeps its words, and a missing value stays missing."""
+    pairs = read_registry_yaml("question", "profile_rules.yaml")["types"]["flag_value_sets"]
+    split = {b.field for b in spec.breakdowns} | {name for role in ("group", "subgroup") for name in roles.get(role, [])}
+    for name in dict.fromkeys(m.field for m in spec.measures if m.aggregation not in _COUNTS):
+        if name in split or profile.column(name).semantic != "flag" or pd.api.types.is_numeric_dtype(frame[name]):
+            continue
+        written = {label.lower(): label for label, _ in reversed(profile.column(name).top_values)}
+        pair = next((pair for pair in pairs if written.keys() == set(pair)), None)
+        if pair is None:
+            continue
+        words = frame[name].dropna().map(str).str.lower()
+        frame = frame.assign(**{name: (words == pair[0]).astype("float64").reindex(frame.index)})
+        assumptions.append(f"{name}: {written[pair[0]]!r} counts as 1 and {written[pair[1]]!r} as 0.")
+    return frame
 
 
 def _time_info(

@@ -154,6 +154,8 @@ def table_shape(view: ChartTable, context: ShapeContext, rules: SelectionRules) 
                 shape["is_two_way"] = _is_two_way(frame[[a, b, measures[0]]].dropna())
                 if shape["is_two_way"] and series is None:
                     series = b if axis == a else a      # a table of places by places: both of its sides are categories
+    if {"kind", "start", "end"} <= set(frame) and set(frame["kind"]) == {"total", "change"}:
+        shape["is_bridge"] = True
     if {"before", "after"} <= semantic.keys():
         shape["paired"] = bool(frame[[semantic["before"], semantic["after"]]].notna().all().all())
     if series and types[series] == "O":

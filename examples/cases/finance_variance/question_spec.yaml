@@ -1,5 +1,4 @@
-# Question spec written by hand for ticket D001_T009 (analysis), while the question stage (T008)
-# was still being built. It has the form the question stage produces: the closed frame of
+# Question spec written by hand. It has the form the question stage produces: the closed frame of
 # specs/question.py and the standard sub-questions of registry/question/sub_question_templates.yaml
 # (source: template), plus at most two more (source: llm). Use it with --question-spec / llm: none.
 

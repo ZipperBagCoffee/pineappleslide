@@ -1,7 +1,7 @@
-# Rules the data profile and the quality checks use (ticket D001_T008).
+# Rules the data profile and the quality checks use.
 # Every number has its source. "proposed" marks a value no source fixes:
-# either a researcher's proposal in the research docs or an engine default set
-# in T008. Proposed values are meant to be tuned on the example cases.
+# either a researcher's proposal in the research docs or an engine default.
+# Proposed values are meant to be tuned on the example cases.
 
 reading:
   csv_encoding: utf-8-sig          # engine default: UTF-8 with or without a byte order mark; anything else stops
@@ -35,7 +35,7 @@ types:
     ratio_rows_le_split: 0.1       #   distinct/rows <= 0.1 up to 1000 rows
     ratio_rows_gt_split: 0.05      #   distinct/rows <= 0.05 above 1000 rows
     # The source gives "fewer than 5 distinct values" without a ratio. Requiring the ratio as well
-    # keeps a 4-row table of four different amounts numeric. proposed (T008)
+    # keeps a 4-row table of four different amounts numeric. proposed
     compass_max_unique: 40         # Source: doc 16, section 3.3 (CompassQL: integer, distinct < 40
     compass_max_ratio: 0.05        #   and distinct/rows < 0.05 -> nominal)
   identifier:
@@ -58,11 +58,15 @@ types:
     - [매우 불만족, 불만족, 보통, 만족, 매우 만족]
   # Numeric bands such as "20-29", "60+", "<10" are ordered by their first number. proposed
   ordered_band_pattern: '^\s*(?:[<>≤≥]=?\s*)?(\d+(?:\.\d+)?)\s*(?:[-–~]\s*\d+(?:\.\d+)?|\+|s)?\s*$'
-  flag_value_sets:                 # two-valued columns that are yes/no flags. proposed
-    - ["0", "1"]
+  flag_value_sets:                 # two-valued columns that are yes/no flags; the first value counts as 1. proposed
+    - ["1", "0"]
     - ["true", "false"]
     - ["yes", "no"]
     - ["y", "n"]
+    - [예, 아니오]
+    - [예, 아니요]
+    - [네, 아니오]
+    - [네, 아니요]
   # What a user-given column role fixes about the type (specs/inputs.py ColumnRole).
   # numeric_only: the type is forced only when the values are numbers (an outcome may be a label).
   # semantic: the meaning type the role itself states. covariate fixes nothing.
@@ -124,11 +128,11 @@ quality:
   checks:
     missing:
       label: "Missing values"
-      # doc 06 A1 asks for the rate to be stated and fixes no limit. proposed (T008)
+      # doc 06 A1 asks for the rate to be stated and fixes no limit. proposed
       attention_rate: 0.05
     duplicate_rows:
-      # doc 06, section 3.A row A2: fully identical rows are counted. They are removed before
-      # anything else is calculated (engine default, decided in D001 on 2026-12-19).
+      # doc 06, section 3.A row A2: fully identical rows are counted. Where a column tells the rows apart they are copies
+      # and leave the table before anything is calculated. Else they stay, and the check says so.
       label: "Duplicate rows"
     identifier_duplicates:
       label: "Duplicate identifiers"   # doc 06 A2 (key duplicates)

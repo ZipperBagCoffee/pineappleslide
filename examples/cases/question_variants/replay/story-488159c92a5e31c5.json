@@ -1,0 +1,9 @@
+{
+  "task": "story",
+  "prompt_sha256": "488159c92a5e31c5d9fcd3d3a766a82fa97421adc67f9f26937c0dc01d32a71a",
+  "response": {
+    "title/A03": "Hardware ranks {fact:STAT.rank.revenue_usd.product_line} among product lines by total revenue",
+    "title/A04": "Software's share of total revenue rose {fact:STAT.mix.revenue_usd.product_line.Software} between the first and latest years"
+  },
+  "origin": "Recorded from a live model (claude), 2026-12-27, on the synthetic data of this example."
+}

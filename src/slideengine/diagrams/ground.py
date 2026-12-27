@@ -6,7 +6,7 @@
     data        the column must be in the data profile ("@rows_..." names a row count of the profile)
 
 One element without found evidence and the diagram is not drawn; the report says which
-(ticket D001_T012 AC4; research doc 11 rule J1, doc 13 sections 4.2 and 7.2). What this
+(research doc 11 rule J1, doc 13 sections 4.2 and 7.2). What this
 cannot tell is whether found words really support the element: that needs a reader.
 
 Numbers: a number shown in a node comes only from the fact named by value_fact_id or from
@@ -16,7 +16,7 @@ Counts of a count flow must be conserved, and a driver tree's parts must give th
 the groups were assigned at random and a fact that allows causal wording backs it; a status
 is lowered, never raised (doc 13 section 4.6).
 
-Drawings that explain (D018): a count of items or marks must be stated in the text, in digits or in words; a line
+Drawings that explain: a count of items or marks must be stated in the text, in digits or in words; a line
 through two items needs a text that speaks of one; a lane is not given a status its quote contradicts,
 and no label of a way says that something was recorded, simulated or not tested unless its quote says so.
 """

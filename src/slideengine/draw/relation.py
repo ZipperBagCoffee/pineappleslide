@@ -5,7 +5,7 @@ so everything here uses only what `_base` provides and the module-level names
 below. Those names start with `_rl_` / `RL_` so that they cannot collide with the
 helpers of another drawing module inside one generated script.
 
-Shared rules (dataviz skill; D001 plan): no title inside the picture, direct labels
+Shared rules (dataviz skill): no title inside the picture, direct labels
 before a legend, one accent plus context gray when something is emphasised, numbers
 as colour only on the theme's one-hue ramp (or its two poles around neutral gray for
 values with a centre), and every colour or size scale explained inside the picture.

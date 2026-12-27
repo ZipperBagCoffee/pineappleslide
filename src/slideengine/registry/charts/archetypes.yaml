@@ -35,7 +35,7 @@
 #             unless the drawing code already fixes them (bar, line, scatter).
 #   items     registry ids that use the archetype; item_count = how many per tier.
 #
-# Built from the registry items at the integration step of D001_T004. Option names, values, defaults
+# Built from the registry items. Option names, values, defaults
 # and field names are the integrator's proposal; the research gives the forms (doc 14 section 7.1,
 # doc 15 section 6 item 5), not this vocabulary.
 

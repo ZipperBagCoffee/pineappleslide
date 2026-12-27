@@ -1,4 +1,4 @@
-# Gates a fact passes before it may be shown (ticket D001_T010; doc 17 sections 5.3 and 5.4).
+# Gates a fact passes before it may be shown (doc 17 sections 5.3 and 5.4).
 # Each rule has an id that the selection record cites. `proposed: true` = no outside source fixes the value.
 
 trivial:
@@ -24,7 +24,7 @@ trivial:
     source: "doc 17 sections 5.3 and 5.4, R9"
     min_n: 10
     missing_max: 0.2
-    # Proposed tolerance of one percentage point for TRV-4 (D002_T002).
+    # Proposed tolerance of one percentage point for TRV-4.
     baseline_share_delta: 0.01
 
 duplicates:
@@ -41,7 +41,7 @@ duplicates:
     name: same_message
     description: Two body pictures whose lead facts make the same statement (same measure, part of the data, basis, time axis and kind of claim) take one slide. The later one is folded into the first when it shows the same data, and goes to the appendix when it shows other data.
     proposed: true
-    source: "engine proposal (D013_T002): a reader who meets one sentence twice looks for a difference that is not there"
+    source: "engine proposal: a reader who meets one sentence twice looks for a difference that is not there"
   - id: XC-1
     name: cross_check_supports
     description: A cross-check or a trust check has no body exhibit of its own; its facts may annotate the result it checks and its own chart is an appendix candidate.
@@ -76,7 +76,7 @@ placement:
     name: major_change_share
     description: A shift or trend of one category that explains a major share (priority.yaml major_change_share) of the change of the whole goes into the body before the other exhibits compete, and does not count as a fact the question did not ask for.
     proposed: true
-    source: "engine proposal (D013_T002): the size of a contribution matters to the reader even when the scan's score is low"
+    source: "engine proposal: the size of a contribution matters to the reader even when the scan's score is low"
   - id: PLC-3
     name: body_limit
     description: The body holds at most body_max exhibits; every deciding sub-question keeps at least one.
@@ -88,9 +88,9 @@ placement:
     diagnostic_roles: [check, cross_check]
     primary_roles: [main]
     evidence_methods: [MTH-270]        # the transition matrix holds the rates its alluvial cannot show; both answer the question
-    source: "D002 Option B and registry/charts/items placement; primary_roles is D011 IA-1 (a main method's own data chart is evidence for every audience); evidence_methods is D012 IA-2"
+    source: "registry/charts/items placement; primary_roles: engine rule (a main method's own data chart is evidence for every audience); evidence_methods: engine rule"
   - id: PLC-5
     name: no_standard_chart
     description: An exhibit whose method has no standard chart (its facts would be the whole picture) goes into the body only when no charted exhibit answers the same deciding sub-question.
     proposed: true
-    source: "engine proposal from the D001 plan (an evidence slide is built around one chart; a bare number belongs in a title or an annotation)"
+    source: "engine proposal (an evidence slide is built around one chart; a bare number belongs in a title or an annotation)"

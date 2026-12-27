@@ -1,5 +1,5 @@
-# Settings of the language model connection (ticket D001_T008). Used by every stage that
-# calls the model: question spec (T008), wording (T011), diagram structure (T012), and the report author.
+# Settings of the language model connection. Used by every stage that
+# calls the model: question spec, wording, diagram structure, and the report author.
 
 timeout_seconds: 300          # one call is stopped after this long. proposed (engine default)
 model: null                   # null = the model the tool uses by default
@@ -17,4 +17,4 @@ tools:                        # without a choice, the first one found on PATH is
   agy:
     executable: agy
     install: Antigravity CLI and sign in
-    message_bytes: 150000     # no message is longer: a task that is goes in several. agy 1.6.3 keeps the first 191,584 bytes of one and drops the rest (measured 2026-12-24)
+    message_bytes: 150000     # no message is longer: a task that is goes in several. agy 1.6.3 keeps the first 191,584 bytes of one and drops the rest (measured)

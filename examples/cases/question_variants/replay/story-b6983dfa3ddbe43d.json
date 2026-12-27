@@ -1,0 +1,21 @@
+{
+  "task": "story",
+  "prompt_sha256": "b6983dfa3ddbe43dcf8792c580c61bac97e9903df9e9ad4b0cf4b77c8961233e",
+  "response": {
+    "conclusion": "West ({fact:MTH-051.revenue_usd.value.region.West}) and North ({fact:MTH-051.revenue_usd.value.region.North}) together bring in {fact:MTH-051.revenue_usd.top.region.2} of total revenue.",
+    "note/C01/MTH-051.revenue_usd.value.region.West": "West brings in {fact:MTH-051.revenue_usd.value.region.West} in total revenue, the most of any region.",
+    "note/C02/STAT.shift.revenue_usd.region.North": "From February of the final year, North's monthly revenue ran {fact:STAT.shift.revenue_usd.region.North} above earlier months.",
+    "note/C02/STAT.shift.revenue_usd.region.South": "From March of the final year, South's monthly revenue ran {fact:STAT.shift.revenue_usd.region.South} above earlier months.",
+    "note/C02/STAT.trend.revenue_usd.region.East": "East's revenue typically grew by {fact:STAT.trend.revenue_usd.region.East} per month over the whole period.",
+    "note/C03/MTH-053.revenue_usd.slope": "Total revenue typically grew by {fact:MTH-053.revenue_usd.slope} per month over the whole period.",
+    "note/C03/MTH-058.revenue_usd.first_period": "Total revenue across all regions was {fact:MTH-058.revenue_usd.first_period} in December, the first month measured.",
+    "title/A01": "Total revenue grew by {fact:MTH-029-time_trend.revenue_usd.coefficient.one month} per month on average",
+    "title/A02": "Software revenue typically grew by {fact:STAT.trend.revenue_usd.product_line.Software} per month over the whole period",
+    "title/A03": "Hardware ranks {fact:STAT.rank.revenue_usd.product_line} among product lines by total revenue",
+    "title/A04": "Software's share of total revenue rose by {fact:STAT.mix.revenue_usd.product_line.Software} from the first year to the last",
+    "title/C01": "West and North together bring in {fact:MTH-051.revenue_usd.top.region.2} of total revenue",
+    "title/C02": "West's revenue typically grew by {fact:STAT.trend.revenue_usd.region.West} per month over the whole period",
+    "title/C03": "Total revenue rose by {fact:MTH-058.revenue_usd.change_first_to_last} from the first month measured to the last"
+  },
+  "origin": "Recorded from a live model (claude), 2026-12-27, on the synthetic data of this example."
+}

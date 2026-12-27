@@ -1,4 +1,4 @@
-# Charts whose drawing is built and checked with an example picture (ticket D001_T006, part a:
+# Charts whose drawing is built and checked with an example picture (part a:
 # change over time, waterfall, composite forms). One chart id per line; the archetype is noted beside it.
 # Not listed although their archetype is built: CH-1114 (the arrow for an ongoing case is not drawn); CH-1115 (colour by best response and a symbol for new lesions are not drawn).
 - CH-0025   # line, core: Line chart

@@ -27,7 +27,7 @@ from ._base import (
 )
 
 TAB_MARGIN_PX = 12          # air kept free at the edge of the picture
-TAB_STRIPE_PX = 3           # accent bar along the top edge of a number card (ticket D011_T002)
+TAB_STRIPE_PX = 3           # accent bar along the top edge of a number card
 TAB_PAD_PX = 14             # air on each side of a cell's content
 TAB_ROW_AIR = 0.6           # air above and below a row's text, as a share of the text size (12 rows fit a slide slot)
 TAB_ROW_STRETCH = 1.5       # rows grow up to this much when the picture has spare height (builder's choice)

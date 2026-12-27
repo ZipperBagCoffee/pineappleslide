@@ -4,7 +4,7 @@ The generated script carries a copy of this source without the package around
 it, so everything here uses only what `_base` provides (its helpers and its
 `np`, `pd`, `plt`, `matplotlib`, `math`) and the module-level names below.
 
-Shared rules (dataviz skill; D001 plan): no title inside the picture, one axis,
+Shared rules (dataviz skill): no title inside the picture, one axis,
 direct labels before a legend, one accent plus context gray when something is
 emphasised, text in the text colours and never in a series colour.
 """

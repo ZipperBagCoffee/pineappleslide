@@ -1,0 +1,15 @@
+{
+  "task": "answer",
+  "prompt_sha256": "17b174a9b10aa22a866bc808a9f3c84d6720eef0d024bd1623534ddc025c8fa2",
+  "response": {
+    "Q": {
+      "answer": [
+        "MTH-056.diameter_mm.shift.21",
+        "MTH-099-by_segment.diameter_mm.cpk.21_30",
+        "MTH-099-by_segment.diameter_mm.cpk.1_20"
+      ],
+      "missing": []
+    }
+  },
+  "origin": "Recorded from a live model (claude), 2026-12-27, on the synthetic data of this example."
+}

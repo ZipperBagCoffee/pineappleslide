@@ -588,7 +588,7 @@ def _fit_annotations(ax, notes, gap_px):
                     candidates.append((x + sign * (w + gap), pos) if vertical else (pos, y + sign * (h + gap)))
         else:
             # Start above or below a peak, then try the sides and diagonals.
-            # D002_T010: allow room to clear a dense curve, keeping nearest candidates first.
+            # Allow room to clear a dense curve, keeping nearest candidates first.
             radius_limit = max(max(w, h) + 3 * gap, min(frame.width, frame.height) * 0.35)
             for distance in np.arange(gap, radius_limit, gap):
                 for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0), (1, 1), (-1, 1), (1, -1), (-1, -1)):

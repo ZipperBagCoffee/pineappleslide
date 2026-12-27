@@ -1,4 +1,4 @@
-# Diagram catalog: the 35 diagram kinds of research doc 11 (docs/research/11-diagram-types-design-rules.md),
+# Diagram catalog: the 35 diagram kinds of research doc 11 (doc 11),
 # section 1, one item per row of its tables. Read by slideengine/diagrams/registry.py.
 #
 # status     implemented = a layout template of the engine draws it; not_yet = listed, not drawable yet
@@ -6,7 +6,7 @@
 # limit      the per-slide element limit of doc 11. limit_proposed: true = the researcher's proposal
 #            (doc 11 section 0: nearly all of these numbers are proposals, to be tested on real decks)
 # input_shape / input_fields   doc 11 section 2.3. Kinds that section 2.3 does not list carry
-#            input_source: "T12 worker's reading" (a guess, not from the research).
+#            input_source: "engine reading" (a guess, not from the research).
 # sources    the source tags of the "근거" column of doc 11, as written there.
 
 source: "research doc 11, section 1 (35 kinds in 8 families)"
@@ -111,7 +111,7 @@ items:
     use_when: Cost and value contribution are told apart by activity
     input_shape: ordered_list
     input_fields: "primary activities in order, support activities"
-    input_source: "T12 worker's reading"
+    input_source: "engine reading"
     required_elements: [primary activities left to right, support activities as horizontal bands]
     convention: "Porter (1985): 5 primary and 4 support activities"
     limit: "5 + 4, fixed"
@@ -129,7 +129,7 @@ items:
     use_when: The scope of an improvement project is agreed at the start
     input_shape: grid
     input_fields: "five columns S, I, P, O, C with their entries"
-    input_source: "T12 worker's reading"
+    input_source: "engine reading"
     required_elements: [the five columns S I P O C]
     convention: A table; the process at a high level, not single steps; used in the Six Sigma Define phase
     limit: "4 to 7 process steps"
@@ -147,7 +147,7 @@ items:
     use_when: Waste and lead time are the point
     input_shape: graph
     input_fields: "processes, inventories, information flows, times"
-    input_source: "T12 worker's reading"
+    input_source: "engine reading"
     required_elements: [processes, inventory, information flow, time line, current-state and future-state pair]
     convention: From Toyota's material and information flow diagram; current state first, future state after
     limit: "8 to 10 processes"
@@ -420,7 +420,7 @@ items:
     use_when: One to three changed things are the point
     input_shape: graph
     input_fields: "the same structure twice (before, after), changed elements"
-    input_source: "T12 worker's reading"
+    input_source: "engine reading"
     required_elements: [two panels of the same structure, emphasis on the changed elements]
     convention: "Left = before, right = after"
     limit: "5 elements per panel, 3 changes"
@@ -584,7 +584,7 @@ items:
     use_when: Only when the model structure itself is the point (mostly the appendix)
     input_shape: graph
     input_fields: "modules, inputs and outputs, information flow"
-    input_source: "T12 worker's reading"
+    input_source: "engine reading"
     required_elements: [input and output, layers or modules, information flow]
     convention: Conventional notation; colour only for grouping
     limit: "8 modules"
@@ -621,7 +621,7 @@ items:
     use_when: The method slide
     input_shape: time
     input_fields: "arms, allocation, time points and windows, outcome"
-    input_source: "T12 worker's reading"
+    input_source: "engine reading"
     required_elements: [index date, arms, allocation method (ratio), assessment windows and time points, outcome]
     convention: "Observational data: the Schneeweiss frame; animal experiments: NC3Rs EDA"
     limit: "4 arms, 6 windows or time points"
@@ -650,7 +650,7 @@ items:
     template: null
     sources: ["R34"]
 
-# Kinds the engine added after the research document (discussion D018): drawings that explain a principle.
+# Kinds the engine added after the research document: drawings that explain a principle.
 additions:
   - id: ILL-1
     name_en: The same items judged against a changing reference
@@ -660,7 +660,7 @@ additions:
     use_when: A reader would have to picture several choices of reference to follow the reasoning
     input_shape: views
     input_fields: "items[{id, name, level?}], views[{basis, judged, label, result?}], gap?, axis?"
-    input_source: "D018_T001 payload v1"
+    input_source: "engine payload v1"
     required_elements: [the same items in every view, the reference of each view, the distance to it, a note that the positions are invented]
     convention: Small multiples with identical points; the reference solid, the distance dashed
     limit: "5 items, 4 views"
@@ -668,7 +668,7 @@ additions:
     misuse: [invented positions shown as measurements, a line drawn where the text names none, items moved between views]
     status: implemented
     template: reference_change
-    sources: ["D018_T002"]
+    sources: ["engine default"]
 
   - id: ILL-2
     name_en: Alternatives from a shared start
@@ -678,7 +678,7 @@ additions:
     use_when: Some results are recorded, others recalculated, simulated or not checked, and the reader has to keep them apart
     input_shape: graph
     input_fields: "steps[{id, name, lane}], lanes[{id, name, status?}], missing[]"
-    input_source: "D018_T001 payload v1"
+    input_source: "engine payload v1"
     required_elements: [shared start, one lane per way, the status of each lane in words, missing steps as empty places]
     convention: Lanes side by side from one start; a missing step is an empty dashed box
     limit: "4 lanes, 12 steps"
@@ -686,4 +686,4 @@ additions:
     misuse: [a simulation shown as recorded, a missing check left out, a pictogram read as a count]
     status: implemented
     template: alternatives
-    sources: ["D018_T002"]
+    sources: ["engine default"]

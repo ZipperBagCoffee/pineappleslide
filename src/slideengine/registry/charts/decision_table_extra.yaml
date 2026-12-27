@@ -1,5 +1,5 @@
 # Conditions the decision table (decision_table.yaml, the 59 rows of doc 08 section 2.2) lists as
-# "unexpressed", written with the variables that now exist (ticket D001_T010).
+# "unexpressed", written with the variables that now exist.
 #
 # decision_table.yaml is kept as the integration ticket left it; this file adds to a row
 #   when      conditions that must also hold (and)
@@ -170,8 +170,9 @@ rows:
       - {var: is_matrix, op: "==", value: false, unknown_passes: true, note: "square flow matrices belong to H3"}
       - {var: is_edge_list, op: ==, value: true, note: "amounts moving between states: a source-target table"}
   H2:
-    when:
+    when_any:
       - {var: fact_type, op: ==, value: F17, note: "a start value, signed changes and an end value: the title fact is a contribution to a change"}
+      - {var: is_bridge, op: ==, value: true, note: "the table holds them, also where the title states the whole change"}
   H3:
     when_any:
       - {var: is_matrix, op: ==, value: true, note: "a two-way flow matrix"}

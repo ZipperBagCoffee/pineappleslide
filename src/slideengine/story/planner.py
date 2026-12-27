@@ -14,6 +14,7 @@ Between the figure plan (which facts and pictures were selected) and `story/deck
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass, field, replace
 
 import numpy as np
@@ -80,7 +81,19 @@ def scope_kind(fact: Fact, role: str = "main") -> str:
 
 def conclusion_fact(question, plan: FigurePlan, analysis) -> Fact | None:
     """The fact the deck concludes with: the one the question type asks for, else the lead of the first picture.
-    When that one only supports an answer, the best effect, model summary or aggregate takes its place."""
+    When that one only supports an answer, the best effect, model summary or aggregate takes its place. Where a model has read
+    which facts answer the question, its first one is the conclusion."""
+    if plan.answer is not None and plan.answer.main.fact_ids:
+        return plan.ledger.get(plan.answer.main.fact_ids[0])
+    found = _computed_conclusion(question, plan, analysis)
+    by_group = asked_by_group(question, analysis.ledger)
+    asked = {m.field for m in getattr(question, "measures", None) or ()} - {f.measure for f in by_group}
+    # The value of each group comes before a test of means, and not before the answer about another measure that was asked for.
+    return by_group[0] if by_group and (found is None or found.measure not in asked) else found
+
+
+def _computed_conclusion(question, plan: FigurePlan, analysis) -> Fact | None:
+    """The conclusion as the question type, the first picture and the methods give it."""
     roles = {fid: result.role for result in analysis.results for fid in result.fact_ids}
 
     def kind_of(fact: Fact) -> str:
@@ -95,7 +108,10 @@ def conclusion_fact(question, plan: FigurePlan, analysis) -> Fact | None:
     if matched is not None:
         return whole_gap(matched, question, analysis.ledger) or matched
     body = [plan.ledger.get(figure.title_fact_id) for figure in plan.body()]
-    main = [plan.ledger.get(fid) for result in analysis.results if result.role == "main" for fid in result.fact_ids]
+    results = [result for result in analysis.results if result.role == "main"]
+    # What a method marks as its result comes before what it needed on the way, such as the mean before a change.
+    main = [plan.ledger.get(fid) for fid in dict.fromkeys([fid for result in results for fid in result.headline_ids]
+                                                          + [fid for result in results for fid in result.fact_ids])]
     first = next(iter([*body, *main]), None)
     if first is None or concludes(first):
         return first and (whole_gap(first, question, analysis.ledger) or first)
@@ -105,6 +121,15 @@ def conclusion_fact(question, plan: FigurePlan, analysis) -> Fact | None:
         return first                                 # nothing better was computed: say what there is
     return min(pool, key=lambda fact: (CONCLUDING_KINDS.index(kind_of(fact)), fact.id not in shown,
                                        -fact.scores.get("priority", 0.0)))
+
+
+def asked_by_group(question, ledger) -> list[Fact]:
+    """The median, lowest or highest value of each group where the question asks for one, the largest first. The tests between
+    the groups are about their means, so their result is no answer to it. A comparison of survival is one: it is about the
+    whole time to the event."""
+    asked = {(m.field, m.aggregation) for m in getattr(question, "measures", None) or () if m.aggregation in ("median", "min", "max")}
+    asked -= {(f.measure, "median") for f in ledger.facts if claim_kind(f) in ("hazard", "hazard_change")}
+    return [f for f in ledger.facts if f.type == "F01" and f.focus and not f.subspace and (f.measure, f.aggregation) in asked]
 
 
 def whole_gap(fact: Fact, question, ledger) -> Fact | None:
@@ -243,6 +268,8 @@ def _support(answer: Fact | None, question, analysis) -> list[str]:
     the model fits and the input that comes next."""
     if answer is not None and (parts := gap_parts(answer, question, analysis.ledger)):
         return [f.id for f in [*parts, *second_part(answer, question, analysis.ledger)]]
+    if answer is not None and answer.id in (groups := [f.id for f in asked_by_group(question, analysis.ledger)]):
+        return [fid for fid in groups if fid != answer.id][:2]
     if answer is not None:
         # What the question asks beside the answer: the stretch after its date, or whether the stated goal was reached.
         wanted = STRETCHES if claim_kind(answer) in STRETCHES else ("goal_gap",)
@@ -354,7 +381,7 @@ def rows_without_category(fact: Fact, ledger, profile) -> Fact | None:
 def title_key(figure: Figure, fact: Fact) -> str | None:
     """The wording a secondary view has of its own, whatever its lead fact says."""
     table, kind = figure.record.profile_snapshot.get("table"), claim_kind(fact)
-    if table == "effect" and figure.spec.registry_id == "CH-1017":
+    if table == "effect" and figure.spec.registry_id == "CH-1017" and fact.type != "F01":
         return "difference_ci"
     if table == "cumulative" and kind == "assignment_effect":
         return "cumulative_gap"
@@ -1068,9 +1095,21 @@ def open_questions(question, analysis, plan: FigurePlan) -> list:
     results that were linked to them leave out a column they ask by."""
     answer = conclusion_fact(question, plan, analysis)
     unplanned = {record.sub_question for record in analysis.unanswered()}
+    read = {item.id: item for item in plan.answer.asked} if plan.answer else {}
     return [sq for sq in question.sub_questions
-            if (sq.id in unplanned or _asked_splits(sq, question, plan.ledger))
-            and not question_shown(sq, question, plan.ledger, plan.figures, *([answer] if answer is not None else []))]
+            if (not read[sq.id].fact_ids and not read[sq.id].of_person if sq.id in read       # `left_open` tells the person's own
+                else (sq.id in unplanned or _asked_splits(sq, question, plan.ledger))
+                and not question_shown(sq, question, plan.ledger, plan.figures, *([answer] if answer is not None else [])))]
+
+
+def left_open(plan: FigurePlan, shown: Iterable[str] | None = None) -> list[str]:
+    """What the person asked and no fact says, in the words of the model that read the facts. `shown`: the facts the
+    finished slides state. An answer that no slide states is open as well."""
+    if plan.answer is None:
+        return []
+    told = None if shown is None else set(shown)
+    return list(dict.fromkeys(text for item in plan.answer.asked if item.of_person for text in (
+        item.missing if told is None or told & set(item.fact_ids) or not item.fact_ids else [item.text])))
 
 
 def _counts_directions(fact: Fact, sub_question) -> bool:
@@ -1127,6 +1166,14 @@ def question_label(sub_question, question, language: str) -> str:
     return missing_question(text, language)
 
 
+def _against(answer: Fact | None, ledger) -> list[str]:
+    """"6 of 8 teams got faster" is half the answer while the one that got slower has no name."""
+    if answer is None or "of_units" not in answer.params:
+        return []
+    method, _, _ = answer.id.rpartition(".")
+    return [fact.id for fact in ledger.facts if fact.params.get("one_unit") and fact.id.startswith(method + ".")]
+
+
 def plan_story(inputs, question, analysis, figure_plan: FigurePlan) -> StoryPlan:
     language = inputs.language
     answer = conclusion_fact(question, figure_plan, analysis)
@@ -1151,6 +1198,8 @@ def plan_story(inputs, question, analysis, figure_plan: FigurePlan) -> StoryPlan
             decision_note=decision_note(by_id.get(section), language)))
         before = figure
     conclusion, support = None, _support(answer, question, analysis)
+    chosen = figure_plan.answer.main.fact_ids[1:] if figure_plan.answer is not None else []
+    support = list(dict.fromkeys([*chosen, *_against(answer, figure_plan.ledger), *support]))
     if answer is not None:
         shown = next((m for m in messages if m.fact_ids[0] == answer.id), None)
         section = next((a for a in answer.answers if a in by_id), None)

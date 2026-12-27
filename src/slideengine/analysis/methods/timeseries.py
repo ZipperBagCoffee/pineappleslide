@@ -50,7 +50,7 @@ def rate_in_percent(measure: MeasureContext, limits) -> tuple[MeasureContext, fl
     """(the measure as a series states it, what its values per period are multiplied by).
 
     The mean of a 0/1 outcome over a period is a share of rows, stated in percent as the other methods state it."""
-    if measure.outcome_type != "binary" or measure.additive:
+    if not measure.is_share:
         return measure, 1.0
     return replace(measure, unit="%", decimals=limits.get("display.decimals")["percent"]), 100.0
 
@@ -77,18 +77,14 @@ def _label(period: pd.Period) -> str:
     return str(period.start_time.date())
 
 
-def _is_rate(task: MethodTask) -> bool:
-    return task.measure.outcome_type == "binary" and not task.measure.additive
-
-
 def _value_decimals(task: MethodTask, extra: int = 0) -> int:
     """A mean of amounts gets `extra` digits beyond the data. A rate already has the digits of the display convention."""
-    return task.measure.decimals + (0 if _is_rate(task) else extra)
+    return task.measure.decimals + (0 if task.measure.is_share else extra)
 
 
 def _slope_decimals(task: MethodTask, interval: tuple[float, float] | None = None) -> int:
     """A rate can move by far less than a point per period: one digit more, as far as the interval supports it."""
-    if not _is_rate(task):
+    if not task.measure.is_share:
         return _value_decimals(task, 1)
     decimals = task.measure.decimals + 1
     return uncertainty_decimals((interval[1] - interval[0]) / 2, decimals) if interval else decimals
@@ -105,7 +101,7 @@ def period_comparison(task: MethodTask) -> MethodOutput:
     """First against last period, and the latest seasonal cycle against the one before it."""
     task, series = _prepared(task)
     measure = task.measure
-    field, unit, additive = measure.field, measure.unit, measure.additive
+    field, unit, additive, order = measure.told, measure.unit, measure.additive, measure.order_statistic
     dec, pct = _value_decimals(task), task.limit("display.decimals")["percent"]
     points = unit == "%"            # "up 6%" from 65% could mean 69% or 71%
     how, scale = ("in percentage points", "point_change") if points else ("in percent", "percent_change")
@@ -120,7 +116,7 @@ def period_comparison(task: MethodTask) -> MethodOutput:
     v_first, v_last = series.observed[first], series.observed[last]
     change = v_last - v_first
     word = "total" if additive else "mean"
-    period_label = f"{field} per period ({word})"
+    period_label = f"{field} per period" + ("" if order else f" ({word})")
     if measure.outcome_type == "count":
         statistic = "distinct count" if measure.measure.aggregation == "count_distinct" else "count"
         field = f"{statistic} of {field}"
@@ -133,7 +129,8 @@ def period_comparison(task: MethodTask) -> MethodOutput:
         FactDraft(key="change_first_to_last", type="F02",
                   definition=f"Change in {field} from the first period ({_label(series.periods[first])}) to the last ({_label(series.periods[last])}), {how}",
                   **sized(v_first, v_last), direction=sign_word(change),
-                  params={"absolute_change": float(change), "favorable": measure.favorable(change)},
+                  params={"absolute_change": float(change), "favorable": measure.favorable(change), "first_value": float(v_first),
+                          "last_value": float(v_last), "level_unit": unit, "level_decimals": dec},
                   headline=True, null_value=0.0, scale=scale),
     ]
     cycle = series.cycle
@@ -142,32 +139,39 @@ def period_comparison(task: MethodTask) -> MethodOutput:
     if cycle and len(series.periods) >= 2 * cycle:
         n_cycles = len(series.periods) // cycle
         offset = len(series.periods) - n_cycles * cycle
+        # The median of a year is that of its rows. The medians of its months do not give it.
+        frame = task.complete(task.data.time.column, measure.field) if order else None
+        dated = pd.PeriodIndex(frame[task.data.time.column], freq=task.data.time.freq) if order else None
         for i in range(n_cycles):
             block = slice(offset + i * cycle, offset + (i + 1) * cycle)
             values = series.observed[block]
             rows.append({"cycle": i + 1, "first_period": series.dates[block][0], "last_period": series.dates[block][-1],
                          "n_periods": int((~np.isnan(values)).sum()), "total": float(np.nansum(values)),
                          "mean": float(np.nanmean(values))})
+            if order:
+                inside = frame.loc[dated.isin(series.periods[block]), measure.field].astype("float64")
+                rows[-1]["value"] = float(getattr(inside, measure.measure.aggregation)())
         if additive and any(row["n_periods"] < cycle for row in rows):
             notes.append("Incomplete cycle totals are estimates scaled from the mean of observed periods.")
             for row in rows:
                 if row["n_periods"] < cycle:
                     row["total"] = row["mean"] * cycle
-        column = "total" if additive else "mean"
         for row in rows:
+            row.setdefault("value", row["total" if additive else "mean"])
             facts.append(FactDraft(
                 key=f"cycle_{row['cycle']}", type="F01",
-                definition=(f"{word.capitalize()} {field} per {'cycle' if additive else 'period'} in seasonal cycle {row['cycle']} "
+                definition=((f"{field} over the rows of" if order else
+                             f"{word.capitalize()} {field} per {'cycle' if additive else 'period'} in") + f" seasonal cycle {row['cycle']} "
                             f"({row['first_period'].date()} to {row['last_period'].date()})"),
-                number=row[column], unit=unit, decimals=dec if additive else _value_decimals(task, 2), n=row["n_periods"],
+                number=row["value"], unit=unit, decimals=dec if additive else _value_decimals(task, 2), n=row["n_periods"],
                 params={"observed_periods": row["n_periods"], "scaled": additive and row["n_periods"] < cycle, "first_period": str(row["first_period"].date()), "last_period": str(row["last_period"].date())}))
-        latest, previous = rows[-1][column], rows[-2][column]
+        latest, previous = rows[-1]["value"], rows[-2]["value"]
         if previous <= 0 and not points:
             notes.append("Cycle percentage change omitted because the previous cycle is not positive.")
         facts[2].headline = False
         facts.append(FactDraft(
             key="change_latest_cycle", type="F02",
-            definition=(f"Change in {word} {field} between the latest {cycle} periods and the {cycle} periods before them, {how}"),
+            definition=(f"Change in {field if order else f'{word} {field}'} between the latest {cycle} periods and the {cycle} periods before them, {how}"),
             **sized(previous, latest), direction=sign_word(latest - previous),
             params={"latest": latest, "previous": previous, "periods_per_cycle": cycle,
                     "favorable": measure.favorable(latest - previous)},
@@ -175,7 +179,7 @@ def period_comparison(task: MethodTask) -> MethodOutput:
     window = cycle if cycle and cycle <= len(series.periods) else None
     moving = pd.Series(series.observed).rolling(window, min_periods=int(window * task.limit("time_series.moving_min_fraction"))).mean().values if window else np.full(len(series.periods), np.nan)
     table = pd.DataFrame({"period": series.dates, "value": series.observed, "moving_average": moving})
-    cycles = pd.DataFrame(rows, columns=["cycle", "first_period", "last_period", "n_periods", "total", "mean"])
+    cycles = pd.DataFrame(rows, columns=["cycle", "first_period", "last_period", "n_periods", "total", "mean", "value"])
     return MethodOutput(facts=facts, limitations=notes, tables={"time_series": table, "cycles": cycles})
 
 
@@ -201,7 +205,7 @@ def mann_kendall(task: MethodTask) -> MethodOutput:
     lag1 = None
     if n > 2 and np.ptp(residual[:-1]) and np.ptp(residual[1:]):
         lag1 = float(np.corrcoef(residual[:-1], residual[1:])[0, 1])
-    unit, field = task.measure.unit, task.measure.field
+    unit, field = task.measure.unit, task.measure.told
     grain = task.data.time.grain
     start = line[0]
     # A slope the test cannot tell from zero has a size, but no direction to claim.
@@ -332,7 +336,7 @@ def time_trend_regression(task: MethodTask) -> MethodOutput:
     output.assumptions += notes
     if not keep.all():
         output.assumptions.append(_GAP_NOTE)
-    output.facts[0].definition = (f"Average change in {task.measure.field} per {task.data.time.grain} "
+    output.facts[0].definition = (f"Average change in {task.measure.told} per {task.data.time.grain} "
                                   f"(least-squares line over time, HAC standard errors with {lags} lags)")
     return output
 
@@ -426,7 +430,7 @@ def trends_by_stretch(task: MethodTask) -> MethodOutput:
         first_seen, last_seen = axis[seen][0], axis[seen][-1]
         facts.append(FactDraft(
             key=f"slope.{name}", type="F08",
-            definition=(f"Average change in {field} per {grain} from {series.periods[first]} to {series.periods[last]} "
+            definition=(f"Average change in {measure.told} per {grain} from {series.periods[first]} to {series.periods[last]} "
                         f"(straight line through the {'rows' if by_rows else 'period values'} of this stretch only)"),
             number=line.slope, unit=difference_unit(unit), decimals=_slope_decimals(task, (low, high)), n=line.n,
             ci=(low, high), ci_level=level, ci_kind="confidence", direction=sign_word(line.slope) if clear else None,
@@ -455,7 +459,7 @@ def trends_by_stretch(task: MethodTask) -> MethodOutput:
     clear = abs(jump) > half
     facts.append(FactDraft(
         key="level_change", type="F09",
-        definition=(f"Difference in {field} at {series.periods[at]} between the line from that {grain} on and the earlier line "
+        definition=(f"Difference in {measure.told} at {series.periods[at]} between the line from that {grain} on and the earlier line "
                     "carried forward to it"),
         number=jump, unit=difference_unit(unit), decimals=_value_decimals(task, 1), n=before.n + after.n,
         ci=(jump - half, jump + half), ci_level=level, ci_kind="confidence", direction=sign_word(jump) if clear else None,
@@ -487,7 +491,7 @@ def stl_decomposition(task: MethodTask) -> MethodOutput:
     fit = STL(pd.Series(series.filled), period=series.cycle, robust=True).fit()
     trend, seasonal, remainder = fit.trend.values, fit.seasonal.values, fit.resid.values
     slope = float(np.polyfit(np.arange(len(trend)), trend, 1)[0])
-    field, grain = task.measure.field, task.data.time.grain
+    field, grain = task.measure.told, task.data.time.grain
     facts = [
         FactDraft(key="trend_slope", type="F08",
                   definition=f"Average change of the trend component of {field} per {grain} (STL, season removed)",
@@ -634,7 +638,7 @@ def harmonic_decomposition(task: MethodTask) -> MethodOutput:
     robust = fit.result.get_robustcov_results(cov_type="HAC", maxlags=_hac_lags(task, fit.result.nobs),
                                               use_correction=True, use_t=True)
     low, high = robust.conf_int(alpha=1-level)[1]
-    field, unit, grain = task.measure.field, task.measure.unit, task.data.time.grain
+    field, unit, grain = task.measure.told, task.measure.unit, task.data.time.grain
     strength = _strength(seasonal[~series.imputed & ~fit.replaced], fit.result.resid)
     facts = [FactDraft(
         key="trend_slope", type="F08",
@@ -707,7 +711,7 @@ def harmonic_forecast(task: MethodTask) -> MethodOutput:
     fit = harmonic_fit(series.observed, series.season, task)
     frame = _forecast_frame(fit, steps, levels)
     future = task.data.time.future(steps)
-    field, unit, dec, grain = measure.field, measure.unit, _value_decimals(task), task.data.time.grain
+    field, unit, dec, grain = measure.told, measure.unit, _value_decimals(task), task.data.time.grain
     lo, hi = f"lower_{round(100 * wide)}", f"upper_{round(100 * wide)}"
     facts = []
     for i, period in enumerate(future):
@@ -737,8 +741,8 @@ def harmonic_forecast(task: MethodTask) -> MethodOutput:
                   number=float(frame["forecast"].iloc[peak]), unit=unit, decimals=dec, n=int(fit.result.nobs),
                   params={"period": _label(future[peak])}),
     ]
-    if _is_rate(task):
-        facts = [fact for fact in facts if fact.key != "total"]        # shares of different periods do not add up
+    if not measure.additive:
+        facts = [fact for fact in facts if fact.key != "total"]        # shares, means and medians of periods do not add up
     history = pd.DataFrame({"period": series.dates, "kind": "history", "actual": series.observed})
     ahead = frame.assign(period=future.to_timestamp(how="start"), kind="forecast", actual=np.nan)
     table = pd.concat([history, ahead], ignore_index=True)[
@@ -750,7 +754,7 @@ def harmonic_forecast(task: MethodTask) -> MethodOutput:
     notes = _replaced_note(fit, series)
     diagnostics = _dw(task, fit) or {"durbin_watson": None, "durbin_watson_outside": None}
     for fact in facts:
-        if fact.key == ("mean" if _is_rate(task) else "total"):
+        if fact.key == ("total" if measure.additive else "mean"):
             fact.params.update(diagnostics, spike_dates=[_label(p) for p in series.periods[fit.replaced]])
         fact.params.update(df_resid=fit.result.df_resid, fourier_terms=fit.terms, annual_terms=fit.annual_terms)
     return MethodOutput(facts=facts, tables={"forecast": table},
@@ -763,7 +767,7 @@ def harmonic_forecast(task: MethodTask) -> MethodOutput:
 def _expected(series: Series, task: MethodTask) -> tuple[np.ndarray, str]:
     """Trend plus season per period, from the harmonic regression.
 
-    Doc 18 MTH-057 names the STL remainder. Measured by the T009 worker on 200 simulated monthly series
+    Doc 18 MTH-057 names the STL remainder. Measured with the engine on 200 simulated monthly series
     (6 cycles, one planted spike, fences at 3 x IQR): the remainder of statsmodels' robust STL gave 6.4
     false alarms per series (1.7 without `robust`), the harmonic remainder 0.005, because STL fits part
     of the noise and so narrows the fences. Both found the spike every time."""
@@ -779,7 +783,7 @@ def anomalies(task: MethodTask) -> MethodOutput:
     remainder = series.filled - expected
     low, high = _fences(remainder[~series.imputed], multiplier)
     flagged = ((remainder < low) | (remainder > high)) & ~series.imputed
-    field, unit, dec = task.measure.field, task.measure.unit, _value_decimals(task)
+    field, unit, dec = task.measure.told, task.measure.unit, _value_decimals(task)
     labels = [_label(p) for p in series.periods[flagged]]
     facts = [FactDraft(
         key="count", type="F11",
@@ -888,7 +892,7 @@ def change_points(task: MethodTask) -> MethodOutput:
         return _change_output(task, [str(label) for label in means.index], means.values.astype(float),
                               means.values.astype(float), f"the subgroup means of {field}", "subgroup")
     task, series = _prepared(task)
-    return _change_output(task, [_label(p) for p in series.periods], series.filled, series.filled, field, "the period starting")
+    return _change_output(task, [_label(p) for p in series.periods], series.filled, series.filled, task.measure.told, "the period starting")
 
 
 def trend_and_step(values, task):
@@ -926,7 +930,7 @@ def change_points_detrended(task: MethodTask) -> MethodOutput:
     values = pd.Series(adjusted).interpolate(limit_direction="both").to_numpy()
     slope, breaks, levels = trend_and_step(values, task)
     output = _change_output(task, [_label(p) for p in series.periods], levels, levels,
-                            f"{task.measure.field} around its trend", "the period starting", breaks)
+                            f"{task.measure.told} around its trend", "the period starting", breaks)
     output.facts[0].params.update(detrended_by="joint linear trend and step", slope=slope)
     output.assumptions += notes + ["The change model estimates a common trend and the strongest level break."]
     return output
@@ -950,8 +954,8 @@ def baseline_forecast(task: MethodTask) -> MethodOutput:
     steps = _horizon(task)
     levels = task.limit("time_series.prediction_levels")
     future = task.data.time.future(steps).to_timestamp(how="start")
-    field, unit, grain = task.measure.field, task.measure.unit, task.data.time.grain
-    total = "mean" if _is_rate(task) else "total"           # shares of different periods do not add up
+    field, unit, grain = task.measure.told, task.measure.unit, task.data.time.grain
+    total = "total" if task.measure.additive else "mean"    # shares, means and medians of periods do not add up
     rows, facts = [], []
     for name, (point, sigma) in _baselines(series.filled, steps, series.cycle).items():
         frame = pd.DataFrame({"period": future, "method": name, "forecast": point})
@@ -964,8 +968,8 @@ def baseline_forecast(task: MethodTask) -> MethodOutput:
         facts.append(FactDraft(
             key=f"{total}.{name}", type="F01",
             definition=f"Baseline forecast {total} of {field} over the next {steps} {grain}s ({words})",
-            number=float(point.mean() if _is_rate(task) else point.sum()), unit=unit, decimals=_value_decimals(task),
-            n=len(series.periods), aggregation="mean" if _is_rate(task) else "sum", params={"baseline": name, "periods": steps, "grain": grain}))
+            number=float(point.sum() if task.measure.additive else point.mean()), unit=unit, decimals=_value_decimals(task),
+            n=len(series.periods), aggregation="sum" if task.measure.additive else "mean", params={"baseline": name, "periods": steps, "grain": grain}))
     return MethodOutput(facts=facts, tables={"baseline_forecast": pd.concat(rows, ignore_index=True)})
 
 
@@ -1005,7 +1009,7 @@ def _rolling_origin(task: MethodTask, series: Series, steps: int, holdout: pd.Da
     output.facts.append(FactDraft(
         key="cv_mae", type="F01", number=errors.absolute_error.mean(), n=errors.absolute_error.count(),
         unit=difference_unit(task.measure.unit), decimals=_value_decimals(task, 2),
-        definition=f"Mean absolute error of the forecast for {task.measure.field} across {len(scores)} expanding windows",
+        definition=f"Mean absolute error of the forecast for {task.measure.told} across {len(scores)} expanding windows",
         params={"folds": len(scores), "horizon": steps, "step": steps,
                 "fold_mae": by_fold["mean"].to_dict(), "fold_n": by_fold["count"].to_dict(),
                 "horizon_mae": by_horizon["mean"].to_dict(), "horizon_n": by_horizon["count"].to_dict()}))
@@ -1041,7 +1045,7 @@ def forecast_accuracy(task: MethodTask) -> MethodOutput:
     improvement = 100 * (1 - mae["model"] / mae[baseline_name]) if mae[baseline_name] else np.nan
     inside = (actual[seen] >= frame[lo].values[seen]) & (actual[seen] <= frame[hi].values[seen])
     coverage = 100 * float(inside.mean())
-    field, unit, grain = task.measure.field, task.measure.unit, task.data.time.grain
+    field, unit, grain = task.measure.told, task.measure.unit, task.data.time.grain
     span = f"the last {steps} {grain}s, {_label(series.periods[-steps])} to {_label(series.periods[-1])}"
     names = {"model": "the forecast model", "naive": "the naive baseline (repeat the last value)",
              "seasonal_naive": "the seasonal naive baseline (repeat the value one cycle earlier)"}

@@ -20,7 +20,10 @@ TOOLS = [name for name in get_args(LlmMode) if name not in ("auto", "replay", "n
 TARGET_HELP = ", ".join(get_args(TargetKind))
 STRICT_HELP = ("exit with code 1 when a check fails: numbers on the slides, slide rules, slides that contradict each other "
                "(blockers in record/semantic.json), html/pdf/pptx differences, or a picture that is redrawn differently. "
-               "The report is written either way. Without it the exit code is 0")
+               "The report is written either way. Without it a failed check does not change the exit code")
+
+OPEN_HELP = "The exit code is 3 when something you asked stays unanswered; the output says first what that is."
+UNANSWERED = 3      # `quick` and `compose`: the files are there, and something the person asked stays open
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -69,7 +72,8 @@ def build_parser() -> argparse.ArgumentParser:
     run = commands.add_parser(
         "quick",
         help="answer one question on one table by fixed rules, in a few minutes",
-        description="Answer one question on one table: fixed rules pick the statistics and the charts. See `run` for a report that explains.",
+        description="Answer one question on one table: fixed rules pick the statistics and the charts. See `run` for a report that explains. "
+                    + OPEN_HELP,
     )
     run.add_argument("--question", required=True, help="the question the report should answer")
     run.add_argument("--data", required=True, type=Path, help="data file (.csv or .xlsx)")
@@ -177,7 +181,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="make one report from several questions and tables named in a report file",
         description=(
             "Analyse every section of a report file on its own table, check its numbers against that table's "
-            "results, and write one deck with a divider per section. Paths in the file are relative to it."
+            "results, and write one deck with a divider per section. Paths in the file are relative to it. " + OPEN_HELP
         ),
     )
     compose.add_argument("report", type=Path, metavar="REPORT_YAML", help="report file (.yaml or .json)")
@@ -344,11 +348,13 @@ def export_from_args(args: argparse.Namespace) -> int:
     return 0
 
 
-def _print_report(result, extra_lines: list[str] | None = None) -> None:
-    """Say where the report is and what needs a look (D001 plan, Reader Structure)."""
+def _print_report(result, extra_lines: list[str] | None = None, unanswered: list[str] | None = None) -> None:
+    """Say where the report is and what needs a look. `unanswered`: what the person asked and
+    the report does not say. It comes first, and such a report is not called ready."""
     language = result.language
     lines = [
-        config.phrase(language, "cli", "report_ready", folder=result.out_dir.as_posix()),
+        *_open_lines(unanswered or [], language),
+        config.phrase(language, "cli", "report_open" if unanswered else "report_ready", folder=result.out_dir.as_posix()),
         config.phrase(language, "cli", "deck_files", n=result.slide_count),
         config.phrase(language, "cli", "data_file", n=result.chart_count),
         config.phrase(language, "cli", "script_file"),
@@ -358,6 +364,10 @@ def _print_report(result, extra_lines: list[str] | None = None) -> None:
         lines.extend(f"  - {item.line()}" for item in result.needs_attention)
     lines.extend(extra_lines or [])
     _write_out("\n".join(lines) + "\n")
+
+
+def _open_lines(unanswered: list[str], language: str) -> list[str]:
+    return [config.phrase(language, "cli", "not_answered"), *(f"  - {text}" for text in unanswered)] if unanswered else []
 
 
 def _strict_code(strict: bool, failures: list[str]) -> int:
@@ -406,6 +416,7 @@ def _compose(args: argparse.Namespace) -> int:
 
     outcome = compose_report(report, args.out, plan_only=args.plan, compare_formats=not args.no_compare,
                              on_sections=analysed)
+    open_code = UNANSWERED if outcome.unanswered else 0
     plan_io.record_report(args.report, report, inputs, args.out, plan)
     if args.plan:
         plan_io.save_plan(report, inputs, runs, args.out)
@@ -415,9 +426,10 @@ def _compose(args: argparse.Namespace) -> int:
             config.phrase(report.language, "cli", "why_each_chart", path="record/decisions.md"),
             config.phrase(report.language, "cli", "where_numbers_come_from"),
             *notes,
-        ])
-        return _strict_code(args.strict, failed_checks(outcome.export))
-    lines = [f"Plan ready: {outcome.files['plan'].as_posix()}"]
+        ], outcome.unanswered)
+        return _strict_code(args.strict, failed_checks(outcome.export)) or open_code
+    lines = [*_open_lines(outcome.unanswered, report.language),
+             f"{'Plan written' if outcome.unanswered else 'Plan ready'}: {outcome.files['plan'].as_posix()}"]
     for section in outcome.plan["sections"]:
         lines.append(f"  {section['id']}: {section['answer']['text']}")
         lines.append(f"    {len(section['findings'])} findings, {len(section['charts'])} charts, "
@@ -432,7 +444,7 @@ def _compose(args: argparse.Namespace) -> int:
                      f"{args.out.as_posix()} --out <another folder>")
     _write_out("\n".join(lines) + "\n")
     wrong = [f"{section['id']}: {text}" for section in outcome.plan["sections"] for text in section["number_check_failures"]]
-    return _strict_code(args.strict, [*wrong, *outcome.plan["problems_in_author_text"]])
+    return _strict_code(args.strict, [*wrong, *outcome.plan["problems_in_author_text"]]) or open_code
 
 
 def _example_inputs(folder: Path):
@@ -544,8 +556,8 @@ def _done(args: argparse.Namespace) -> int:
     _print_report(outcome.export, [
         config.phrase(inputs.language, "cli", "why_each_chart", path="record/decisions.md"),
         config.phrase(inputs.language, "cli", "where_numbers_come_from"),
-    ])
-    return _strict_code(args.strict, failed_checks(outcome.export))
+    ], outcome.unanswered)
+    return _strict_code(args.strict, failed_checks(outcome.export)) or (UNANSWERED if outcome.unanswered else 0)
 
 
 if __name__ == "__main__":

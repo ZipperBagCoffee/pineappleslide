@@ -2,7 +2,7 @@
 
 Each section runs through the same stages as `slideengine run`, on its own table and with its own ledger. The
 numbers of a section's slides are checked against that ledger only, BEFORE the sections are merged: a merged
-ledger holds so many numbers that a wrong one is likely to match some other section's fact by chance (I005).
+ledger holds so many numbers that a wrong one is likely to match some other section's fact by chance.
 Merging then renames ids per section ("s1:<fact>", "s1_C01", "@rows_in_file.s1") and never changes a number.
 Text the author writes (given sections, the summary, next steps) is checked against the facts it refers to, and no
 others. After merging, the final slides are read together once more for statements that contradict each other.
@@ -41,6 +41,7 @@ from .diagrams.registry import load_grounding, wording
 from .profile import profile_data
 from .profile.reader import read_table
 from .question import LlmError, build_question_spec, client_for
+from .question.spec import as_asked
 from .question.inspect import inspect_data, inspection_text       # noqa: F401  (part of this module's interface)
 from .render.export import BUNDLE_DIR, RECORD_DIR, Attention, Bundle, ExportResult, export_deck, save_bundle
 from .report_plan import (PAIR_LAYOUT, Evidence, Panel, Spot, explanation_places, plan_report, read_evidence,
@@ -56,7 +57,7 @@ from .story import deck as story
 from .story import slides
 from .story.material import StoryReport, excluded_line, population_line, scoped_id, size, unit_line
 from .story.planner import (answers_question, asked_by, asks_by_period, asks_row_count, asks_rows_of_each, asks_share_of, categories_told,
-                            counts_rows_by, decision_note, draws_period, mark_switched, missing_categories, on_topic, open_questions, part_shown, prints_row_count,
+                            counts_rows_by, decision_note, draws_period, left_open, mark_switched, missing_categories, on_topic, open_questions, part_shown, prints_row_count,
                             same_rows, splits_between, splits_drawn, splits_of, stems, tells_period)
 from .story.wording import (ascii_minus, by_period, claim_kind, counted_as, counted_rows, fact_context, foreign, interval, label_for, local_label, match_rule, missing_question, number, pack, phrase, row_level_only, share_counts,
                             separated, stretch_limit, template, title_errors, with_interval)
@@ -140,12 +141,17 @@ class ReadSection:
     frame: pd.DataFrame
     profile: DataProfile
     question: QuestionSpec
+    inputs: RunInputs           # with the pair of columns the question compares, where the reading found one
 
 
 def read_section(inputs: RunInputs, table: DatasetRef, labels: dict[str, str] | None = None, llm=None) -> ReadSection:
     client = llm if llm is not None else client_for(inputs)
     frame, profile = _read_dataset(table, inputs)
-    return ReadSection(client, frame, profile, _labelled(build_question_spec(inputs, profile, client), labels or {}))
+    question = build_question_spec(inputs, profile, client)
+    if (known := as_asked(inputs, question, profile)) is not inputs:
+        inputs = known
+        frame, profile = _read_dataset(table, inputs)
+    return ReadSection(client, frame, profile, _labelled(question, labels or {}), inputs)
 
 
 def share_contrasts(sections: list[tuple[SectionSpec, RunInputs]], read: list[ReadSection]) -> None:
@@ -178,9 +184,9 @@ def run_section(section: SectionSpec, inputs: RunInputs, table: DatasetRef, labe
     of the report declared. They join the display names that the section knows from its own inputs. `read`: its table and
     question, where they are known already."""
     read = read or read_section(inputs, table, labels, llm)
-    client, frame, profile, question = read.client, read.frame, read.profile, read.question
+    client, frame, profile, question, inputs = read.client, read.frame, read.profile, read.question, read.inputs
     analysis = pipeline.run_analysis(frame, profile, question, inputs)
-    plan = pipeline.plan_figures(analysis, question, profile, inputs, size("evidence"), frame=frame)
+    plan = pipeline.plan_figures(analysis, question, profile, inputs, size("evidence"), frame=frame, client=client)
     mark_switched(plan.ledger, frame)
     pipeline._bind_evidence(plan, inputs.language)
     diagrams = pipeline._diagrams(inputs, profile, plan.ledger, client)
@@ -2641,6 +2647,9 @@ class _Assembly:
             # The ids of the questions start anew in every section, so another section's "SQ2" is another question.
             asked = [(sq, sq.model_copy(update={"id": f"{run.id}:{sq.id}"}))
                      for sq in open_questions(run.question, run.analysis, run.plan) if sq.source == "user"]
+            said = story.open_words(run.plan, run.ledger, run.profile, run.deck.names, self.language)
+            if said:                # what the person asked and no fact says, as the section's own closing told it
+                lines.insert(0, Line(f"{part.title}: " + phrase(self.language, "missing", question=said)))
             left = [sq for sq, scoped in asked if not any(
                 answers_question(fact, scoped, run.question) or on_topic(fact, scoped, run.question)
                 for p, f in near if p is not part for fact in [p.run.ledger.get(f.title_fact_id)])]
@@ -3297,6 +3306,17 @@ class _Assembly:
                         and bool({b.field for b in asked.breakdowns} & {b.field for b in own.breakdowns}))
         return False
 
+    def unanswered(self, part: Part, deck: DeckSpec) -> list[str]:
+        """What the person asked in this section and the finished deck does not say. Merging can drop a slide, so the answer
+        of the section alone does not settle it."""
+        run = part.run
+        if run.plan.answer is not None:
+            known = {scoped_id(fact.id, run.id): fact.id for fact in run.ledger.facts}
+            return left_open(run.plan, {known[fid] for slide in deck.slides for fid in pipeline.stated_facts(slide) if fid in known})
+        open_ones = [] if run.answer_slide().fact_ids else [run.question.raw]
+        return open_ones + [state["question"] for state in self.record["questions"]
+                            if state["section"] == run.id and state["source"] == "user" and state["state"] in ("unanswered", "no_main_slide")]
+
     def open_messages(self, part: Part) -> list[str]:
         """What a person is told of the questions the main part does not answer. Those the engine asked itself are listed in
         the record of a report of several sections."""
@@ -3918,6 +3938,9 @@ def section_plan(part: Part, failures: list[str]) -> dict[str, Any]:
     questions = {sq.id: sq.text for sq in run.question.sub_questions}
     unanswered = [sq.id for sq in open_questions(run.question, run.analysis, run.plan)]
     in_appendix = _answered_in_appendix(run)
+    # What the person asked and no fact says, in the words of the model that read the facts.
+    left = [{"id": item.id, "question": text} for item in (run.plan.answer.asked if run.plan.answer else []) if item.of_person
+            for text in item.missing]
     # A question whose method ran without a picture on any slide is not answered for a reader of the deck.
     unanswered += [sq for sq in run.plan.needs_attention if sq not in in_appendix and sq not in unanswered]
     charts = []
@@ -3941,7 +3964,7 @@ def section_plan(part: Part, failures: list[str]) -> dict[str, Any]:
                   if not fact.id.startswith(f"{run.id}:FIG.")],         # single cells of a chart's table
         "checks": [{"label": c.label, "status": c.status, "detail": c.detail}
                    for c in [*run.profile.quality_checks, *run.ledger.trust_checks]],
-        "unanswered": [{"id": sq, "question": questions.get(sq, sq)} for sq in unanswered],
+        "unanswered": left + [{"id": sq, "question": questions.get(sq, sq)} for sq in unanswered if sq not in {x["id"] for x in left}],
         "appendix_only": [{"id": sq, "question": questions.get(sq, sq)} for sq in in_appendix if sq not in unanswered],
         "not_run": list(run.analysis.not_run), "number_check_failures": failures}
 
@@ -4064,6 +4087,7 @@ class ComposeOutcome:
     export: ExportResult | None = None          # set by a full compose
     deck: DeckSpec | None = None
     files: dict[str, Path] = field(default_factory=dict)
+    unanswered: list[str] = field(default_factory=list)     # what the person asked and nothing answers
 
 
 def compose_report(report: ReportSpec, out_dir: Path, *, plan_only: bool = False, llm=None, compare_formats: bool = True,
@@ -4100,7 +4124,8 @@ def compose_report(report: ReportSpec, out_dir: Path, *, plan_only: bool = False
         files["plan"] = _write_json(out / "plan.json", plan)
         files["facts"] = _write_json(out / "facts.json", {
             _reference(fact.id, part.run.id): fact.model_dump(mode="json") for part in parts for fact in part.ledger.facts})
-        return ComposeOutcome(out, origin, plan=plan, files=files)
+        return ComposeOutcome(out, origin, plan=plan, files=files, unanswered=[
+            text for part in parts for text in _named(part, pipeline.unanswered(part.run.question, part.run.plan, part.run.deck), parts)])
 
     if any(failures.values()):
         raise SpecError("numbers on the slides that the section's own data does not support:\n" + "\n".join(
@@ -4136,4 +4161,10 @@ def compose_report(report: ReportSpec, out_dir: Path, *, plan_only: bool = False
         result.needs_attention.append(Attention(
             "note", "report file", "titles typed there hold digits that are not traced to the data"))
     pipeline._attention(result, findings, merged, record)
-    return ComposeOutcome(out, origin, export=result, deck=deck, files={**files, **result.files})
+    return ComposeOutcome(out, origin, export=result, deck=deck, files={**files, **result.files}, unanswered=[
+        text for part in parts for text in _named(part, assembly.unanswered(part, deck), parts)])
+
+
+def _named(part: Part, texts: list[str], parts: list[Part]) -> list[str]:
+    """What a section leaves open, with its title where the report has several."""
+    return [f"{part.title}: {text}" for text in texts] if len(parts) > 1 else texts

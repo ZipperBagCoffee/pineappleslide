@@ -1,0 +1,20 @@
+{
+  "task": "story",
+  "prompt_sha256": "3a458bf1064de6d124e2072c30f190704ca86a48a0668479cc87d75ddad55bae",
+  "response": {
+    "conclusion": "Total monthly revenue rose {fact:MTH-058.revenue_usd.change_first_to_last} between the first and last months, from {fact:MTH-058.revenue_usd.first_period} to {fact:MTH-058.revenue_usd.last_period}.",
+    "note/C01/MTH-053.revenue_usd.slope": "Total revenue typically grew by {fact:MTH-053.revenue_usd.slope} per month over the whole period.",
+    "note/C01/MTH-058.revenue_usd.first_period": "Total monthly revenue stood at {fact:MTH-058.revenue_usd.first_period} in the first month of the period.",
+    "note/C03/MTH-051.revenue_usd.top.region.2": "West and North, the largest regions, together account for {fact:MTH-051.revenue_usd.top.region.2} of total revenue.",
+    "note/C04/MTH-051.revenue_usd.share.product_line.Hardware": "Hardware accounts for {fact:MTH-051.revenue_usd.share.product_line.Hardware} of total revenue across all product lines.",
+    "note/C04/MTH-051.revenue_usd.top.product_line.2": "Hardware and Software, the largest product lines, together account for {fact:MTH-051.revenue_usd.top.product_line.2} of total revenue.",
+    "title/A01": "Total revenue rose by an average of {fact:MTH-029-time_trend.revenue_usd.coefficient.one month} per month over the period",
+    "title/A02": "Software revenue typically grew by {fact:STAT.trend.revenue_usd.product_line.Software} per month over the whole period",
+    "title/A03": "Revenue in the West region typically grew by {fact:STAT.trend.revenue_usd.region.West} per month over the whole period",
+    "title/C01": "Total monthly revenue rose {fact:MTH-058.revenue_usd.change_first_to_last} from the first month to the last",
+    "title/C02": "Software's share of total revenue rose {fact:STAT.mix.revenue_usd.product_line.Software} from the first year to the second",
+    "title/C03": "West earned the most revenue of any region, with a total of {fact:MTH-051.revenue_usd.value.region.West}",
+    "title/C04": "Hardware earned the most revenue of any product line, with a total of {fact:MTH-051.revenue_usd.value.product_line.Hardware}"
+  },
+  "origin": "Recorded from a live model (claude), 2026-12-27, on the synthetic data of this example."
+}

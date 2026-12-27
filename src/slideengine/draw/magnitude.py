@@ -6,7 +6,7 @@ the copies of other drawing modules. So everything here uses only what `_base` p
 the module-level names below, and every module-level name starts with `mag`/`MAG` so that it
 cannot collide with a helper of another module in the same script.
 
-Shared rules (dataviz skill; D001 plan): no title inside the picture, one value scale,
+Shared rules (dataviz skill): no title inside the picture, one value scale,
 direct labels before a legend, one accent plus context gray when something is emphasised,
 text in the text colours, bars from a zero baseline, horizontal text only.
 
@@ -44,7 +44,7 @@ from ._base import (
 )
 
 # Mark sizes in slide pixels (dataviz skill, references/marks-and-anatomy.md).
-MAG_DOT_MAX_PX = 24         # D010 keeps bubbles and target ticks independent of bar widths
+MAG_DOT_MAX_PX = 24         # keeps bubbles and target ticks independent of bar widths
 MAG_RADAR_MIN_R_PX = 24
 MAG_BAR_MAX_PX = 48         # a bar is at most this thick
 MAG_SLOT_SHARE = 0.64       # and never fills its slot
@@ -55,6 +55,7 @@ MAG_GAP_PX = 6              # between a mark and its direct label
 MAG_LABEL_CHARS = 28        # a category label wraps after this many characters (builder's choice)
 MAG_MAX_TICKS = 10          # tick labels kept along a crowded ordinal axis (doc 08 R-GR1: at most 10 gridlines)
 MAG_SLOPE_POINTS = 3        # a slope chart joins two, at most three positions (registry: slope)
+MAG_NAMED_AGAINST = 3       # so many units that went against the others are named beside a paired slope (as the analysis names them)
 
 
 def _mag_number(value, decimals=None, unit=""):
@@ -940,8 +941,17 @@ def _mag_paired(wide, data, options, style):
     for panel in (units, change):
         style_axes(panel, style)
         panel.margins(y=.12)
-    units.plot([0, 1], wide.to_numpy(float).T, color=colors["accent"], alpha=.55,
-               marker="o", linewidth=_mag_pt(MAG_LINE_PX))
+    readings = wide.to_numpy(float)
+    moved = np.sign(readings[:, 1] - readings[:, 0])
+    # The side that fewer units took stands out against the others, by name while the names of so few fit beside the lines.
+    up, down = int((moved > 0).sum()), int((moved < 0).sum())
+    against = moved == (1 if up < down else -1) if up != down and min(up, down) else np.zeros(len(moved), bool)
+    line = {"marker": "o", "linewidth": _mag_pt(MAG_LINE_PX)}
+    if against.any():
+        units.plot([0, 1], readings[~against].T, color=colors["context_line"], alpha=.75, **line)
+        units.plot([0, 1], readings[against].T, color=colors["accent"], zorder=3, **line)
+    else:
+        units.plot([0, 1], readings.T, color=colors["accent"], alpha=.55, **line)
     units.set_xticks([0, 1], [str(name).replace("_", " ") for name in wide.columns])
     units.set_xlim(-.2, 1.2)
     units.set_xlabel(options.get("x_label") or "Paired observations")
@@ -950,6 +960,15 @@ def _mag_paired(wide, data, options, style):
     change.scatter([0], [mean], color=colors["text_primary"], zorder=3, **_mag_dots(style))
     change.set_xticks([])
     change.set_xlabel(f"Mean change\n{level:.0%} confidence interval")
+    if 0 < against.sum() <= MAG_NAMED_AGAINST:
+        names = [str(name) for name in wide.index[against]]
+        units.set_xlim(-.2, 1.45)
+        fig.draw_without_rendering()
+        low, high = units.get_ylim()
+        room = 1.3 * style["font_size_pt"] / 72 * fig.dpi / units.get_window_extent().height * (high - low)
+        for name, at in zip(names, _mag_spread(readings[against, 1], room, low + room / 2, high - room / 2)):
+            units.annotate(name, (1, at), xytext=(_mag_pt(MAG_MARKER_PX / 2 + MAG_GAP_PX), 0), textcoords="offset points",
+                           va="center", fontsize=style["font_size_pt"], color=colors["text_primary"], annotation_clip=False)
     return fig
 
 

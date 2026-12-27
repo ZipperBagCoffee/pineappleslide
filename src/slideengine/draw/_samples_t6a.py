@@ -1,4 +1,4 @@
-"""Example data for the gallery: change over time, waterfall and the composite forms (ticket D001_T006, part a).
+"""Example data for the gallery: change over time, waterfall and the composite forms (part a).
 
     SAMPLES = {"<archetype>": function}      function(options) -> (pandas.DataFrame, fields)
 

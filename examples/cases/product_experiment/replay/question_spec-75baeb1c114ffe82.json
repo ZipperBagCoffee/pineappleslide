@@ -1,6 +1,6 @@
 {
   "task": "question_spec",
-  "prompt_sha256": "14f177f7a0dd42f3bce44d39069cb279b3e177a88396f6ee1ec0cc6224c81c00",
+  "prompt_sha256": "75baeb1c114ffe82914c2ef00f654f32335c1a0e55e52513cf8cbc0f9786a55f",
   "response": {
     "question_type": "W3",
     "intent": "DEVIATION",
@@ -10,18 +10,18 @@
     ],
     "measures": [
       {
-        "field": "time_months",
-        "aggregation": "median",
+        "field": "converted",
+        "aggregation": "rate",
         "match_type": "implicit",
-        "evidence_span": "progression-free survival",
+        "evidence_span": "conversion",
         "alternatives": []
       }
     ],
     "breakdowns": [
       {
-        "field": "arm",
+        "field": "variant",
         "match_type": "implicit",
-        "evidence_span": "the new treatment"
+        "evidence_span": "the new checkout page"
       }
     ],
     "filters": [],
@@ -32,7 +32,7 @@
     },
     "focus": [
       {
-        "field": "arm",
+        "field": "variant",
         "value": "treatment"
       }
     ],
@@ -42,5 +42,5 @@
     "assumption_log": [],
     "diagnostic_charts": []
   },
-  "origin": "Synthetic replay fixture from the example specification, T12 process fixture and fact templates. No live model."
+  "origin": "Synthetic replay fixture from the example specification, process fixture and fact templates. No live model."
 }

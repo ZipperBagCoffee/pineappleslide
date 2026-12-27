@@ -1,4 +1,4 @@
-# Settings of the report author (discussion D023). A value without a named source is an engine default.
+# Settings of the report author. A value without a named source is an engine default.
 
 audience: "Colleagues who are sharp but new to this subject. They read the report alone and decide or explain further with it."
 languages: {en: English, ko: Korean}        # as the prompts name them; a language also needs registry/text/<code>.yaml
@@ -6,7 +6,7 @@ languages: {en: English, ko: Korean}        # as the prompts name them; a langua
 model:                          # what differs from registry/question/llm.yaml
   model: null                   # null = the model the command line tool uses by default
   effort: null                  # null = the effort it uses by default
-  # The calls of the drawing test of I010 took 77 to 143 s; a whole story is a longer answer.
+  # The calls of a drawing test took 77 to 143 s; a whole story is a longer answer.
   timeout_seconds: 900
 pauses: [20, 60, 180]           # seconds to wait before a call that failed is made again
 parallel: 8                     # pictures worked on at once; each is one process of the command line tool, about 140 MB
@@ -17,11 +17,11 @@ rounds:                         # how often the model may look at its own work a
   expert: 2                     # looks of an expert at the finished analysis: with tests and objections, then at what became of them
   objections: 2                 # runs left at least to answer what the expert objects to
   story: 6                      # corrections of the pages before anything is drawn; each costs a minute, giving up costs the report
-  picture: 3                    # drawings of one picture; the test of I010 needed two to three
+  picture: 3                    # drawings of one picture; a test needed two to three
   repair: 2                     # more runs or drawings when the last one failed or still has a fault the engine measured
   # Readings of the finished pages, each followed by an edit: the first of all remarks, the others of what is false, missing, too much at
   # once or cannot be followed, and of what the reader did not need. There were four. Nine of thirteen remarks of the fourth had been answered before, and the answer was shortened away again; now who
-  # shortens is told of it (`keeps`), and the last edit is read on its own (D025), by somebody new too (D033).
+  # shortens is told of it (`keeps`), and the last edit is read on its own, by somebody new too.
   review: 3
   numbers: 2                    # times an editor may have numbers worked out for one edit that are not among the facts
 
@@ -33,7 +33,7 @@ sandbox:                        # one run of code the model wrote
 pages:
   least: 2
   most: 14
-  alike: 0.5                    # largest share of pages with one arrangement: habit, not content, makes more of them alike (D023 IA-3)
+  alike: 0.5                    # largest share of pages with one arrangement: habit, not content, makes more of them alike
   picture_least: {width: 260, height: 180}      # slide pixels; below this a picture with 12 pt words holds nothing
   needed:                       # what every report must hold, whatever its order
     evidence: "the answer must be shown in the data, not only said"

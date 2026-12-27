@@ -1,0 +1,17 @@
+{
+  "task": "story",
+  "prompt_sha256": "737bd5a189592d7d7378dadac9f03fa223819aad083f180f2a74226a11f8f16b",
+  "response": {
+    "conclusion": "운영비는 예산보다 {fact:MTH-043.actual_usd.gap_pct} 높고, Cloud infrastructure·Contractors에서 차이",
+    "note/A03/MTH-051-of_gap@variance_by_segment.actual_usd.share.cost_category.Cloud infrastructure": "예산 초과 항목 초과액의 {fact:MTH-051-of_gap@variance_by_segment.actual_usd.share.cost_category.Cloud infrastructure}는 Cloud infrastructure 몫이다",
+    "note/C01/MTH-043.actual_usd.variance.cost_category.Cloud infrastructure": "Cloud infrastructure 실제 비용은 예산보다 {fact:MTH-043.actual_usd.variance.cost_category.Cloud infrastructure} 많았다",
+    "note/C04/STAT.trend.actual_usd.cost_category.Cloud infrastructure": "Cloud infrastructure 예산 대비 차액은 통상 월 {fact:STAT.trend.actual_usd.cost_category.Cloud infrastructure} 늘었다",
+    "title/A04": "Engineering 예산 대비 월 차액은 하반기에 상반기보다 {fact:STAT.shift.actual_usd.department.Engineering} 늘었다",
+    "title/A05": "실제 비용 총액이 가장 큰 부서는 Engineering(순위 {fact:STAT.rank.actual_usd.department})이다",
+    "title/A06": "실제 비용 중 Engineering 비중은 하반기에 상반기보다 {fact:STAT.mix.actual_usd.department.Engineering} 늘었다",
+    "title/C02": "Cloud infrastructure 실제 비용은 예산보다 {fact:MTH-043.actual_usd.variance_pct.cost_category.Cloud infrastructure} 높았다",
+    "title/C03": "비용 중 Salaries and benefits 비중은 하반기에 {fact:STAT.mix.actual_usd.cost_category.Salaries and benefits} 줄었다",
+    "title/C04": "Contractors 예산 대비 월 차액은 하반기에 상반기보다 {fact:STAT.shift.actual_usd.cost_category.Contractors} 늘었다"
+  },
+  "origin": "Recorded from a live model (claude), 2026-12-27, on the synthetic data of this example."
+}

@@ -98,6 +98,14 @@ class SubQuestion(Spec):
         return saved
 
 
+class QuestionPair(Spec):
+    """Two columns with the same reading of the same units at two moments ("before" and "after"), which the question compares."""
+
+    before: str = Field(min_length=1)
+    after: str = Field(min_length=1)
+    unit: str | None = None                               # the column that names the units
+
+
 class QuestionSpec(Spec):
     raw: str = Field(min_length=1)
     question_type: QuestionType
@@ -110,6 +118,7 @@ class QuestionSpec(Spec):
     time: TimeSpec | None = None
     comparison: Comparison = Field(default_factory=Comparison)
     focus: list[FieldValue] = Field(default_factory=list)
+    pairs: list[QuestionPair] = Field(default_factory=list)
     requested_chart: str | None = None
     diagnostic_charts: list[str] = Field(default_factory=list)  # diagnostic chart names, ids or aliases directly asked about
     audience: Audience = "practitioner"
@@ -125,6 +134,7 @@ class QuestionSpec(Spec):
         names += [b.field for b in self.breakdowns]
         names += [f.field for f in self.filters]
         names += [f.field for f in self.focus]
+        names += [name for pair in self.pairs for name in (pair.before, pair.after, pair.unit) if name]
         if self.time is not None:
             names.append(self.time.field)
         return list(dict.fromkeys(names))

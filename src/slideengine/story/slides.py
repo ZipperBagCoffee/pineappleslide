@@ -17,7 +17,7 @@ from .wording import ascii_minus
 WHITE = "#FFFFFF"
 TEXT_LAYOUTS = ("conclusion", "checks_text", "limits", "next_steps", "appendix_text")
 
-# D012_T002 geometry inside the slots of registry/layouts.yaml, in canvas px (engine defaults).
+# Geometry inside the slots of registry/layouts.yaml, in canvas px (engine defaults).
 CARD_GAP, CARD_PAD_X, CARD_PAD_Y = 20, 20, 16
 CONTEXT_SEPARATOR = " · "                   # between the statements of a card's context
 CARD_NAME_GAP = 6                           # between the name of a card and its number
@@ -66,7 +66,7 @@ class Points:
     fact_ids: list[str] = field(default_factory=list)
 
 
-# D010 chrome uses filled rectangles and separate rules for HTML and Office parity.
+# The chrome uses filled rectangles and separate rules for HTML and Office parity.
 def _rect(name, x, y, width, height, token):
     return ShapeElement(id=name, box=Box(x=x, y=y, width=width, height=height), fill=config.color(token))
 

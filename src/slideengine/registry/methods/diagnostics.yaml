@@ -1,4 +1,4 @@
-# Premise diagnostics and what the engine does when one fires (ticket D001_T009).
+# Premise diagnostics and what the engine does when one fires.
 # Source: research doc 18, section 4.1 (engine rules 2, 3 and 5: a distribution premise never switches
 # the main method; a failed check adds a cross-check method and a limit sentence), section 4.2
 # (thresholds) and section 4.3 (which method is added), section 7.2 (agreement of a cross-check).

@@ -1,6 +1,6 @@
 {
   "task": "question_spec",
-  "prompt_sha256": "013911490ca23acbe8819031a317d8f37a97c2bdc0e3af79af45cc1f497ccb42",
+  "prompt_sha256": "fc30ada4ef1bcf460cd78aba2d9195f35c0da27fcbdce85ce8a99acf8be7c4f8",
   "response": {
     "question_type": "W2",
     "intent": "DEVIATION",
@@ -44,5 +44,5 @@
     "assumption_log": [],
     "diagnostic_charts": []
   },
-  "origin": "Synthetic replay fixture from the example specification, T12 process fixture and fact templates. No live model."
+  "origin": "Synthetic replay fixture from the example specification, process fixture and fact templates. No live model."
 }

@@ -1,7 +1,7 @@
 """Fact ledger: every computed result, with where it came from.
 
 The deck may only state numbers that are in this ledger (project goal G8).
-Research doc 17 section 10.2, I001 synthesis 5.
+Research doc 17 section 10.2.
 """
 
 from __future__ import annotations

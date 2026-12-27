@@ -166,6 +166,7 @@ class _Run:
               strength: float, impact: float, p_value: float | None = None, aggregation: str | None = None,
               answers: list[str] | None = None) -> Fact:
         field_name = measure if isinstance(measure, str) else measure.field
+        stated = {} if isinstance(measure, str) else measure.stated_in(definition)
         interval = ci if ci and all(math.isfinite(v) for v in ci) else None
         value = FactValue(number=float(number), unit=unit, display_decimals=max(0, min(6, int(decimals))), n=n,
                           ci_low=interval[0] if interval else None, ci_high=interval[1] if interval else None,
@@ -174,7 +175,7 @@ class _Run:
             id=f"STAT.{key}", type=fact_type, definition=definition, measure=field_name, aggregation=aggregation,
             breakdown=breakdown, subspace=[FieldValue(field=f, value=v) for f, v in subspace or []],
             focus=[FieldValue(field=f, value=v) for f, v in focus or []], value=value, direction=direction,
-            params=plain({**(params or {}), **({"p_value": p_value} if p_value is not None else {}), "detector": detector}),
+            params=plain({**stated, **(params or {}), **({"p_value": p_value} if p_value is not None else {}), "detector": detector}),
             method_id=None, code_ref=f"{CODE}:{detector}", answers=answers or [], origin="stats_only",
             scores={"strength": float(min(1.0, max(0.0, strength))), "impact": float(min(1.0, max(0.0, impact)))},
             checks=plain(checks or {}), causal_language_allowed=False,
@@ -219,11 +220,14 @@ class _Run:
             reference = frame[ctx.reference].astype("float64")
             values = (values - reference).where(values.notna() & reference.notna())
         grouped = pd.Series(values.values, index=pd.PeriodIndex(frame[ctx.time.column], freq=ctx.time.freq)).groupby(level=0)
-        series = grouped.sum(min_count=1) if measure.additive else grouped.mean()
-        return series.reindex(ctx.time.periods) * factor
+        return measure.aggregate(grouped).reindex(ctx.time.periods) * factor
 
     def _what(self, measure: MeasureContext) -> str:
+        """The name of the series, which the checks compare with the column. A definition says the statistic too (`_told`)."""
         return f"{measure.field} minus {self.ctx.reference}" if self.ctx.reference else measure.field
+
+    def _told(self, measure: MeasureContext) -> str:
+        return " ".join(filter(None, (measure.order_statistic, self._what(measure))))
 
     def _scopes(self) -> list[tuple[str | None, str | None, pd.DataFrame]]:
         """(dimension, level, rows): the whole data first, then every level of every dimension."""
@@ -267,8 +271,8 @@ class _Run:
             return
         min_periods = values.get("series_shape.min_periods")
         min_segment = ctx.limits.get("time_series.change_point.min_segment")
-        what, unit, grain = self._what(measure), difference_unit(measure.unit), ctx.time.grain
-        rate = measure.outcome_type == "binary" and not measure.additive
+        what, told, unit, grain = self._what(measure), self._told(measure), difference_unit(measure.unit), ctx.time.grain
+        rate = measure.is_share
         by_dim: dict[str | None, list[Fact]] = {}
         level_of: dict[str, str | None] = {}   # fact id -> the level its series belongs to
         own_change: dict[str, float] = {}      # fact id -> the change its own shape describes
@@ -302,7 +306,7 @@ class _Run:
                 shift = float(after.mean() - before.mean())
                 fact = self._fact(
                     f"shift.{key}", "F09",
-                    f"Change in the level of {what} per {grain}{where} from the period starting {_label(periods[position])} on, "
+                    f"Change in the level of {told} per {grain}{where} from the period starting {_label(periods[position])} on, "
                     "against the periods before it",
                     measure, shift, unit=unit, decimals=measure.decimals + (0 if rate else 1), n=len(y),
                     direction="increase" if shift > 0 else "decrease", subspace=subspace,
@@ -323,7 +327,7 @@ class _Run:
                 slope, intercept, low, high = stats.theilslopes(y, t, alpha=self.level)
                 fact = self._fact(
                     f"trend.{key}", "F08",
-                    f"Typical change in {what} per {grain}{where} from {_label(periods[0])} to {_label(periods[-1])} "
+                    f"Typical change in {told} per {grain}{where} from {_label(periods[0])} to {_label(periods[-1])} "
                     "(Sen's slope: the median of all pairwise slopes)",
                     measure, float(slope), unit=unit, n=len(y), ci=(float(low), float(high)),
                     decimals=uncertainty_decimals((high - low) / 2, measure.decimals + 1) if rate else measure.decimals + 1,
@@ -388,7 +392,7 @@ class _Run:
             label = _label(present.index[i])
             facts.append(self._fact(
                 f"unexpected.{measure.field}.{label}", "F11",
-                f"{what} in the period starting {label}, outside its expected range (straight trend, fences at "
+                f"{self._told(measure)} in the period starting {label}, outside its expected range (straight trend, fences at "
                 f"{multiplier:g} x the interquartile range of the remainder)",
                 measure, float(y[i]), unit=measure.unit, decimals=measure.decimals, n=len(y),
                 direction="higher" if remainder[i] > 0 else "lower",

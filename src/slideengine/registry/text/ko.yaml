@@ -1,4 +1,4 @@
-# 고정 문구, 한국어. D001 계획의 Reader Structure.
+# 고정 문구, 한국어.
 language: ko
 name: 한국어
 office_language_tag: ko-KR      # pptx 글에 적는 언어 표시
@@ -23,7 +23,7 @@ deck:
   rows: "{n}행"
   period: "{start} ~ {end}"
 
-# --- D012_T002: 숫자와 같은 줄에 두는 단위, 임원용 슬라이드 문구 ---
+# --- 숫자와 같은 줄에 두는 단위, 임원용 슬라이드 문구 ---
 glue_units: ["USD", "EUR", "KRW", "pp", "%p", "%", "원", "만", "억", "건", "명", "개월", "일", "주", "년"]
 
 explanations:                   # drawings that explain a relation of the report (compose.py)
@@ -56,7 +56,7 @@ summary:
 
 metric_patterns:                # 문장을 지표 카드의 이름, 값, 맥락으로 나누는 규칙 (story/wording.py)
   name_lead: '^(?!)'
-  # 이름은 명사로 끝난다. 받침에 따라 갈리는 조사(이/가, 을/를)는 story/wording.py가 앞말을 보고 뗀다 (D014_T002).
+  # 이름은 명사로 끝난다. 받침에 따라 갈리는 조사(이/가, 을/를)는 story/wording.py가 앞말을 보고 뗀다.
   name_tail: '(?:(?<=\s)측정값은|은|는|보다|에서|부터|까지|[\s,;:]+)+$'
   value_tail: '(?:이었습니다|였습니다|입니다|으로|로|만큼|이나|이|가|을|를|은|는|의|에)$|[).,;:]+$'
   # 숫자 뒤에 서술어만 남으면 지운다: "높았습니다", "가장 큽니다"
@@ -110,10 +110,12 @@ methods_table:
     aggregation: {sum: "합계로 비교", mean: "평균으로 비교", median: "중앙값으로 비교", rate: "비율로 비교"}
     grain: {day: "일 단위로 집계", week: "주 단위로 집계", month: "월 단위로 집계", quarter: "분기 단위로 집계", year: "연 단위로 집계"}
     basis: {target: "계획 대비로 비교", prev_period: "직전 기간과 비교"}
-# --- end D012_T002 ---
+# --- end ---
 
 cli:
   report_ready: "보고서가 준비됐습니다: {folder}"
+  report_open: "자료로 알 수 있는 것만 담은 보고서: {folder}"
+  not_answered: "이 자료로 답하지 못한 것:"
   deck_files: "  deck.html, deck.pdf, deck.pptx  (슬라이드 {n}장)"
   data_file: "  deck_data.xlsx  (차트 {n}개의 데이터)"
   script_file: "  make_charts.py  (차트를 다시 그립니다)"
@@ -268,6 +270,9 @@ chart_labels:
   mean_difference: 평균 차이
   standardized_change: 표준편차 단위 변화
   difference_in: "{name} 차이"
+  mix_of: "{name} 구성 변화"          # 두 시점 사이의 단계 이름 (analysis/methods/decompose.py)
+  within_each: "각 {name} 안의 변화"
+  other_categories: "그 밖의 {n}개"
   change_per_step: "1{step}당 {name} 변화"
   mean_of_paired_readings: 쌍을 이룬 두 측정값의 평균
   lower_limit_of_agreement: 일치 한계 하한

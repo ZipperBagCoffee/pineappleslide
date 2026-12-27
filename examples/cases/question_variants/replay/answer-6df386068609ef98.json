@@ -1,0 +1,15 @@
+{
+  "task": "answer",
+  "prompt_sha256": "6df386068609ef988e7db7b88c7f4e1f8247c3ce6e75576e3c92548d9a6577e6",
+  "response": {
+    "Q": {
+      "answer": [
+        "MTH-051.revenue_usd.share.product_line.Hardware",
+        "MTH-051.revenue_usd.share.product_line.Software",
+        "MTH-051.revenue_usd.share.product_line.Services"
+      ],
+      "missing": []
+    }
+  },
+  "origin": "Recorded from a live model (claude), 2026-12-27, on the synthetic data of this example."
+}

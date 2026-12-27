@@ -1,0 +1,9 @@
+{
+  "task": "story",
+  "prompt_sha256": "5a0cafa245d5be0f865f4c9228286003d4592ba35d7fa56b1e9c936a2bb0b43d",
+  "response": {
+    "conclusion": "New treatment extended progression-free survival, cutting progression or death hazard by {fact:MTH-096.time_months.hazard_change} versus standard care",
+    "title/C02": "New treatment lowered the hazard of progression or death versus standard care (hazard ratio {fact:MTH-096.time_months.hazard_ratio})"
+  },
+  "origin": "Recorded from a live model (claude), 2026-12-27, on the synthetic data of this example."
+}

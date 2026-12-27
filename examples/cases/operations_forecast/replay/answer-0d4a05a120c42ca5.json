@@ -1,0 +1,28 @@
+{
+  "task": "answer",
+  "prompt_sha256": "0d4a05a120c42ca53cad60f5789055b3ca2543efd06d8e70edf50b522a688f70",
+  "response": {
+    "Q": {
+      "answer": [
+        "MTH-063-forecast.units.mean",
+        "MTH-063-forecast.units.peak"
+      ],
+      "missing": []
+    },
+    "SQ1": {
+      "answer": [
+        "MTH-063.units.trend_slope",
+        "MTH-063.units.seasonal_amplitude",
+        "MTH-063.units.seasonal_strength"
+      ],
+      "missing": []
+    },
+    "SQ2": {
+      "answer": [
+        "MTH-063-forecast.units.forecast.2027-02-15"
+      ],
+      "missing": []
+    }
+  },
+  "origin": "Recorded from a live model (claude), 2026-12-27, on the synthetic data of this example."
+}

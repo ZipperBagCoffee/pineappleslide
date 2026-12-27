@@ -1,0 +1,15 @@
+{
+  "task": "answer",
+  "prompt_sha256": "1551e0cfe3c5f3ffe5e8c8ef8c57153265887af89015a8386828397a25633dea",
+  "response": {
+    "Q": {
+      "answer": [
+        "MTH-058.revenue_usd.change_first_to_last",
+        "MTH-058.revenue_usd.first_period",
+        "MTH-058.revenue_usd.last_period"
+      ],
+      "missing": []
+    }
+  },
+  "origin": "Recorded from a live model (claude), 2026-12-27, on the synthetic data of this example."
+}

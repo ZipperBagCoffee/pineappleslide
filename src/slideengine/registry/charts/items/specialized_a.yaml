@@ -47,7 +47,7 @@
   draw_function: qq_plot
   draw_options: {distribution: normal}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-001, '[N-QQ][N-PROB][SCI-ST][SM-G][ML:qqplot][ML:normplot]', doc 03 §3.1, 'proposal (researcher): n threshold']
+  sources: [doc 15 SPC-001, '[N-QQ][N-PROB][SCI-ST][SM-G][ML:qqplot][ML:normplot]', doc 03 §3.1, 'proposal (researcher): n threshold']
   notes: 'Message: checks a distributional (normality) assumption; tails and skew. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-004, MTH-099. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1002
@@ -62,7 +62,7 @@
     - {name: value, types: [Q]}
     - {name: group, types: [N]}
   conditions:
-    - {var: n_groups, op: ==, value: 2, source: docs/research/15-chart-catalog-specialized.md section 2.A SPC-002 (data-shape column), note: sample sizes may differ}
+    - {var: n_groups, op: ==, value: 2, source: doc 15 section 2.A SPC-002 (data-shape column), note: sample sizes may differ}
   required_elements:
     - 45-degree reference line
     - both axes in the same unit and range
@@ -81,7 +81,7 @@
   draw_function: qq_plot
   draw_options: {mode: two_sample}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-002, '[N-QQ][SM-G][ML:qqplot]']
+  sources: [doc 15 SPC-002, '[N-QQ][SM-G][ML:qqplot]']
   notes: 'Message: whether two groups share a distribution (shift in location or scale, change in symmetry). Lay substitute (doc 15): overlaid ECDFs, or a bihistogram (SPC-028). method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-004. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1003
@@ -112,7 +112,7 @@
   draw_function: qq_plot
   draw_options: {scale: probability}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-003, '[SM-G]', 'memory (not re-verified): distinction of use']
+  sources: [doc 15 SPC-003, '[SM-G]', 'memory (not re-verified): distinction of use']
   notes: 'Message: checks the fit in the centre of a distribution. Lay substitute (doc 15): ECDF with the fitted CDF overlaid. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-024. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1004
@@ -147,7 +147,7 @@
   draw_function: qq_plot
   draw_options: {distribution: chosen, probability_axis: true}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-004, '[N-PROB][SCI-ST][ML:probplot][REL][PYPI]']
+  sources: [doc 15 SPC-004, '[N-PROB][SCI-ST][ML:probplot][REL][PYPI]']
   notes: 'Message: which distribution fits the data. Lay substitute (doc 15): histogram with a fitted curve. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-024. Censoring is optional (doc 15: has_censoring possible). Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1005
@@ -182,7 +182,7 @@
   draw_function: line
   draw_options: {mark_points: [maximum], transform: ppcc_profile}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-005, '[N-PPCC][SCI-ST]']
+  sources: [doc 15 SPC-005, '[N-PPCC][SCI-ST]']
   notes: 'Message: best shape parameter of a distribution family. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-024. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Left out of draw_options at unification: mark=maximum (now mark_points).'
 
 - id: CH-1006
@@ -198,8 +198,8 @@
     - {name: x, types: [Q], required: false}
     - {name: y, types: [Q], required: false}
   conditions:
-    - {var: has_negative, op: ==, value: false, source: docs/research/15-chart-catalog-specialized.md section 2.A SPC-006 (data-shape column), note: values must be positive}
-    - {var: has_zero, op: ==, value: false, source: docs/research/15-chart-catalog-specialized.md section 2.A SPC-006 (data-shape column), note: values must be positive}
+    - {var: has_negative, op: ==, value: false, source: doc 15 section 2.A SPC-006 (data-shape column), note: values must be positive}
+    - {var: has_zero, op: ==, value: false, source: doc 15 section 2.A SPC-006 (data-shape column), note: values must be positive}
   required_elements:
     - x = lambda
     - y = normal-probability-plot correlation
@@ -218,7 +218,7 @@
   draw_function: line
   draw_options: {mark_points: [maximum], transform: boxcox_profile}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-006, '[N-BCN][SCI-ST]', 'memory (not re-verified): MATLAB']
+  sources: [doc 15 SPC-006, '[N-BCN][SCI-ST]', 'memory (not re-verified): MATLAB']
   notes: 'Message: choice of the transformation exponent lambda. Lay substitute (doc 15): two histograms, before and after the transformation. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-024. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Left out of draw_options at unification: mark=maximum (now mark_points).'
 
 - id: CH-1008
@@ -254,7 +254,7 @@
   draw_function: scatter
   draw_options: {zero_line: true}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-008, '[SKL-PE][SNS][ML:plotResiduals]', doc 06 §5.1]
+  sources: [doc 15 SPC-008, '[SKL-PE][SNS][ML:plotResiduals]', doc 06 §5.1]
   notes: 'Message: systematic error, non-linearity, heteroscedasticity. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-101. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): fitted -> x, residual -> y. Left out of draw_options at unification: x=fitted (implied by the fields).'
 
 - id: CH-1009
@@ -288,7 +288,7 @@
   draw_function: scatter
   draw_options: {transform: sqrt_abs_standardized_residual}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-009, memory (not re-verified)]
+  sources: [doc 15 SPC-009, memory (not re-verified)]
   notes: 'Message: equal-variance assumption. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-029. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): fitted -> x, residual -> y.'
 
 - id: CH-1010
@@ -328,7 +328,7 @@
   draw_function: diagnostic_panels
   draw_options: {layout: six_plot}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-010, '[N-6P][SM-G][ML:plotResiduals]']
+  sources: [doc 15 SPC-010, '[N-6P][SM-G][ML:plotResiduals]']
   notes: 'Message: one-pass check that a fit is valid. Data shape not encoded as a condition: one explanatory variable for the 6-plot. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-029. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1011
@@ -365,7 +365,7 @@
   draw_function: bubble
   draw_options: {reference_lines: [influence_limits], label_points: selected}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-011, '[SM-INFL][SM-G][ML:plotDiagnostics]', 'memory (not re-verified): reference-line values']
+  sources: [doc 15 SPC-011, '[SM-INFL][SM-G][ML:plotDiagnostics]', 'memory (not re-verified): reference-line values']
   notes: 'Message: identifies observations that drive the result. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-029. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): leverage -> x, residual -> y, influence -> size.'
 
 - id: CH-1012
@@ -400,7 +400,7 @@
   draw_function: lollipop
   draw_options: {orientation: v, sort: none, reference_lines: [threshold]}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-012, '[SM-STATS][ML:plotDiagnostics]', 'memory (not re-verified): threshold convention']
+  sources: [doc 15 SPC-012, '[SM-STATS][ML:plotDiagnostics]', 'memory (not re-verified): threshold convention']
   notes: 'Message: size of influence per observation. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-029. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): observation -> category, influence -> value.'
 
 - id: CH-1013
@@ -434,7 +434,7 @@
   draw_function: scatter
   draw_options: {fit: linear}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-013, '[SM-PARTREG][ML:plotAdded][ML:addedvarplot]']
+  sources: [doc 15 SPC-013, '[SM-PARTREG][ML:plotAdded][ML:addedvarplot]']
   notes: 'Message: net effect after controlling for the other variables. Data shape not encoded as a condition: at least 2 explanatory variables. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-029. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1014
@@ -467,7 +467,7 @@
   draw_function: scatter
   draw_options: {fit: linear, smoother: true}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-014, '[SM-CCPR][SM-G]']
+  sources: [doc 15 SPC-014, '[SM-CCPR][SM-G]']
   notes: 'Message: checks one variable''s non-linear contribution. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-029. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1015
@@ -505,7 +505,7 @@
   draw_function: line_band
   draw_options: {}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-015, '[ML:plotEffects][ML:plotAdjustedResponse][ML:plotSlice][ML:plotInteraction]', 'memory (not re-verified): Python route']
+  sources: [doc 15 SPC-015, '[ML:plotEffects][ML:plotAdjustedResponse][ML:plotSlice][ML:plotInteraction]', 'memory (not re-verified): Python route']
   notes: 'Message: change of the adjusted response as a predictor changes. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): estimate -> y.'
 
 - id: CH-1016
@@ -522,7 +522,7 @@
     - {name: lower, types: [Q]}
     - {name: upper, types: [Q]}
   conditions:
-    - {var: has_interval, op: ==, value: true, source: docs/research/15-chart-catalog-specialized.md section 2.A SPC-016 (data-shape column), note: 'estimate, lower and upper columns'}
+    - {var: has_interval, op: ==, value: true, source: doc 15 section 2.A SPC-016 (data-shape column), note: 'estimate, lower and upper columns'}
     - {var: n_categories, op: <=, value: 20, proposed: true, note: doc 15 marks the item count as a proposal}
   required_elements:
     - no-effect reference line (0 or 1)
@@ -546,7 +546,7 @@
   draw_function: interval_plot
   draw_options: {reference_lines: [null_value], log_axis_for_ratios: true}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-016, '[SM-DOT][LL-COX][FP][ML:coefCI][ML:errorbar]', 'proposal (researcher): number of items']
+  sources: [doc 15 SPC-016, '[SM-DOT][LL-COX][FP][ML:coefCI][ML:errorbar]', 'proposal (researcher): number of items']
   notes: 'Message: size, direction and interval of coefficients. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): label -> category.'
 
 - id: CH-1017
@@ -563,8 +563,8 @@
     - {name: lower, types: [Q]}
     - {name: upper, types: [Q]}
   conditions:
-    - {var: n_groups, op: '>=', value: 2, source: docs/research/15-chart-catalog-specialized.md section 2.A SPC-017 (data-shape column)}
-    - {var: obs_per_group, op: '>=', value: 2, source: docs/research/15-chart-catalog-specialized.md section 2.A SPC-017 (data-shape column)}
+    - {var: n_groups, op: '>=', value: 2, source: doc 15 section 2.A SPC-017 (data-shape column)}
+    - {var: obs_per_group, op: '>=', value: 2, source: doc 15 section 2.A SPC-017 (data-shape column)}
   required_elements:
     - zero reference line
     - direction of the difference (A minus B)
@@ -585,7 +585,7 @@
   draw_function: interval_plot
   draw_options: {reference_lines: [0]}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-017, '[SM-TUKEY][ML:multcompare]', doc 06 §4.1]
+  sources: [doc 15 SPC-017, '[SM-TUKEY][ML:multcompare]', doc 06 §4.1]
   notes: 'Message: whether a between-group difference includes zero. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-008, MTH-077. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): comparison -> category, difference -> estimate.'
 
 - id: CH-1018
@@ -621,7 +621,7 @@
   draw_function: estimation_plot
   draw_options: {}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-018, '[PYPI]', 'memory (not re-verified): layout (documentation address returned 404)', 'proposal (researcher): number of categories']
+  sources: [doc 15 SPC-018, '[PYPI]', 'memory (not re-verified): layout (documentation address returned 404)', 'proposal (researcher): number of categories']
   notes: 'Message: raw data, effect size and bootstrap distribution on one page. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-004. Paired data is optional (doc 15: paired optional). Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1019
@@ -638,7 +638,7 @@
     - {name: lower, types: [Q]}
     - {name: upper, types: [Q]}
   conditions:
-    - {var: has_interval, op: ==, value: true, source: docs/research/15-chart-catalog-specialized.md section 2.A SPC-019 (data-shape column)}
+    - {var: has_interval, op: ==, value: true, source: doc 15 section 2.A SPC-019 (data-shape column)}
   required_elements:
     - vertical lines at plus and minus delta (marked as pre-specified)
     - interval
@@ -659,7 +659,7 @@
   draw_function: interval_plot
   draw_options: {reference_lines: [equivalence_margins]}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-019, '[SM-STATS]', 'memory (not re-verified): figure form, 90 % interval convention']
+  sources: [doc 15 SPC-019, '[SM-STATS]', 'memory (not re-verified): figure form, 90 % interval convention']
   notes: 'Message: whether the difference interval lies inside the allowed margin. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): label -> category.'
 
 - id: CH-1020
@@ -696,7 +696,7 @@
   draw_function: line
   draw_options: {reference_lines: [0.8]}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-020, '[SM-PWR][ML:sampsizepwr]', 'doc 01 #22']
+  sources: [doc 15 SPC-020, '[SM-PWR][ML:sampsizepwr]', 'doc 01 #22']
   notes: 'Message: relation of sample size and effect size to power. Drawn from design values (alpha, effect size, range of n); no data needed. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): sample_size -> x, power -> y, effect_size -> series. Drawn from design or concept parameters, not from a data table (doc 15 section 6, item 14).'
 
 - id: CH-1021
@@ -736,7 +736,7 @@
   draw_function: scatter
   draw_options: {transform: mean_difference}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-021, doc 04 §3, '[SM-BA]']
+  sources: [doc 15 SPC-021, doc 04 §3, '[SM-BA]']
   notes: 'Message: agreement of two measurement methods. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1022
@@ -772,7 +772,7 @@
   draw_function: violin
   draw_options: {side: half, inner: box, points: true}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-022, '[PTP][PYPI][SNS][ML:violinplot]', 'proposal (researcher): numeric conditions']
+  sources: [doc 15 SPC-022, '[PTP][PYPI][SNS][ML:violinplot]', 'proposal (researcher): numeric conditions']
   notes: 'Message: distribution shape plus summary plus raw data. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-010. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1024
@@ -803,7 +803,7 @@
   draw_function: strip
   draw_options: {layout: density_jitter}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-024, '[WIKI: Sina plot intro][ML:swarmchart]', doc 08 §1.2]
+  sources: [doc 15 SPC-024, '[WIKI: Sina plot intro][ML:swarmchart]', doc 08 §1.2]
   notes: 'Message: individual points spread to the width of the density. Lay substitute (doc 15): box plot. Data shape not encoded as a condition: medium or larger number of observations per group. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1027
@@ -835,7 +835,7 @@
   draw_function: box
   draw_options: {kind: letter_value}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-027, '[SNS]', 'memory (not re-verified): use']
+  sources: [doc 15 SPC-027, '[SNS]', 'memory (not re-verified): use']
   notes: 'Message: tail quantiles of a large sample. Data shape not encoded as a condition: n_rows of several thousand or more. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1028
@@ -850,7 +850,7 @@
     - {name: value, types: [Q]}
     - {name: group, types: [N]}
   conditions:
-    - {var: n_groups, op: ==, value: 2, source: docs/research/15-chart-catalog-specialized.md section 2.A SPC-028 (data-shape column)}
+    - {var: n_groups, op: ==, value: 2, source: doc 15 section 2.A SPC-028 (data-shape column)}
   required_elements:
     - mirrored placement above and below the axis
     - common bins
@@ -870,7 +870,7 @@
   draw_function: histogram
   draw_options: {mirrored: true}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-028, '[N-BIH][MPL-G]']
+  sources: [doc 15 SPC-028, '[N-BIH][MPL-G]']
   notes: 'Message: change in location, spread and shape between two groups (before and after). method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-004. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1032
@@ -903,7 +903,7 @@
   draw_function: mekko
   draw_options: {value_axis: percent, shading: residual, transform: crosstab_count}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-032, doc 08 D6, '[SM-G]', 'proposal (researcher): number of categories']
+  sources: [doc 15 SPC-032, doc 08 D6, '[SM-G]', 'proposal (researcher): number of categories']
   notes: 'Message: association of two categorical variables. Lay substitute (doc 15): 100 % stacked bar. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. path is both because the row cites a row of the doc 08 intent decision table. Field names follow the drawing archetype (was -> now): row -> series, column -> category. Checked against GEN-054, which the registry worker flagged as the same chart, and kept as its own item: specialist variant: the tiles are shaded by the residual from an independence model, which needs a fitted model; same archetype (mekko) with shading: residual.'
 
 - id: CH-1033
@@ -935,7 +935,7 @@
   draw_function: diagnostic_panels
   draw_options: {layout: four_plot}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-033, doc 03 §3.1, '[N-GAL][N-LAG][PD]']
+  sources: [doc 15 SPC-033, doc 03 §3.1, '[N-GAL][N-LAG][PD]']
   notes: 'Message: one-pass check of fixed location, fixed spread, randomness and distribution. Data shape not encoded as a condition: measurement order must be preserved. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-098. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1034
@@ -969,7 +969,7 @@
   draw_function: histogram
   draw_options: {x_reference_lines: [estimate, interval]}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-034, '[N-BOOT][PD][SCI-ST]', 'memory (not re-verified): MATLAB']
+  sources: [doc 15 SPC-034, '[N-BOOT][PD][SCI-ST]', 'memory (not re-verified): MATLAB']
   notes: 'Message: sampling distribution of a statistic and its interval. The chart receives the bootstrap replicates of the chosen statistic. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): statistic -> value.'
 
 - id: CH-1035
@@ -1004,7 +1004,7 @@
   draw_function: slope
   draw_options: {summary: difference_with_ci}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-035, doc 04 §3, doc 08 G8]
+  sources: [doc 15 SPC-035, doc 04 §3, doc 08 G8]
   notes: 'Message: change per unit between before and after. Data shape not encoded as a condition: at most a few dozen units. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-013. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. path is both because the row cites a row of the doc 08 intent decision table. Field names follow the drawing archetype (was -> now): unit -> category, before -> value, after -> value. Checked against GEN-022, which the registry worker flagged as the same chart, and kept as its own item: specialist variant: one line per individual unit of a paired design with a difference-and-interval summary; same archetype (slope).'
 
 - id: CH-1036
@@ -1020,7 +1020,7 @@
     - {name: block, types: [N]}
     - {name: value, types: [Q]}
   conditions:
-    - {var: n_groups, op: '>=', value: 3, source: docs/research/15-chart-catalog-specialized.md section 2.A SPC-036 (data-shape column), note: treatments}
+    - {var: n_groups, op: '>=', value: 3, source: doc 15 section 2.A SPC-036 (data-shape column), note: treatments}
   required_elements:
     - rank axis
     - connecting bars for groups without a significant difference
@@ -1040,7 +1040,7 @@
   draw_function: critical_difference
   draw_options: {}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-036, '[SPH][PYPI]', 'memory (not re-verified): interpretation']
+  sources: [doc 15 SPC-036, '[SPH][PYPI]', 'memory (not re-verified): interpretation']
   notes: 'Message: mean ranks of several treatments (models) and the groups that are not distinguishable. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-013. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1037
@@ -1073,7 +1073,7 @@
   draw_function: heatmap
   draw_options: {color_bins: significance_levels}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-037, '[SPH]']
+  sources: [doc 15 SPC-037, '[SPH]']
   notes: 'Message: post-hoc test result for each pair of groups. Lay substitute (doc 15): difference CI plot (SPC-017). method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-012. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): group_a -> row, group_b -> column, p_value -> value.'
 
 - id: CH-1038
@@ -1107,7 +1107,7 @@
   draw_function: rootogram
   draw_options: {}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-038, '[AZ]', 'memory (not re-verified): definition']
+  sources: [doc 15 SPC-038, '[AZ]', 'memory (not re-verified): definition']
   notes: 'Message: observed vs expected frequencies of a count model. Lay substitute (doc 15): observed vs expected bars. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-031. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1040
@@ -1124,7 +1124,7 @@
     - {name: lower, types: [Q], max_count: 3}
     - {name: upper, types: [Q], max_count: 3}
   conditions:
-    - {var: has_interval, op: ==, value: true, source: docs/research/15-chart-catalog-specialized.md section 2.B SPC-040 (data-shape column), note: an estimate with intervals at 2 to 3 levels}
+    - {var: has_interval, op: ==, value: true, source: doc 15 section 2.B SPC-040 (data-shape column), note: an estimate with intervals at 2 to 3 levels}
   required_elements:
     - legend of thickness per level (e.g. 66 % and 95 %)
     - point estimate
@@ -1142,7 +1142,7 @@
   draw_function: interval_plot
   draw_options: {graded: true}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-040, doc 06 §4.2, doc 08 J1, '[GGD-S]']
+  sources: [doc 15 SPC-040, doc 06 §4.2, doc 08 J1, '[GGD-S]']
   notes: 'Message: several confidence levels shown by thickness or lightness. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. path is both because the row cites a row of the doc 08 intent decision table. Field names follow the drawing archetype (was -> now): label -> category.'
 
 - id: CH-1041
@@ -1159,7 +1159,7 @@
     - {name: lower, types: [Q]}
     - {name: upper, types: [Q]}
   conditions:
-    - {var: has_interval, op: ==, value: true, source: docs/research/15-chart-catalog-specialized.md section 2.B SPC-041 (data-shape column), note: lower and upper columns}
+    - {var: has_interval, op: ==, value: true, source: doc 15 section 2.B SPC-041 (data-shape column), note: lower and upper columns}
   required_elements:
     - band type (confidence or prediction) and level stated
     - centre line
@@ -1177,7 +1177,7 @@
   draw_function: line_band
   draw_options: {}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-041, doc 06 §4.1 U5, '[MPL][ML:fill][ML:xregion]']
+  sources: [doc 15 SPC-041, doc 06 §4.1 U5, '[MPL][ML:fill][ML:xregion]']
   notes: 'Message: uncertainty of a trend line; range of individual values. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Checked against GEN-035, which the registry worker flagged as the same chart, and kept as its own item: not the same chart: a band around a fitted curve over any x, not a time projection with an actual/forecast divide; same archetype (line_band).'
 
 - id: CH-1043
@@ -1208,7 +1208,7 @@
   draw_function: strip
   draw_options: {layout: stacked, transform: quantiles, reference_lines: [0]}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-043, doc 06 §4.2·§4.4, '[GGD-S][GGD-D][AZ]']
+  sources: [doc 15 SPC-043, doc 06 §4.2·§4.4, '[GGD-S][GGD-D][AZ]']
   notes: 'Message: probability as ''how many dots out of how many''. Lay substitute (doc 15): usable as is (already a lay form). Data shape not encoded as a condition: a sample or distribution reduced to 20 to 100 quantiles. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Unification note: looked at against GEN-069 (Wilkinson dot plot): dots are quantiles of a predictive distribution, not observations; kept, same archetype (strip).'
 
 - id: CH-1044
@@ -1241,7 +1241,7 @@
   draw_function: violin
   draw_options: {side: half, inner: interval}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-044, '[GGD-S][ML:violinplot]', doc 08 J1]
+  sources: [doc 15 SPC-044, '[GGD-S][ML:violinplot]', doc 08 J1]
   notes: 'Message: distribution shape and interval summary together. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-007, MTH-072. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. path is both because the row cites a row of the doc 08 intent decision table.'
 
 - id: CH-1045
@@ -1272,7 +1272,7 @@
   draw_function: violin
   draw_options: {side: both, inner: interval}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-045, '[GGD-S]']
+  sources: [doc 15 SPC-045, '[GGD-S]']
   notes: 'Message: symmetric density with interval. Lay substitute (doc 15): point with interval. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-072. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1046
@@ -1303,7 +1303,7 @@
   draw_function: gradient_interval
   draw_options: {}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-046, doc 06 §4.2, '[GGD-S][GGD-R]']
+  sources: [doc 15 SPC-046, doc 06 §4.2, '[GGD-S][GGD-R]']
   notes: 'Message: a band that fades as values become less likely. Lay substitute (doc 15): graded interval (SPC-040). Data shape not encoded as a condition: a distribution or many quantiles. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1047
@@ -1334,7 +1334,7 @@
   draw_function: ecdf
   draw_options: {curve: ccdf}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-047, doc 06 §4.2, '[MPL-ECDF][GGD-S][ML:ecdf]']
+  sources: [doc 15 SPC-047, doc 06 §4.2, '[MPL-ECDF][GGD-S][ML:ecdf]']
   notes: 'Message: reads ''probability of exceeding X'' directly. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1048
@@ -1368,7 +1368,7 @@
   draw_function: small_multiples
   draw_options: {panel_measure: same, value_axes: shared}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-048, doc 06 §4.2, 'proposal (researcher): number of panels']
+  sources: [doc 15 SPC-048, doc 06 §4.2, 'proposal (researcher): number of panels']
   notes: 'Message: several pictures of outcomes that could happen. Lay substitute (doc 15): usable as is. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1049
@@ -1403,7 +1403,7 @@
   draw_function: line
   draw_options: {style: spaghetti, center_line: true}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-049, doc 06 §4.2, '[GGD-R]', 'proposal (researcher): number of paths']
+  sources: [doc 15 SPC-049, doc 06 §4.2, '[GGD-R]', 'proposal (researcher): number of paths']
   notes: 'Message: bundle of equally plausible paths or fitted lines. Lay substitute (doc 15): fan chart (SPC-042). Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): path -> series.'
 
 - id: CH-1050
@@ -1437,7 +1437,7 @@
   draw_function: functional_boxplot
   draw_options: {}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-050, '[SM-G][GGD-R]']
+  sources: [doc 15 SPC-050, '[SM-G][GGD-R]']
   notes: 'Message: centre, range and outlying curves of a set of curves. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1051
@@ -1454,7 +1454,7 @@
     - {name: lower, types: [Q]}
     - {name: upper, types: [Q]}
   conditions:
-    - {var: has_interval, op: ==, value: true, source: docs/research/15-chart-catalog-specialized.md section 2.B SPC-051 (data-shape column)}
+    - {var: has_interval, op: ==, value: true, source: doc 15 section 2.B SPC-051 (data-shape column)}
   required_elements:
     - reference line
     - interval level (HDI vs ETI)
@@ -1473,7 +1473,7 @@
   draw_function: interval_plot
   draw_options: {sort: desc, sort_by: estimate}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-051, '[AZ]']
+  sources: [doc 15 SPC-051, '[AZ]']
   notes: 'Message: sorted comparison of intervals for many parameters or units. Lay substitute (doc 15): dot plot highlighting only a few top and bottom items. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): label -> category.'
 
 - id: CH-1052
@@ -1507,7 +1507,7 @@
   draw_function: density
   draw_options: {overlay_groups: true}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-052, '[AZ]']
+  sources: [doc 15 SPC-052, '[AZ]']
   notes: 'Message: how much the data changed the belief. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): stage -> group.'
 
 - id: CH-1053
@@ -1541,7 +1541,7 @@
   draw_function: density
   draw_options: {overlay_groups: true, bundle: predictive_draws}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-053, '[AZ]']
+  sources: [doc 15 SPC-053, '[AZ]']
   notes: 'Message: whether data generated by the model resemble the observations. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): kind -> group.'
 
 - id: CH-1054
@@ -1573,7 +1573,7 @@
   draw_function: scatter
   draw_options: {ellipse: true}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-054, '[MPL-G][SM-G]']
+  sources: [doc 15 SPC-054, '[MPL-G][SM-G]']
   notes: 'Message: range of a two-dimensional estimate or cluster. Lay substitute (doc 15): scatter plot with group mean points. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1056
@@ -1588,8 +1588,8 @@
     - {name: time, types: [T]}
     - {name: value, types: [Q]}
   conditions:
-    - {var: regular_interval, op: ==, value: true, source: docs/research/15-chart-catalog-specialized.md section 2.C SPC-056 (data-shape column)}
-    - {var: n_cycles, op: '>=', value: 2, source: docs/research/15-chart-catalog-specialized.md section 2.C SPC-056 (data-shape column)}
+    - {var: regular_interval, op: ==, value: true, source: doc 15 section 2.C SPC-056 (data-shape column)}
+    - {var: n_cycles, op: '>=', value: 2, source: doc 15 section 2.C SPC-056 (data-shape column)}
   required_elements:
     - four stacked panels
     - scale bar per panel
@@ -1611,7 +1611,7 @@
   draw_function: decomposition_panels
   draw_options: {}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-056, 'doc 05 #4, §6', '[SM-TSA][SM-STL][ML:trenddecomp]']
+  sources: [doc 15 SPC-056, 'doc 05 #4, §6', '[SM-TSA][SM-STL][ML:trenddecomp]']
   notes: 'Message: whether a change is trend, seasonality or noise. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1057
@@ -1641,7 +1641,7 @@
   draw_function: decomposition_panels
   draw_options: {seasonal_components: multiple}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-057, '[SM-TSA]', 'memory (not re-verified): MATLAB route']
+  sources: [doc 15 SPC-057, '[SM-TSA]', 'memory (not re-verified): MATLAB route']
   notes: 'Message: separates overlapping daily, weekly and yearly seasonality. Lay substitute (doc 15): weekday by hour heatmap. Data shape not encoded as a condition: high-frequency series (hourly or daily) with 2 or more periods. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1060
@@ -1675,7 +1675,7 @@
   draw_function: small_multiples
   draw_options: {panel: line}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-060, '[SM-SDIAG]']
+  sources: [doc 15 SPC-060, '[SM-SDIAG]']
   notes: 'Message: whether the decomposed seasonal component is stable at each position in the cycle. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-052. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1061
@@ -1708,7 +1708,7 @@
   draw_function: scatter
   draw_options: {transform: lag}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-061, '[N-LAG][PD][SKT][ML:lagmatrix]']
+  sources: [doc 15 SPC-061, '[N-LAG][PD][SKT][ML:lagmatrix]']
   notes: 'Message: randomness and autocorrelation structure. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Left out of draw_options at unification: x=lagged_value (now transform: lag).'
 
 - id: CH-1062
@@ -1723,7 +1723,7 @@
     - {name: time, types: [T]}
     - {name: value, types: [Q]}
   conditions:
-    - {var: regular_interval, op: ==, value: true, source: docs/research/15-chart-catalog-specialized.md section 2.C SPC-062 (data-shape column)}
+    - {var: regular_interval, op: ==, value: true, source: doc 15 section 2.C SPC-062 (data-shape column)}
     - {var: n_time_points, op: '>=', value: 50, proposed: true, note: doc 15 marks the time-point count as a proposal}
   required_elements:
     - significance bounds (plus or minus 1.96 / sqrt(T))
@@ -1744,7 +1744,7 @@
   draw_function: acf_bar
   draw_options: {kind: acf}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-062, 'doc 05 #5, §3.1', '[SM-G][PD][ML:autocorr]', 'proposal (researcher): number of time points']
+  sources: [doc 15 SPC-062, 'doc 05 #5, §3.1', '[SM-G][PD][ML:autocorr]', 'proposal (researcher): number of time points']
   notes: 'Message: autocorrelation by lag; remaining pattern. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1063
@@ -1759,7 +1759,7 @@
     - {name: time, types: [T]}
     - {name: value, types: [Q]}
   conditions:
-    - {var: regular_interval, op: ==, value: true, source: docs/research/15-chart-catalog-specialized.md section 2.C SPC-063 (data-shape column)}
+    - {var: regular_interval, op: ==, value: true, source: doc 15 section 2.C SPC-063 (data-shape column)}
     - {var: n_time_points, op: '>=', value: 50, proposed: true, note: same as SPC-062; proposal}
   required_elements:
     - significance bounds
@@ -1780,7 +1780,7 @@
   draw_function: acf_bar
   draw_options: {kind: pacf}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-063, '[SM-G][ML:parcorr]']
+  sources: [doc 15 SPC-063, '[SM-G][ML:parcorr]']
   notes: 'Message: identifies the AR order. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-061. Doc 15 gives data shape and misuse as ''same as above''; both are copied from SPC-062. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1064
@@ -1814,7 +1814,7 @@
   draw_function: acf_bar
   draw_options: {kind: ccf}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-064, '[SM-G][MPL][ML:crosscorr][ML:xcorr]']
+  sources: [doc 15 SPC-064, '[SM-G][MPL][ML:crosscorr][ML:xcorr]']
   notes: 'Message: lead and lag between two series. Data shape not encoded as a condition: two series at the same interval. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): value_a -> value, value_b -> value.'
 
 - id: CH-1065
@@ -1850,7 +1850,7 @@
   draw_function: segmented_line
   draw_options: {segment_line: mean}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-065, '[RPT][PYPI][ML:findchangepts][ML:ischange]', 'proposal (researcher): number of time points']
+  sources: [doc 15 SPC-065, '[RPT][PYPI][ML:findchangepts][ML:ischange]', 'proposal (researcher): number of time points']
   notes: 'Message: when level, slope or variance changed. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): time -> x, value -> y.'
 
 - id: CH-1066
@@ -1867,7 +1867,7 @@
     - {name: lower, types: [Q]}
     - {name: upper, types: [Q]}
   conditions:
-    - {var: has_interval, op: ==, value: true, source: docs/research/15-chart-catalog-specialized.md section 2.C SPC-066 (data-shape column), note: 'expected range (lower, upper)'}
+    - {var: has_interval, op: ==, value: true, source: doc 15 section 2.C SPC-066 (data-shape column), note: 'expected range (lower, upper)'}
   required_elements:
     - grey expected band
     - anomalous spans shaded or points marked
@@ -1888,7 +1888,7 @@
   draw_function: line_band
   draw_options: {flag_points: true, shaded_spans: true}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-066, 'doc 05 #26', '[MPL][ML:isoutlier][ML:xregion]']
+  sources: [doc 15 SPC-066, 'doc 05 #26', '[MPL][ML:isoutlier][ML:xregion]']
   notes: 'Message: when the series left its expected range. Lay substitute (doc 15): usable as is. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): time -> x, value -> y.'
 
 - id: CH-1067
@@ -1922,7 +1922,7 @@
   draw_function: forecast_vs_actual
   draw_options: {}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-067, 'doc 05 #6', '[SKT]']
+  sources: [doc 15 SPC-067, 'doc 05 #6', '[SKT]']
   notes: 'Message: whether the forecast was right. Lay substitute (doc 15): usable as is. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-060, MTH-061. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1068
@@ -1958,7 +1958,7 @@
   draw_function: diagnostic_panels
   draw_options: {layout: ts_residual}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-068, '[SM-DIAG][ML:infer]']
+  sources: [doc 15 SPC-068, '[SM-DIAG][ML:infer]']
   notes: 'Message: whether residuals are white noise. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-060, MTH-061. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1069
@@ -1995,7 +1995,7 @@
   draw_function: line
   draw_options: {reference_series: [naive]}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-069, 'doc 05 §4.2, §6.1', 'memory (not re-verified): Prophet function name (not read, documentation moved)']
+  sources: [doc 15 SPC-069, 'doc 05 §4.2, §6.1', 'memory (not re-verified): Prophet function name (not read, documentation moved)']
   notes: 'Message: how much the error grows as the forecast horizon lengthens. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): horizon -> x, metric -> y, cutoff -> series.'
 
 - id: CH-1070
@@ -2030,7 +2030,7 @@
   draw_function: gantt
   draw_options: {}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-070, '[SKT][MPL]']
+  sources: [doc 15 SPC-070, '[SKT][MPL]']
   notes: 'Message: how training and evaluation spans were cut. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-066. Drawn from the split definition (training window, forecast horizon, step); no measured data needed. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): split -> row, kind -> color.'
 
 - id: CH-1071
@@ -2063,7 +2063,7 @@
   draw_function: calibration_curve
   draw_options: {kind: interval_coverage}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-071, '[AZ][SKT]']
+  sources: [doc 15 SPC-071, '[AZ][SKT]']
   notes: 'Message: whether intervals contained as much as they claim. Data shape not encoded as a condition: a predictive distribution (or quantiles) plus actuals. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-066. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): nominal -> predicted. Left out of draw_options at unification: alternative_form=pit_histogram (another picture, not an option of this archetype).'
 
 - id: CH-1073
@@ -2099,7 +2099,7 @@
   draw_function: line_band
   draw_options: {band_style: lines}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-073, '[SM-CUSUM][ML:cusumtest]', 'memory (not re-verified): `plot_cusum_squares`']
+  sources: [doc 15 SPC-073, '[SM-CUSUM][ML:cusumtest]', 'memory (not re-verified): `plot_cusum_squares`']
   notes: 'Message: whether regression coefficients are stable over time. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-056. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): time -> x, statistic -> y.'
 
 - id: CH-1074
@@ -2134,7 +2134,7 @@
   draw_function: line_band
   draw_options: {}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-074, '[ML:recreg]', 'memory (not re-verified): statsmodels function name']
+  sources: [doc 15 SPC-074, '[ML:recreg]', 'memory (not re-verified): statsmodels function name']
   notes: 'Message: how a coefficient estimate changes as the sample grows. Lay substitute (doc 15): bars comparing the coefficient before and after. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): time -> x, estimate -> y.'
 
 - id: CH-1075
@@ -2172,7 +2172,7 @@
   draw_function: line_band
   draw_options: {reference_lines: [0]}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-075, '[SM-IRF][ML:armairf][ML:irf]']
+  sources: [doc 15 SPC-075, '[SM-IRF][ML:armairf][ML:irf]']
   notes: 'Message: lagged effect of a shock in one variable on another. Data shape not encoded as a condition: multivariate time series. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): horizon -> x, response -> y, pair -> series.'
 
 - id: CH-1076
@@ -2207,7 +2207,7 @@
   draw_function: line
   draw_options: {shaded_spans: true}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-076, '[MPL][ML:recessionplot][ML:xregion]']
+  sources: [doc 15 SPC-076, '[MPL][ML:recessionplot][ML:xregion]']
   notes: 'Message: a series seen against specific periods (recession, outage, promotion). Lay substitute (doc 15): usable as is. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Checked against CMP-03, which the registry worker flagged as the same chart, and kept as its own item: not the same unit: CMP-03 is a layer that can go on any base chart, SPC-076 is a line chart with its own fields and shaded periods.'
 
 - id: CH-1077
@@ -2226,7 +2226,7 @@
     - {name: text, types: [Q], required: false}
     - {name: section, types: [N], required: false}
   conditions:
-    - {var: has_interval, op: ==, value: true, source: docs/research/15-chart-catalog-specialized.md section 2.D SPC-077 (data-shape column)}
+    - {var: has_interval, op: ==, value: true, source: doc 15 section 2.D SPC-077 (data-shape column)}
     - {var: has_treatment, op: ==, value: true, proposed: true, note: doc 15 section 1.3 structure flag (a proposal there); was the needs entry 'treatment'}
   required_elements:
     - zero reference line
@@ -2252,7 +2252,7 @@
   draw_function: interval_plot
   draw_options: {reference_lines: [0], color_by: significance, text_columns: true}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-077, 'doc 01 #1', '[FP]']
+  sources: [doc 15 SPC-077, 'doc 01 #1', '[FP]']
   notes: 'Message: how far the treatment moved each metric. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-077. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): metric -> category, lift -> estimate, p_value -> text, metric_type -> section. Left out of draw_options at unification: group_by=metric_type (implied by the section field).'
 
 - id: CH-1078
@@ -2269,7 +2269,7 @@
     - {name: lower, types: [Q]}
     - {name: upper, types: [Q]}
   conditions:
-    - {var: has_interval, op: ==, value: true, source: docs/research/15-chart-catalog-specialized.md section 2.D SPC-078 (data-shape column)}
+    - {var: has_interval, op: ==, value: true, source: doc 15 section 2.D SPC-078 (data-shape column)}
   required_elements:
     - zero line
     - planned end date
@@ -2289,7 +2289,7 @@
   draw_function: line_band
   draw_options: {reference_lines: [0]}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-078, 'doc 01 #2, #24']
+  sources: [doc 15 SPC-078, 'doc 01 #2, #24']
   notes: 'Message: whether the effect has converged; long-run cumulative effect. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): time -> x, estimate -> y.'
 
 - id: CH-1079
@@ -2306,7 +2306,7 @@
     - {name: lower, types: [Q]}
     - {name: upper, types: [Q]}
   conditions:
-    - {var: has_interval, op: ==, value: true, source: docs/research/15-chart-catalog-specialized.md section 2.D SPC-079 (data-shape column)}
+    - {var: has_interval, op: ==, value: true, source: doc 15 section 2.D SPC-079 (data-shape column)}
   required_elements:
     - days-since-exposure axis
     - CI
@@ -2326,7 +2326,7 @@
   draw_function: line_band
   draw_options: {}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-079, 'doc 01 #3']
+  sources: [doc 15 SPC-079, 'doc 01 #3']
   notes: 'Message: novelty and primacy effects. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-068. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): day -> x, estimate -> y.'
 
 - id: CH-1080
@@ -2344,7 +2344,7 @@
     - {name: upper, types: [Q]}
     - {name: n, types: [Q]}
   conditions:
-    - {var: has_interval, op: ==, value: true, source: docs/research/15-chart-catalog-specialized.md section 2.D SPC-080 (data-shape column)}
+    - {var: has_interval, op: ==, value: true, source: doc 15 section 2.D SPC-080 (data-shape column)}
   required_elements:
     - overall-effect reference line
     - n per segment
@@ -2365,7 +2365,7 @@
   draw_function: interval_plot
   draw_options: {reference_lines: [overall]}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-080, 'doc 01 #4', '[FP]']
+  sources: [doc 15 SPC-080, 'doc 01 #4', '[FP]']
   notes: 'Message: who responded differently. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-068. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): segment -> category.'
 
 - id: CH-1081
@@ -2399,7 +2399,7 @@
   draw_function: line
   draw_options: {transform: cumulative}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-081, 'doc 01 #5, §4.6']
+  sources: [doc 15 SPC-081, 'doc 01 #5, §4.6']
   notes: 'Message: whether allocation matched the design. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-022, MTH-068. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): date -> x, group -> series, exposures -> y.'
 
 - id: CH-1082
@@ -2437,7 +2437,7 @@
   draw_function: line_band
   draw_options: {band_style: lines}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-082, doc 01 §4.7, '[GSD](overview only)', 'memory (not re-verified): layout of the boundary plot']
+  sources: [doc 15 SPC-082, doc 01 §4.7, '[GSD](overview only)', 'memory (not re-verified): layout of the boundary plot']
   notes: 'Message: whether stopping at an interim analysis is allowed. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-068. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): information -> x, statistic -> y. Drawn from design or concept parameters, not from a data table (doc 15 section 6, item 14).'
 
 - id: CH-1083
@@ -2471,7 +2471,7 @@
   draw_function: line
   draw_options: {}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-083, 'doc 01 #22', '[SM-PWR][ML:sampsizepwr]']
+  sources: [doc 15 SPC-083, 'doc 01 #22', '[SM-PWR][ML:sampsizepwr]']
   notes: 'Message: how long to run to detect what size of effect. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-021. Drawn from design values (variance, daily traffic, alpha, power); no outcome data needed. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): duration -> x, mde -> y.'
 
 - id: CH-1084
@@ -2503,7 +2503,7 @@
   draw_function: histogram
   draw_options: {bin_width: 0.05, reference_lines: [uniform]}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-084, memory (not re-verified)]
+  sources: [doc 15 SPC-084, memory (not re-verified)]
   notes: 'Message: whether the test procedure is unbiased. Data shape not encoded as a condition: dozens to thousands of p-values. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-068. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): p_value -> value.'
 
 - id: CH-1085
@@ -2519,7 +2519,7 @@
     - {name: y, types: [Q]}
     - {name: series, types: [N]}
   conditions:
-    - {var: n_groups, op: ==, value: 2, source: docs/research/15-chart-catalog-specialized.md section 2.D SPC-085 (data-shape column), note: treated and control}
+    - {var: n_groups, op: ==, value: 2, source: doc 15 section 2.D SPC-085 (data-shape column), note: treated and control}
     - {var: has_treatment, op: ==, value: true, proposed: true, note: doc 15 section 1.3 structure flag (a proposal there); was the needs entry 'treatment'}
   required_elements:
     - vertical line at the treatment time
@@ -2539,7 +2539,7 @@
   draw_function: segmented_line
   draw_options: {}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-085, '[MIXD]', doc 06 §2]
+  sources: [doc 15 SPC-085, '[MIXD]', doc 06 §2]
   notes: 'Message: whether the two groups followed similar paths before treatment. Lay substitute (doc 15): usable as is. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): time -> x, value -> y, group -> series.'
 
 - id: CH-1086
@@ -2556,7 +2556,7 @@
     - {name: lower, types: [Q]}
     - {name: upper, types: [Q]}
   conditions:
-    - {var: has_interval, op: ==, value: true, source: docs/research/15-chart-catalog-specialized.md section 2.D SPC-086 (data-shape column), note: coefficient with 95 % CI per relative period; one reference period omitted}
+    - {var: has_interval, op: ==, value: true, source: doc 15 section 2.D SPC-086 (data-shape column), note: coefficient with 95 % CI per relative period; one reference period omitted}
   required_elements:
     - zero reference line
     - vertical line at the treatment time
@@ -2578,7 +2578,7 @@
   draw_function: interval_plot
   draw_options: {orientation: v, reference_lines: [0], x_reference_lines: [treatment]}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-086, '[MIXD][PFX][PYPI]', 'memory (not re-verified): pyfixest plotting function name']
+  sources: [doc 15 SPC-086, '[MIXD][PFX][PYPI]', 'memory (not re-verified): pyfixest plotting function name']
   notes: 'Message: whether pre-treatment coefficients are near zero; path of the effect after treatment. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): event_time -> category. Left out of draw_options at unification: x=event_time (implied by the fields).'
 
 - id: CH-1087
@@ -2614,7 +2614,7 @@
   draw_function: scatter
   draw_options: {transform: bin_means, fit: linear, x_reference_lines: [cutoff], split_fit_at_reference: true}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-087, '[MIXR][PYPI]', 'memory (not re-verified): `rdplot` function name']
+  sources: [doc 15 SPC-087, '[MIXR][PYPI]', 'memory (not re-verified): `rdplot` function name']
   notes: 'Message: whether the outcome jumps at the cutoff. Data shape not encoded as a condition: enough observations on both sides of the cutoff. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): running -> x, outcome -> y.'
 
 - id: CH-1088
@@ -2645,7 +2645,7 @@
   draw_function: histogram
   draw_options: {x_reference_lines: [cutoff], density_fit: each_side}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-088, '[MIXR](section title and overview)', 'memory (not re-verified): layout of the figure']
+  sources: [doc 15 SPC-088, '[MIXR](section title and overview)', 'memory (not re-verified): layout of the figure']
   notes: 'Message: whether the assignment variable was manipulated near the cutoff. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): running -> value.'
 
 - id: CH-1089
@@ -2678,7 +2678,7 @@
   draw_function: scatter
   draw_options: {transform: bin_means, fit: linear}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-089, '[PYPI][ML:binscatter]', 'memory (not re-verified): definition']
+  sources: [doc 15 SPC-089, '[PYPI][ML:binscatter]', 'memory (not re-verified): definition']
   notes: 'Message: conditional-mean relation in large data. Lay substitute (doc 15): usable as is with an ''average relationship'' note. Data shape not encoded as a condition: n_rows of several thousand or more. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-075. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Checked against GEN-082, which the registry worker flagged as the same chart, and kept as its own item: different encoding: points at the mean of y per quantile bin of x with a fitted line, not cell colour by count.'
 
 - id: CH-1090
@@ -2711,7 +2711,7 @@
   draw_function: segmented_line
   draw_options: {}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-090, '[PSC][PYPI]', 'doc 01 #23', 'memory (not re-verified): plotting function name']
+  sources: [doc 15 SPC-090, '[PSC][PYPI]', 'doc 01 #23', 'memory (not re-verified): plotting function name']
   notes: 'Message: paths of the treated unit and its synthetic control. Lay substitute (doc 15): usable as is. Data shape not encoded as a condition: panel of one treated unit and many donor units with enough pre-treatment periods. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): time -> x, actual -> y, synthetic -> y.'
 
 - id: CH-1091
@@ -2747,7 +2747,7 @@
   draw_function: segmented_line
   draw_options: {reference_lines: [0], style: spaghetti}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-091, '[PSC]', 'memory (not re-verified): layout of the figure']
+  sources: [doc 15 SPC-091, '[PSC]', 'memory (not re-verified): layout of the figure']
   notes: 'Message: whether the effect stands out from the placebo effects of other units. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): time -> x, gap -> y, unit -> series. Left out of draw_options at unification: bundle=placebo (now style: spaghetti).'
 
 - id: CH-1092
@@ -2765,7 +2765,7 @@
     - {name: lower, types: [Q]}
     - {name: upper, types: [Q]}
   conditions:
-    - {var: has_interval, op: ==, value: true, source: docs/research/15-chart-catalog-specialized.md section 2.D SPC-092 (data-shape column)}
+    - {var: has_interval, op: ==, value: true, source: doc 15 section 2.D SPC-092 (data-shape column)}
   required_elements:
     - observed vs counterfactual with interval
     - pointwise difference
@@ -2786,7 +2786,7 @@
   draw_function: causal_impact_panels
   draw_options: {}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-092, '[TFCI][PYPI]', 'doc 01 #23']
+  sources: [doc 15 SPC-092, '[TFCI][PYPI]', 'doc 01 #23']
   notes: 'Message: how much the outcome differs from what it would have been without the intervention. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1093
@@ -2821,7 +2821,7 @@
   draw_function: segmented_line
   draw_options: {segment_line: fit, counterfactual: dashed}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-093, memory (not re-verified), 'proposal (researcher): number of time points']
+  sources: [doc 15 SPC-093, memory (not re-verified), 'proposal (researcher): number of time points']
   notes: 'Message: change in level and slope at the intervention. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): time -> x, value -> y.'
 
 - id: CH-1094
@@ -2858,7 +2858,7 @@
   draw_function: dumbbell
   draw_options: {connect: false, reference_lines: [threshold], sort: desc, sort_by: value_a}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-094, '[COB]']
+  sources: [doc 15 SPC-094, '[COB]']
   notes: 'Message: covariate differences between groups before and after adjustment. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): covariate -> category, smd_before -> value_a, smd_after -> value_b.'
 
 - id: CH-1095
@@ -2873,7 +2873,7 @@
     - {name: value, types: [Q]}
     - {name: group, types: [N]}
   conditions:
-    - {var: n_groups, op: ==, value: 2, source: docs/research/15-chart-catalog-specialized.md section 2.D SPC-095 (data-shape column), note: treated and control}
+    - {var: n_groups, op: ==, value: 2, source: doc 15 section 2.D SPC-095 (data-shape column), note: treated and control}
     - {var: has_treatment, op: ==, value: true, proposed: true, note: doc 15 section 1.3 structure flag (a proposal there); was the needs entry 'treatment'}
   required_elements:
     - mirrored histograms or densities above and below
@@ -2893,7 +2893,7 @@
   draw_function: histogram
   draw_options: {mirrored: true}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-095, memory (not re-verified)]
+  sources: [doc 15 SPC-095, memory (not re-verified)]
   notes: 'Message: the region where the two groups are comparable. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): score -> value, treatment -> group.'
 
 - id: CH-1096
@@ -2931,7 +2931,7 @@
   draw_function: cumulative_gain_curve
   draw_options: {kind: uplift}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-096, '[SKU][CML][PYPI]']
+  sources: [doc 15 SPC-096, '[SKU][CML][PYPI]']
   notes: 'Message: how much incremental effect accumulates when targeting in model order. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): uplift_score -> score, outcome -> label.'
 
 - id: CH-1097
@@ -2968,7 +2968,7 @@
   draw_function: grouped_bar
   draw_options: {}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-097, '[SKU]']
+  sources: [doc 15 SPC-097, '[SKU]']
   notes: 'Message: actual incremental response per score percentile. Lay substitute (doc 15): three bars: top, middle, bottom. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-083. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): percentile -> category, treated_rate -> value, control_rate -> reference, uplift -> difference.'
 
 - id: CH-1098
@@ -3003,7 +3003,7 @@
   draw_function: line_band
   draw_options: {rug: true}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-098, memory (not re-verified), doc 04 §3(dose-response)]
+  sources: [doc 15 SPC-098, memory (not re-verified), doc 04 §3(dose-response)]
   notes: 'Message: how the effect changes with treatment intensity. Lay substitute (doc 15): bars for two or three levels. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): dose -> x, outcome -> y.'
 
 - id: CH-1099
@@ -3020,7 +3020,7 @@
     - {name: lower, types: [Q]}
     - {name: upper, types: [Q]}
   conditions:
-    - {var: has_interval, op: ==, value: true, source: docs/research/15-chart-catalog-specialized.md section 2.D SPC-099 (data-shape column)}
+    - {var: has_interval, op: ==, value: true, source: doc 15 section 2.D SPC-099 (data-shape column)}
   required_elements:
     - points with intervals sorted by estimate
     - panel of specification-choice marks below
@@ -3040,7 +3040,7 @@
   draw_function: specification_curve
   draw_options: {}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-099, memory (not re-verified)]
+  sources: [doc 15 SPC-099, memory (not re-verified)]
   notes: 'Message: how much the estimate moves with analysis choices. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-082. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1100
@@ -3057,7 +3057,7 @@
     - {name: lower, types: [Q]}
     - {name: upper, types: [Q]}
   conditions:
-    - {var: has_interval, op: ==, value: true, source: docs/research/15-chart-catalog-specialized.md section 2.D SPC-100 (data-shape column), note: CATE with interval per unit or quantile}
+    - {var: has_interval, op: ==, value: true, source: doc 15 section 2.D SPC-100 (data-shape column), note: CATE with interval per unit or quantile}
   required_elements:
     - sorted by effect
     - mean-effect line
@@ -3077,7 +3077,7 @@
   draw_function: interval_plot
   draw_options: {sort: desc, sort_by: estimate, category_labels: false, reference_lines: [0]}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-100, memory (not re-verified), '[PYPI]']
+  sources: [doc 15 SPC-100, memory (not re-verified), '[PYPI]']
   notes: 'Message: range of effect heterogeneity. Lay substitute (doc 15): three segment bars. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): unit -> category.'
 
 - id: CH-1101
@@ -3121,7 +3121,7 @@
   draw_function: km_curve
   draw_options: {function: survival, risk_table: true, censor_marks: true, band: confidence}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-101, 'doc 04 §3, §6', 'doc 05 #28', '[LL-KM][LL-P][SM-SURV][ML:ecdf]', 'proposal (researcher): number of groups']
+  sources: [doc 15 SPC-101, 'doc 04 §3, §6', 'doc 05 #28', '[LL-KM][LL-P][SM-SURV][ML:ecdf]', 'proposal (researcher): number of groups']
   notes: 'Message: how events occur over time; difference between groups. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1102
@@ -3158,7 +3158,7 @@
   draw_function: km_curve
   draw_options: {function: cumulative_incidence, estimator: one_minus_km, risk_table: true}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-102, '[LL-KM][LL-AJ][ML:ecdf]']
+  sources: [doc 15 SPC-102, '[LL-KM][LL-AJ][ML:ecdf]']
   notes: 'Message: share that experienced the event by a given time (a rising curve). Data shape not encoded as a condition: no competing events. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-094. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1103
@@ -3192,7 +3192,7 @@
   draw_function: km_curve
   draw_options: {function: cumulative_incidence, estimator: aalen_johansen, risk_table: true}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-103, '[LL-AJ]']
+  sources: [doc 15 SPC-103, '[LL-AJ]']
   notes: 'Message: incidence of the event of interest when other events compete. Lay substitute (doc 15): stacked bar of cumulative shares by event type at a chosen time. Event type column: 0 = censored, 1, 2, ... = event types. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): event_type -> event.'
 
 - id: CH-1104
@@ -3227,7 +3227,7 @@
   draw_function: km_curve
   draw_options: {function: cumulative_hazard}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-104, '[ML:ecdf][REL]', 'memory (not re-verified): lifelines class']
+  sources: [doc 15 SPC-104, '[ML:ecdf][REL]', 'memory (not re-verified): lifelines class']
   notes: 'Message: the speed at which hazard accumulates over time. Lay substitute (doc 15): KM curve. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-094. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1105
@@ -3262,7 +3262,7 @@
   draw_function: step_line
   draw_options: {x_scale: log}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-105, '[LL-P]']
+  sources: [doc 15 SPC-105, '[LL-P]']
   notes: 'Message: proportional-hazards assumption (are the lines parallel). method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-096. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1106
@@ -3298,7 +3298,7 @@
   draw_function: scatter
   draw_options: {zero_line: true}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-106, 'memory (not re-verified): function name and layout']
+  sources: [doc 15 SPC-106, 'memory (not re-verified): function name and layout']
   notes: 'Message: whether a covariate''s effect changes over time. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-096. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): time -> x, residual -> y. Left out of draw_options at unification: x=time (implied by the fields).'
 
 - id: CH-1107
@@ -3334,7 +3334,7 @@
   draw_function: step_line
   draw_options: {}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-107, '[LL-COX][ML:plotSurvival]']
+  sources: [doc 15 SPC-107, '[LL-COX][ML:plotSurvival]']
   notes: 'Message: predicted survival by the value of one covariate. Lay substitute (doc 15): bars of predicted survival at a chosen time. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): time -> x, survival -> y, covariate_value -> series.'
 
 - id: CH-1108
@@ -3353,7 +3353,7 @@
     - {name: n, types: [Q]}
     - {name: text, types: [Q], required: false}
   conditions:
-    - {var: has_interval, op: ==, value: true, source: docs/research/15-chart-catalog-specialized.md section 2.E SPC-108 (data-shape column)}
+    - {var: has_interval, op: ==, value: true, source: doc 15 section 2.E SPC-108 (data-shape column)}
   required_elements:
     - subgroup names
     - n and events
@@ -3378,7 +3378,7 @@
   draw_function: interval_plot
   draw_options: {reference_lines: [null_value], text_columns: true, overall_row: true, log_axis_for_ratios: true}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-108, doc 04 §3, '[FP]']
+  sources: [doc 15 SPC-108, doc 04 §3, '[FP]']
   notes: 'Message: whether the effect is consistent across subgroups. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): subgroup -> category, events -> text.'
 
 - id: CH-1109
@@ -3396,7 +3396,7 @@
     - {name: upper, types: [Q]}
     - {name: weight, types: [Q]}
   conditions:
-    - {var: has_interval, op: ==, value: true, source: docs/research/15-chart-catalog-specialized.md section 2.E SPC-109 (data-shape column)}
+    - {var: has_interval, op: ==, value: true, source: doc 15 section 2.E SPC-109 (data-shape column)}
   required_elements:
     - per-study block (area proportional to weight) with CI
     - pooled diamond
@@ -3417,7 +3417,7 @@
   draw_function: interval_plot
   draw_options: {pooled_diamond: true}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-109, doc 04 §3, '[SM-META][FP]']
+  sources: [doc 15 SPC-109, doc 04 §3, '[SM-META][FP]']
   notes: 'Message: the combined effect of several studies. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): study -> category. Left out of draw_options at unification: marker_area=weight (implied by the weight field).'
 
 - id: CH-1110
@@ -3432,7 +3432,7 @@
     - {name: x, types: [Q]}
     - {name: y, types: [Q]}
   conditions:
-    - {var: n_rows, op: '>=', value: 10, source: 'docs/research/04-biostat-clinical-healthcare.md section 3 funnel plot row [S34]', note: 'studies; doc 04: asymmetry tests only with 10 or more studies'}
+    - {var: n_rows, op: '>=', value: 10, source: 'doc 04 section 3 funnel plot row [S34]', note: 'studies; doc 04: asymmetry tests only with 10 or more studies'}
   required_elements:
     - vertical axis = standard error (inverted)
     - horizontal axis = effect
@@ -3453,7 +3453,7 @@
   draw_function: scatter
   draw_options: {funnel_limits: true}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-110, doc 04 §3]
+  sources: [doc 15 SPC-110, doc 04 §3]
   notes: 'Message: whether results of small studies lean to one side. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): effect -> x, standard_error -> y.'
 
 - id: CH-1111
@@ -3487,7 +3487,7 @@
   draw_function: scatter
   draw_options: {funnel_limits: true, limit_levels: [95, 99.8], label_points: outliers}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-111, doc 04 §3, 'memory (not re-verified): limit levels']
+  sources: [doc 15 SPC-111, doc 04 §3, 'memory (not re-verified): limit levels']
   notes: 'Message: whether differences between institutions are within chance. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): institution -> label, rate -> y, denominator -> x.'
 
 - id: CH-1112
@@ -3520,7 +3520,7 @@
   draw_function: scatter
   draw_options: {}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-112, 'memory (not re-verified): (Wikipedia returned 429, not read)']
+  sources: [doc 15 SPC-112, 'memory (not re-verified): (Wikipedia returned 429, not read)']
   notes: 'Message: heterogeneity between studies. Lay substitute (doc 15): meta-analysis forest (SPC-109). Doc 15 keeps two plots in this one row; the registry keeps one item, as in the document. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): study -> label. Left out of draw_options at unification: variant=galbraith_or_labbe (two pictures of doc 15 in one row; the axes come from the method).'
 
 - id: CH-1113
@@ -3558,7 +3558,7 @@
   draw_function: bar
   draw_options: {orientation: v, sort: desc, reference_lines: [-30, 20]}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-113, 'doc 04 §3, §6', '[ML:waterfall]', 'proposal (researcher): number of patients']
+  sources: [doc 15 SPC-113, 'doc 04 §3, §6', '[ML:waterfall]', 'proposal (researcher): number of patients']
   notes: 'Message: best change per patient. Lay substitute (doc 15): stacked bar of shares by response category. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): patient -> category, change_pct -> value, response -> color.'
 
 - id: CH-1114
@@ -3599,7 +3599,7 @@
   draw_function: gantt
   draw_options: {}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-114, 'doc 04 §3, §6', 'proposal (researcher): number of patients']
+  sources: [doc 15 SPC-114, 'doc 04 §3, §6', 'proposal (researcher): number of patients']
   notes: 'Message: treatment duration and event times per patient. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): patient -> row, duration -> end, event_time -> marker_at, event_kind -> marker_kind, group -> color.'
 
 - id: CH-1115
@@ -3635,7 +3635,7 @@
   draw_function: line
   draw_options: {style: spaghetti, reference_lines: [0, -30, 20]}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-115, doc 04 §3, 'proposal (researcher): number of patients']
+  sources: [doc 15 SPC-115, doc 04 §3, 'proposal (researcher): number of patients']
   notes: 'Message: time path of each patient''s change. Lay substitute (doc 15): mean trajectory with band (SPC-127). Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): patient -> series, time -> x, change_pct -> y.'
 
 - id: CH-1116
@@ -3673,7 +3673,7 @@
   draw_function: gantt
   draw_options: {bar_style: line}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-116, '[LL-P]']
+  sources: [doc 15 SPC-116, '[LL-P]']
   notes: 'Message: start and end of observation per subject, with event or censoring. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-094. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): unit -> row, event -> marker_kind.'
 
 - id: CH-1117
@@ -3710,7 +3710,7 @@
   draw_function: histogram
   draw_options: {}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-117, 'doc 04 §3, §6', '[CDC]']
+  sources: [doc 15 SPC-117, 'doc 04 §3, §6', '[CDC]']
   notes: 'Message: distribution of onset times and the pattern of spread. Lay substitute (doc 15): usable as is. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): onset -> value, cases -> count. Left out of draw_options at unification: x=time_bins, gap=0 (a histogram over time bins has no gaps).'
 
 - id: CH-1118
@@ -3727,7 +3727,7 @@
     - {name: lower, types: [Q]}
     - {name: upper, types: [Q]}
   conditions:
-    - {var: has_interval, op: ==, value: true, source: docs/research/15-chart-catalog-specialized.md section 2.E SPC-118 (data-shape column)}
+    - {var: has_interval, op: ==, value: true, source: doc 15 section 2.E SPC-118 (data-shape column)}
   required_elements:
     - reference line at 1
     - interval band
@@ -3747,7 +3747,7 @@
   draw_function: line_band
   draw_options: {reference_lines: [1]}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-118, memory (not re-verified)]
+  sources: [doc 15 SPC-118, memory (not re-verified)]
   notes: 'Message: whether transmission is growing (above 1). Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): time -> x, estimate -> y.'
 
 - id: CH-1119
@@ -3782,7 +3782,7 @@
   draw_function: consort_flow
   draw_options: {}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-119, 'doc 04 §3, §6']
+  sources: [doc 15 SPC-119, 'doc 04 §3, §6']
   notes: 'Message: who entered the analysis and where they dropped out. Lay substitute (doc 15): horizontal funnel bars by stage. A box-and-arrow count flow; it may be drawn by the diagram module (count flow) rather than a chart archetype. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1120
@@ -3819,7 +3819,7 @@
   draw_function: nomogram
   draw_options: {}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-120, '[RMS][WIKI: Nomogram intro][PYPI]']
+  sources: [doc 15 SPC-120, '[RMS][WIKI: Nomogram intro][PYPI]']
   notes: 'Message: reading an individual''s predicted value by hand. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1121
@@ -3857,7 +3857,7 @@
   draw_function: line
   draw_options: {reference_series: [treat_all, treat_none]}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-121, '[DCA][DCAPY][PYPI]']
+  sources: [doc 15 SPC-121, '[DCA][DCAPY][PYPI]']
   notes: 'Message: threshold range where using the model beats ''treat all'' and ''treat none''. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): threshold -> x, net_benefit -> y, strategy -> series.'
 
 - id: CH-1122
@@ -3893,7 +3893,7 @@
   draw_function: calibration_curve
   draw_options: {kind: survival}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-122, '[LL-CAL]']
+  sources: [doc 15 SPC-122, '[LL-CAL]']
   notes: 'Message: whether predicted survival probability at a given time matches what was observed. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-096. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1123
@@ -3930,7 +3930,7 @@
   draw_function: line
   draw_options: {reference_lines: [0.5]}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-123, '[SKS][PYPI]']
+  sources: [doc 15 SPC-123, '[SKS][PYPI]']
   notes: 'Message: discrimination at each time point. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-096. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): time -> x, auc -> y.'
 
 - id: CH-1124
@@ -3946,7 +3946,7 @@
     - {name: event, types: [N]}
     - {name: group, types: [N]}
   conditions:
-    - {var: n_groups, op: ==, value: 2, source: docs/research/15-chart-catalog-specialized.md section 2.E SPC-124 (data-shape column)}
+    - {var: n_groups, op: ==, value: 2, source: doc 15 section 2.E SPC-124 (data-shape column)}
     - {var: has_censoring, op: ==, value: true, proposed: true, note: doc 15 section 1.3 structure flag (a proposal there); was the needs entry 'censoring'}
   required_elements:
     - shaded area
@@ -3966,7 +3966,7 @@
   draw_function: km_curve
   draw_options: {function: survival, shade_area_to: tau}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-124, '[LL-P]']
+  sources: [doc 15 SPC-124, '[LL-P]']
   notes: 'Message: difference in mean survival time within a fixed period (area under the curve). Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1125
@@ -3985,7 +3985,7 @@
     - {name: lower, types: [Q]}
     - {name: upper, types: [Q]}
   conditions:
-    - {var: has_interval, op: ==, value: true, source: docs/research/15-chart-catalog-specialized.md section 2.E SPC-125 (data-shape column)}
+    - {var: has_interval, op: ==, value: true, source: doc 15 section 2.E SPC-125 (data-shape column)}
   required_elements:
     - incidence points per arm
     - risk-difference panel with CI
@@ -4004,7 +4004,7 @@
   draw_function: ae_dot_forest
   draw_options: {}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-125, doc 04 §3]
+  sources: [doc 15 SPC-125, doc 04 §3]
   notes: 'Message: difference in incidence between arms for each event. Lay substitute (doc 15): bars of the five events with the largest difference. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1126
@@ -4039,7 +4039,7 @@
   draw_function: scatter
   draw_options: {reference_lines: [diagonal, normal_range], x_reference_lines: [normal_range], facet_by_group: true}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-126, doc 04 §3]
+  sources: [doc 15 SPC-126, doc 04 §3]
   notes: 'Message: shift of on-treatment values from baseline. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): baseline -> x, on_treatment -> y, arm -> group.'
 
 - id: CH-1127
@@ -4058,7 +4058,7 @@
     - {name: upper, types: [Q]}
     - {name: n, types: [Q]}
   conditions:
-    - {var: has_interval, op: ==, value: true, source: docs/research/15-chart-catalog-specialized.md section 2.E SPC-127 (data-shape column)}
+    - {var: has_interval, op: ==, value: true, source: doc 15 section 2.E SPC-127 (data-shape column)}
   required_elements:
     - real-time axis
     - n per time point
@@ -4079,7 +4079,7 @@
   draw_function: interval_plot
   draw_options: {orientation: v, connect: true}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-127, doc 04 §3]
+  sources: [doc 15 SPC-127, doc 04 §3]
   notes: 'Message: change of the repeated-measures mean over time and the difference between arms. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-013. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): time -> category, arm -> series, mean -> estimate. Left out of draw_options at unification: x=time (implied by the fields).'
 
 - id: CH-1128
@@ -4118,7 +4118,7 @@
   draw_function: scatter
   draw_options: {transform: neg_log10_p, rasterize_points: true}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-128, doc 04 §3, '[WIKI: Volcano plot intro][ML:mavolcanoplot][PYPI]']
+  sources: [doc 15 SPC-128, doc 04 §3, '[WIKI: Volcano plot intro][ML:mavolcanoplot][PYPI]']
   notes: 'Message: features with both a large change and high significance. Data shape not encoded as a condition: thousands to tens of thousands of features. name_ko is the worker''s transliteration; doc 15 gives no Korean name. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): feature -> label, log2_fold_change -> x, p_value -> y.'
 
 - id: CH-1129
@@ -4153,7 +4153,7 @@
   draw_function: scatter
   draw_options: {reference_lines: [0], smoother: true, rasterize_points: true}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-129, '[WIKI: MA plot intro][ML:mairplot][PYPI]']
+  sources: [doc 15 SPC-129, '[WIKI: MA plot intro][ML:mairplot][PYPI]']
   notes: 'Message: bias of the change with expression intensity. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): feature -> label, mean_intensity -> x, log_ratio -> y.'
 
 - id: CH-1130
@@ -4190,7 +4190,7 @@
   draw_function: manhattan
   draw_options: {rasterize_points: true}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-130, '[QQM][WIKI: Manhattan plot intro][PYPI]']
+  sources: [doc 15 SPC-130, '[QQM][WIKI: Manhattan plot intro][PYPI]']
   notes: 'Message: where on the genome significant associations cluster. Data shape not encoded as a condition: hundreds of thousands to millions of variants. name_ko is the worker''s transliteration; doc 15 gives no Korean name. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1131
@@ -4223,7 +4223,7 @@
   draw_function: qq_plot
   draw_options: {distribution: uniform, scale: neg_log10, band: confidence}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-131, '[QQM]', 'memory (not re-verified): lambda']
+  sources: [doc 15 SPC-131, '[QQM]', 'memory (not re-verified): lambda']
   notes: 'Message: overall inflation of test statistics (population stratification, etc.). Data shape not encoded as a condition: many p-values. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): p_value -> value.'
 
 - id: CH-1132
@@ -4263,7 +4263,7 @@
   draw_function: heatmap
   draw_options: {order: cluster, dendrograms: true}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-132, doc 04 §3, '[SNS][SCI-H][SCN][ML:clustergram][PYPI]']
+  sources: [doc 15 SPC-132, doc 04 §3, '[SNS][SCI-H][SCN][ML:clustergram][PYPI]']
   notes: 'Message: grouping structure of samples and features. Lay substitute (doc 15): bars of the mean profile per cluster. Data shape not encoded as a condition: at most a few hundred rows and columns each. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): annotation -> column_group.'
 
 - id: CH-1133
@@ -4301,7 +4301,7 @@
   draw_function: scatter
   draw_options: {axis_label_suffix: explained_variance}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-133, '[SCN][ML:gscatter]', 'memory (not re-verified): sklearn and MATLAB `pca`']
+  sources: [doc 15 SPC-133, '[SCN][ML:gscatter]', 'memory (not re-verified): sklearn and MATLAB `pca`']
   notes: 'Message: how samples group and which factor (batch, group) separates them. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-089. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): pc1 -> x, pc2 -> y, batch -> shape. Left out of draw_options at unification: color=group, shape=batch (implied by the fields).'
 
 - id: CH-1134
@@ -4334,7 +4334,7 @@
   draw_function: pareto
   draw_options: {sort: none}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-134, '[WIKI: Scree plot intro][SCN][SKP]', 'memory (not re-verified): MATLAB combination']
+  sources: [doc 15 SPC-134, '[WIKI: Scree plot intro][SCN][SKP]', 'memory (not re-verified): MATLAB combination']
   notes: 'Message: how many principal components explain the variation. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): component -> category, explained_variance -> value. Left out of draw_options at unification: order=component_number (now sort: none).'
 
 - id: CH-1135
@@ -4376,7 +4376,7 @@
   draw_function: scatter
   draw_options: {axis_ticks: false, rasterize_points: true}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-135, '[SCN][PYPI][ML:tsne][ML:umap]', 'memory (not re-verified): interpretation cautions', docs/research/15-chart-catalog-specialized.md#SPC-173, '[SHAP][PYPI][ML:tsne][ML:umap][ML:textscatter]']
+  sources: [doc 15 SPC-135, '[SCN][PYPI][ML:tsne][ML:umap]', 'memory (not re-verified): interpretation cautions', doc 15 SPC-173, '[SHAP][PYPI][ML:tsne][ML:umap][ML:textscatter]']
   notes: 'Message: cluster structure of high-dimensional samples (local neighbourhoods). Lay substitute (doc 15): bars of composition share per cluster. Data shape not encoded as a condition: hundreds to millions of samples. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): dim1 -> x, dim2 -> y. Merged with SPC-173 (Embedding projection (t-SNE / UMAP)): same chart listed in two sections of doc 15 (omics 2.F and ML 2.G): t-SNE / UMAP embedding scatter coloured by group or label. Intents of SPC-173: CORRELATION. Conditions of SPC-173 (kept here as text; the item''s own conditions decide): is_matrix == True (proposed), doc 15 section 1.3 structure flag (a proposal there); was the needs entry ''matrix''. Chart substitutes doc 15 names for SPC-173: GEN-112. Draw options of SPC-173 before the merge: {axis_ticks: false, rasterize_points: true}. Fields of SPC-173 as its worker wrote them: dim1 (Q), dim2 (Q), label (N). From SPC-173: Message: what lies close together in the representation space.'
 
 - id: CH-1136
@@ -4411,7 +4411,7 @@
   draw_function: scatter
   draw_options: {x_scale: log, fit: logistic4, mark_points: [ec50]}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-136, doc 04 §3, 'memory (not re-verified): implementation route', 'proposal (researcher): number of levels']
+  sources: [doc 15 SPC-136, doc 04 §3, 'memory (not re-verified): implementation route', 'proposal (researcher): number of levels']
   notes: 'Message: response by concentration and the EC50. Data shape not encoded as a condition: positive doses with at least 5 dose levels (proposal). Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): dose -> x, response -> y.'
 
 - id: CH-1137
@@ -4445,7 +4445,7 @@
   draw_function: scatter
   draw_options: {fit: linear, band: confidence}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-137, memory (not re-verified)]
+  sources: [doc 15 SPC-137, memory (not re-verified)]
   notes: 'Message: relation that converts signal to concentration, and its valid range. Data shape not encoded as a condition: replicate measurements of standards. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): concentration -> x, signal -> y.'
 
 - id: CH-1138
@@ -4478,7 +4478,7 @@
   draw_function: bubble
   draw_options: {}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-138, '[SCN][ML:bubblechart]']
+  sources: [doc 15 SPC-138, '[SCN][ML:bubblechart]']
   notes: 'Message: marker-gene expression by group. Lay substitute (doc 15): heatmap. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Left out of draw_options at unification: layout=matrix, size=fraction, color=mean (implied by the fields). Checked against GEN-084, which the registry worker flagged as the same chart, and kept as its own item: domain application with two mandatory encodings (size = fraction expressing, colour = mean expression) and gene grouping; same archetype (bubble).'
 
 - id: CH-1139
@@ -4510,7 +4510,7 @@
   draw_function: small_multiples
   draw_options: {panel: violin, layout: rows}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-139, '[SCN]']
+  sources: [doc 15 SPC-139, '[SCN]']
   notes: 'Message: distribution of gene expression by group. Lay substitute (doc 15): dot plot (SPC-138). Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1140
@@ -4546,7 +4546,7 @@
   draw_function: dot_plot
   draw_options: {transform: top_n}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-140, memory (not re-verified), '[PYPI]']
+  sources: [doc 15 SPC-140, memory (not re-verified), '[PYPI]']
   notes: 'Message: which pathways or functions are over-represented. Lay substitute (doc 15): sorted bars of the top 5 pathways. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): term -> category, adjusted_p -> color, gene_ratio -> value, count -> size. Left out of draw_options at unification: size=count, color=adjusted_p (implied by the fields).'
 
 - id: CH-1141
@@ -4582,7 +4582,7 @@
   draw_function: gsea_running_score
   draw_options: {}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-141, memory (not re-verified), '[PYPI]']
+  sources: [doc 15 SPC-141, memory (not re-verified), '[PYPI]']
   notes: 'Message: which end of the ranked list a gene set concentrates in. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1142
@@ -4615,7 +4615,7 @@
   draw_function: oncoprint
   draw_options: {}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-142, memory (not re-verified), '[PYPI]']
+  sources: [doc 15 SPC-142, memory (not re-verified), '[PYPI]']
   notes: 'Message: alteration types per sample and their co-occurrence or exclusivity. Lay substitute (doc 15): bars of alteration frequency per gene. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1143
@@ -4648,7 +4648,7 @@
   draw_function: sequence_logo
   draw_options: {}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-143, '[ML:seqlogo]', 'memory (not re-verified): definition']
+  sources: [doc 15 SPC-143, '[ML:seqlogo]', 'memory (not re-verified): definition']
   notes: 'Message: conservation of bases or amino acids by position. Data shape not encoded as a condition: many aligned sequences. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1144
@@ -4682,7 +4682,7 @@
   draw_function: heatmap
   draw_options: {mark_points: [controls]}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-144, memory (not re-verified), '[MPL][ML:heatmap]']
+  sources: [doc 15 SPC-144, memory (not re-verified), '[MPL][ML:heatmap]']
   notes: 'Message: signal by well position and edge effects. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Left out of draw_options at unification: grid=plate (the plate layout is the row and column fields).'
 
 - id: CH-1145
@@ -4719,7 +4719,7 @@
   draw_function: circos
   draw_options: {}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-145, '[PYC][PYPI]', 'memory (not re-verified): definition']
+  sources: [doc 15 SPC-145, '[PYC][PYPI]', 'memory (not re-verified): definition']
   notes: 'Message: links between genome positions and layered tracks. Data shape not encoded as a condition: lists of intervals and links plus track values. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1146
@@ -4755,7 +4755,7 @@
   draw_function: classifier_curve
   draw_options: {kind: roc}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-146, doc 06 §5.1, doc 04 §3, '[SKL][ML:rocmetrics][ML:rocmetrics.plot][ML:perfcurve]']
+  sources: [doc 15 SPC-146, doc 06 §5.1, doc 04 §3, '[SKL][ML:rocmetrics][ML:rocmetrics.plot][ML:perfcurve]']
   notes: 'Message: discrimination across all thresholds; model comparison. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1147
@@ -4791,7 +4791,7 @@
   draw_function: classifier_curve
   draw_options: {kind: pr}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-147, doc 06 §5.1, '[SKL][ML:rocmetrics.plot]']
+  sources: [doc 15 SPC-147, doc 06 §5.1, '[SKL][ML:rocmetrics.plot]']
   notes: 'Message: precision-recall trade-off when positives are rare. Data shape not encoded as a condition: low positive rate. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1148
@@ -4826,7 +4826,7 @@
   draw_function: classifier_curve
   draw_options: {kind: det}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-148, '[SKL-DET][ML:rocmetrics.plot]']
+  sources: [doc 15 SPC-148, '[SKL-DET][ML:rocmetrics.plot]']
   notes: 'Message: false-alarm rate vs miss rate on a normal-deviate scale. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-103. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1149
@@ -4841,7 +4841,7 @@
     - {name: predicted, types: [Q]}
     - {name: observed, types: [N]}
   conditions:
-    - {var: obs_per_group, op: '>=', value: 200, source: 'docs/research/06-analysis-methodology-model-communication.md section 5.1 calibration row [S35][S36]', note: events and non-events each}
+    - {var: obs_per_group, op: '>=', value: 200, source: 'doc 06 section 5.1 calibration row [S35][S36]', note: events and non-events each}
     - {var: has_score_label, op: ==, value: true, proposed: true, note: doc 15 section 1.3 structure flag (a proposal there); was the needs entry 'score_label'}
   required_elements:
     - x = mean predicted probability per bin
@@ -4865,7 +4865,7 @@
   draw_function: calibration_curve
   draw_options: {kind: probability, histogram: true, transform: calibration_bins}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-149, doc 06 §5.1, '[SKL][ML:modelCalibrationPlot]']
+  sources: [doc 15 SPC-149, doc 06 §5.1, '[SKL][ML:modelCalibrationPlot]']
   notes: 'Message: whether predicted probabilities match the observed rates. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): score -> predicted, label -> observed.'
 
 - id: CH-1150
@@ -4903,7 +4903,7 @@
   draw_function: heatmap
   draw_options: {annotate: true, transform: crosstab_count}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-150, 'doc 06 §5.1, §5.3', '[SKL][ML:confusionchart][ML:plotconfusion]']
+  sources: [doc 15 SPC-150, 'doc 06 §5.1, §5.3', '[SKL][ML:confusionchart][ML:plotconfusion]']
   notes: 'Message: counts of right and wrong at the chosen threshold. Data shape not encoded as a condition: actual and predicted share one category set. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): actual -> row, predicted -> column.'
 
 - id: CH-1151
@@ -4940,7 +4940,7 @@
   draw_function: cumulative_gain_curve
   draw_options: {kind: gain}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-151, doc 06 §5.1, '[SKP][PYPI]']
+  sources: [doc 15 SPC-151, doc 06 §5.1, '[SKP][PYPI]']
   notes: 'Message: what share of positives the top N % captures. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-103. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1152
@@ -4975,7 +4975,7 @@
   draw_function: cumulative_gain_curve
   draw_options: {kind: lift, reference_lines: [1]}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-152, doc 06 §5.1, '[SKP]']
+  sources: [doc 15 SPC-152, doc 06 §5.1, '[SKP]']
   notes: 'Message: how many times the average the hit rate is, by quantile. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-103. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1153
@@ -5012,7 +5012,7 @@
   draw_function: line
   draw_options: {x_reference_lines: [chosen_threshold]}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-153, doc 06 §5.1, '[SKL-API]']
+  sources: [doc 15 SPC-153, doc 06 §5.1, '[SKL-API]']
   notes: 'Message: where to set the threshold. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): threshold -> x, metric_value -> y, metric -> series.'
 
 - id: CH-1154
@@ -5049,7 +5049,7 @@
   draw_function: line_band
   draw_options: {band: spread}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-154, doc 06 §5.1, '[SKL]']
+  sources: [doc 15 SPC-154, doc 06 §5.1, '[SKL]']
   notes: 'Message: whether more data would help; whether bias or variance is the problem. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): train_size -> x, train_score -> y, validation_score -> y.'
 
 - id: CH-1155
@@ -5086,7 +5086,7 @@
   draw_function: line_band
   draw_options: {band: spread, x_reference_lines: [chosen_lambda]}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-155, doc 06 §5.1, '[SKL]']
+  sources: [doc 15 SPC-155, doc 06 §5.1, '[SKL]']
   notes: 'Message: the under-fitting and over-fitting ranges. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-035. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): param_value -> x, train_score -> y, validation_score -> y.'
 
 - id: CH-1156
@@ -5119,7 +5119,7 @@
   draw_function: line
   draw_options: {x_reference_lines: [early_stopping]}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-156, '[ML:trainingProgressMonitor]', memory (not re-verified)]
+  sources: [doc 15 SPC-156, '[ML:trainingProgressMonitor]', memory (not re-verified)]
   notes: 'Message: whether training converged; where over-fitting starts. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): epoch -> x, train_loss -> y, validation_loss -> y.'
 
 - id: CH-1157
@@ -5155,7 +5155,7 @@
   draw_function: scatter
   draw_options: {reference_lines: [diagonal], equal_axes: true}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-157, doc 06 §5.1, '[SKL-PE]']
+  sources: [doc 15 SPC-157, doc 06 §5.1, '[SKL-PE]']
   notes: 'Message: goodness of fit of a regression model. Data shape not encoded as a condition: cross-validated predictions. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-031. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): actual -> x, predicted -> y.'
 
 - id: CH-1158
@@ -5193,7 +5193,7 @@
   draw_function: box
   draw_options: {orientation: h, sort: desc, sort_by: median}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-158, doc 06 §5.1, '[SKL-API]']
+  sources: [doc 15 SPC-158, doc 06 §5.1, '[SKL-API]']
   notes: 'Message: which features the model depends on. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): feature -> group, importance -> value, repeat -> unit.'
 
 - id: CH-1159
@@ -5226,7 +5226,7 @@
   draw_function: bar
   draw_options: {orientation: h, sort: desc}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-159, doc 06 §5.1, '[SKP]', 'memory (not re-verified): attribute and function names']
+  sources: [doc 15 SPC-159, doc 06 §5.1, '[SKP]', 'memory (not re-verified): attribute and function names']
   notes: 'Message: internal importance of a tree model. Lay substitute (doc 15): permutation importance (SPC-158). Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): feature -> category, importance -> value.'
 
 - id: CH-1160
@@ -5260,7 +5260,7 @@
   draw_function: bar
   draw_options: {orientation: h, sort: desc, transform: top_n_other}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-160, doc 06 §5.1, '[SHAP][ML:shapley][ML:shapley.plot]']
+  sources: [doc 15 SPC-160, doc 06 §5.1, '[SHAP][ML:shapley][ML:shapley.plot]']
   notes: 'Message: mean size of each feature''s contribution. Lay substitute (doc 15): the top-factor bars as is. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-108. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): feature -> category, mean_abs_shap -> value.'
 
 - id: CH-1161
@@ -5298,7 +5298,7 @@
   draw_function: strip
   draw_options: {layout: swarm, orientation: h}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-161, doc 06 §5.1, '[SHAP][ML:shapley.swarmchart]']
+  sources: [doc 15 SPC-161, doc 06 §5.1, '[SHAP][ML:shapley.swarmchart]']
   notes: 'Message: importance and direction on one page. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): feature -> group, shap_value -> value, feature_value -> color.'
 
 - id: CH-1162
@@ -5333,7 +5333,7 @@
   draw_function: waterfall
   draw_options: {orientation: h, start: base_value}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-162, doc 06 §5.1, '[SHAP][ML:shapley.plot]']
+  sources: [doc 15 SPC-162, doc 06 §5.1, '[SHAP][ML:shapley.plot]']
   notes: 'Message: how one prediction builds up from the base value. Receives the SHAP values of one observation. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): feature -> category, shap_value -> value, feature_value -> annotation.'
 
 - id: CH-1163
@@ -5364,7 +5364,7 @@
   draw_function: shap_force
   draw_options: {}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-163, '[SHAP]', doc 06 §5.1, 'memory (not re-verified): static option']
+  sources: [doc 15 SPC-163, '[SHAP]', doc 06 §5.1, 'memory (not re-verified): static option']
   notes: 'Message: the pushing and pulling contributions for one case. Lay substitute (doc 15): SHAP waterfall (SPC-162). method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-108. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1164
@@ -5398,7 +5398,7 @@
   draw_function: scatter
   draw_options: {reference_lines: [0], rug: true}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-164, '[SHAP]']
+  sources: [doc 15 SPC-164, '[SHAP]']
   notes: 'Message: relation between a feature''s value and its contribution; interactions. Lay substitute (doc 15): PDP (SPC-167). method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-108. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): feature_value -> x, shap_value -> y, interaction_value -> color. Left out of draw_options at unification: color=interaction_value (implied by the color field).'
 
 - id: CH-1165
@@ -5430,7 +5430,7 @@
   draw_function: shap_decision
   draw_options: {}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-165, '[SHAP]']
+  sources: [doc 15 SPC-165, '[SHAP]']
   notes: 'Message: cumulative contribution paths of several observations. Lay substitute (doc 15): waterfalls for two or three representative cases. Data shape not encoded as a condition: SHAP values of a few dozen observations. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-108. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1166
@@ -5464,7 +5464,7 @@
   draw_function: heatmap
   draw_options: {palette: diverging, top_line: true}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-166, '[SHAP]']
+  sources: [doc 15 SPC-166, '[SHAP]']
   notes: 'Message: contribution pattern across observations and features, and clusters. Lay substitute (doc 15): SHAP bar (SPC-160). method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-108. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): observation -> column, feature -> row, shap_value -> value.'
 
 - id: CH-1167
@@ -5501,7 +5501,7 @@
   draw_function: partial_dependence
   draw_options: {kind: average, rug: true}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-167, doc 06 §5.1, '[SKL-PDP][ML:plotPartialDependence]']
+  sources: [doc 15 SPC-167, doc 06 §5.1, '[SKL-PDP][ML:plotPartialDependence]']
   notes: 'Message: relation of one feature to the average prediction. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): feature_value -> x, average_prediction -> y.'
 
 - id: CH-1168
@@ -5535,7 +5535,7 @@
   draw_function: contour_plot
   draw_options: {filled: true, overlay_points: true}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-168, '[SKL-PDP][ML:plotPartialDependence]', 'memory (not re-verified): how a feature pair is specified']
+  sources: [doc 15 SPC-168, '[SKL-PDP][ML:plotPartialDependence]', 'memory (not re-verified): how a feature pair is specified']
   notes: 'Message: joint effect of two features. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-107. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): feature_a -> x, feature_b -> y, average_prediction -> z.'
 
 - id: CH-1169
@@ -5570,7 +5570,7 @@
   draw_function: partial_dependence
   draw_options: {kind: both}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-169, doc 06 §5.1, '[SKL-PDP][ML:plotPartialDependence]']
+  sources: [doc 15 SPC-169, doc 06 §5.1, '[SKL-PDP][ML:plotPartialDependence]']
   notes: 'Message: whether the relation differs between observations. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): feature_value -> x, prediction -> y, observation -> series.'
 
 - id: CH-1170
@@ -5606,7 +5606,7 @@
   draw_function: partial_dependence
   draw_options: {kind: ale, centered: true, rug: true}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-170, '[ALE][PYALE][PYPI]']
+  sources: [doc 15 SPC-170, '[ALE][PYALE][PYPI]']
   notes: 'Message: average effect that stays unbiased with correlated features. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): feature_value -> x, effect -> y.'
 
 - id: CH-1171
@@ -5640,7 +5640,7 @@
   draw_function: line
   draw_options: {reference_lines: [0.1, 0.25]}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-171, doc 06 §5.1, 'doc 02 #20', '[ML:detectdrift][ML:plotDriftStatus]']
+  sources: [doc 15 SPC-171, doc 06 §5.1, 'doc 02 #20', '[ML:detectdrift][ML:plotDriftStatus]']
   notes: 'Message: how far input or score distributions moved from the baseline. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-109. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): period -> x, psi -> y, feature -> series.'
 
 - id: CH-1172
@@ -5656,7 +5656,7 @@
     - {name: group, types: [N]}
     - {name: count, types: [Q], required: false}
   conditions:
-    - {var: n_groups, op: ==, value: 2, source: docs/research/15-chart-catalog-specialized.md section 2.G SPC-172 (data-shape column), note: two periods}
+    - {var: n_groups, op: ==, value: 2, source: doc 15 section 2.G SPC-172 (data-shape column), note: two periods}
   required_elements:
     - same bins
     - baseline and current overlaid
@@ -5676,7 +5676,7 @@
   draw_function: histogram
   draw_options: {overlay_groups: true}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-172, doc 06 §5.1, '[PYPI]', 'memory (not re-verified): MATLAB methods']
+  sources: [doc 15 SPC-172, doc 06 §5.1, '[PYPI]', 'memory (not re-verified): MATLAB methods']
   notes: 'Message: in which range the distribution moved. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): period -> group.'
 
 - id: CH-1174
@@ -5710,7 +5710,7 @@
   draw_function: heatmap
   draw_options: {}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-174, '[BVZ][PYPI]', 'memory (not re-verified): interpretation cautions']
+  sources: [doc 15 SPC-174, '[BVZ][PYPI]', 'memory (not re-verified): interpretation cautions']
   notes: 'Message: which token attends to which token. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): token_from -> row, token_to -> column, weight -> value.'
 
 - id: CH-1175
@@ -5742,7 +5742,7 @@
   draw_function: attribution_map
   draw_options: {}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-175, '[SHAP][PYPI]']
+  sources: [doc 15 SPC-175, '[SHAP][PYPI]']
   notes: 'Message: which part of the input contributed to the prediction. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1176
@@ -5777,7 +5777,7 @@
   draw_function: bar
   draw_options: {orientation: h, reference_lines: [overall]}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-176, doc 06 §5.1(per-group performance), memory (not re-verified)]
+  sources: [doc 15 SPC-176, doc 06 §5.1(per-group performance), memory (not re-verified)]
   notes: 'Message: in which range or type the model errs most. Lay substitute (doc 15): bars of the three weakest slices. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): slice -> category, error_rate -> value. Left out of draw_options at unification: error_bars=true (drawn when the lower and upper fields are bound).'
 
 - id: CH-1177
@@ -5795,7 +5795,7 @@
     - {name: upper, types: [Q]}
     - {name: n, types: [Q]}
   conditions:
-    - {var: has_interval, op: ==, value: true, source: docs/research/15-chart-catalog-specialized.md section 2.G SPC-177 (data-shape column)}
+    - {var: has_interval, op: ==, value: true, source: doc 15 section 2.G SPC-177 (data-shape column)}
   required_elements:
     - metric per group with interval and n
     - overall reference line
@@ -5813,7 +5813,7 @@
   draw_function: interval_plot
   draw_options: {reference_lines: [overall], text_columns: true}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-177, doc 06 §5.1, '[PYPI]']
+  sources: [doc 15 SPC-177, doc 06 §5.1, '[PYPI]']
   notes: 'Message: whether performance differs in subgroups. Lay substitute (doc 15): comparison of the lowest and the highest group. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): group -> category, metric -> estimate.'
 
 - id: CH-1178
@@ -5848,7 +5848,7 @@
   draw_function: decision_boundary
   draw_options: {}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-178, '[SKL]']
+  sources: [doc 15 SPC-178, '[SKL]']
   notes: 'Message: how the model partitions the feature space. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1179
@@ -5885,7 +5885,7 @@
   draw_function: tree
   draw_options: {node: box}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-179, '[SKL-TREE][PYPI]', 'memory (not re-verified): MATLAB', 'proposal (researcher): depth']
+  sources: [doc 15 SPC-179, '[SKL-TREE][PYPI]', 'memory (not re-verified): MATLAB', 'proposal (researcher): depth']
   notes: 'Message: the branching structure of the rules. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Checked against GEN-105, which the registry worker flagged as the same chart, and kept as its own item: specialist variant: nodes carry split conditions and sample counts of a fitted tree model; same archetype (tree).'
 
 - id: CH-1180
@@ -5919,7 +5919,7 @@
   draw_function: line
   draw_options: {x_scale: log, x_reference_lines: [chosen_lambda], direct_labels: true}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-180, '[ML:lassoPlot]', 'memory (not re-verified): sklearn function']
+  sources: [doc 15 SPC-180, '[ML:lassoPlot]', 'memory (not re-verified): sklearn function']
   notes: 'Message: how coefficients shrink to zero as the penalty grows. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): penalty -> x, coefficient -> y, feature -> series.'
 
 - id: CH-1181
@@ -5953,7 +5953,7 @@
   draw_function: parallel_coordinates
   draw_options: {}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-181, '[PD][ML:parallelplot][ML:heatmap]', memory (not re-verified)]
+  sources: [doc 15 SPC-181, '[PD][ML:parallelplot][ML:heatmap]', memory (not re-verified)]
   notes: 'Message: which combinations of settings scored high. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Left out of draw_options at unification: color=score (implied by the color field); alternative_form=heatmap (another picture, not an option of this archetype). Checked against GEN-018, which the registry worker flagged as the same chart, and kept as its own item: domain application: search trials coloured by score with log-scaled parameter axes; same archetype (parallel_coordinates).'
 
 - id: CH-1182
@@ -5988,7 +5988,7 @@
   draw_function: silhouette
   draw_options: {}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-182, '[SKP][ML:silhouette]', 'memory (not re-verified): sklearn']
+  sources: [doc 15 SPC-182, '[SKP][ML:silhouette]', 'memory (not re-verified): sklearn']
   notes: 'Message: whether clusters are well separated. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives.'
 
 - id: CH-1183
@@ -6021,7 +6021,7 @@
   draw_function: line
   draw_options: {mark_points: [chosen_k]}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-183, '[SKP]', memory (not re-verified)]
+  sources: [doc 15 SPC-183, '[SKP]', memory (not re-verified)]
   notes: 'Message: explanatory power by number of clusters. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): k -> x, inertia -> y.'
 
 - id: CH-1184
@@ -6055,7 +6055,7 @@
   draw_function: histogram
   draw_options: {x_reference_lines: [threshold]}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-184, memory (not re-verified)]
+  sources: [doc 15 SPC-184, memory (not re-verified)]
   notes: 'Message: where the threshold sits and how many cases exceed it. method_ids matched by method name, not named in doc 18''s standard-chart column (worker judgment): MTH-057. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): score -> value, label -> group.'
 
 - id: CH-1185
@@ -6090,5 +6090,5 @@
   draw_function: strip
   draw_options: {paired_lines: true, summary: mean_with_interval}
   status: not_yet
-  sources: [docs/research/15-chart-catalog-specialized.md#SPC-185, doc 06 §5.1·§5.3, memory (not re-verified)]
+  sources: [doc 15 SPC-185, doc 06 §5.1·§5.3, memory (not re-verified)]
   notes: 'Message: whether the difference between models exceeds fold-to-fold variation. Worker judgment: roles, draw_function, draw_options, GEN/CMP ids in alternatives. Field names follow the drawing archetype (was -> now): model -> group, fold -> unit, score -> value.'

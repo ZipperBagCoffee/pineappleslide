@@ -1,0 +1,21 @@
+{
+  "task": "story",
+  "prompt_sha256": "1c6ad37f039e5d5e0c4e27a6d8d9eebbc6790887962d9104da42220d2d37b269",
+  "response": {
+    "conclusion": "Weekly unit demand is forecast to average {fact:MTH-063-forecast.units.mean} over the coming weeks, peaking at {fact:MTH-063-forecast.units.peak}.",
+    "note/C01/MTH-058.units.change_first_to_last": "Weekly unit demand was {fact:MTH-058.units.change_first_to_last} higher in the last recorded week than in the first.",
+    "note/C01/MTH-058.units.first_period": "Unit demand in the first recorded week totaled {fact:MTH-058.units.first_period}.",
+    "note/C01/MTH-063.units.trend_slope": "With the seasonal pattern removed, unit demand grew by {fact:MTH-063.units.trend_slope} per week on average.",
+    "note/C02/MTH-063-forecast.units.peak": "In the busiest coming week, unit demand is forecast to reach {fact:MTH-063-forecast.units.peak}.",
+    "note/C04/MTH-066.units.coverage": "Actual unit demand fell within the model's prediction interval in {fact:MTH-066.units.coverage} of test weeks.",
+    "note/C04/MTH-066.units.improvement": "In test weeks, the model's average error was {fact:MTH-066.units.improvement} lower than the seasonal naive baseline's.",
+    "title/A01": "Forecast model missed actual weekly unit demand by {fact:MTH-066.units.mae.model} on average in recent test weeks",
+    "title/A02": "Across repeated historical tests, weekly unit forecasts missed actual demand by {fact:MTH-066.units.cv_mae} on average",
+    "title/A03": "Weekly unit demand rose {fact:MTH-058.units.change_first_to_last} from the first recorded week to the last",
+    "title/C01": "Seasonal strength of weekly unit demand is {fact:MTH-063.units.seasonal_strength} on a scale from none to full",
+    "title/C02": "Weekly unit demand is forecast to average {fact:MTH-063-forecast.units.mean} over the coming weeks",
+    "title/C03": "Baseline unit demand totals {fact:MTH-059.units.total.naive} over the planning period if the latest week repeats",
+    "title/C04": "Weekly unit forecasts differed from actual demand by {fact:MTH-066.units.mae.model} on average in held-out weeks"
+  },
+  "origin": "Recorded from a live model (claude), 2026-12-27, on the synthetic data of this example."
+}

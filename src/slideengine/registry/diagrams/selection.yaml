@@ -1,5 +1,5 @@
 # Diagram selection table: what is to be conveyed x the shape of the input -> diagram kind.
-# Research doc 11 (docs/research/11-diagram-types-design-rules.md), section 2: 30 rows (2.2),
+# Research doc 11 (doc 11), section 2: 30 rows (2.2),
 # the order of judgement (2.1) and the 6 reject and demote rules (2.4).
 # Read by slideengine/diagrams/registry.py.
 #
@@ -118,7 +118,7 @@ rows:
      input_shape: image, input_en: "An image with the regions to point at",
      diagram: IMG-1, otherwise: null}
 
-additions:                               # not in research doc 11: kinds that explain a relation of a report (D018_T001, T002)
+additions:                               # not in research doc 11: kinds that explain a relation of a report
   - {n: 31, conveys: reference_dependence, conveys_en: "The same things judged against another reference", conveys_ko: "기준에 따라 달라지는 판단",
      input_shape: graph, input_en: "A few things and the choices of reference they are held against",
      diagram: ILL-1, otherwise: "Measured values against a reference: a chart"}

@@ -564,7 +564,10 @@ def _clause_errors(text, stated, language, names=()):
     everything = [fact for _, fact in stated if fact.direction]
     errors = []
     for start, end in _clauses(text):
-        own = [fact for position, fact in stated if start <= position < end and fact.direction] or everything
+        inside = [fact for position, fact in stated if start <= position < end]
+        if any("of_units" in fact.params for fact in inside):
+            continue                        # "6 of 8 teams fell and D rose by 2": the verb of a count has no direction to be held against
+        own = [fact for fact in inside if fact.direction] or everything
         wrong = [direction_errors(text[start:end], fact, language) for fact in own]
         if wrong and all(wrong):
             errors.extend(wrong[0])

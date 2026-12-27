@@ -76,7 +76,7 @@ The engine calls the model through a command line tool, whichever agent or shell
 
 ### By fixed rules: `quick` and `compose`
 
-Both choose the statistics and one of 425 chart kinds from a catalog, in minutes, and can work without a model. `quick` takes one table and one question (`pineappleslide quick --help`). `compose` takes a report file with one section per question:
+Both choose the statistics and one of 425 chart kinds from a catalog, in minutes, and can work without a model. What the data cannot answer they say in the first line they print, and end with exit code 3. `quick` takes one table and one question (`pineappleslide quick --help`). `compose` takes a report file with one section per question:
 
 ```yaml
 title: Operating review

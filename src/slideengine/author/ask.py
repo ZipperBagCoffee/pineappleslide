@@ -31,7 +31,7 @@ class Unusable(Exception):
 
 class Doubtful(Unusable):
     """An answer the engine can use, with something in it that looks like an oversight. It goes back once; what the model says then is meant so. As something the
-    engine cannot use it cost a whole edit of the hotel report: three answers in a row had left out words that had once answered an objection (D025)."""
+    engine cannot use it cost a whole edit of the hotel report: three answers in a row had left out words that had once answered an objection."""
 
     def __init__(self, message: str, value: Any) -> None:
         super().__init__(message, value)

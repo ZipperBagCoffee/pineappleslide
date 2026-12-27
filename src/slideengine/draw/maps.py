@@ -17,7 +17,7 @@ Corners of one region (and part) are joined in sheet order. `part` tells islands
 region apart. Without outlines a map function stops and says so. x and y are drawn as given,
 to equal scale: project longitude and latitude before drawing when the shape matters.
 
-Shared rules (dataviz skill; D001 plan): no title inside the picture, a quiet base map,
+Shared rules (dataviz skill): no title inside the picture, a quiet base map,
 numbers as colour only on the theme's one-hue ramp (or its two poles around neutral gray),
 every colour, size or width scale explained inside the picture, labels only where they fit.
 """

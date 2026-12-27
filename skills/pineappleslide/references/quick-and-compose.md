@@ -20,6 +20,22 @@ on `PATH`. No tool is needed with a ready question spec (`--question-spec`, or
 `question_spec_path` in a section) or with recorded answers (`--llm replay
 --replay-dir DIR`, or `llm: replay` and `replay_dir` in a section).
 
+### Did it answer the question?
+
+Read the first line that the command prints and its exit code:
+
+| Exit code | First line | It means |
+| --- | --- | --- |
+| 0 | `Report ready: ...` | The slides answer what was asked |
+| 3 | `Not answered by this data:`, then what is open | The files are written and say what the data do show, but not that. The first slide or the limits name it too |
+| 2 | An error | Nothing was made: an input is wrong |
+
+Tell the user what is open before anything else. Often the data cannot say it:
+a table of times shows how much faster the teams became, and not why. Then ask
+for the data that would, or ask the question they can answer. Only what the
+person asked counts, in `question`, `--ask` or `agenda`; the further questions
+the engine adds itself do not change the exit code.
+
 ## Workflow: compose a report
 
 ### 1. Inspect the data
@@ -146,7 +162,8 @@ This writes `plan.json` and `facts.json` and draws no slides. Read:
 
 - each section's `answer` and `findings`: do they answer the question asked?
 - `unanswered`: rephrase the question, add the missing column role, or tell
-  the user that the data cannot answer it.
+  the user that the data cannot answer it. `--plan` ends with exit code 3 too
+  when something the person asked is among them.
 - `checks` with status `attention`: duplicates, missing values, uneven groups.
 - `facts` in each section: the ids you may cite in your own text, each with the
   value as a slide shows it.
@@ -272,7 +289,7 @@ on a slide as a caveat, not only in your reply to the user.
   needs no lock.
 
 In CI, or when an agent runs the command, add `--strict` to `compose` (and
-`quick`): the exit code is then not 0 when a check fails.
+`quick`): the exit code is then 1 when a check fails.
 
 ### 4. Refine the sections and write the conclusions
 
@@ -421,11 +438,17 @@ Common options (`pineappleslide quick --help` for the full list):
   offline, deterministic runs without calling an external LLM, or
   `--llm replay --replay-dir <earlier out>/record/llm` to repeat an earlier
   run.
-- `--strict`: Exit code other than 0 when a check fails (for CI and agents).
+- `--strict`: Exit code 1 when a check fails (for CI and agents).
 
 ### Several before-after pairs
 
-`inputs.yaml` for `--inputs`:
+One row for each team, shop or person with one column before and one after
+needs no file: a question such as "How many teams got faster from October to
+November?" names the two columns. The answer says how many of them went which
+way, and names those that went against the others when they are three or fewer.
+
+To set the pairs yourself, or for several of them, write `inputs.yaml` for
+`--inputs`:
 
 ```yaml
 column_roles: {employee_id: unit_id}

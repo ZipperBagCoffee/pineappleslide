@@ -253,7 +253,8 @@ def read_evidence(part, cited: set[str], start: int = 0) -> list[Evidence]:
     states = [roles[name] for name in ("state_from", "state_to") if name in roles]
     named = {column for pair in run.inputs.pairs for column in (pair.before, pair.after)}
     named |= {column for column, role in run.inputs.column_roles.items() if role == "outcome"}
-    answer = set(run.answer_slide().fact_ids)
+    chosen = run.plan.answer                # without a fact in it, the first slide tells what else the data say, and no answer
+    answer = set(run.answer_slide().fact_ids) if chosen is None or chosen.main.fact_ids else set()
     grouped = bool(run.question.breakdowns)
     posed = {sq.id for sq in run.question.sub_questions if sq.source == "user"}
     for figure in run.plan.figures:

@@ -1,4 +1,4 @@
-# Pictograms a diagram may put beside a thing it names (ticket D018_T002): name -> what it depicts.
+# Pictograms a diagram may put beside a thing it names: name -> what it depicts.
 # Read by slideengine/diagrams/registry.py (load_icons); the shapes are ICONS in draw/diagram.py.
 # A pictogram is chosen by what the label names, never for decoration. One stands for the thing, not for how many there are.
 

@@ -1,6 +1,6 @@
 """Rule data of the intent path: decision table, hard rules, chart-kind priority.
 
-The intent path (D001 plan) collects candidates from the decision table, removes
+The intent path collects candidates from the decision table, removes
 those a hard rule forbids, then picks one by intent grade and the priority list.
 This module only defines the formats, reads the three data files in
 `registry/charts/` and evaluates one condition; the selection itself lives elsewhere.

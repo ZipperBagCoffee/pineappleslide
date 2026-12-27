@@ -1,0 +1,24 @@
+{
+  "task": "story",
+  "prompt_sha256": "ba1d18a80e8129d82540b288c159ac98839c4ed61e8bf32b9cdc52393cd36327",
+  "response": {
+    "conclusion": "운영비는 예산보다 {fact:MTH-043.actual_usd.gap_pct} 높고 차이는 클라우드 {fact:MTH-043.actual_usd.variance.cost_category.Cloud infrastructure}, 외주 {fact:MTH-043.actual_usd.variance.cost_category.Contractors}이다",
+    "note/A03/MTH-051-of_gap@variance_by_segment.actual_usd.share.cost_category.Cloud infrastructure": "예산을 넘은 항목들의 초과액 합계 중 클라우드 인프라가 {fact:MTH-051-of_gap@variance_by_segment.actual_usd.share.cost_category.Cloud infrastructure}를 차지했다.",
+    "note/A03/MTH-051-of_gap@variance_by_segment.actual_usd.top.cost_category.1": "예산 초과액이 가장 큰 클라우드 인프라는 항목별 초과액 합계의 {fact:MTH-051-of_gap@variance_by_segment.actual_usd.top.cost_category.1}이다.",
+    "note/C01/MTH-043.actual_usd.reference_total": "비교 기준인 운영 비용 예산 총액은 {fact:MTH-043.actual_usd.reference_total}이다.",
+    "note/C01/MTH-043.actual_usd.variance.cost_category.Cloud infrastructure": "클라우드 인프라의 실제 비용은 예산보다 {fact:MTH-043.actual_usd.variance.cost_category.Cloud infrastructure} 많았다.",
+    "note/C04/STAT.trend.actual_usd.cost_category.Cloud infrastructure": "클라우드 인프라의 예산 대비 실제 비용 차이는 매월 보통 {fact:STAT.trend.actual_usd.cost_category.Cloud infrastructure}씩 늘었다.",
+    "title/A01": "실제 운영 비용이 예상 범위를 벗어난 달은 {fact:MTH-057.actual_usd.count}개다",
+    "title/A02": "추세·계절성을 감안한 예상 범위를 실제 운영 비용이 벗어난 달은 {fact:MTH-057.actual_usd.count}개다",
+    "title/A03": "예산을 넘은 비용 항목들의 초과액은 모두 합쳐 {fact:MTH-051-of_gap@variance_by_segment.actual_usd.gross.cost_category}이다",
+    "title/A04": "엔지니어링 부서의 월별 예산 대비 비용은 하반기에 상반기보다 {fact:STAT.shift.actual_usd.department.Engineering} 높아졌다",
+    "title/A05": "엔지니어링은 부서별 실제 운영 비용 총액에서 {fact:STAT.rank.actual_usd.department}위였다",
+    "title/A06": "총비용 중 엔지니어링 부서 비중은 하반기에 상반기보다 {fact:STAT.mix.actual_usd.department.Engineering} 늘었다",
+    "title/C01": "실제 운영 비용 총액은 예산보다 {fact:MTH-043.actual_usd.gap_pct} 높았다",
+    "title/C02": "클라우드 인프라의 실제 비용은 예산보다 {fact:MTH-043.actual_usd.variance_pct.cost_category.Cloud infrastructure} 높았다",
+    "title/C03": "총비용 중 급여·복리후생 비중은 하반기에 상반기보다 {fact:STAT.mix.actual_usd.cost_category.Salaries and benefits} 줄었다",
+    "title/C04": "외주 인력의 월별 예산 대비 비용은 하반기에 상반기보다 {fact:STAT.shift.actual_usd.cost_category.Contractors} 높아졌다",
+    "title/C05": "월별 예산 대비 전체 운영 비용은 하반기에 상반기보다 {fact:STAT.shift.actual_usd} 높아졌다"
+  },
+  "origin": "Recorded from a live model (claude), 2026-12-27, on the synthetic data of this example."
+}

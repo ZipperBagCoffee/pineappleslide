@@ -1,0 +1,15 @@
+{
+  "task": "answer",
+  "prompt_sha256": "985157ef6f5a87878cdf51dc6c0d99ecd95b497c666f52c392ce29ff7396ecbe",
+  "response": {
+    "Q": {
+      "answer": [
+        "MTH-043.actual_usd.gap",
+        "MTH-043.actual_usd.variance.cost_category.Cloud infrastructure",
+        "MTH-043.actual_usd.variance.cost_category.Contractors"
+      ],
+      "missing": []
+    }
+  },
+  "origin": "Recorded from a live model (claude), 2026-12-27, on the synthetic data of this example."
+}

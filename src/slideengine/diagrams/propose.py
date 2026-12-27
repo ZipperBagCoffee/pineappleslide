@@ -7,9 +7,9 @@ that cites the reference text). An answer that breaks the format is asked for ag
 times as registry/diagrams/grounding.yaml allows; then ProposalError says what is wrong.
 Whether the quoted words are really in the text is checked afterwards by ground.py.
 
-Research I002 synthesis 2; doc 13 section 7.2.
+Research doc 13 section 7.2.
 
-`propose_explanations` asks the same kind of question about a whole report (D018_T001): which relations a reader would have
+`propose_explanations` asks the same kind of question about a whole report: which relations a reader would have
 to piece together from its sentences, and the structure of a drawing for each. One unusable proposal costs only itself.
 """
 

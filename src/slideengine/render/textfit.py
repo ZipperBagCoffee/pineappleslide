@@ -50,7 +50,7 @@ FOOTER_BOTTOM_PX = 702        # a source line may grow down to here: two full-si
 FOOTER_GAP_PX = 8             # between the content and the footer rule, the smallest gap of registry/layouts.yaml
 FIGURE_KEEPS = 0.85           # a picture gives up at most 15 % of its height to the footer (engine choice)
 
-# What a line break costs (D019_T001, engine choice). The scale is the empty space it is worth: a line that is left x
+# What a line break costs (engine choice). The scale is the empty space it is worth: a line that is left x
 # empty costs x * x, so APART is worth a whole empty line, LOOSE a line left half empty and PLAIN one left a quarter empty.
 _APART = 1.0                  # inside a quantity, a range or a formula; a line that starts with a separator
 _LOOSE = 0.25                 # inside a name, a bracket or a separated part; after a word that leads into the next
@@ -66,7 +66,7 @@ _NOT_FIRST = _PART_ENDS | frozenset("- / &".split())
 _LIST_SEPARATORS = "\u00b7\u2022|"                                 # between two items of a line: a line break says the same
 _UNSEEN_END = re.compile(rf"(?: +[{_LIST_SEPARATORS}])* *$")       # what is not drawn where a line breaks
 _SENTENCE_STOP = "."                                               # drawn instead, when the separator closes a sentence
-# How a sentence shows (D020_T005). Closed word classes and word forms, not vocabulary. A stop inside the text, but not
+# How a sentence shows. Closed word classes and word forms, not vocabulary. A stop inside the text, but not
 # after a capitalised short form ("St. Mary") or one of the lower-case ones; an English verb form that only a clause has,
 # unless a word before it makes the clause part of a name ("rows that have no date"); the end of a Korean predicate.
 _STOP_INSIDE = re.compile(r"(?:(?<![\w.])(?!(?:vs|etc|approx|incl|excl|al|fig|eq|no)\.)[a-z\uac00-\ud7a3][\w'\u2019-]+|[%)\]])"
@@ -571,7 +571,7 @@ def _sizes_to_try(element: TextElement, theme: str, purpose: str) -> list[float]
     if element.role in _WHOLE_PIXEL_ROLES:
         # Prefer sizes on both the point and screen pixel grids. At 96 dpi
         # a fractional display em changes glyph outlines in Chromium print
-        # (D002 T005 manufacturing cover: 40 pt vs 39 pt). Keep the floor.
+        # (manufacturing cover: 40 pt vs 39 pt). Keep the floor.
         sizes = [s for s in sizes[:-1] if (s / PT_PER_PX).is_integer()] + sizes[-1:]
     return [round(s, 2) for s in sizes]      # pptx stores sizes in hundredths of a point
 

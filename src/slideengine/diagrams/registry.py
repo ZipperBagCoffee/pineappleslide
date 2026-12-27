@@ -23,7 +23,7 @@ Status = Literal["implemented", "not_yet"]
 JudgedBy = Literal["A", "L", "H"]
 
 TEMPLATES: tuple[str, ...] = get_args(DiagramTemplate)
-N_KINDS = 35               # research doc 11, section 1 (ids counted by the parent, D001 plan Values)
+N_KINDS = 35               # research doc 11, section 1 (ids counted)
 N_SELECTION_ROWS = 30      # research doc 11, section 2.2
 N_REJECT_RULES = 6         # research doc 11, section 2.4
 N_CHECKS = 38              # research doc 11, section 6

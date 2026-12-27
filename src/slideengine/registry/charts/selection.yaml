@@ -1,7 +1,7 @@
-# Rules of chart selection that are not rows of the decision table, hard rules or the priority list
-# (ticket D001_T010). Selection code evaluates these; it has no branch on a chart, method or field name.
-# `proposed: true` marks what no outside source fixes. "doc 17" = docs/research/17-question-intent-insight-to-chart.md,
-# "doc 16" = 16-chart-recommender-systems-rules.md, "doc 08" = 08-chart-selection-visual-design.md.
+# Rules of chart selection that are not rows of the decision table, hard rules or the priority list.
+# Selection code evaluates these; it has no branch on a chart, method or field name.
+# `proposed: true` marks what no outside source fixes. "doc 17" and the like are
+# the working papers behind the rules.
 
 settings:
   allow_dual_axis_bar_line: {value: false, source: "doc 08 section 2.3 step 3: the bar-plus-line dual axis is an exception that must be switched on (hard rule HR-16)"}
@@ -210,7 +210,7 @@ outlier_iqr_multiplier: {value: 1.5, source: "doc 17 section 4.2 [VODER]: below 
 # Extra inputs a registry item names in `needs`, as conditions. A need not listed here cannot be tested and passes.
 needs:
   proposed: true
-  source: "D001 plan (a map chart is a candidate only when a boundary file is given; no capability chart without specification limits)"
+  source: "engine rule (a map chart is a candidate only when a boundary file is given; no capability chart without specification limits)"
   checks:
     boundary: [{var: has_boundary, op: ==, value: true}]
     spec_limits: [{var: has_spec, op: ==, value: true}]

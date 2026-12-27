@@ -1,0 +1,22 @@
+{
+  "task": "story",
+  "prompt_sha256": "713ecfbbb4e8d2ededc36ddba415d9287fa9838d8b62555624c41612e026efcb",
+  "response": {
+    "conclusion": "The new treatment extended progression-free survival, cutting progression-or-death hazard by {fact:MTH-096.time_months.hazard_change} versus standard care.",
+    "note/C01/MTH-097.time_months.shape": "The Weibull model's shape, describing how progression-or-death hazard changes over time, was {fact:MTH-097.time_months.shape}.",
+    "note/C05/MTH-019@subgroup_effects.time_months.remaining": "After Holm correction, {fact:MTH-019@subgroup_effects.time_months.remaining} of the tests for subgroup differences in hazard ratio stayed significant.",
+    "note/C05/MTH-040.time_months.effect.age_group.under_65": "Among younger patients, progression-or-death hazard was lower with treatment than standard care (hazard ratio {fact:MTH-040.time_months.effect.age_group.under_65}).",
+    "note/C05/MTH-040.time_months.effect.sex.male": "Among male patients, progression-or-death hazard was lower with treatment than standard care (hazard ratio {fact:MTH-040.time_months.effect.sex.male}).",
+    "note/C06/MTH-095.time_months.chi_square": "The log-rank test comparing progression-free survival between new treatment and standard care gave chi-square {fact:MTH-095.time_months.chi_square}.",
+    "title/A02": "The new treatment lowered progression-or-death hazard versus standard care, with a hazard ratio of {fact:MTH-096.time_months.hazard_ratio}",
+    "title/A03": "Of the subgroups, {fact:MTH-040.time_months.clear_direction} showed clearly lower progression-or-death hazard with new treatment than standard care",
+    "title/A04": "In a Weibull model, new treatment lowered progression-or-death hazard versus standard care (hazard ratio {fact:MTH-097.time_months.hazard_ratio})",
+    "title/C01": "The new treatment reduced the hazard of progression or death by {fact:MTH-096.time_months.hazard_change} versus standard care",
+    "title/C02": "The new treatment extended progression-free survival versus standard care, with a hazard ratio of {fact:MTH-096.time_months.hazard_ratio}",
+    "title/C03": "Progression or death came more slowly with new treatment than standard care (hazard ratio {fact:MTH-096.time_months.hazard_ratio})",
+    "title/C04": "A hazard ratio of {fact:MTH-096.time_months.hazard_ratio} shows lower progression-or-death hazard with new treatment than standard care",
+    "title/C05": "The new treatment's lower progression-or-death hazard versus standard care was clear in {fact:MTH-040.time_months.clear_direction} patient subgroups",
+    "title/C06": "Median progression-free survival with the new treatment was {fact:MTH-094.time_months.median.treatment}"
+  },
+  "origin": "Recorded from a live model (claude), 2026-12-27, on the synthetic data of this example."
+}

@@ -1,0 +1,8 @@
+{
+  "task": "story",
+  "prompt_sha256": "9d7c23cb7eecd35efb9e36c1e08fc336c2c7b1892e02b8c678186085f1c39809",
+  "response": {
+    "note/A01/MTH-068.converted.units.control": "The control group, which saw the old checkout page, contained {fact:MTH-068.converted.units.control} records."
+  },
+  "origin": "Recorded from a live model (claude), 2026-12-27, on the synthetic data of this example."
+}

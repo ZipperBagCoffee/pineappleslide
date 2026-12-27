@@ -1,4 +1,4 @@
-"""Example data for the gallery: distribution, relation, hierarchy and map archetypes (ticket D001_T006).
+"""Example data for the gallery: distribution, relation, hierarchy and map archetypes.
 
     SAMPLES = {"<archetype>": function}
     function(options) -> (pandas.DataFrame, fields)

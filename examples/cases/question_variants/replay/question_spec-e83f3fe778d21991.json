@@ -1,13 +1,12 @@
 {
   "task": "question_spec",
-  "prompt_sha256": "e3cf6be9fa2681db69116476dfd3b7d716694c2fc7f8fddf36313c46e7f6fc4b",
+  "prompt_sha256": "e83f3fe778d219911279c4d43479dd8d7bc42d47b9c23745b4579ec01b150f40",
   "response": {
     "question_type": "W1",
-    "intent": "RANKING",
+    "intent": "PART_WHOLE",
     "read_mode": "summary",
     "task_chain": [
-      "COMPUTE_DERIVED_VALUE",
-      "SORT"
+      "COMPUTE_DERIVED_VALUE"
     ],
     "measures": [
       {
@@ -20,9 +19,9 @@
     ],
     "breakdowns": [
       {
-        "field": "region",
+        "field": "product_line",
         "match_type": "explicit",
-        "evidence_span": "regions"
+        "evidence_span": "product line"
       }
     ],
     "filters": [],
@@ -51,5 +50,5 @@
     ],
     "diagnostic_charts": []
   },
-  "origin": "Synthetic replay fixture from the example specification, T12 process fixture and fact templates. No live model."
+  "origin": "Synthetic replay fixture from the example specification, process fixture and fact templates. No live model."
 }

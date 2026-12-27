@@ -58,7 +58,7 @@ def _axis_column(decision: ChartDecision) -> str | None:
 
 
 # Charts whose drawing function gives every emphasised group the same accent: the groups are bands, or dots picked out
-# of a gray cloud. tests/engine/test_d21_focus.py compares this with what the functions draw.
+# of a gray cloud. A test compares this with what the functions draw.
 GROUPS_SHARE_ACCENT = frozenset({"box", "bubble", "scatter", "strip", "symbol_map"})
 
 

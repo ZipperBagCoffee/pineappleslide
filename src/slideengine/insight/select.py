@@ -11,6 +11,8 @@ a field by name.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import partial
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -20,6 +22,8 @@ from ..analysis.context import DataContext, build_context, dated_levels
 from ..analysis.registry import usable_links
 from ..charts.archetypes import load_archetypes
 from ..charts.registry import load_chart_registry
+from ..question.answer import choose_answer
+from ..question.llm import LlmClient
 from ..specs import DataProfile, Fact, FactLedger, QuestionSpec, RunInputs
 from .detect import detect_stats_only, observation_table
 from .filters import benjamini_hochberg, evidence_checks, reversal_check
@@ -194,6 +198,17 @@ def _exhibits_of(source: Source, facts: dict[str, Fact], rules: InsightRules) ->
     return exhibits
 
 
+def _with_answers(exhibits: list[Exhibit], said: set[str]) -> list[Exhibit]:
+    """A method with one picture can state the answer in another fact than the one that leads the picture: how many units fell,
+    beside the mean change. That answer is told with the picture, not in an exhibit that has none."""
+    for plain in exhibits:
+        pictures = [e for e in exhibits if e.source_id == plain.source_id and e.companion]
+        if plain.table_name is None and len(pictures) == 1:
+            pictures[0].fact_ids += [fid for fid in plain.fact_ids if fid in said and fid not in pictures[0].fact_ids]
+            plain.fact_ids = [fid for fid in plain.fact_ids if fid not in said]
+    return [e for e in exhibits if e.fact_ids]
+
+
 # ---------------------------------------------------------------- the stage
 
 def diagnostic_placement(items, source_role, spec, inputs, filters, primary_evidence=False):
@@ -258,7 +273,7 @@ def _amount_params(fact: Fact, frame: pd.DataFrame, spec: QuestionSpec) -> dict:
 
 
 def select_facts(analysis: AnalysisOutput, spec: QuestionSpec, profile: DataProfile, inputs: RunInputs,
-                 frame: pd.DataFrame) -> FactSelection:
+                 frame: pd.DataFrame, client: LlmClient | None = None) -> FactSelection:
     rules = load_insight_rules()
     ctx = build_context(frame, profile, spec, inputs, load_method_registry().limits)
     observations = observation_table(ctx) if inputs.table_roles else None
@@ -284,6 +299,13 @@ def select_facts(analysis: AnalysisOutput, spec: QuestionSpec, profile: DataProf
     ledger = FactLedger(facts=list(facts.values()), trust_checks=list(analysis.ledger.trust_checks),
                         assumptions=list(analysis.ledger.assumptions))
     order = {fid: i for i, fid in enumerate(facts)}
+    answer = choose_answer(client, spec, inputs, ledger.facts)
+    if answer is not None:
+        # The analysis linked facts to the questions in free words by their type. What answers them is known now.
+        for item in answer.asked[1:]:
+            for fact in ledger.facts:
+                fact.answers = [sq for sq in fact.answers if sq != item.id] + ([item.id] if fact.id in item.fact_ids else [])
+    said = set(answer.fact_ids) if answer else set()
 
     sources: dict[str, Source] = {}
     for result in analysis.results:
@@ -332,15 +354,22 @@ def select_facts(analysis: AnalysisOutput, spec: QuestionSpec, profile: DataProf
             return fragile["id"], ", ".join(problems)
         return None
 
-    def lead_key(fact_id: str) -> tuple:
-        """The fact a picture's title states: the one closest to the question or to a sub-question it answers."""
+    answers = answer.fact_ids if answer else []
+
+    def lead_key(fact_id: str, table: pd.DataFrame | None) -> tuple:
+        """The fact a picture's title states: the answer where the picture has it, else the one closest to the question or to
+        a sub-question it answers. A picture of one result, such as the interval of a difference, is titled with that one and
+        not with the mean of one group, where both are as close."""
         fact = facts[fact_id]
-        return (gate(fact) is not None, fact.params.get("asked_stretch") is False, -best_relevance(fact), -fact.scores["relevance"], -round(best_relevance(fact) * fact.scores["interest"], 2),
-                fact.direction is None, order[fact_id])
+        drawn = table is None or len(table) > 1 or _holds(table, fact.value.number, rules.exhibits.get("value_match_tolerance"))
+        return (answers.index(fact_id) if fact_id in answers else len(answers), gate(fact) is not None,
+                fact.params.get("asked_stretch") is False, -best_relevance(fact), not drawn, -fact.scores["relevance"],
+                -round(best_relevance(fact) * fact.scores["interest"], 2), fact.direction is None, order[fact_id])
 
     exhibits: list[Exhibit] = []
     for source in sources.values():
         exhibits += _exhibits_of(source, facts, rules)
+    exhibits = _with_answers(exhibits, said)
     # A check and a primary method can independently compute the same series.
     # Fold equivalent bindings before the body budget is spent, keeping the
     # primary exhibit's title and annotations and the other source's provenance.
@@ -385,7 +414,8 @@ def select_facts(analysis: AnalysisOutput, spec: QuestionSpec, profile: DataProf
     deciding = agenda + [sq.id for sq in spec.sub_questions if sq.decides and sq.id not in agenda]
     for exhibit in exhibits:
         own = own_facts[exhibit.id]
-        lead = min(own, key=lead_key)
+        table = sources[exhibit.source_id].tables.get(exhibit.table_name)
+        lead = own[0] if exhibit.companion else min(own, key=partial(lead_key, table=table))    # a companion picture has a lead of its own
         rest = sorted((f for f in exhibit.fact_ids if f != lead), key=lambda f: (-facts[f].scores["priority"], order[f]))
         exhibit.fact_ids = [lead, *rest]
         exhibit.sub_question_ids = sorted({a for f in own for a in facts[f].answers if a in sub_order}, key=sub_order.get)
@@ -405,6 +435,8 @@ def select_facts(analysis: AnalysisOutput, spec: QuestionSpec, profile: DataProf
     diagnostic_reasons = {}
     placement_rule = filters.rule_id("placement", "chart_belongs_in_appendix")
     primary_roles = filters.placement["chart_belongs_in_appendix"]["primary_roles"]
+    # The picture that holds the answer is shown, however few rows it rests on. Its limits stand beside it.
+    answering = {e.id for e in exhibits if said & set(own_facts[e.id])}
 
     def placement_of(exhibit: Exhibit):
         source = sources[exhibit.source_id]
@@ -413,6 +445,9 @@ def select_facts(analysis: AnalysisOutput, spec: QuestionSpec, profile: DataProf
 
     def admit(exhibit: Exhibit) -> None:
         source, lead = sources[exhibit.source_id], facts[exhibit.lead_fact_id]
+        if exhibit.id in answering:
+            eligible.append(exhibit)
+            return
         blocked = gate(lead)
         diagnostic = placement_of(exhibit)
         if diagnostic and not diagnostic[0]:
@@ -473,6 +508,15 @@ def select_facts(analysis: AnalysisOutput, spec: QuestionSpec, profile: DataProf
     index = {e.id: i for i, e in enumerate(exhibits)}
     eligible.sort(key=lambda e: index[e.id])
 
+    def bare(exhibit: Exhibit) -> bool:
+        source = sources[exhibit.source_id]
+        return exhibit.table_name is None or len(source.tables[exhibit.table_name]) == 1 and not exhibit.links(source)
+
+    # A number by itself gets no page where a chart holds the answer and this number is no part of it.
+    if any(e.id in answering and not bare(e) for e in eligible):
+        for exhibit in [e for e in eligible if e.id not in answering and bare(e)]:
+            eligible.remove(exhibit)
+            exhibits.remove(exhibit)
     # PLC-5: a result with no standard chart stays out of the body when a charted exhibit answers the same sub-questions.
     for exhibit in [e for e in eligible if e.table_name is None]:
         needed = set(exhibit.sub_question_ids) & set(deciding)
@@ -491,10 +535,10 @@ def select_facts(analysis: AnalysisOutput, spec: QuestionSpec, profile: DataProf
         partner = next((e for e in eligible if e is not exhibit and not facts[e.lead_fact_id].checks.get("simpson")
                         and any(flag["condition_field"] in _breakdowns(facts[f]) | {s.field for s in facts[f].subspace}
                                 for f in own_facts[e.id])), None)
-        if partner is None and _asked_series(facts[exhibit.lead_fact_id], sources[exhibit.source_id], spec):
-            # The course over time that was asked for stays, with what limits its reading said beside it.
-            facts[exhibit.lead_fact_id].limitations.append(
-                f"The direction over all rows reverses inside the levels of {flag['condition_field']}.")
+        if partner is None and (exhibit.id in answering
+                                or _asked_series(facts[exhibit.lead_fact_id], sources[exhibit.source_id], spec)):
+            # The answer, and the course over time that was asked for, stay, with what limits their reading said beside them.
+            _say_reversal(facts[exhibit.lead_fact_id], flag)
             exhibit.rules.append(reversal_id)
         elif partner is None:
             eligible.remove(exhibit)
@@ -538,11 +582,15 @@ def select_facts(analysis: AnalysisOutput, spec: QuestionSpec, profile: DataProf
             e.placement = "body"
             e.reason = reason if e is exhibit else f"required alongside {exhibit.id} to show the reversal"
             e.rules.append(rule if e is exhibit else reversal_id)
-            e.fact_ids = [fid for fid in e.fact_ids if fid == e.lead_fact_id or
+            e.fact_ids = [fid for fid in e.fact_ids if fid == e.lead_fact_id or fid in said or
                           (not gate(facts[fid]) and not facts[fid].checks.get("simpson") and not scorer.is_null(facts[fid]))]
             body.append(e)
 
     limit_rule = filters.rule_id("placement", "body_limit")
+    for fact_id in answer.fact_ids if answer else ():
+        holding = [e for e in eligible if fact_id in own_facts[e.id]]
+        if holding and not any(e in body for e in holding) and fits(first := min(holding, key=lambda e: index[e.id])):
+            take(first, "holds the answer to the question", limit_rule)
     for sq_id in deciding:
         if any(sq_id in e.sub_question_ids for e in body):
             continue
@@ -577,24 +625,38 @@ def select_facts(analysis: AnalysisOutput, spec: QuestionSpec, profile: DataProf
     for exhibit in remaining:
         if exhibit.placement != "body" and not exhibit.reason:
             _appendix(exhibit, limit_rule, f"the body limit of {body_max} exhibits was reached")
+    if not body:
+        # A report without a picture says less than one whose picture rests on few rows or needs a second look.
+        held = {filters.rule_id("trivial", "fragile"), reversal_id}
+        kept = [e for e in exhibits if held & set(e.rules) and e.table_name is not None and sources[e.source_id].role in primary_roles]
+        if kept:
+            best = min(kept, key=lambda e: (-e.scores["relevance"], index[e.id]))
+            eligible.append(best)
+            if flag := facts[best.lead_fact_id].checks.get("simpson"):
+                _say_reversal(facts[best.lead_fact_id], flag)
+            take(best, f"the only kind of picture there is, although: {best.reason}", limit_rule)
     for exhibit in exhibits:
         if exhibit.id in diagnostic_reasons:
             exhibit.reason = f"{diagnostic_reasons[exhibit.id]}. {exhibit.reason}"
     # With an agenda the deck follows the questions in their order; without one, the closest evidence comes first.
     body.sort(key=lambda e: (min(map(sub_order.get, e.sub_question_ids), default=len(sub_order)) if agenda else 0,
-                             not e.whole_question, -e.scores["relevance"], not _states_both_sides(facts[e.lead_fact_id]),
+                             e.id not in answering, not e.whole_question, -e.scores["relevance"], not _states_both_sides(facts[e.lead_fact_id]),
                              -e.scores["priority"], index[e.id]))
     appendix = [e for e in exhibits if e.placement != "body"]
 
     notes = _notes(list(facts.values()), body + appendix, own_facts, scorer, filters.rule_id("trivial", "nothing_found"))
     return FactSelection(ledger=ledger, sources=sources, exhibits=body + appendix, notes=notes,
                          needs_attention=[sq for sq in deciding if not any(sq in e.sub_question_ids for e in body)],
-                         tests_run=detection.tests_run, skipped=detection.skipped)
+                         tests_run=detection.tests_run, skipped=detection.skipped, answer=answer)
 
 
 def _states_both_sides(fact: Fact) -> bool:
     """Is the fact the comparison itself? The value of one group says nothing about the other."""
     return fact.type == "F02" and bool(fact.params.get("baseline"))
+
+
+def _say_reversal(fact: Fact, flag: dict[str, Any]) -> None:
+    fact.limitations.append(f"The direction over all rows reverses inside the levels of {flag['condition_field']}.")
 
 
 def _asked_series(fact: Fact, source: Source, spec: QuestionSpec) -> bool:

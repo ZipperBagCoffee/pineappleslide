@@ -1,0 +1,24 @@
+{
+  "task": "story",
+  "prompt_sha256": "62ae42fe974f07d260abc8dcb8b09b7cf09378169e94d2ca0f036704e8517147",
+  "response": {
+    "conclusion": "Operating costs ran {fact:MTH-043.actual_usd.gap} over budget, including {fact:MTH-043.actual_usd.variance.cost_category.Cloud infrastructure} in Cloud infrastructure and {fact:MTH-043.actual_usd.variance.cost_category.Contractors} in Contractors.",
+    "note/A03/MTH-051-of_gap@variance_by_segment.actual_usd.share.cost_category.Cloud infrastructure": "Cloud infrastructure accounted for {fact:MTH-051-of_gap@variance_by_segment.actual_usd.share.cost_category.Cloud infrastructure} of the combined overspend among cost categories above budget.",
+    "note/A03/MTH-051-of_gap@variance_by_segment.actual_usd.top.cost_category.1": "Cloud infrastructure, the largest overspend, held {fact:MTH-051-of_gap@variance_by_segment.actual_usd.top.cost_category.1} of combined overspend in cost categories above budget.",
+    "note/C01/MTH-043.actual_usd.reference_total": "The total operating cost budget across all cost categories was {fact:MTH-043.actual_usd.reference_total}.",
+    "note/C01/MTH-043.actual_usd.variance.cost_category.Cloud infrastructure": "Actual Cloud infrastructure costs were {fact:MTH-043.actual_usd.variance.cost_category.Cloud infrastructure} higher than budgeted.",
+    "note/C04/STAT.trend.actual_usd.cost_category.Cloud infrastructure": "Cloud infrastructure spending minus budget typically increased by {fact:STAT.trend.actual_usd.cost_category.Cloud infrastructure} per month through the year.",
+    "title/A01": "Operating costs fell outside their expected monthly range in {fact:MTH-057.actual_usd.count} of the year's months",
+    "title/A02": "Months when operating costs left the range expected from trend and season numbered {fact:MTH-057.actual_usd.count}",
+    "title/A03": "Cost categories above budget overspent by {fact:MTH-051-of_gap@variance_by_segment.actual_usd.gross.cost_category} combined, before any underspending elsewhere",
+    "title/A04": "Engineering's monthly spending minus budget increased by {fact:STAT.shift.actual_usd.department.Engineering} from July onward, versus earlier months",
+    "title/A05": "Engineering ranked {fact:STAT.rank.actual_usd.department} among departments by total actual operating costs",
+    "title/A06": "Engineering's share of total operating costs increased by {fact:STAT.mix.actual_usd.department.Engineering} between January–June and July–December",
+    "title/C01": "Total operating costs came in {fact:MTH-043.actual_usd.gap} higher than budget",
+    "title/C02": "Cloud infrastructure costs came in {fact:MTH-043.actual_usd.variance_pct.cost_category.Cloud infrastructure} higher than their budget",
+    "title/C03": "Salaries and benefits' share of operating costs decreased by {fact:STAT.mix.actual_usd.cost_category.Salaries and benefits} between January–June and July–December",
+    "title/C04": "Contractors' monthly spending minus budget increased by {fact:STAT.shift.actual_usd.cost_category.Contractors} from July onward, versus earlier months",
+    "title/C05": "Monthly operating costs minus budget increased by {fact:STAT.shift.actual_usd} from July onward, versus earlier months"
+  },
+  "origin": "Recorded from a live model (claude), 2026-12-27, on the synthetic data of this example."
+}

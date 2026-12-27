@@ -1,7 +1,7 @@
 proposed: true
 causal: '때문|덕분|원인|효과|초래|영향|유발|높였|낮췄|올렸|줄였|증가시|감소시'
 verbs: '(다|요|임|함|됨|증가|감소|상승|하락|유지)$'
-# 문장과 이름표를 가르는 규칙 (D015_T003). 다/요로 끝나지 않아도 "3.4% 많음", "이상치 달은 3개"는 할 말을 다 한 제목이다.
+# 문장과 이름표를 가르는 규칙. 다/요로 끝나지 않아도 "3.4% 많음", "이상치 달은 3개"는 할 말을 다 한 제목이다.
 statements:
   - '(?:음|임|함|됨|짐|큼|김|남|침|차지|상회|하회|초과|도달|달성|기록|최대|최소)$'
   - '(?:이|가)\s(?:.*\s)?(?:최대|최고|최저|최소)\s\S+$'
@@ -18,6 +18,11 @@ names:
   loose_start: '^(?!)'
   loose_end: '(?:[,:;]|(?:에서|에게|보다|부터|까지|으로|에|와|과|및|중))$'
   self_described: '^(?:평균|중앙값|합계|최고|최저|최대|최소|전체)\s|(?:율|률|비율|비중|평균|중앙값|합계|건수)$'
+  statistic_words:              # 질문이 통계량을 부르는 말: "최장 대기 시간", "대기 시간 중앙값"
+    mean: '^평균\s+|의?\s+평균(?:값)?$'
+    median: '^중앙값\s+|의?\s+(?:중앙값|중위수)$'
+    min: '^(?:최저|최소|최단)\s+|의?\s+(?:최저값|최솟값|최소값)$'
+    max: '^(?:최고|최대|최장)\s+|의?\s+(?:최고값|최댓값|최대값)$'
 direction:
   increase: '증가|상승|높[아았은습다]|올랐|오른|늘었|늘어|초과|커졌'
   decrease: '감소|하락|낮[아았은습다]|떨어|줄었|줄어|미달|내렸'
@@ -26,7 +31,7 @@ grains: {day: 일, week: 주, month: 개월, quarter: 분기, year: 년}
 frequency: {day: 일, week: 주, month: 월, quarter: 분기, year: 연}
 part_periods: {day: 일, week: 주, month: 월, quarter: 분기, year: 연도, period: 기간}     # "월별"
 every: {day: 매일, week: 매주, month: 매월, quarter: 매분기, year: 매년}
-# 모형이 쓴 문장의 끝을 엔진 문장과 같은 합니다체로 맞춘다 (story/wording.py formal_ending, D016_T003).
+# 모형이 쓴 문장의 끝을 엔진 문장과 같은 합니다체로 맞춘다 (story/wording.py formal_ending).
 formal_ending:
   plain: '[가-힣]다$'
   not_plain: '(?:[가-힣]니다|보다|마다)$'      # 이미 합니다체이거나 조사로 끝난 말
@@ -584,6 +589,8 @@ templates:
   capability_below: '{index}는 공정 능력 기준 {value}에 미달합니다'
   disagree: '{method} 결과가 주 분석과 달라 추가 확인이 필요합니다'
   partly: '{method} 결과는 방향이 같지만 크기나 확실성이 다릅니다'
+  disagree_means: '평균의 차이는 {method} 결과와 다릅니다'
+  partly_means: '평균의 차이는 {method} 결과와 방향이 같지만 크기나 확실성이 다릅니다'
   subgroup_count: '전체와 방향이 같은 하위 집단은 {value}개입니다'
   subgroup_count_uncertain: '전체와 방향이 같은 하위 집단은 {value}개이나 일부는 불확실합니다'
   subgroup_count_unclear: '전체와 방향이 같은 하위 집단은 {value}개이나 {unclear}의 차이는 불확실합니다'
@@ -624,7 +631,7 @@ templates:
   stretch_side: '{value}'
   stretch_side_unclear: '{value} (불확실)'
   stretch_side_rows: '{value} (기간 단위로는 불확실)'
-  # 해석에 쓴 구간을 그 옆에 두고 무엇을 한 건으로 셌는지 밝힌다 (D022_T007). 긴 형태부터 짧은 형태 순서다.
+  # 해석에 쓴 구간을 그 옆에 두고 무엇을 한 건으로 셌는지 밝힌다. 긴 형태부터 짧은 형태 순서다.
   stretch_side_unclear_full: '{value} (불확실, {interval})'
   stretch_side_rows_full: '{value} ({case} 기준 {interval}, {period} 기준으로는 불확실, {period_interval})'
   stretch_side_rows_period: '{value} ({period} 기준으로는 불확실, {period_interval})'
@@ -680,7 +687,7 @@ templates:
   step_more_counted: '한 {unit} 많을'
   step_more_plain: '한 단위 클'
   slope_per_counted: '기울기({x_name} {x_step}당) {interval}'
-  # 구간을 함께 적는 줄은 추정치의 부호를 그대로 써서 구간과 방향이 같게 읽히도록 한다 (D021_T009)
+  # 구간을 함께 적는 줄은 추정치의 부호를 그대로 써서 구간과 방향이 같게 읽히도록 한다
   slope_signed: '{x_name} {x_step}당 {label} 차이 {value} ({interval})'
   correlation_slope: '{x_name} {x_step}당 {label}의 차이는 {value}입니다'
   correlation_slope_increase: '{x_name}이 {x_more} 때마다 {label}이 {size} 높았습니다'
@@ -773,6 +780,9 @@ templates:
   longer: '{subject}의 {label} 기간이 더 길었고 위험비는 {value}입니다'
   shorter: '{subject}의 {label} 기간이 더 짧았고 위험비는 {value}입니다'
   uncertain: '위험비 {value}로는 {label} 차이가 불확실합니다'
+  longer_change: '{subject}의 {label} 기간이 더 길었고 위험은 {size} 낮았습니다'
+  shorter_change: '{subject}의 {label} 기간이 더 짧았고 위험은 {size} 높았습니다'
+  uncertain_change: '위험 변화 {value}로는 {label} 차이가 불확실합니다'
   logrank: '생존곡선 차이 검정값은 {value}입니다'
   out_of_spec: '규격을 벗어난 측정값은 {value}개입니다'
   assignment_effect: '배정 집단 간 {label} 차이는 {value}입니다'
@@ -792,6 +802,7 @@ templates:
   action_gage_share: '측정 시험을 반복해 전체 변동 중 측정 시스템의 비율({value})을 재확인하세요'
   action_factor_contrast: '실험을 반복해 {subject}의 추정 대비({value})를 확인하세요'
   action_hazard: '집단별 추적 기간과 중도 절단을 고려해 위험비 {value}를 재확인하세요'
+  action_hazard_change: '집단별 추적 기간과 중도 절단을 고려해 위험 변화 {value}를 재확인하세요'
   action_variance: '{subject} {plan} 차이 {value}의 세부 내역을 {plan} 담당자와 대조하세요'
   action_variance_part: '{subject} {plan} 차이 {value}의 세부 내역을 {plan} 담당자와 대조하세요'
   action_variance_part_higher: '{subject} 초과액 {value}의 세부 내역을 {plan} 담당자와 대조하세요'
@@ -841,15 +852,21 @@ templates:
   action_distinct_group: '{subject}의 중복 제외 결과 {value}개를 원본과 대조하세요'
   action_counted_group: '{subject}의 기록 {value}건을 원본과 대조하세요'
   action_result: '새 자료에서도 {label} 값이 {value}에 가까운지 확인하세요'
-  # 변화량, 비중, 배수는 지표의 수준이 아니므로 action_result로 쓰지 않는다 (D020_T009)
+  action_change: '새 자료에서도 {label} 변화({value})가 이어지는지 확인하세요'
+  # 변화량, 비중, 배수는 지표의 수준이 아니므로 action_result로 쓰지 않는다
   action_F05: '새 자료에서도 상위 항목의 비중이 {value}에 가까운지 확인하세요'
   action_F07: '새 자료에서도 {subject} 값이 다른 항목을 크게 앞서는지 확인하세요 (다음 항목의 {value}배)'
   action_F09: '다음 기간에도 {subject} 수준 변화가 유지되는지 확인하세요 (이번 변화 {value})'
   action_level: '다음 기간에도 {subject} 수준 변화가 유지되는지 확인하세요 (이번 변화 {value})'
+  action_mix_part: '구성이 왜 달라졌는지 먼저 확인하세요 ({label} 변화 {value})'
+  action_within_part: '항목 안에서 무엇이 달라졌는지 확인하세요 ({label} 변화 {value})'
+  action_row_share: '{subject} 비중이 왜 달라졌는지 확인하세요 (변화 {value})'
+  action_total_change: '{label} 변화 {value}가 어디서 생겼는지 확인하세요'
+  action_category_change: '{label} 변화가 {value}인 {subject}부터 살펴보세요'
   action_F16: '비중이 달라진 {subject}부터 살펴보세요 (변화 {value})'
   action_F16_increase: '비중이 {value} 늘어난 {subject}부터 살펴보세요'
   action_F16_decrease: '비중이 {size} 감소한 {subject}부터 살펴보세요'
-  # 두 지표가 서로 다른 항목을 가리킬 때의 설명과 함께 볼 항목 (D021_T004)
+  # 두 지표가 서로 다른 항목을 가리킬 때의 설명과 함께 볼 항목
   apart_few_rows: '{subject}의 {label}은 {rows}건 중 {value}건에서 나왔습니다. {other_label}은 {other}이 가장 높습니다'
   apart_share: '비중은 {subject}이, {label}은 {other}이 가장 크게 변했습니다. 비중은 전체 대비 값이어서 순서가 다를 수 있습니다'
   apart_rank: '순위는 {subject}이 가장 높지만 비중은 {other}이 가장 크게 변했습니다. 순위로는 변화의 크기를 알 수 없습니다'
@@ -923,6 +940,8 @@ templates:
   action_state_flow: '가장 큰 이동 흐름 {value}의 사례를 검토하세요'
   action_state_symmetry: '검정값 {value}에 크게 기여한 이동을 확인하세요'
   action_state_sizes: '검정값 {value}에 크게 기여한 상태를 확인하세요'
+  flag_read_named: "{column}: '{yes}'는 1, '{no}'는 0으로 셌습니다"
+  flag_read: "'{yes}'는 1, '{no}'는 0으로 셌습니다"
   pair_no_control: '비교 집단이 없어 전후 변화가 왜 생겼는지는 알 수 없습니다'
   pair_one_of_several: '개별 쌍은 전체 쌍을 보정한 비교와 함께 해석하세요'
   pair_uncorrected: '여러 쌍을 다중 비교 보정 없이 비교했습니다'
@@ -932,8 +951,22 @@ templates:
   pair_independent: '대상들은 서로 독립이라고 가정했습니다'
   pair_repeated: '같은 대상의 여러 행은 평균한 뒤 짝지었습니다'
   units: 대상
-  pair_units: '{up}개는 증가, {down}개는 감소'
-  pair_units_same: '{up}개는 증가, {down}개는 감소, {same}개는 변화 없음'
+  pair_units: '{up} 증가, {down} 감소'
+  pair_units_same: '{up} 증가, {down} 감소, {same} 변화 없음'
+  pair_units_count: '{units} {n}개'
+  units_whole: '{units} {n}개'
+  units_who: '{names} · '
+  units_down: '{whole} 가운데 {pair} 값이 {base}보다 낮은 것은 {value}개입니다'
+  units_up: '{whole} 가운데 {pair} 값이 {base}보다 높은 것은 {value}개입니다'
+  units_same: '{whole} 가운데 {pair} 값이 {base}와 같은 것은 {value}개입니다'
+  unit_change: '{subject}의 {base} 대비 변화는 {value}입니다'
+  unit_change_increase: '{subject} 값이 {base}보다 {value} 높았습니다'
+  action_units_down: '다음 기간에도 {whole} 가운데 {value}개가 {base}보다 낮은지 확인하세요'
+  action_units_up: '다음 기간에도 {whole} 가운데 {value}개가 {base}보다 높은지 확인하세요'
+  action_units_same: '다음 기간에도 {whole} 가운데 {value}개가 {base}와 같은지 확인하세요'
+  action_unit_change: '{subject}에서 무엇이 달랐는지 살펴보세요'
+  action_against: '{names}만 반대로 움직인 까닭을 알아보세요'
+  unit_change_decrease: '{subject} 값이 {base}보다 {size} 낮았습니다'
   unpaired: '같은 대상을 연결할 수 없어 차이를 검정하지 못했습니다'
   unpaired_repeat: '모든 집단에 같은 대상이 들어 있지만 대상별로 결과를 연결할 수 없어 차이를 검정하지 못했습니다'
   unpaired_repeat_named: '{group}마다 같은 대상이 들어 있지만 대상별로 결과를 연결할 수 없어 차이를 검정하지 못했습니다'
@@ -977,7 +1010,7 @@ templates:
   basis_range: '(주로 {first}~{second})'
   basis_lead: '(최대 항목: {name} {value})'
   basis_amounts: '({whole} 중 {part})'                     # 합계에서 차지하는 비중의 실제 양
-  # 제목의 수치가 어느 기간의 어떤 양인지 (D021_T003). 자리가 모자라면 _brief를 쓴다
+  # 제목의 수치가 어느 기간의 어떤 양인지. 자리가 모자라면 _brief를 쓴다
   basis_total: '({span} 합계)'
   basis_period: '({span})'
   basis_windows: '({label} 기준, {first_window} 대비 {last_window})'
@@ -1050,8 +1083,13 @@ templates:
   F05_gross_below_unnamed: '미달 항목 합계 중 상위 항목의 비중은 {value}입니다'
   F05_gross_below_one: '{lead}이 미달 항목 합계의 {value}를 차지합니다'
   F05_gross_below_one_unnamed: '미달 항목 합계 중 최상위 항목의 비중은 {value}입니다'
-  first: '시작 값은 {value}입니다'
+  first: '첫 기간의 {label}은 {value}입니다'
+  last: '마지막 기간의 {label}은 {value}입니다'
   change: '시작 대비 마지막 변화는 {value}입니다'
+  change_increase: '{label}이 {was}에서 {now}로 {size} 증가했습니다'
+  change_increase_unnamed: '시작 대비 마지막 변화는 {value}입니다'
+  change_decrease: '{label}이 {was}에서 {now}로 {size} 감소했습니다'
+  change_decrease_unnamed: '시작 대비 마지막 변화는 {value}입니다'
   reference: '{field} 합계는 {value}입니다'
   accuracy: '기준 대비 오차가 {value} 낮았습니다'
   coverage: '예측구간에 포함된 비율은 {value}입니다'
@@ -1085,10 +1123,48 @@ templates:
   F09: '{subject} 수준 변화량은 {value}입니다'
   F10: '{subject} 계절성 지표는 {value}입니다'
   F11: '{subject} 관측값 {value}는 범위를 벗어났습니다'
+  # 두 시점 사이의 변화를 나눈 것 (analysis/methods/decompose.py)
+  from_to: '{first}에서 {last}로'
+  every_row: '전체'
+  mix_part: '{split} 구성 변화에 해당하는 {label} 변화는 {value}입니다'
+  mix_part_increase: '{split} 구성이 달라지면서 {label}이 {size} 높아졌습니다'
+  mix_part_decrease: '{split} 구성이 달라지면서 {label}이 {size} 낮아졌습니다'
+  mix_part_two_increase: '{category} 비중이 {share_ends} 바뀌면서 {label}이 {size} 높아졌습니다'
+  mix_part_two_increase_brief: '{split} 구성이 달라지면서 {label}이 {size} 높아졌습니다'
+  mix_part_two_decrease: '{category} 비중이 {share_ends} 바뀌면서 {label}이 {size} 낮아졌습니다'
+  mix_part_two_decrease_brief: '{split} 구성이 달라지면서 {label}이 {size} 낮아졌습니다'
+  mix_part_several_increase: '{category} 비중({share_ends}) 등 구성이 달라지면서 {label}이 {size} 높아졌습니다'
+  mix_part_several_increase_brief: '{split} 구성이 달라지면서 {label}이 {size} 높아졌습니다'
+  mix_part_several_decrease: '{category} 비중({share_ends}) 등 구성이 달라지면서 {label}이 {size} 낮아졌습니다'
+  mix_part_several_decrease_brief: '{split} 구성이 달라지면서 {label}이 {size} 낮아졌습니다'
+  within_part: '각 {split} 안의 변화에 해당하는 {label} 변화는 {value}입니다'
+  within_part_increase: '각 {split} 안의 변화만 보면 {label}이 {size} 높아졌습니다'
+  within_part_decrease: '각 {split} 안의 변화만 보면 {label}이 {size} 낮아졌습니다'
+  within_part_rose: '{split}별로는 {label}이 모두 높아졌고 그 몫은 {size}입니다'
+  within_part_fell: '{split}별로는 {label}이 모두 낮아졌고 그 몫은 {size}입니다'
+  row_share_increase: '{subject} 비중이 {share_ends} {size} 증가했습니다'
+  row_share_decrease: '{subject} 비중이 {share_ends} {size} 감소했습니다'
+  total_change: '{label} 변화는 {value}입니다'
+  total_change_increase: '{label}이 {ends} {size} 증가했습니다'
+  total_change_increase_brief: '{label}이 {size} 증가했습니다'
+  total_change_decrease: '{label}이 {ends} {size} 감소했습니다'
+  total_change_decrease_brief: '{label}이 {size} 감소했습니다'
+  category_change: '{subject} {label} 변화는 {value}입니다'
+  category_change_increase: '{subject} {label}이 {ends} {size} 증가했습니다'
+  category_change_increase_brief: '{subject} {label}이 {size} 증가했습니다'
+  category_change_decrease: '{subject} {label}이 {ends} {size} 감소했습니다'
+  category_change_decrease_brief: '{subject} {label}이 {size} 감소했습니다'
+  category_change_most_increase: '{subject} {label}이 {ends} {size} 증가해 증가폭이 가장 큽니다'
+  category_change_most_increase_brief: '{subject} {label} 증가폭이 {size}로 가장 큽니다'
+  category_change_most_decrease: '{subject} {label}이 {ends} {size} 감소해 감소폭이 가장 큽니다'
+  category_change_most_decrease_brief: '{subject} {label} 감소폭이 {size}로 가장 큽니다'
   F16: '{subject} 비중 변화는 {value}입니다'
   F17: '{subject} 항목의 차이는 {value}입니다'
 
   hazard: '대조군 대비 위험비는 {value}입니다'
+  hazard_change_decrease: '{subject}의 위험이 {base}보다 {size} 낮았습니다'
+  hazard_change_increase: '{subject}의 위험이 {base}보다 {size} 높았습니다'
+  superiority: '무작위로 뽑은 쌍의 {value}에서 {subject} 값이 {base}보다 컸습니다'
   overall_index: '전체 공정 성능 Ppk는 {value}입니다'
   unstable: '공정이 불안정하며 전체 성능 Ppk는 {value}입니다'
   index: '집단 내 {index} 값은 {value}입니다'
@@ -1143,6 +1219,7 @@ templates:
   note: '{subject} 값은 {value}입니다'
   short: '결과는 {value}입니다'
   unavailable: '자료만으로는 질문에 답할 수 없습니다'
+  not_answered: '이 자료로 답하지 못한 것: {missing}'
   diagram: '자료에서 단계 간 연결을 확인할 수 있습니다'
   driver: '각 항목이 합계를 구성합니다'
   cover: '{label} 자료에서 무엇을 알 수 있나요?'
@@ -1171,6 +1248,8 @@ templates:
   explored: '탐색 과정에서 발견된 패턴은 별도 확인이 필요합니다'
   tail: '추적 종료 시점에 위험 집단이 작습니다'
   split: '항목별 차이만으로 발생 이유를 알 수 없습니다'
+  mix_split: '구성 변화에 해당하는 몫을 보여 줄 뿐, 구성이 왜 달라졌는지는 알 수 없습니다'
+  change_parts: '변화가 어느 항목에 있는지 보여 줄 뿐, 왜 생겼는지는 알 수 없습니다'
   scope: '관측한 표본과 조건에만 적용됩니다'
   missing: '미해결 — {question}'
   part_open: '{left} 결과({shown})'     # after `missing`: only this part of the question is open
@@ -1225,7 +1304,7 @@ templates:
 period_cases: {row: 행, day: 일, week: 주, month: 월, quarter: 분기, year: 연도}     # 한 건으로 세는 단위
 intervals: {confidence: 신뢰구간, prediction: 예측구간, credible: 신용구간, tolerance: 허용구간, control_limit: 관리한계}
 plan_names: {budget: 예산, target: 목표, plan: 계획}
-# D014_T002. 조사는 앞말의 받침을 따른다. 짝의 앞 형태는 받침 있는 말, 뒤 형태는 받침 없는 말에 붙는다.
+# 조사는 앞말의 받침을 따른다. 짝의 앞 형태는 받침 있는 말, 뒤 형태는 받침 없는 말에 붙는다.
 # 한글이 아닌 말은 읽는 소리로 정한다. 라틴 문자 규칙은 외래어 발음을 어림한 것이다.
 particles:
   pairs: [[을, 를], [은, 는], [이, 가], [과, 와], [으로, 로]]
@@ -1245,7 +1324,7 @@ rank_wording:
   last: '가장\s*(?:낮|적|작)|최소|최저'
 model_wording:          # 모형이 쓴 문장을 돌려보내는 표현 (story/wording.py)
   awkward_rank: '순위에서\s.*\d\S*(?:\s\S+)?(?:이다|입니다)$|순위\s*(?:는|가|에서)?\s*-?\d[\d,.]*|\d\S*\s*\S*\s*순위를?\s*(?:차지|기록)'
-# D021_T003. 이름이 세는 말로 끝나는 지표의 단위("배송 건수"는 건), 이름 끝 괄호 안에서 언제나 단위인 말, 값 뒤에서 되풀이를 뜻하는 말
+# 이름이 세는 말로 끝나는 지표의 단위("배송 건수"는 건), 이름 끝 괄호 안에서 언제나 단위인 말, 값 뒤에서 되풀이를 뜻하는 말
 counters:
   names: {건수: 건, 횟수: 회, 인원수: 명, 명수: 명, 개수: 개, 대수: 대, 부수: 부, 권수: 권}
   units: [건, 회, 명, 개, 대, 부, 권, 곳, 장, 원]
@@ -1266,6 +1345,8 @@ cards:
   F03_higher: {name: '{subject} 초과율', context: '{plan} 대비'}
   F03_lower: {name: '{subject} 차이', context: '{plan} 대비'}
   F02_increase: {name: '{label} 차이', context: '{base} 대비 {subject}'}
+  hazard_change: {name: '위험 변화', context: '{base} 대비 {subject}'}
+  superiority: {name: '{subject} 값이 더 큰 비율', context: '{base}와 무작위로 짝지은 쌍 가운데, 같으면 절반'}
   F02_decrease: {name: '{label} 차이', context: '{base} 대비 {subject}'}
   F02_share_change_increase: {name: '{label} 상대 차이', context: '{base} 대비 {subject}'}
   F02_share_change_decrease: {name: '{label} 상대 차이', context: '{base} 대비 {subject}'}
@@ -1297,6 +1378,16 @@ cards:
   F08: {name: '{subject} 추세', context: '{label} {every} 변화량', context_brief: '{every} 변화량'}
   F08_uncertain: {name: '{subject} 추세', context: '{label} {every} 변화량, 뚜렷하지 않음', context_brief: '{every} 변화량, 뚜렷하지 않음'}
   F08_gap: {name: '{subject} {plan} 대비 격차', context: '{every} 변화량'}
+  mix_part: {name: '구성 변화의 몫', context: '{split} 구성, {label} 변화 중'}
+  mix_part_two: &mix_named {name: '구성 변화의 몫', context: '{category} 비중 {share_ends}'}
+  mix_part_several: *mix_named
+  within_part: &within {name: '항목 안 변화의 몫', context: '같은 {split}끼리 비교'}
+  within_part_rose: *within
+  within_part_fell: *within
+  row_share: {name: '{subject} 비중 변화', context: '{share_ends}'}
+  total_change: {name: '{label} 변화', context: '{ends}'}
+  category_change: &category_change {name: '{subject} 변화', context: '{label} {ends}'}
+  category_change_most: *category_change
   F16: {name: '{subject} 비중 변화', context: '{label} 전체 기준', context_brief: '전체 구성 기준'}
   rank_change: {name: '{subject} 순위', context: '처음 선두는 {base}'}
   rank_moved: {name: '순위가 바뀐 항목', context: '전체 기간 기준'}
@@ -1313,6 +1404,10 @@ cards:
   state_flow: {name: '{subject} 이동 비율', context: '출발 상태 기준'}
   pair_change_named: {name: '{pair_name} 평균 변화', context: '{base_short} 대비'}
   pair_change: {name: '{subject} 평균 변화', context: '{base} 대비'}
+  units_down: {name: '{base}보다 낮은 대상', context: '{who}{whole} 가운데'}
+  units_up: {name: '{base}보다 높은 대상', context: '{who}{whole} 가운데'}
+  units_same: {name: '{base}와 같은 대상', context: '{who}{whole} 가운데'}
+  unit_change: {name: '{subject} 변화', context: '{base} 대비'}
   abc_share: {name: 'A등급 비중', context: '전체 품목 기준'}
   credit_scores: {name: '점수 기준 충족 비율', context: '전체 대출 기준'}
   gage_components: {name: '측정시스템 변동 비중', context: '전체 변동 기준'}
@@ -1384,6 +1479,7 @@ checks:
   events_per_term: 변수당 사건 수
   missing: 결측값
   duplicate_rows: 중복 행
+  duplicate_rows.counted: 똑같은 행을 구분할 열이 없어 모두 셈
   identifier_duplicates: 중복 식별자
   value_range: 값 범위
   time_coverage: 기간
@@ -1398,7 +1494,7 @@ checks:
   control_limit_basis: 관리 한계 근거
   history_length: 과거 관측 기간
   forecast_accuracy: 예측 정확도
-statistics: {sum: '{label} 합계', median: '{label} 중앙값', mean: '{label} 평균'}      # 어떤 통계량인지 밝혀야 하는 이름
+statistics: {sum: '{label} 합계', median: '{label} 중앙값', mean: '{label} 평균', min: '{label} 최저값', max: '{label} 최고값'}     # 어떤 통계량인지 밝혀야 하는 이름
 metric_subjects:
   'Mean ratio per unit of ': '{feature} 단위 증가당 평균 비율'
   'Mean absolute contribution of ': '{feature} 기여도의 절댓값 평균'
@@ -1537,5 +1633,6 @@ methods:
   MTH-071: 사전에 정한 중간 분석 시점마다 오브라이언–플레밍 경계로 결과 점검
   MTH-097: 고장 또는 수리 이력으로 신뢰성 추정
   MTH-097:mcf: 시간에 따른 장비당 평균 누적 수리 건수 추정
+  MTH-042: 변화를 구성이 달라진 몫과 항목 안에서 달라진 몫으로 나누기
   MTH-043: 항목별 차이 분해
   MTH-051: 항목별 기여도 순위 비교

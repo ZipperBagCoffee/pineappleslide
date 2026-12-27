@@ -24,7 +24,7 @@ These commands use template wording. The operations case reports that the refere
 
 ### Replay without a live model
 
-The example `replay/` folders hold synthetic responses based on the question specs, the T12 process fixture and the story templates. Replay matches the question, data profile and prompt exactly. The engine saves its calls in the output's `record/llm/` folder. To repeat a live run, use that folder as the replay directory with the same inputs.
+The example `replay/` folders hold answers for the synthetic data of these examples: how the question is read and the process of the diagram were written by hand; which facts answer it, and the sentences, were recorded from a live model; `origin` in each file says which. Replay matches the question, data profile and prompt exactly. The engine saves its calls in the output's `record/llm/` folder. To repeat a live run, use that folder as the replay directory with the same inputs.
 
 ```powershell
 .venv/Scripts/python.exe -m slideengine quick --question (Get-Content -Encoding utf8 examples/cases/product_experiment/question.txt -Raw).Trim() --data examples/cases/product_experiment/data.csv --inputs examples/cases/product_experiment/inputs.yaml --out examples/out/replay/product_experiment --llm replay --replay-dir examples/cases/product_experiment/replay

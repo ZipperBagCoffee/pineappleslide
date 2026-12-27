@@ -1,4 +1,4 @@
-# How a sub-question the person wrote is closed (ticket D012_T001).
+# How a sub-question the person wrote is closed.
 # A sub-question needs a task chain, one to three fact types and a comparison (doc 17, section 2.5).
 # Each frame takes them from a standard sub-question of sub_question_templates.yaml (`template`) and may
 # name its own `task_chain` or `fact_types`. The person picks a frame with `intent`; without one the

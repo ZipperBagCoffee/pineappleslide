@@ -1,7 +1,7 @@
-# Stats-only fact detectors (ticket D001_T010): what the insight stage looks for in the data beyond
+# Stats-only fact detectors: what the insight stage looks for in the data beyond
 # what the question asked, and the limit each detector uses.
 # Every value names its source. `proposed: true` marks a value no outside source fixes; such values are
-# meant to be tuned on the examples. "doc 17" = docs/research/17-question-intent-insight-to-chart.md.
+# meant to be tuned on the examples. "doc 17" = doc 17.
 # Limits shared with the analysis stage (season length, change-point segment length, fence width) are
 # read from registry/methods/limits.yaml, not repeated here.
 

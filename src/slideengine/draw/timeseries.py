@@ -5,7 +5,7 @@ it, next to the copies of the other drawing modules, all in one namespace. So
 everything here uses only what `_base` provides, and every module-level name
 starts with `_ts_` or `TS_` so that it cannot replace a name of another module.
 
-Shared rules (dataviz skill; research doc 08 section 4; D001 plan): no title
+Shared rules (dataviz skill; research doc 08 section 4): no title
 inside the picture, direct labels before a legend, one accent plus context gray
 when something is emphasised, text in the text colours, bars and areas from zero,
 x values placed at their real distance, no rotated text.

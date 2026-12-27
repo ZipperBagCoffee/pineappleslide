@@ -1,7 +1,7 @@
-# What the report author asks the model (discussions D023 to D025). `$name` is a blank the engine fills; `$$` is a dollar sign.
+# What the report author asks the model. `$name` is a blank the engine fills; `$$` is a dollar sign.
 # The prompts say what a good report does for its reader. They name no subject, no case and no fixed order of pages:
 # those follow from the question. The example pages come from a subject of their own and show how much a page says: told only in
-# words ("concise", "the point"), the writer filled the pages as before (D023_T001, 2026-12-22).
+# words ("concise", "the point"), the writer filled the pages as before.
 # Changing a word here makes earlier recorded answers unusable (question/llm.py).
 
 # ---------------------------------------------------------------- 1. what is true
@@ -191,7 +191,7 @@ analysis_again: |
 
 # An expert who only reads finds what contradicts itself in an analysis. That an effect is another one for exactly those the advice is
 # for, that a share changes without doubtful records, or that a cut with more cases shows what the chosen one could not, one finds by
-# calculating: so the outside reviewers found what the five reports of D023 lacked. The expert therefore tests before objecting (D024).
+# calculating: so the outside reviewers found what five reports lacked. The expert therefore tests before objecting.
 tests: |
   You are an expert of the field this question belongs to. A colleague has worked out an answer from the data, and soon a report will
   be built on it that others act on. You did not do the work. Put the answer to the test on the raw data, while it can still change.
@@ -521,11 +521,11 @@ story_fix: |
    and "title", "answer", "look" or "terms" if they change}
 
 # Asked what the reader could do without, the second look took out little: nothing on the pages was wrong, so every sentence had its
-# reason to stay (five reports of D023). Now it does not cut a page down but makes it anew from its title and its picture (D024).
+# reason to stay (five reports). Now it does not cut a page down but makes it anew from its title and its picture.
 # Told that what a number counts may also stand in the source line, the model wrote footnotes and left the loose word where it was: 11 to 18 words of
-# source per page, where it had been 5 to 9 (three reports, D025).
+# source per page, where it had been 5 to 9 (three reports).
 # It asked what the reader misses only of the old page, and then left out of the new picture what it did not miss itself. So the words went that say what a
-# drawing means for the question, and an assumption was left to the source line alone, and the last reader stopped at both (cholera, H006).
+# drawing means for the question, and an assumption was left to the source line alone, and the last reader stopped at both (cholera).
 shorten: |
   A colleague who is sharp but new to the subject will read the pages below alone. What they say is right. But their author knows the
   subject and no longer sees what this reader can do without, so there is too much on every page and the point has to be searched
@@ -669,10 +669,10 @@ shorten_edited: |
   the cover needs none of them, what to do, and by what one stops, is a few words, and of the assumptions and limits only those stay that would change
   the answer.
 
-# Each edit left a page a little heavier, and whoever made it shorter saw only what had just been changed: from 59 words a page to 72 (hotels, D030). Asked once
+# Each edit left a page a little heavier, and whoever made it shorter saw only what had just been changed: from 59 words a page to 72 (hotels). Asked once
 # more by the instructions of the first time, the model left the pages as they were, for most words stood in pictures that it kept. Told that what holds for
 # the whole report is said once, and that every picture is thought of anew, it took them from 73 to 54, and those of the cholera report from 64 to 52. Given
-# all that had been said about the pages, it kept nearly everything for it (60 and 58); given nothing, it took off corrections with it (D031).
+# all that had been said about the pages, it kept nearly everything for it (60 and 58); given nothing, it took off corrections with it.
 shorten_whole: |
 
   WHAT HAS BECOME OF THEM
@@ -768,7 +768,7 @@ picture: |
    "other_form": null, or where you draw another form than the planned one {"form": "what stands where, its labels in quotation marks", "because": "what one compares in it, and why it shows
     this better", "shows": "what THE PICTURE shows now, a number only as {name of a fact}; empty where that stays the same"}}
 
-# 31 reports were made without a look into the catalog of 425 charts: lines, bars and dots, and of 265 pictures no box plot and no beeswarm, nor had anybody weighed one (D035).
+# 31 reports were made without a look into the catalog of 425 charts: lines, bars and dots, and of 265 pictures no box plot and no beeswarm, nor had anybody weighed one.
 charts: |
   THE CHARTS, by what one compares in them, the well-known ones first; in brackets how many cases a form needs (cases, and not rows of a table that has counted them
   already) and how much it usually holds. They stand here so that the fitting one is not forgotten: none has to be used, and a picture you compose yourself is as good. Any can stand
@@ -787,7 +787,7 @@ charts: |
   $fields
 
 # Whoever draws a picture knows what it is to say and finds it there: of 54 finished pictures of six reports, 18 gave their point only after some effort to somebody who
-# saw nothing else, and all had passed the look of their maker and three readings of the pages with their titles (D035).
+# saw nothing else, and all had passed the look of their maker and three readings of the pages with their titles.
 picture_alone: |
   You are a sharp colleague from another field and sit in a meeting. Above is one picture out of a report. You see neither its title nor the rest of its page.
   The report wants to answer: $question
@@ -850,7 +850,7 @@ picture_choice: |
 
 # An expert who knows the code repeats what the code defines: in four readings of one report nobody named that the attacks to be prevented are
 # those above a usual day, though a test of theirs had printed it. So who counts knows the pages and the data, and no code. Of the fourteen
-# statements an outside review found in seven reports, most were true numbers under words that let one count something else (D025).
+# statements an outside review found in seven reports, most were true numbers under words that let one count something else.
 recount: |
   You are an expert of the field this report belongs to. Others will act on it. You did not make it, and you do not know how its numbers
   were worked out. Take its pages at their word: does somebody who counts in the raw data what a page says find the same?
@@ -896,7 +896,7 @@ recount: |
    "code": "the Python code"}
 
 # In a report every page can be right for itself and still count other people, another day or another cost than the page beside it, and who counts
-# page by page does not meet that. What outside reviewers still found in seven of eight reports was of these three kinds (D025, D027).
+# page by page does not meet that. What outside reviewers still found in seven of eight reports was of these three kinds.
 bases: |
   You are an expert of the field this report belongs to. Others will act on it. Lay its pages side by side: do they count the same cases, over the
   same time and by the same rule, wherever a reader will take them to?
@@ -1044,7 +1044,7 @@ reader: |
    "stuck": [{"page": 7, "what": "the step, what I would have guessed, and what goes wrong if the guess is wrong"}]}
 
 # The expert was to look for this too, at the end of a long list, and saw one of three such places in two reports; a page that held the point at which the gain is gone was
-# dropped, and nobody missed it (hotels, D030). Asked for it alone, the model named the same places each time, and those an outside reviewer had found (D031).
+# dropped, and nobody missed it (hotels). Asked for it alone, the model named the same places each time, and those an outside reviewer had found.
 kept_back: |
   A report goes out. Whoever gets it sees its pages and nothing else, and acts by them. The speaker notes and what its author wrote down on what the
   answer hangs on stay with the author. Find out what in there this reader would have to know.
@@ -1212,7 +1212,7 @@ expert: |
      right, with the number where one is known, or that it goes"}]}
 
 # Told how each kind of remark is to be met, and what else could be meant by it, an editor added words to the pages for three of four remarks, and most of them were taken off again: 28 of
-# 100 decisions stood on the pages as they had been made (six reports, I012). So one question comes before all kinds, and what the instructions for the pages say is not said again.
+# 100 decisions stood on the pages as they had been made (six reports). So one question comes before all kinds, and what the instructions for the pages say is not said again.
 editor: |
   $before
 
@@ -1444,7 +1444,7 @@ last_look: |
    "open": [{"page": 3, "weight": "wrong", "what": "what still misleads, and why"}]}
 
 # A picture that was found false after the last edit went out with a note to whoever gets the report, whose readers see the slides and not the note: so in four of five
-# reports (D033). Drawn again it can be false in another way, and nobody would see that.
+# reports. Drawn again it can be false in another way, and nobody would see that.
 redrawn: |
   You are an expert of the field this report belongs to, and the last to see it. Because of what is named below, pictures were drawn again. You see each of
   their pages above as it was, [page 5 before], and as it is now, [page 5 now]. Decide which of the two goes out.
@@ -1478,8 +1478,8 @@ redrawn: |
     objection, else empty}
 
 # The conditions and doubts of the summary were written with the analysis. The pages of a hotel report were counted again and said that the gain is gone
-# between 9 and 15%, after 66 to 159 weeks; its summary still said 15%, and 5 weeks (D027). Asked for whole lines, one model wrote ten of nineteen anew in
-# the words of the pages, and what these do not say was gone (D028): so only the words that are not so any more change places.
+# between 9 and 15%, after 66 to 159 weeks; its summary still said 15%, and 5 weeks. Asked for whole lines, one model wrote ten of nineteen anew in
+# the words of the pages, and what these do not say was gone: so only the words that are not so any more change places.
 summary: |
   A report is finished, and a summary for the person who asked goes out with it. The two parts of the summary below were written when the analysis was
   done, before there was a page. Since then experts have counted again and the pages were corrected, so a line may say something else than they

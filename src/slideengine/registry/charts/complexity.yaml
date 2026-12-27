@@ -1,4 +1,4 @@
-# What changes for the audience (ticket D001_T010; doc 17 section 8.2, doc 15 section 4.1).
+# What changes for the audience (doc 17 section 8.2, doc 15 section 4.1).
 # No controlled study compares chart vocabularies by audience (doc 17 section 8.1), so everything here is a proposal.
 
 # A chart is unfamiliar to an audience when its familiarity (registry item) is in `substitute` or `explain`.
@@ -9,14 +9,14 @@
 #   explain     levels at which the chart stays and gets a how-to-read note; also used when no alternative works
 familiarity:
   proposed: true
-  source: "doc 15 section 4.1 S1 (a chart of low familiarity for executives does not go into the body as it is: substitute in the body, original in the appendix); ticket D001_T010 AC6 (a how-to-read note for an unfamiliar chart); doc 15 section 1.3 (two familiarity columns: executive and expert)"
+  source: "doc 15 section 4.1 S1 (a chart of low familiarity for executives does not go into the body as it is: substitute in the body, original in the appendix); engine rule (a how-to-read note for an unfamiliar chart); doc 15 section 1.3 (two familiarity columns: executive and expert)"
   audiences:
     executive: {read: familiarity, substitute: [low], explain: [medium]}
     practitioner: {read: familiarity, substitute: [], explain: [low]}
     expert: {read: familiarity_expert, fallback: familiarity, substitute: [], explain: [low]}
 
 # How many facts may be annotated on one chart besides the title fact. Never above evidence_slide.max_annotations
-# of registry/limits.yaml (D001 plan, Values).
+# of registry/limits.yaml.
 annotation_max:
   value: {executive: 2, practitioner: 3, expert: 3}
   proposed: true

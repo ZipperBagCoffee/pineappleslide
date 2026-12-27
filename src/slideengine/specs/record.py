@@ -1,7 +1,7 @@
 """Decision record: why each chart was chosen (project goal G10).
 
 One record per chart, with a reason at each of the five decision points
-(research I003 synthesis 4, doc 17 sections 6.3 and 10.2).
+(research doc 17 sections 6.3 and 10.2).
 """
 
 from __future__ import annotations

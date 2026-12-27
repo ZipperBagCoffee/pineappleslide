@@ -20,8 +20,8 @@ from ..verify.numbers import bind_numbers, check_numbers, is_quantity, problems,
 from . import slides
 from .material import (STRETCHES, StoryReport, basis_line, focus_fact_id, layout_for, missing_line, note_fact_ids, only_counts,
                        population_line, sample_fact, slope_line, state_ranks, unit_line)
-from .planner import (SUPPORTING_KINDS, cautions, decimal_places, decision_purpose, decision_rule, is_level_shift, leader_of, leading_pair, leads_apart, material_parts,
-                      open_questions, opposite_trend, part_of, plan_story, question_label, rows_without_category, scope_kind, shift_of, standing, title_key)
+from .planner import (SUPPORTING_KINDS, asked_by_group, cautions, decimal_places, decision_purpose, decision_rule, is_level_shift, leader_of, leading_pair, leads_apart, material_parts,
+                      left_open, open_questions, opposite_trend, part_of, plan_story, question_label, rows_without_category, scope_kind, shift_of, standing, title_key)
 from .wording import (Bound, as_name, ascii_minus, basis_amounts, claim_kind, compared_groups, display, fact_context, foreign, form_for,
                       group_and_part, interval, is_generic, label_for, leading_categories, listed, local_label, match_rule, metric_parts, named_statistic, number, pack,
                       phrase, plan_name, possessive, row_level_only, rules, separated, share_amounts, share_counts, signed_line, size,
@@ -42,12 +42,12 @@ def _brief(text, language, ledger):
     key = match_rule("shorten", text)
     if key == "guideline":
         return phrase(language, key, value=number(ledger.get("@guideline")))
+    named = re.search(rules()["shorten"][key], text).groupdict() if key else {}
     if key and _worded(language, f"{key}_named"):       # the sentence names a column: so does the short one, in its own language
-        named = re.search(rules()["shorten"][key], text).groupdict()
         if not any(foreign(name, language) for name in named.values()):
             return phrase(language, f"{key}_named", **named)
     if key and _worded(language, key):
-        return phrase(language, key)
+        return phrase(language, key, **named)
     if foreign(text, language) and re.search(r"[a-zA-Z]{3,}", text):
         return config.phrase(language, "deck", "unknown_limit")
     return text.rstrip(".")
@@ -56,7 +56,8 @@ def _brief(text, language, ledger):
 def _check_label(check, language):
     key = check.id.partition(".")[0]
     fallback = config.phrase(language, "deck", "unknown_check") if language == "ko" else check.label
-    return pack(language)["checks"].get(key, fallback)
+    checks = pack(language)["checks"]
+    return checks.get(check.id) or checks.get(key, fallback)
 
 
 def _period(profile, fixed):
@@ -476,9 +477,18 @@ def _unit_line(fact, ledger, language):
         return None
     key = "pair_units_same" if facts["units_unchanged"].value.number else "pair_units"
     words = dict(up="units_up", down="units_down", same="units_unchanged")
-    many = (fact.params.get("row_unit") or {}).get("many")          # "35 stations rose" where the person named the rows
+    many = (fact.params.get("row_unit") or {}).get("many") or facts["units_up"].params.get("units")     # "35 stations rose"
     units = many if many and not foreign(many, language) else phrase(language, "units")
-    return (phrase(language, key, units=units, **{word: number(facts[name], language) for word, name in words.items()}),
+    most, told = max(facts.values(), key=lambda f: f.value.number), {}
+    for word, name in words.items():
+        side = facts[name]
+        names = [] if side is most else side.params.get("names") or []
+        if 0 < len(names) <= len(words) and not re.search(r"\d", " ".join(names)):
+            told[word] = listed(names, language)        # a count of so few would only raise the question which ones they are
+        else:
+            told[word] = phrase(language, "pair_units_count", n=number(side, language), units=units).strip()
+            units = ""                                  # said once: "35 stations rose and 13 fell"
+    return (phrase(language, key, **told),
             [facts[name].id for word, name in words.items() if word != "same" or key == "pair_units_same"])
 
 
@@ -666,11 +676,30 @@ def _also_actions(answer, plan, question, inputs):
     return actions
 
 
-def _limits(inputs, question, analysis, ledger, plan, answer=None, profile=None, drawn=()):
+def _open_names(plan, question, language):
+    """What stays open, where it holds a number of the question itself ("why build 7.2 slowed team D"): it states no result."""
+    def digits(text):
+        return set(re.findall(r"\d+(?:[.,]\d+)*", text))
+
+    asked = digits(" ".join([question.raw, *(sq.text for sq in question.sub_questions if sq.source == "user")]))
+    return [form for text in map(ascii_minus, left_open(plan)) if digits(text) and digits(text) <= asked
+            for form in dict.fromkeys((text, local_label(text, language)))]
+
+
+def open_words(plan, ledger, profile, names, language):
+    """What nothing in the data answers, as far as a slide can say it: without a number that no fact supports."""
+    said = [text for text in map(ascii_minus, left_open(plan)) if not problems(text, ledger, profile, names=names)]
+    return local_label(" · ".join(said), language) if said else ""
+
+
+def _limits(inputs, question, analysis, ledger, plan, answer=None, profile=None, drawn=(), names=()):
     lang = inputs.language
     tr = partial(phrase, lang)
 
     limits = []
+    # Beside a median by group, or beside how many units went which way, "the main result" would read as that answer. The
+    # tests are about the means.
+    about = "_means" if answer is not None and (answer in asked_by_group(question, ledger) or ".units_" in answer.id) else ""
     for r in analysis.results:
         limits.extend(r.limitations)
         for d in r.diagnostics:
@@ -678,7 +707,7 @@ def _limits(inputs, question, analysis, ledger, plan, answer=None, profile=None,
                 limits.append(d.limitation or d.premise)
         for result in r.agreement.values():
             if result["verdict"] in ("partly", "disagree"):
-                limits.append(tr(result["verdict"], method=_method_name(r, lang)))
+                limits.append(tr(result["verdict"] + about, method=_method_name(r, lang)))
     limits.extend(lim for f in ledger.facts for lim in f.limitations)
     # The engine also copies each disagreement's technical basis to the parent facts.
     limits = [s for s in limits if not s.startswith("A cross-check by another method (")]
@@ -712,6 +741,8 @@ def _limits(inputs, question, analysis, ledger, plan, answer=None, profile=None,
         if tr(qualifier) in limits and tr("explored") in limits:
             limits[limits.index(tr(qualifier))] += " · " + tr("explored")
             limits.remove(tr("explored"))
+    if left := open_words(plan, ledger, profile, names, lang):
+        limits.insert(0, tr("missing", question=left))      # before any other limit: the reader asked for this
     return limits or [tr("scope")]
 
 
@@ -792,7 +823,7 @@ def _sums_up(fact, shown):
 
 
 def _is_median_of_all(fact, lead):
-    return (fact.type, fact.aggregation, fact.measure, bool(fact.focus)) == ("F01", "median", lead.measure, False)
+    return (claim_kind(fact), fact.measure, bool(fact.focus)) == ("summary_median", lead.measure, False)          # not the one of a period
 
 
 def _notes(figure, plan, claims, language, title, shown=None, question=None, moved=None):
@@ -912,13 +943,17 @@ def _actions(answer, question, profile, ledger, inputs, plan=None):
     if unlinked:
         actions.append((tr("action_unpaired"), None))
         flagged.pop("row_independence", None)
-    for fact in parts[:room] if parts else [answer] if answer and not unlinked and claim_kind(answer) not in OWN_ACTIONS else []:
+    first = answer
+    if answer and claim_kind(answer) == "total_change":     # the change was split: its largest part says where to look
+        first = max((f for f in ledger.facts if f.measure == answer.measure and claim_kind(f) in SPLIT_PARTS),
+                    key=lambda f: abs(f.value.number), default=answer)
+    for fact in parts[:room] if parts else [first] if answer and not unlinked and claim_kind(answer) not in OWN_ACTIONS else []:
         kind = match_rule("definitions", fact.definition) or fact.type
         shift = shift_of(fact, ledger) if parts else None
         label = local_label(label_for(fact, question), language)
         subject = local_label(fact.focus[0].value, language) if fact.focus else label
         key = {"F08": "trend" if separated(fact) else "trend_uncertain", "F06": "rank", "F04": "rank"}.get(kind, "result")
-        if fact.type == "F17" and fact.focus:
+        if fact.type == "F17" and fact.focus and kind != "category_change":
             # The part of one category in the gap to a plan: its own amount goes to the owner of the plan.
             stem = "variance_shift" if shift else "variance" if fact is parts[0] else "variance_part"
             key = f"{stem}_{fact.direction}" if f"action_{stem}_{fact.direction}" in pack(language)["templates"] else stem
@@ -943,13 +978,16 @@ def _actions(answer, question, profile, ledger, inputs, plan=None):
             per = fact.definition.partition(" per ")[2].partition(",")[0] or per
         rule = decision_rule(fact, language, randomized=bool(inputs.randomized and fact.causal_language_allowed),
                              threshold=_threshold(inputs, fact, ledger)) if key in ("difference", "result") else None
+        if key == "result" and kind == "change":
+            key = "total_change"        # a change between two periods is no level the measure could stay near
         context = fact_context(shift or fact, language)
         share = _share_of_gap(fact, ledger) if parts and fact is not parts[0] else None        # the largest one has it on its card
         amount = number(fact, language) + (f" ({tr('share_of_net', value=number(share, language))})" if share and not share.params["offsets"] else "")
         actions.append((rule or tr(form_for("action_" + key, label, language), subject=subject, possessive=possessive(subject), label=label,
                                    value=amount, plan=plan_name(fact, language), at=context.get("at", ""),
                                    x_name=context.get("x_name", ""), stretch=context.get("stretch", ""), every=pack(language).get("every", {}).get(per, tr("default_every") if language == "ko" else ""),
-                                   measure="" if fact.value.unit else fact.measure, per=per), fact.id, *([share.id] if share else []), *([shift.id] if shift else [])))
+                                   measure="" if fact.value.unit else fact.measure, per=per,
+                                   **{name: context[name] for name in ("base", "pair", "whole") if name in context}), fact.id, *([share.id] if share else []), *([shift.id] if shift else [])))
     if offsets:
         share = _share_of_gap(offsets[0], ledger)
         actions.append((tr("action_offset_share" if share else "action_offset", subject=local_label(offsets[0].focus[0].value, language),
@@ -1018,6 +1056,7 @@ def _start_action(fact, question, profile, language):
 
 # Claims whose value is no level to return to ("stays near 4 subgroups"): `_grounded_actions` says what follows from them.
 OWN_ACTIONS = ("subgroup_count", "goal_gap", "level_points", *STRETCHES)
+SPLIT_PARTS = ("mix_part", "within_part", "category_change")       # what a change between two periods is made of
 
 
 def _grounded_actions(answer, ledger, profile, language, question):
@@ -1040,6 +1079,9 @@ def _grounded_actions(answer, ledger, profile, language, question):
                                every=pack(language).get("every", {}).get(per, "")), fact.id))
         elif kind == "level_points" and fact is answer:
             actions.append((tr("action_level_points", value=number(fact, language)), fact.id))
+    if against := [f for f in ledger.facts if claim_kind(f) == "unit_change" and f.measure == answer.measure]:
+        names = listed([local_label(f.focus[0].value, language) for f in against], language)
+        actions.append((tr("action_against", names=names), against[0].id))
     counts = [f for f in same if claim_kind(f) == "subgroup_count"]
     if counts:
         count, overall = counts[0].params, counts[0].params.get("overall_estimate")
@@ -1168,8 +1210,8 @@ def _card_sample(fact, ledger):
         counted = _count(f"{fact.id}.rows", f"Rows with {fact.breakdown} = {fact.focus[0].value}", rows, ledger, fact.measure)
         counted.value.n = rows
         return counted
-    if fact.type == "F01" and fact.focus and fact.params.get("statistic"):
-        return fact
+    if fact.type == "F01" and fact.focus and fact.value.n is not None and fact.aggregation != "count":
+        return fact                                     # a count of its rows would stand there twice, so it says of how many
     return sample_fact(fact, ledger)
 
 
@@ -1312,6 +1354,10 @@ def _metric(claim, fact, question, language, careful=(), *, ledger):
     sample = None if basis else _card_sample(fact, ledger)
     if sample:
         basis = _sample_words(sample, ledger, language)
+    whole, counted, _ = fact.id.rpartition(".units_")
+    if counted and (units := _unit_line(ledger.get(whole), ledger, language)):
+        # "6 of 8 teams" holds the sample already. What the reader misses is the other two.
+        basis, sample = units[0], ledger.get(next(fid for fid in units[1] if fid != fact.id))
     if plan := _plan_total(fact, ledger):       # "against a budget of 27,000,000 USD"
         context, sample = phrase(language, "against_total", plan=plan_name(fact, language), value=number(plan, language)), plan
         if percent := _gap_percent(fact, ledger):       # the size of the gap against the plan needs no arithmetic by the reader
@@ -1508,7 +1554,7 @@ def build_deck(inputs, question, profile, analysis, figure_plan, diagrams, llm=N
     _unit_counts(ledger)
     _state_goal(ledger)
     _fit_waterfalls(figure_plan, lang)
-    report.names = _declared_names(inputs, ledger)
+    report.names = [*_declared_names(inputs, ledger), *_open_names(figure_plan, question, lang)]
     report.prepare(figure_plan, diagrams, inputs, profile)
     report.omitted.extend(f"{x.exhibit_id}: {x.reason}" for x in figure_plan.without_chart if x.placement == "body")
     groups, appendix = defaultdict(list), []
@@ -1527,6 +1573,8 @@ def build_deck(inputs, question, profile, analysis, figure_plan, diagrams, llm=N
     bound = {}
     # A total gap names its largest part in the title of the summary: the question asks how much, and where.
     lead = [ledger.get(fid) for fid in story.support_ids[:1]] if answer and claim_kind(answer) == "gap" else []
+    if figure_plan.answer is not None:      # so does an answer of several facts
+        lead = [ledger.get(fid) for fid in figure_plan.answer.main.fact_ids[1:]] or lead
     printed = {key: report.printed_text(key.removeprefix("title/"), lang) for key, fact in requests.items()
                if key.startswith("title/") and (share_counts(fact) or share_amounts(fact, ledger) or fact.params.keys() & {"first_window", "span_from"})}
     claims = write_claims(requests, lang, question, llm, report.paths, report.issues, ledger=ledger, bound=bound,
@@ -1629,7 +1677,7 @@ def build_deck(inputs, question, profile, analysis, figure_plan, diagrams, llm=N
             deck.append(slide)
             rows = rows[placed:]
 
-    limits = _limits(inputs, question, analysis, ledger, figure_plan, answer, profile, report.tables)
+    limits = _limits(inputs, question, analysis, ledger, figure_plan, answer, profile, report.tables, report.names)
     actions = _actions(answer, question, profile, ledger, inputs, figure_plan)
     methods = _methods(analysis, ledger, profile, lang)
     registry = load_selection_rules().registry
@@ -1637,19 +1685,25 @@ def build_deck(inputs, question, profile, analysis, figure_plan, diagrams, llm=N
 
     if answer:
         title = claims["conclusion"]
-        if match_rule("definitions", answer.definition) == "hazard":
-            v = answer.value
+        if (kind := match_rule("definitions", answer.definition)) in ("hazard", "hazard_change"):
+            v, same = answer.value, 1 if kind == "hazard" else 0        # the value at which both groups fare alike
             direction = "uncertain"
-            if v.ci_high is not None and v.ci_high < 1:
+            if v.ci_high is not None and v.ci_high < same:
                 direction = "longer"
-            elif v.ci_low is not None and v.ci_low > 1:
+            elif v.ci_low is not None and v.ci_low > same:
                 direction = "shorter"
-            title = template(answer, lang, question, key=direction)
+            title = template(answer, lang, question, key=direction + ("" if kind == "hazard" else "_change"))
             report.paths.append(f"conclusion: survival comparison ({direction})")
         if match_rule("definitions", answer.definition) == "overall_index" and any(
                 match_rule("shorten", s) == "stability" for s in answer.limitations):
             title = template(answer, lang, question, key="unstable")
             report.paths.append("conclusion: template with failed stability check")
+        if figure_plan.answer is not None and not figure_plan.answer.main.fact_ids:
+            # The nearest result stands below. As a title it would pass for the answer.
+            left = open_words(figure_plan, ledger, profile, report.names, lang)
+            title = tr("not_answered", missing=left)
+            title = title if left and not title_errors(title, lang, claim=False) else tr("unavailable")
+            report.paths.append("conclusion: no fact answers the question")
         if key_requested:       # the single number as a picture is drawn only for those who ask for it by name
             key = report.key_picture(answer, ledger, profile, lang, f"S{len(deck)+1:02d}")
             supports = [_capability(answer, ledger, lang)]

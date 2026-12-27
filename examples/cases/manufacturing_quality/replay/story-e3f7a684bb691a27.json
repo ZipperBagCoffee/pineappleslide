@@ -1,0 +1,14 @@
+{
+  "task": "story",
+  "prompt_sha256": "e3f7a684bb691a27c1b370330a6e937e3ee403cda93732110d2938e25334c41d",
+  "response": {
+    "conclusion": "Shaft diameter is unstable: mean rose by {fact:MTH-056.diameter_mm.shift.21}, Cpk went from {fact:MTH-099-by_segment.diameter_mm.cpk.1_20} to {fact:MTH-099-by_segment.diameter_mm.cpk.21_30}.",
+    "note/C01/MTH-099.diameter_mm.outside_spec": "The number of shaft diameter measurements outside the specification limits is {fact:MTH-099.diameter_mm.outside_spec}.",
+    "note/C02/MTH-056.diameter_mm.count": "The number of level changes in the shaft diameter subgroup means is {fact:MTH-056.diameter_mm.count}.",
+    "note/C02/MTH-098.diameter_mm.xbar_centre": "The mean of shaft diameter subgroup means, the chart's centre line, is {fact:MTH-098.diameter_mm.xbar_centre}.",
+    "title/A01": "Mean shaft diameter rose by {fact:MTH-056.diameter_mm.shift.21} in later subgroups compared with earlier ones",
+    "title/C01": "Overall shaft diameter capability against specification is low, with a Ppk of {fact:MTH-099.diameter_mm.ppk}",
+    "title/C02": "Shaft diameter is unstable: longest run of subgroup means above centre line is {fact:MTH-098.diameter_mm.longest_run_above}"
+  },
+  "origin": "Recorded from a live model (claude), 2026-12-27, on the synthetic data of this example."
+}

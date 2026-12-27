@@ -1,6 +1,6 @@
 """Data quality checks shown on the 'Data and checks' slide (research doc 06, section 3.A).
 
-The table checked here is the one the analysis uses: explicit studies retain replicate observations.
+The table checked here is the one the analysis uses. Exact copies are gone from it only where a column tells the rows apart.
 
 Each check is `passed` or `attention` with a sentence that carries the numbers.
 A check with nothing to look at (no identifier column, no time column, no column
@@ -25,7 +25,7 @@ def run_quality_checks(
     roles: dict[str, str],
     time_field: str | None,
     rules: dict[str, Any],
-    *, keep_replicates: bool = False,
+    *, keep_replicates: bool = False, counted_repeats: int = 0,
 ) -> list[QualityCheck]:
     limits, shown = rules["quality"]["checks"], rules["quality"]["examples_shown"]
     key_ratio = rules["types"]["identifier"]["key_min_unique_ratio"]
@@ -35,7 +35,11 @@ def run_quality_checks(
         _missing(table, columns, limits["missing"]),
         _check("duplicate_rows", limits["duplicate_rows"], True,
                f"{retained} identical rows retained. Check that these are separate observations.")
-        if retained else _duplicate_rows(n_file_rows, len(table), limits["duplicate_rows"]),
+        if retained else
+        _check("duplicate_rows.counted", limits["duplicate_rows"], True,
+               f"{counted_repeats} of {n_file_rows} rows are identical to an earlier one. All were counted, because no column "
+               "tells the rows apart.")
+        if counted_repeats else _duplicate_rows(n_file_rows, len(table), limits["duplicate_rows"]),
         _identifier_duplicates(table, columns, roles, key_time, key_ratio, limits["identifier_duplicates"], shown),
         _value_range(table, columns, roles, limits["value_range"], shown),
         _time_coverage(table, columns, time_field, limits["time_coverage"], shown),

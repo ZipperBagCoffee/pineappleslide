@@ -1,0 +1,20 @@
+{
+  "task": "story",
+  "prompt_sha256": "0aa3902b39d9b47b57766795edf083574575bb4da9353aeef50c2229c33e9486",
+  "response": {
+    "conclusion": "Hardware brings in {fact:MTH-051.revenue_usd.share.product_line.Hardware} of total revenue, Software {fact:MTH-051.revenue_usd.share.product_line.Software} and Services {fact:MTH-051.revenue_usd.share.product_line.Services}.",
+    "note/C01/MTH-051.revenue_usd.top.product_line.2": "The largest product lines, Hardware and Software, together bring in {fact:MTH-051.revenue_usd.top.product_line.2} of total revenue.",
+    "note/C01/MTH-051.revenue_usd.value.product_line.Hardware": "Hardware earned {fact:MTH-051.revenue_usd.value.product_line.Hardware} in total revenue, the most of any product line.",
+    "note/C03/STAT.trend.revenue_usd.product_line.Services": "Services revenue typically rose by {fact:STAT.trend.revenue_usd.product_line.Services} per month over the whole period.",
+    "note/C04/MTH-053.revenue_usd.slope": "Total revenue typically rose by {fact:MTH-053.revenue_usd.slope} per month over the whole period.",
+    "note/C04/MTH-058.revenue_usd.first_period": "Total monthly revenue started at {fact:MTH-058.revenue_usd.first_period} in the first month of the period.",
+    "title/A01": "Total revenue rose by an average of {fact:MTH-029-time_trend.revenue_usd.coefficient.one month} per month",
+    "title/A02": "Revenue in the West region typically rose by {fact:STAT.trend.revenue_usd.region.West} per month",
+    "title/A03": "The West region brings in {fact:STAT.share.revenue_usd.region} of total revenue, the most of any region",
+    "title/C01": "Hardware brings in {fact:MTH-051.revenue_usd.share.product_line.Hardware} of total revenue, the most of any product line",
+    "title/C02": "Software's share of total revenue rose by {fact:STAT.mix.revenue_usd.product_line.Software} from first year to last",
+    "title/C03": "Software revenue typically rose by {fact:STAT.trend.revenue_usd.product_line.Software} per month",
+    "title/C04": "Total monthly revenue rose by {fact:MTH-058.revenue_usd.change_first_to_last} from the first month to the last"
+  },
+  "origin": "Recorded from a live model (claude), 2026-12-27, on the synthetic data of this example."
+}

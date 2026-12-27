@@ -404,7 +404,7 @@ class MethodRegistry:
 
 @lru_cache(maxsize=None)
 def load_method_registry() -> MethodRegistry:
-    """Read the doc 18 catalog first, then proposed methods (D004, MTH-201 onward)."""
+    """Read the doc 18 catalog first, then proposed methods (MTH-201 onward)."""
     implemented = {entry["id"]: entry for entry in read_registry_yaml("methods", "implemented.yaml")["methods"]}
     methods = []
     for filename in ("catalog.yaml", "extensions.yaml"):

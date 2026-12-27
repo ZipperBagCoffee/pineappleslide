@@ -145,7 +145,7 @@ def summary(task: MethodTask) -> MethodOutput:
             key="sd", type="F13", definition=f"Standard deviation of {field} over all rows analysed",
             number=float(values.std(ddof=1)), unit=measure.unit, decimals=measure.decimals + 1, n=len(values),
             params={"median": float(values.median()), "min": float(values.min()), "max": float(values.max())}))
-    facts += _group_medians(task, fact)
+    facts += _group_values(task, fact)
     tables = {}
     if task.data.row_values(measure) and values.nunique() > 1:
         for key, side, share in (("lower_quartile", "Lower", 0.25), ("upper_quartile", "Upper", 0.75)):
@@ -161,11 +161,12 @@ def summary(task: MethodTask) -> MethodOutput:
     return MethodOutput(facts=facts, tables={"summary": table, **tables})
 
 
-def _group_medians(task: MethodTask, overall: FactDraft) -> list[FactDraft]:
-    """The median of every group, where the question asks for a median by a column. The one over all rows does not say how
-    the groups differ. A column the engine chose by itself ("default") was not asked for."""
+def _group_values(task: MethodTask, overall: FactDraft) -> list[FactDraft]:
+    """The median, lowest or highest value of every group, where the question asks for one by a column. The one over all rows
+    does not say how the groups differ, and a comparison of the groups is about their means. A column the engine chose by
+    itself ("default") was not asked for."""
     measure, field, time = task.measure, task.measure.field, task.data.time
-    if overall.aggregation != "median" or measure.outcome_type != "continuous":
+    if not measure.order_statistic or measure.outcome_type != "continuous":
         return []
     facts = []
     for asked in task.data.spec.breakdowns:
@@ -174,12 +175,13 @@ def _group_medians(task: MethodTask, overall: FactDraft) -> list[FactDraft]:
             continue
         frame = task.data.frame[[column, field]].dropna()       # not `complete`: the overall value keeps rows without a group
         groups = frame[field].astype("float64").groupby(frame[column].astype(str))
-        medians, sizes = groups.median(), groups.size()
-        for level, median in medians.sort_values(ascending=False, kind="stable").items():
+        sizes = groups.size()
+        for level, value in measure.aggregate(groups).sort_values(ascending=False, kind="stable").items():
             facts.append(FactDraft(
-                key=f"median.{column}.{level}", type="F01", definition=f"Median {field} in {column} = {level}",
-                number=float(median), unit=measure.unit, decimals=overall.decimals, n=int(sizes[level]), aggregation="median",
-                breakdown=column, focus=[(column, level)], params={"n_total": int(sizes.sum())}))
+                key=f"{overall.aggregation}.{column}.{level}", type="F01",
+                definition=f"{_AGGREGATE[overall.aggregation][0]} {field} in {column} = {level}",
+                number=float(value), unit=measure.unit, decimals=overall.decimals, n=int(sizes[level]), aggregation=overall.aggregation,
+                breakdown=column, focus=[(column, level)], params={"n_total": int(sizes.sum()), "statistic": overall.aggregation}))
     return facts
 
 

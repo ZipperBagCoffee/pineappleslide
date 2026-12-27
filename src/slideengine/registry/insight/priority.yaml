@@ -1,4 +1,4 @@
-# Order of the facts: question relevance x interest x novelty (ticket D001_T010; doc 17 section 5.2).
+# Order of the facts: question relevance x interest x novelty (doc 17 section 5.2).
 # All weights are the proposal of doc 17; `proposed: true` everywhere a number is not from an outside source.
 
 relevance_weights:            # relevance(f, q) = sum of the weights of the slots that match, in [0, 1]
@@ -24,7 +24,7 @@ strength:
 
 body_max: {value: 6, proposed: true, source: "engine proposal from doc 16 section 5.2 [DBOT] (most dashboards hold 3 to 6 views; more than 8 is rare)"}
 stats_only_body_max: {value: 1, proposed: true, source: "doc 17 section 10.3 R11 (at most one slide; a proposal there)"}
-major_change_share: {value: 0.25, proposed: true, source: "engine proposal (D013_T002): a level shift or trend of one asked-about category that makes up at least a quarter of the change of the whole explains it, so it is shown however low its score is"}
+major_change_share: {value: 0.25, proposed: true, source: "engine proposal: a level shift or trend of one asked-about category that makes up at least a quarter of the change of the whole explains it, so it is shown however low its score is"}
 
 # Fact types that answer a question of each intent directly (doc 17 section 1.2, column 'representative fact types').
 # A fact of one of these types leads the body when the rest of the question's frame matches.

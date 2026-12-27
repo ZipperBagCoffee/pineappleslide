@@ -1,4 +1,4 @@
-# What the engine implements of the method catalog (ticket D001_T009).
+# What the engine implements of the method catalog.
 # A method listed here has status `implemented`; every other catalog method is `not_yet`.
 #   function     "module:function" that computes it (signature: fn(task) -> MethodOutput)
 #   tables       the tables the method hands to the drawing stage, with their columns in order.
@@ -10,7 +10,7 @@
 # The chart links follow research doc 15 section 3 (method -> standard chart) and doc 18 section 6.2.
 # Chart role names are those of the chart registry items (registry/charts/items) as of 2026-12-19; a test
 # compares them, so a renamed role there shows up as a failing test here.
-# The table names and columns are the T009 worker's contract for the drawing stage; a test checks
+# The table names and columns are the engine's contract for the drawing stage; a test checks
 # that every method returns exactly these columns.
 
 methods:
@@ -106,7 +106,7 @@ methods:
     limitations:
       - "A before-after change without a comparison group does not show its cause."
     tables:
-      paired_lines: {columns: [unit, Before, After, difference, lower, upper, interval_level], description: "One row per unit with both readings and the interval of the mean change (few units only)", optional: true}
+      paired_lines: {columns: [unit, Before, After, change, difference, lower, upper, interval_level], description: "One row per unit with both readings and its change, and the mean change with its interval (few units only)", optional: true}
       paired_changes: {columns: [unit, Before, After, difference, mean_difference, lower, upper, interval_level], description: "One row per unit with its change, and the mean change with its interval (more units than lines can show)", optional: true}
     charts:
       - {chart: SPC-035, table: paired_lines, lead_fact: difference, roles: {category: unit, value: Before, value2: After}}
@@ -244,6 +244,16 @@ methods:
     limitations:
       - "Subgroup results are exploratory: each subgroup is small, so judge whether the effect differs by the interaction test, not by which subgroups are significant."
 
+  - id: MTH-042
+    function: "slideengine.analysis.methods.decompose:mix_and_within"
+    tables:
+      change_split: {columns: [dimension, category, rows_before, rows_after, share_before, share_after, value_before, value_after, mix_part, within_part], description: "one row per category: its rows, its share of all rows (percent) and its value in the first and the last period. mix_part = change of the share x average value, within_part = change of the value x average share; the two columns add up to the change over all rows. A single mix_part is what the category itself adds or takes away, so only their sum says what the mix did"}
+      waterfall: {columns: [label, kind, value, start, end], description: "value of the first period, the part from a different mix, the part from changes within the categories, value of the last period (kind: total | change)"}
+    charts:
+      - {chart: GEN-087, table: waterfall, roles: {category: label, value: value}}
+    limitations:
+      - "The split says which part of the change goes with a different mix of cases, not why the mix changed."
+
   - id: MTH-043
     function: "slideengine.analysis.methods.describe:contribution"
     tables:
@@ -254,6 +264,16 @@ methods:
       - {chart: GEN-060, table: variance_by_segment, roles: {category: segment, value: actual, reference: reference}}
     limitations:
       - "The split is accounting, not cause: a segment with a large gap is where the gap sits, not why it arose."
+    variants:
+      between_periods:
+        function: "slideengine.analysis.methods.decompose:parts_of_total"
+        tables:
+          change_by_category: {columns: [dimension, category, before, after, change, share_of_change_pct], description: "one row per category: its amount in the first and the last period and the change, which add up to the change of the total"}
+          waterfall: {columns: [label, kind, value, start, end], description: "total of the first period, one change per category (small ones together), total of the last period (kind: total | change)"}
+        charts:
+          - {chart: GEN-087, table: waterfall, roles: {category: label, value: value}}
+        limitations:
+          - "The parts show where the change sits, not why it arose."
 
   - id: MTH-051
     function: "slideengine.analysis.methods.describe:pareto"
@@ -323,7 +343,7 @@ methods:
     function: "slideengine.analysis.methods.timeseries:period_comparison"
     tables:
       time_series: {columns: [period, value, moving_average], description: "the measure per period, with a moving average over one seasonal cycle"}
-      cycles: {columns: [cycle, first_period, last_period, n_periods, total, mean], description: "complete seasonal cycles counted from the end of the data"}
+      cycles: {columns: [cycle, first_period, last_period, n_periods, total, mean, value], description: "complete seasonal cycles counted from the end of the data; total and mean are of the period values, `value` is what the question asks for"}
     charts:
       - {chart: GEN-025, table: time_series, roles: {x: period, y: value}}
 

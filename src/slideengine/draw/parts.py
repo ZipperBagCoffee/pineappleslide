@@ -5,7 +5,7 @@ the copies of other drawing modules. So everything here uses only what `_base` p
 the module-level names below, and every module-level name starts with `part`/`PART` so that
 it cannot collide with a helper of another module in the same script.
 
-Shared rules (dataviz skill; D001 plan): no title inside the picture, direct labels before a
+Shared rules (dataviz skill): no title inside the picture, direct labels before a
 legend, text in the text colours (white or near-black inside a fill), a surface-coloured gap
 between touching marks, horizontal text only, the same picture for the same input.
 
@@ -32,7 +32,7 @@ from ._base import (
 )
 
 # Mark sizes in slide pixels (dataviz skill, references/marks-and-anatomy.md).
-PART_ICON_MAX_PX = 24       # D010 keeps the previous icon and circle limits
+PART_ICON_MAX_PX = 24       # keeps the icon and circle limits
 PART_ROW_MIN_R_PX = 12
 PART_BAR_MAX_PX = 76        # a bar is at most this thick
 PART_SLOT_SHARE = 0.64      # a bar never fills its slot

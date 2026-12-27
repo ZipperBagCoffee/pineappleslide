@@ -1,4 +1,4 @@
-# Fixed wording, English (the default language). D001 plan, Reader Structure.
+# Fixed wording, English (the default language).
 language: en
 name: English
 office_language_tag: en-US      # language tag written on pptx text runs
@@ -23,7 +23,7 @@ deck:
   rows: "{n} rows"
   period: "{start} to {end}"
 
-# --- D012_T002: units kept on the line of their number, and the wording of the executive layouts ---
+# --- units kept on the line of their number, and the wording of the executive layouts ---
 glue_units: ["USD", "EUR", "KRW", "pp", "%p", "%", "원", "만", "억", "건", "명", "개월", "일", "주", "년"]
 
 explanations:                   # drawings that explain a relation of the report (compose.py)
@@ -56,7 +56,7 @@ summary:
 
 metric_patterns:                # how a claim is split into a card's name, value and context (story/wording.py)
   name_lead: '^(?:(?:There|Overall|In total|On average)$|(?:Overall|In total|On average),\s*|(?:The|A|An)\s+)'
-  # A label ends on its noun: the verb of the claim and the preposition before the number stay out (D014_T002).
+  # A label ends on its noun: the verb of the claim and the preposition before the number stay out.
   name_tail: '(?:[\s,;:]+|\s+(?:is|was|were|are|be|has|have|had|reached|averages|averaged|totals|totaled|recorded|gave|exceeded(?: plan)?|exceeds|rose|fell|grew|declined|dropped|changed|shifted|increased|decreased|moved|leads|led|accounts|accounted|by|at|to|of|in|for|with|from|about))+$'
   value_tail: '[).,;:]+$'
   context_tail: '\.$'
@@ -109,10 +109,12 @@ methods_table:
     aggregation: {sum: "Totals are compared", mean: "Means are compared", median: "Medians are compared", rate: "Shares are compared"}
     grain: {day: "Counted by day", week: "Counted by week", month: "Counted by month", quarter: "Counted by quarter", year: "Counted by year"}
     basis: {target: "Compared with the plan", prev_period: "Compared with the period before"}
-# --- end D012_T002 ---
+# --- end ---
 
 cli:
   report_ready: "Report ready: {folder}"
+  report_open: "The report holds what the data does say: {folder}"
+  not_answered: "Not answered by this data:"
   deck_files: "  deck.html, deck.pdf, deck.pptx  ({n} slides)"
   data_file: "  deck_data.xlsx  (data for {n} charts)"
   script_file: "  make_charts.py  (redraws the charts)"
@@ -136,6 +138,9 @@ chart_labels:                   # column names of analysis tables, as a reader s
   mean_difference: Mean difference
   standardized_change: Change in standard deviations
   difference_in: "Difference in {name}"
+  mix_of: "Different mix of {name}"          # the steps between two periods (analysis/methods/decompose.py)
+  within_each: "Changes within each {name}"
+  other_categories: "{n} others"
   change_per_step: "Change in {name} per {step}"
   mean_of_paired_readings: Mean of paired readings
   lower_limit_of_agreement: Lower limit of agreement

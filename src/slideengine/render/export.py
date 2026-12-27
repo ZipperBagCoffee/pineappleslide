@@ -123,7 +123,7 @@ def _read_table(path: Path, dtypes: dict[str, str] | None) -> pd.DataFrame:
 
 
 def _read_ledger(path: Path) -> FactLedger:
-    """The facts of a bundle. Reports of D020 to D022 hold some facts several times: an exact copy is read as one fact.
+    """The facts of a bundle. Reports of some early versions hold some facts several times: an exact copy is read as one fact.
     Two different facts under one id stay an error."""
     data = read_data_file(path)
     if isinstance(data, dict) and isinstance(data.get("facts"), list):

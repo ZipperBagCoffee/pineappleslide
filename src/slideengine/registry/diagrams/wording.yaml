@@ -1,4 +1,4 @@
-# Fixed wording the engine itself puts into diagrams, by language (ticket D001_T012).
+# Fixed wording the engine itself puts into diagrams, by language.
 # Read by slideengine/diagrams/registry.py. Labels of a diagram drawn from a reference text come
 # from that text, not from here.
 

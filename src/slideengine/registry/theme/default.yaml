@@ -41,7 +41,7 @@ font_sizes_pt:     # title:body = 1.4 (research doc 07, section 2.4 row 19: 1.25
 
 line_height: 1.2   # engine default
 
-colors:            # D010 editorial palette
+colors:            # editorial palette
   surface: "#FFFFFF"
   panel: "#F5F7FA"
   border: "#DFE6EE"
@@ -59,7 +59,7 @@ colors:            # D010 editorial palette
   diverging: {negative: "#C84648", neutral: "#EEF2F6", positive: "#1B5299"}
   status: {good: "#1B8A6B", warning: "#D99B26", serious: "#D96B27", critical: "#C84648"}
 
-text_layout:       # how text boxes are set; engine defaults (ticket D001_T002) unless a source is named
+text_layout:       # how text boxes are set; engine defaults unless a source is named
   shrink_step_pt: 1          # font size steps tried when a text does not fit its box
   bullet_char: "\u2022"
   bullet_font: Arial         # one bullet shape in every language

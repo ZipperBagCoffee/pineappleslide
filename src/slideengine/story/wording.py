@@ -382,7 +382,24 @@ def column_label(column, fact, question=None):
 
 
 def label_for(fact, question=None):
-    return column_label(fact.measure, fact, question) if fact.measure else ""
+    return _own_statistic(fact, column_label(fact.measure, fact, question)) if fact.measure else ""
+
+
+def _pack_of(label):
+    """The words of the language a label is written in: a Korean deck can hold the English name of a question."""
+    return pack("ko" if re.search("[가-힣]", label) else "en")
+
+
+def _own_statistic(fact, label):
+    """The label with the statistic this number is, where the words of the question name another one: a difference of two means
+    is not one in "median waiting time". A column whose own name says so ("median_income") keeps it."""
+    words = _pack_of(label)
+    kinds = words["names"]["statistic_words"]
+    said = next((kind for kind, pattern in kinds.items() if re.search(pattern, label, re.I)), None)
+    stated = fact.params.get("statistic") or ("mean" if re.search(rules()["of_means"], fact.definition) else fact.aggregation)
+    if said in (None, stated) or stated not in kinds or re.search(kinds[said], fact.measure.replace("_", " "), re.I):
+        return label
+    return words["statistics"][stated].format(label=re.sub(kinds[said], "", label, flags=re.I).strip())
 
 
 def _own_part(name, other):
@@ -451,6 +468,12 @@ def counted_as(fact, language, *, period=False):
 def stretch_limit(fact, language, question=None):
     """The limit of a trend that depends on how the cases are counted, with the trend it is about."""
     return _sentence(pack(language)["templates"]["stretch_limit"], language, _claim_words(fact, language, question, claim_kind(fact)))
+
+
+def _from_to(before, after, decimals, unit, language):
+    """"10% to 80%", "1,200 to 900 USD": the two values of a change, without decimals where neither needs them."""
+    places = 0 if all(float(f"{v:.{decimals}f}").is_integer() for v in (before, after)) else decimals
+    return phrase(language, "from_to", first=format_number(before, places, "%" if unit == "%" else ""), last=_amount(after, places, unit))
 
 
 def _subgroups(fact, param, language):
@@ -535,10 +558,21 @@ def fact_context(fact, language):
         context.update(pair=str(p["pair_label"]), pair_from=str(p.get("pair_from") or ""))
         context.update(pair_name=name_and_unit(str(p["pair_label"]), str(p["pair_label"]))[0], base_short=_own_part(
             str(p.get("baseline_name") or p.get("pair_from") or ""), str(p.get("declared_name") or fact.measure or "").replace("_", " ")))
+    if p.get("of_units"):                       # "8 teams": what a count of units is a count out of
+        noun = p.get("units") or ""
+        context["base"] = local_label(str(p.get("baseline") or ""), language)
+        names = p.get("names") or ()                # so few are told by name: a count of one only raises the question who it is
+        context["who"] = phrase(language, "units_who", names=listed(names, language)) if 0 < len(names) <= 3 else ""
+        context["whole"] = phrase(language, "units_whole", n=format_number(p["of_units"], 0),
+                                  units=noun if noun and not foreign(noun, language) else phrase(language, "units"))
     if p.get("first_period") and p.get("last_period"):
         context.update(first=p["first_period"], last=p["last_period"])
         context["stretch"] = (p["first_period"] if p["first_period"] == p["last_period"] else
                               phrase(language, "stretch_label", first=p["first_period"], last=p["last_period"]))
+    if claim_kind(fact) == "change" and "first_value" in p:
+        for key, end in (("was", "first_value"), ("now", "last_value")):          # printed as the facts of the two periods are
+            level = FactValue(number=p[end], unit=p["level_unit"], display_decimals=p["level_decimals"])
+            context[key] = number(fact.model_copy(update={"type": "F01", "value": level}), language)
     if p.get("span_from") and p.get("span_to"):
         context["span"] = phrase(language, "stretch_label", first=p["span_from"], last=p["span_to"])
     if fact.type == "F16":                      # the two stretches a share is compared between, "2025-01\nto 2025-06" on the axis
@@ -561,12 +595,16 @@ def fact_context(fact, language):
         group = next((local_label(part.value.replace("_", " "), language) for part in fact.focus), "")
         context["achieved"] = phrase(language, "goal_actual" if group else "goal_actual_alone", subject=group,
                                      actual=format_number(p["rate_pct"], fact.value.display_decimals, "%"))
+    if p.get("share_before") is not None:       # a change between two periods, split: the share a category had and has
+        context["share_ends"] = _from_to(p["share_before"], p["share_after"], 1, "%", language)
+    if "value_unit" in p and p.get("before") is not None and p.get("after") is not None:
+        context["ends"] = _from_to(p["before"], p["after"], fact.value.display_decimals, p["value_unit"], language)
     if fact.measure:
         context["column"] = fact.measure.replace("_", " ")
     if p.get("declared_name"):                  # what the person calls the column ("Finished within 24 hours")
         context["declared"] = p["declared_name"]
     # The category a number is about and the one it is compared with keep the digits of their names ("Site 12").
-    for key, name in (("category", next((part.value for part in fact.focus), None)), ("compared", p.get("baseline"))):
+    for key, name in (("category", next((part.value for part in fact.focus), p.get("category"))), ("compared", p.get("baseline"))):
         if isinstance(name, str):
             context[key] = name.replace("_", " ")
     return context
@@ -574,9 +612,9 @@ def fact_context(fact, language):
 
 def context_labels(fact, language):
     """The names of this fact that hold digits, longest first. A name that is only a number could stand for any number,
-    so it does not count, except the period a change starts from ("2025-07")."""
+    so it does not count, except the period a change starts from ("2025-07") and the two values it lies between."""
     names = {str(label).replace("_", " ") for key, label in fact_context(fact, language).items()
-             if key != "grain" and (key in ("at", "first", "last", "span", "first_window", "last_window")
+             if key != "grain" and (key in ("at", "first", "last", "span", "first_window", "last_window", "was", "now")
                                     or re.search(r"[^\d\s.,%+-]", str(label)))}
     return sorted((name for name in names if re.search(r"\d", name)), key=lambda name: (-len(name), name))
 
@@ -638,6 +676,12 @@ def wording_kind(fact):
         kind = "goal_gap_unclear"
     elif kind == "pair_change" and _measures_pair(fact):
         kind = "pair_change_named"
+    elif kind == "mix_part" and fact.params.get("category"):        # of two categories one says it all, of more it is one of them
+        kind += "_two" if fact.params.get("categories_seen") == 2 else "_several"
+    elif kind == "within_part" and fact.params.get("inside") in ("rose", "fell"):
+        kind += "_" + fact.params["inside"]
+    elif kind == "category_change" and fact.params.get("largest"):
+        kind += "_most"
     if kind == "F04" and fact.aggregation == "sum" and fact.measure and not match_rule("gross_sides", fact.definition) and not group_and_part(fact, "en"):
         kind = "F04_sum"                        # a share of an amount says what it is a share of
     elif kind in ("F04", "F05"):
@@ -671,11 +715,16 @@ def possessive(name):
     return name + ("'" if name.endswith("s") else "'s")
 
 
+def _says_statistic(label):
+    names = _pack_of(label)["names"]
+    return any(re.search(pattern, label, re.I) for pattern in (names["self_described"], *names["statistic_words"].values()))
+
+
 def named_statistic(fact, label, language):
     """The label with the statistic its number is ("total waiting time"), where the deck marked that a reader has to be told
     (story/deck.py `_state_quantities`). A label that says so itself stays as it is."""
     form = pack(language)["statistics"].get(fact.params.get("statistic"))
-    if form is None or re.search(pack(language)["names"]["self_described"], label, re.I):
+    if form is None or _says_statistic(label):
         return label
     if language == "en" and label[1:2].islower():
         label = label[:1].lower() + label[1:]
@@ -740,7 +789,10 @@ def _claim_words(fact, language, question, kind):
     per = slope_period(fact)
     leaders =leading_categories(fact, language)
     field = fact.definition.partition(" ")[2].partition(" over ")[0].replace("_", " ")
+    unit = (fact.params.get("row_unit") or {}).get("many")
+    split = local_label(column_label(fact.breakdown, fact, question), language) if fact.breakdown else ""
     return dict({"minus": words["default_minus"], **context}, model=model, leaders=listed(leaders, language), lead=next(iter(leaders), ""),
+                split=split, rows=unit if unit and not foreign(unit, language) else words["every_row"],
                 quantity="" if fact.value.unit else local_label(measure, language),
                 series=fact.params.get("series"), subject=subject, measure=measure, label=label,
                 value=number(fact, language), size=size(fact, language), paired=paired, plan=plan_name(fact, language),
@@ -766,6 +818,8 @@ def _described(fact, language, args):
     name = re.sub(r"\bwhere (?=\w+ = )", "for ", name)
     name = re.sub(r"\b\w+ = (?=\D)", "", name)                     # "region = East" is East
     if fact.measure:
+        if _says_statistic(args["label"]):          # "Change in median wait_minutes" with "median waiting time"
+            name = re.sub(rf"\b(?:mean|median|lowest|highest) (?={re.escape(fact.measure)})", "", name)
         name = name.replace(fact.measure, args["label"])
     return name.replace("_", " ")
 
@@ -800,7 +854,7 @@ def template(fact, language, question=None, *, key=None, suffix=""):
     named = words.get(name + "_of")             # the trend of a category, with the measure that changed
     for form in (*([named] if named else []), *forms, "described", "fallback"):
         for args in options:
-            if form == named and not _names_metric(fact, args, language):
+            if form == named and not _names_metric(fact, args, language) or "{was}" in form and "was" not in args:
                 continue
             if (fact.type == "F05" or kind == "F04_sum") and "{label}" in form and _nameless_whole(fact, args["label"], language):
                 continue
@@ -892,7 +946,7 @@ def metric_parts(claim, fact, language, question=None):
     else:
         name, context = claim[:found.start()].strip(), claim[found.end():]
         # Letters set directly after the number are its counter ("10개"), less the ending of the sentence.
-        attached = re.match(r"\S*", context).group()
+        attached = re.match(r"[^\s(]*", context).group()
         # "17.0건씩" is an amount for each period, which the card says in words of its own.
         value += re.sub(patterns["value_tail"], "", attached.removeprefix(pack(language).get("counters", {}).get("each", "")))
         context = re.sub(patterns["context_tail"], "", context[len(attached):].strip()).strip()
@@ -909,7 +963,8 @@ def metric_parts(claim, fact, language, question=None):
             name = " · ".join(dict.fromkeys(part for part in (subject if focus else "", measure) if part)) or name
     card = _card(fact, language, question)
     if card:
-        return card[0], value, card[1]
+        plus = "+" if claim_kind(fact) in rules()["signed_cards"] and (fact.value.number or 0) > 0 else ""
+        return card[0], plus + value, card[1]
     if name.casefold() == subject.casefold():
         # Only the entity is named so far: add what was measured, and how it was summarized.
         summarized = config.load_text(language)["aggregations"].get(fact.aggregation) if fact.type == "F01" else None
@@ -935,6 +990,8 @@ def direction_errors(text, fact, language):
         return []
     expected = {"higher": "increase", "lower": "decrease"}.get(fact.direction, fact.direction)
     text = _without_names(text, _names(fact))           # a group called "Only shrank" says nothing about this number
+    if claim_kind(fact) in ("hazard", "hazard_change"):
+        text = re.sub(r"\bshorter\b", " ", text, flags=re.I)          # the time until the event is, where its hazard is higher
     return [f"{m.group()} contradicts {fact.direction}" for direction, pattern in pack(language)["direction"].items()
             if direction != expected and (m := re.search(pattern, text, re.I))]
 
@@ -1044,7 +1101,7 @@ def _names(fact, question=None):
     """Every name the data gives to what this fact is about: columns, categories, pairs, and the reader's own words."""
     p = fact.params
     names = [fact.measure, fact.breakdown, *(text for part in [*fact.focus, *fact.subspace] for text in (part.field, part.value)),
-             *(p.get(key) for key in ("baseline", "comparison", "paired_measurement", "pair_label", "pair_from", "origin",
+             *(p.get(key) for key in ("category", "baseline", "comparison", "paired_measurement", "pair_label", "pair_from", "origin",
                                       "destination"))]
     names += p.get("categories") or () if fact.type == "F05" else ()
     names += [as_name(measure.evidence_span) for measure in (question.measures if question else ()) if measure.field == fact.measure]
@@ -1085,6 +1142,7 @@ def causal_wording(text, fact, language, question=None):
 
 
 FALLING = "lower|shorter|fewer|below"       # a comparison right after its size: "2.8 pp lower"
+FELL = "down|fell|falls?|fallen|dropped|drops?|declined|declines?|decreased|decreases?"        # a verb right before it: "fell 2.8 pp"
 MARKER = re.compile(r"\{fact:([^{}]+)\}")
 
 
@@ -1114,11 +1172,15 @@ def _compose(raw, fact, language, related=(), question=None):
     if wrong := thing_not_counted(_without_names(raw, _names(fact, question)), fact, language):
         raise ValueError(f"the number counts {fact.params['row_unit']['many']}, not {wrong}")
     # In Korean a falling verb with a minus sign reads as a double negative ("-2.8 pp 감소").
-    # In English "fell by -2.8 pp" and "-2.8 hours shorter" do, but "a change of -2.8 pp" does not.
-    own = re.escape(marker)
-    worded = "particles" in pack(language) or re.search(rf"\bby\s+{own}|{own}(?:\s+\w+)?\s+(?:{FALLING})\b", raw, re.I)
-    falls = bool(worded) and fact.direction in ("decrease", "lower") and _says_fall(
-        _without_names(other, _names(fact, question)), language)
+    # In English "fell by -2.8 pp", "fell -2.8 pp" and "-2.8 hours shorter" do, but "a change of -2.8 pp" does not.
+    def falls(item, own):
+        if item.direction not in ("decrease", "lower"):
+            return False
+        if item is not fact:        # another fact of the sentence: only a verb right before its number is surely its own
+            return bool(re.search(rf"\b(?:{FELL})\s+(?:by\s+)?{own}", raw, re.I))
+        worded = "particles" in pack(language) or re.search(
+            rf"\b(?:by|{FELL})\s+(?:(?:an?\s+)?(?:average|mean|median|total)\s+(?:of\s+)?)?{own}|{own}(?:\s+\w+)?\s+(?:{FALLING})\b", raw, re.I)
+        return bool(worded) and _says_fall(_without_names(other, _names(fact, question)), language)
     form, words = raw, {}
     for i, fid in enumerate(stated):
         item, place = known[fid], "{fact:" + fid + "}"
@@ -1127,7 +1189,7 @@ def _compose(raw, fact, language, related=(), question=None):
             # A Korean ending follows without a space ("{fact}건씩", "{fact} USD를"), so only a longer Latin word is no unit.
             form = re.sub(re.escape(place) + r"\s*" + re.escape(unit) + r"(?![A-Za-z0-9_])", lambda _: place, form, flags=re.I)
         form = form.replace(place, "{v%d}" % i)
-        words[f"v{i}"] = size(item, language) if falls and item is fact else number(item, language)
+        words[f"v{i}"] = size(item, language) if falls(item, re.escape(place)) else number(item, language)
     text = fill(form, language, **words)
     text = text[:1].upper() + text[1:] if language == "en" and not form.startswith("{") else text
     errors = direction_errors(text, fact, language) + _title_faults(text, language)
@@ -1291,6 +1353,11 @@ def _spans(text, facts, language):
         return None
 
 
+def _out_of(fact, language):
+    """What a count of units is a count out of, as the title may write it behind the number."""
+    return {"of": fact_context(fact, language)["whole"]} if fact.params.get("of_units") and fact.aggregation == "count" else {}
+
+
 def write_claims(requests, language, question, llm, paths, issues, *, ledger=None, bound=None, leads=None, printed=None):
     """Batch titles and notes, retry rejected entries once, keep valid entries.
 
@@ -1313,7 +1380,9 @@ def write_claims(requests, language, question, llm, paths, issues, *, ledger=Non
             key: dict(placeholder="{fact:" + f.id + "}", definition=f.definition, direction=f.direction,
                       causal_language_allowed=f.causal_language_allowed,
                       **({"counts": f.params["row_unit"]["many"]} if "row_unit" in f.params and is_share(f) else {}),
-                      **({"also": [dict(placeholder="{fact:" + o.id + "}", definition=o.definition) for o in related[key]]}
+                      **_out_of(f, language),
+                      **({"also": [dict(placeholder="{fact:" + o.id + "}", definition=o.definition, **_out_of(o, language))
+                                   for o in related[key]]}
                          if related[key] else {})) for key, f in pending.items()}}
         prompt = Template(rules()["prompt"]).substitute(
             language=language, limits=json.dumps(config.load_limits()["title"]),

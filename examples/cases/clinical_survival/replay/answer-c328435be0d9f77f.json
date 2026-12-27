@@ -1,0 +1,15 @@
+{
+  "task": "answer",
+  "prompt_sha256": "c328435be0d9f77f53f0d303125f95356d25f0fdb2e4dec4af230bd4e03af322",
+  "response": {
+    "Q": {
+      "answer": [
+        "MTH-096.time_months.hazard_change",
+        "MTH-094.time_months.median.treatment",
+        "MTH-094.time_months.median.control"
+      ],
+      "missing": []
+    }
+  },
+  "origin": "Recorded from a live model (claude), 2026-12-27, on the synthetic data of this example."
+}

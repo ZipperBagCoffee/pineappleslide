@@ -28,6 +28,7 @@ from ..specs import (
     load_spec,
     load_spec_file,
 )
+from ..specs import PairedSpec
 from ..specs import question as frame
 from ..specs.question import Measure
 from .decompose import closure_gaps, decompose, with_agenda
@@ -73,7 +74,29 @@ def build_question_spec(inputs: RunInputs, profile: DataProfile, llm: LlmClient 
             "What stays unclear:\n" + "\n".join(f"  - {problem}" for problem in problems) + "\n"
             "Name the columns in the question, or give a ready question spec (--question-spec)."
         )
-    return _finish(reading, inputs, profile)
+    return _finish(reading, as_asked(inputs, reading.spec, profile), profile)
+
+
+def as_asked(inputs: RunInputs, spec: QuestionSpec, profile: DataProfile) -> RunInputs:
+    """The inputs with what the question says of the columns, as if the person had declared it: which two it compares, and
+    that one of a few whole numbers (defects per part, a score from 1 to 5) is measured. What a person declared stays as it
+    is. Such a column was profiled as labels, and a table with a pair keeps identical rows, so the caller reads the data
+    again when this changed."""
+    roles, pairs = dict(inputs.column_roles), [] if inputs.pairs else spec.pairs
+    unit = next((pair.unit for pair in pairs if pair.unit), None)
+    if unit and "unit_id" not in roles.values():
+        roles.setdefault(unit, "unit_id")
+    paired = {name for pair in [*inputs.pairs, *pairs] for name in (pair.before, pair.after)}
+    for measure in spec.measures:
+        if measure.field not in paired and _measures_labels(measure, profile.column(measure.field)):
+            roles.setdefault(measure.field, "outcome")
+    if not pairs and roles == inputs.column_roles:
+        return inputs
+    pairs = inputs.pairs or [PairedSpec(before=pair.before, after=pair.after, label=inputs.labels.get(pair.after, "")) for pair in pairs]
+    try:
+        return load_spec(RunInputs, {**inputs.model_dump(), "pairs": pairs, "column_roles": roles}, "run inputs")
+    except SpecError:
+        return inputs                   # the person declared another analysis, which this cannot join
 
 
 # ---------------------------------------------------------------- prompt
@@ -244,9 +267,9 @@ def check_against_data(spec: QuestionSpec, profile: DataProfile) -> list[str]:
 
     for i, measure in enumerate(spec.measures):
         col = column(f"measures[{i}].field", measure.field)
-        # A yes/no column can be summed or averaged (the share of "yes"); other labels cannot.
+        # A yes/no column can be summed or averaged (the share of "yes"), and so can a few whole numbers; other labels cannot.
         if (col is not None and measure.aggregation in _NEEDS_NUMBERS
-                and col.type != "Q" and col.semantic != "flag"):
+                and col.type != "Q" and col.semantic != "flag" and not _measures_labels(measure, col)):
             problems.append(f"measures[{i}].aggregation: {measure.aggregation!r} needs a quantitative or a yes/no "
                             f"column, but {col.name} is type {col.type} (use 'count' or 'count_distinct')")
         for alternative in measure.alternatives:
@@ -273,6 +296,16 @@ def check_against_data(spec: QuestionSpec, profile: DataProfile) -> list[str]:
         if col is not None:
             values_exist(f"focus[{i}].value", col, [focus.value])
 
+    for i, pair in enumerate(spec.pairs):
+        for end in ("before", "after"):
+            col = column(f"pairs[{i}].{end}", getattr(pair, end))
+            if col is not None and not _holds_numbers(col):
+                problems.append(f"pairs[{i}].{end}: {col.name} holds no numbers, so no unit has a change between two such columns")
+        if pair.unit:
+            column(f"pairs[{i}].unit", pair.unit)
+        if pair.before == pair.after:
+            problems.append(f"pairs[{i}]: before and after are the same column ({pair.before})")
+
     if spec.time is not None:
         col = column("time.field", spec.time.field)
         if col is not None and col.type != "T":
@@ -285,6 +318,18 @@ def check_against_data(spec: QuestionSpec, profile: DataProfile) -> list[str]:
             if value is not None and not _DATE.match(value):
                 problems.append(f"time.{name}: {value!r} is not written as YYYY, YYYY-MM or YYYY-MM-DD")
     return problems
+
+
+def _holds_numbers(column: ColumnProfile) -> bool:
+    """A few whole numbers, such as a score from 1 to 5, are profiled as labels and can be subtracted all the same."""
+    return column.type == "Q" or bool(column.top_values) and len(column.top_values) == column.n_unique and all(
+        re.fullmatch(r"[-+]?\d+(\.\d+)?", label) for label, _ in column.top_values)
+
+
+def _measures_labels(measure: Measure, column: ColumnProfile) -> bool:
+    """Does the question measure a column of a few whole numbers that was profiled as labels?"""
+    return (measure.aggregation in _NEEDS_NUMBERS and measure.aggregation != "rate" and column.type != "Q"
+            and column.semantic != "flag" and not column.is_identifier and _holds_numbers(column))
 
 
 def _check_grounding(spec: QuestionSpec, question: str, frames: dict[str, Any]) -> list[str]:
@@ -353,6 +398,8 @@ def _finish(reading: _Reading, inputs: RunInputs, profile: DataProfile) -> Quest
 
     spec, declared_log = _with_declared_measures(spec.model_copy(update={"question_type": question_type}), inputs, profile)
     log += declared_log
+    spec, counted_log = _without_counts_of_one(spec, inputs, profile)
+    log += counted_log
     sub_questions, split_log = decompose(spec, profile, inputs, reading.extras, reading.mixed_types)
     final = spec.model_copy(update={"assumption_log": log + split_log, "sub_questions": sub_questions})
     return load_spec(QuestionSpec, final.model_dump(mode="json"), "question spec")
@@ -366,6 +413,7 @@ def _from_file(inputs: RunInputs, profile: DataProfile) -> QuestionSpec:
     problems += [gap for sub_question in spec.sub_questions for gap in closure_gaps(sub_question)]
     if problems:
         raise SpecError(f"question spec {path} does not fit the data:\n" + "\n".join(f"  - {p}" for p in problems))
+    inputs = as_asked(inputs, spec, profile)
     spec, log = _with_declared_measures(spec, inputs, profile)
     if spec.sub_questions:
         sub_questions, split_log = with_agenda(spec.sub_questions, spec, profile, inputs)
@@ -373,6 +421,21 @@ def _from_file(inputs: RunInputs, profile: DataProfile) -> QuestionSpec:
         sub_questions, split_log = decompose(spec, profile, inputs)
     final = spec.model_copy(update={"assumption_log": spec.assumption_log + log + split_log, "sub_questions": sub_questions})
     return load_spec(QuestionSpec, final.model_dump(mode="json"), f"question spec {path}")
+
+
+def _without_counts_of_one(
+    spec: QuestionSpec, inputs: RunInputs, profile: DataProfile,
+) -> tuple[QuestionSpec, list[Assumption]]:
+    """"How many teams got faster?" counts teams and names them, and can be read as a count for each team. Where every row is
+    a team of its own, that count is 1 for all of them, and the largest of them is no finding. Numbers by team stay."""
+    paired = {name for pair in [*inputs.pairs, *spec.pairs] for name in (pair.before, pair.after)}
+    if not all(m.aggregation in ("count", "count_distinct") or m.field in paired for m in spec.measures):
+        return spec, []
+    alone = [b.field for b in spec.breakdowns if profile.column(b.field).n_unique == profile.n_rows]
+    kept = [b for b in spec.breakdowns if b.field not in alone]
+    return spec.model_copy(update={"breakdowns": kept}), [
+        Assumption(slot="breakdowns", chosen=f"not by {name}: every row has its own", rule_id="UNIT", alternatives=[])
+        for name in alone]
 
 
 def _with_declared_measures(

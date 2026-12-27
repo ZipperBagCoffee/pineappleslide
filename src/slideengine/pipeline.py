@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 from . import config
@@ -14,11 +14,12 @@ from .diagrams.build import plan_diagrams
 from .plan_io import record_run
 from .profile import profile_data
 from .question import LlmError, build_question_spec, client_for
+from .question.spec import as_asked
 from .render.export import BUNDLE_DIR, RECORD_DIR, Attention, Bundle, ExportResult, export_deck, save_bundle
 from .specs import RunInputs, dump_spec_file
 from .story.deck import build_deck
 from .story.material import StoryReport, size
-from .story.planner import part_shown, question_shown
+from .story.planner import left_open, part_shown, question_shown
 from .story.wording import missing_question, pack, phrase
 from .verify.lint import verification
 from .verify.semantic import SemanticReport, check_semantic, issue_line
@@ -27,6 +28,7 @@ from .verify.semantic import SemanticReport, check_semantic, issue_line
 @dataclass
 class RunResult:
     export: ExportResult
+    unanswered: list[str] = field(default_factory=list)     # what the person asked and no slide says
 
 
 def run(inputs: RunInputs) -> RunResult:
@@ -36,8 +38,11 @@ def run(inputs: RunInputs) -> RunResult:
     client = client_for(inputs)
     frame, profile = profile_data(inputs.data_path, inputs)
     question = build_question_spec(inputs, profile, client)
+    if (read := as_asked(inputs, question, profile)) is not inputs:
+        inputs = read
+        frame, profile = profile_data(inputs.data_path, inputs)
     analysis = run_analysis(frame, profile, question, inputs)
-    plan = plan_figures(analysis, question, profile, inputs, size("evidence"), frame=frame)
+    plan = plan_figures(analysis, question, profile, inputs, size("evidence"), frame=frame, client=client)
     _bind_evidence(plan, inputs.language)
     diagrams = _diagrams(inputs, profile, plan.ledger, client)
     if inputs.reference_text_path:
@@ -59,7 +64,25 @@ def run(inputs: RunInputs) -> RunResult:
                          profile=profile, group_colors=plan.group_colors)
     result.checks.update(deck_checks(lint, semantic))
     _attention(result, findings, report, record)
-    return RunResult(result)
+    return RunResult(result, unanswered(question, plan, deck))
+
+
+def unanswered(question, plan: FigurePlan, deck) -> list[str]:
+    """What the person asked, the question itself first, and the finished slides do not say. The engine's own further
+    questions do not count: nobody is waiting for their answer."""
+    if plan.answer is not None:
+        return left_open(plan, {fid for slide in deck.slides for fid in stated_facts(slide)})
+    if not any(slide.kind == "conclusion" and slide.fact_ids for slide in deck.slides):
+        return [question.raw]
+    shown = {e.figure_id for slide in deck.slides for e in slide.elements if e.kind == "figure"}
+    figures = [f for f in plan.figures if f.spec.id in shown]
+    return [sq.text for sq in question.sub_questions
+            if sq.source == "user" and not question_shown(sq, question, plan.ledger, figures)]
+
+
+def stated_facts(slide) -> set[str]:
+    """The ids of the facts that a slide states, in its title, its words or its pictures' notes."""
+    return {*slide.fact_ids, *(fid for e in slide.elements if e.kind == "text" for fid in (*e.fact_ids, *(s.fact_id for s in e.spans)))}
 
 
 def lint_failures(findings: list[str], report: StoryReport) -> list[str]:
@@ -109,7 +132,7 @@ def _diagrams(inputs, profile, ledger, client):
         except LlmError:
             if inputs.llm != "replay" or request is inputs:
                 raise
-            # Pre-D002 recordings used the original question alone.
+            # Early recordings used the original question alone.
             return plan_diagrams(inputs, profile, ledger, client)
     except LlmError as exc:
         # Only the reference diagram needs a model. Keep the row flow and any decomposition.
@@ -124,11 +147,17 @@ def _record_inputs(record, profile, question, plan, report, language, deck=None)
     dump_spec_file(profile, record / "profile.json")
     dump_spec_file(question, record / "question_spec.json")
     dump_spec_file(plan.ledger, record / "ledger.json")
+    if plan.answer is not None:
+        (record / "answer.json").write_text(json.dumps(plan.answer.to_dict(), ensure_ascii=False, indent=2), encoding="utf-8")
     # Count coverage after the story stage has removed unusable drawings.
     figures = [f for f in plan.figures if f.spec.id in report.tables]
     # A section of a merged report gives no deck: `compose` reads the slides of the finished one (`question_states`).
     page_of = {e.figure_id: slide.id for slide in (deck.slides if deck else ()) for e in slide.elements if e.kind == "figure"}
+    report.issues += [phrase(language, "missing", question=text) for text in left_open(plan)]
+    read = {item.id: item for item in plan.answer.asked} if plan.answer else {}
     for sq in question.sub_questions:
+        if sq.id in read and (read[sq.id].of_person or read[sq.id].fact_ids):
+            continue                            # the model that read the facts said what is open of it
         if not question_shown(sq, question, plan.ledger, figures):
             key = "missing"
             if part := part_shown(sq, question, plan.ledger, [f for f in figures if f.spec.id in page_of]):

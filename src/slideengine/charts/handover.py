@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from decimal import Decimal
 
 import numpy as np
@@ -289,6 +290,14 @@ def _reader_name(column, labels, language):
     return name, unit
 
 
+def _as_stated(name, lead, frame, language):
+    """The measure with the statistic each point of a series is ("median wait"), where the title is about a median, a lowest
+    or a highest value. The points of a distribution are single rows and keep the bare name."""
+    words = read_registry_yaml("story", language + ".yaml")
+    form = words["statistics"].get(lead.params.get("statistic")) if "period" in frame else None
+    return form.format(label=name) if form and not re.search(words["names"]["self_described"], name, re.I) else name
+
+
 def _in_points(fact, measure):
     """Does the fact state a change of the measure itself in percentage points? Then the levels it changed between are
     percentages. A change in the share one category holds of an amount says nothing about the amount."""
@@ -324,7 +333,8 @@ def _localize_labels(language, name, frame, fields, options, lead, value_is_meas
     """Translate display text only. Sheet keys, category identities and units remain unchanged."""
     author = author or {}
     wording = load_text(language)
-    labels = wording.get("chart_labels")
+    # Wording with a gap to fill is no name: "Difference in minutes" was read as "Difference in {name}" with the unit minutes.
+    labels = {key: text for key, text in (wording.get("chart_labels") or {}).items() if "{" not in str(text)}
     if not labels:
         return
     by_words = {column.replace("_", " "): label for column, label in author.items()}
@@ -342,7 +352,7 @@ def _localize_labels(language, name, frame, fields, options, lead, value_is_meas
     parts = [s.replace("_", " ") for s in str(lead.params.get("series") or "").split(" minus ")]
     if value_is_measure and lead.measure:
         measure, unit = _reader_name(lead.measure, author, language)
-        parts = [with_unit(measure, unit if unit == lead.value.unit else "")]
+        parts = [with_unit(_as_stated(measure, lead, frame, language), unit if unit == lead.value.unit else "")]
     if name == "pareto":
         # The bars are amounts of the measure, or gaps to its reference when the method measured the gaps.
         side = lead.params.get("gap_side")
@@ -733,7 +743,7 @@ def drawing_inputs(panel, contract, frame, fields, options, meta, facts, inputs,
         words = load_text(inputs.language).get("chart_labels") or {}
         options["display_names"] = {meta["context"]: words.get("observed", "Observed"), **options.get("display_names", {})}
     if meta.get("y_is_measure") and lead.measure:
-        options["y_label"] = _reader_name(lead.measure, inputs.labels, inputs.language)[0]
+        options["y_label"] = _as_stated(_reader_name(lead.measure, inputs.labels, inputs.language)[0], lead, frame, inputs.language)
     if "history" in meta:
         name = fields["y"]
         joined = name + "_with_history"
@@ -918,6 +928,9 @@ def drawing_inputs(panel, contract, frame, fields, options, meta, facts, inputs,
         options["shaded_spans"] = bool(spans)
         if spans:
             options["spans"] = spans
+    if contract.name == "waterfall" and (unit := options.get("value_unit") or lead.params.get("value_unit")):
+        options["value_unit"] = "%" if unit == "pp" else unit           # its first and last bar are levels, only its steps are points
+        options.setdefault("value_decimals", lead.value.display_decimals)
     if meta.get("unit_from_measure"):
         options["value_unit"] = meta.get("unit", "")
     if meta.get("value_is_measure") and lead.measure and not options.get("value_unit"):

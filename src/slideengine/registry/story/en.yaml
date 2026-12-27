@@ -1,11 +1,11 @@
 proposed: true
 causal: '\b(caus(?:e[ds]?|ing|al)|led to|leads? to|dr[io]ve[ns]?|because of|due to|result(?:s|ed)? in|boost(?:ed|s)?|rais(?:e[sd]?|ing)|lowered|impact(?:s|ed)?|effects?|improved|thanks to)\b'
 verbs: '\b(moved|stayed|support|suggest|compare|differed|showed|gave|flagged|is|are|was|were|has|have|had|shows?|suggests?|accounts?|reached|changed|matched|shifted|recorded|averages|equals?|missed|starts|accounted|averaged|totaled|totals|stands?|hit|remains?|exceed(?:ed|s)?|cannot|can|expects?|projects?|points?|ranks?|matches?|lead[s]?|differs?|explains?|adds?|represents?|raises?|raised|reduced|improved|caused|indicates?|links?|includes?|made|comes?|came|costs?(?= (?:the|an?|about|over|[-$€£]?\d))|reach(?:es)?|ranked|reflects?|cover[s]?|trails?|ended|contributes?|breaks?|spans?|connects?|organizes?|outweighs?|puts?|estimates?|suggested|signals?|appears?)\b'
-# What tells a statement from a label (D015_T003). A verb is known by its form and its place, because a list of verbs is
+# What tells a statement from a label. A verb is known by its form and its place, because a list of verbs is
 # never complete: "The new plan could avoid", "Treatment received 50.3%", "The change leaves a gap" all say something.
 statements:
   - '\b(?:could|would|may|might|must|should|will|do|does|did|been)\b'
-  - '\b(?:kept|keeps?|held|holds?|gave|gives?|took|takes?|makes?|went|goes|became|becomes?|began|met|contains?|yields?|avoids?|receives?|leaves?|gets?|calls? for|nets? to|belongs?|depends?|varies|vary|varied|occur(?:s|red)?|(?:dis)?agrees?|tends?|seems?|brings?|loses?|carr(?:y|ies)|remain(?:ed)?|appeared|appear|totall?ed|persist(?:s|ed)?|exists?|determines?|follows?|disappear(?:s|ed)?)\b'
+  - '\b(?:kept|keeps?|held|holds?|gave|gives?|took|takes?|makes?|went|goes|became|becomes?|began|met|contains?|yields?|avoids?|receives?|leaves?|gets?|got|calls? for|nets? to|belongs?|depends?|varies|vary|varied|occur(?:s|red)?|(?:dis)?agrees?|tends?|seems?|brings?|loses?|carr(?:y|ies)|remain(?:ed)?|appeared|appear|totall?ed|persist(?:s|ed)?|exists?|determines?|follows?|disappear(?:s|ed)?)\b'
   - '\b(?!(?:the|an?|of|by|per|for|in|and|mean|median|average|total|most|least|no)\s)[\w%-]+ (?:\w{2,}ed|lost|won|sold|paid|saw|found|spent|built|sent|cost|cut|put|set|hit|left|beat) (?:the|an?|its|their|no|at|to|from|over|as|into|against|between|more|less|fewer|(?:in |by |for |with |on )?[-$€£]?\d)'
   - '\b[a-z]\w*[^\W\dsu]s (?:an?|the|its|their|no|every|each|both|all|most|only)\b'
   - '[a-z]s average (?:about |nearly )?[-$€£]?\d'
@@ -28,6 +28,11 @@ names:
   loose_start: '^(?:in|on|at|of|for|with|within|under|among|across|after|before|during|from|by|between|against)\b(?!-)(?!.*,\s*\S+\s+\S)'
   loose_end: '(?:[,:;]|\b(?:the|an?|of|in|on|at|to|by|for|with|from|than|and|or|that|which|could|can|would|will|may|might|must|should|do|does|did|is|are|was|were|has|have|had|avoid(?:s|ed)?|saves?|saved|keeps?|kept|holds?|held|makes?(?: up)?|made(?: up)?|needs?|needed|receive[sd]?|contain(?:s|ed)?|cover(?:s|ed)|yield(?:s|ed)|gives?|gave|leaves?|includes?|included|cuts?|reach(?:es|ed)?|puts?|took|takes?|sees?|saw|only))$'
   self_described: '^(?:mean|median|average|typical|total|highest|lowest|maximum|minimum|number of)\b|\b(?:rate|share|percentage|percent|proportion)\b'
+  statistic_words:              # how a question names the statistic it asks for: "longest waiting time"
+    mean: '^(?:mean|average)\s+'
+    median: '^median\s+'
+    min: '^(?:lowest|minimum|min|shortest|smallest|fastest)\s+'
+    max: '^(?:highest|maximum|max|longest|largest|slowest)\s+'
 direction:
   increase: '\b(rise[s]?|rose|risen|rising|up|grew|grown|growth|gain(?:s|ed)?|increas(?:e[ds]?|ing)|higher|above|climbed|exceed(?:ed|s)?|raised|outpaced)\b'
   decrease: '\b(fall[s]?|fell|fallen|falling|down|decreased?|decreases|declin(?:e[ds]?|ing)|lower(?:ed)?|shorter|fewer|below|dropped|drops?|shrank|reduced)\b'
@@ -586,6 +591,8 @@ templates:
   capability_below: '{index} falls below the {value} capability guideline'
   disagree: '{method} does not support the main result. Confirm it before acting'
   partly: '{method} supports the direction but differs on size or certainty'
+  disagree_means: '{method} does not support the difference between the means'
+  partly_means: '{method} supports the direction of the difference between the means, not its size or certainty'
   subgroup_count: '{value} subgroups matched the overall direction'
   subgroup_count_uncertain: '{value} subgroups matched overall, some uncertain'
   subgroup_count_unclear: '{value} subgroups matched overall, with {unclear} uncertain'
@@ -626,7 +633,7 @@ templates:
   stretch_side: '{value}'
   stretch_side_unclear: '{value} (unclear)'
   stretch_side_rows: '{value} (unclear by {per})'
-  # The interval a reading rests on stands beside it, with what counts as one case there (D022_T007). From full to short.
+  # The interval a reading rests on stands beside it, with what counts as one case there. From full to short.
   stretch_side_unclear_full: '{value} (unclear, {interval})'
   stretch_side_rows_full: '{value} ({interval} by {case}; unclear by {period}, {period_interval})'
   stretch_side_rows_period: '{value} (unclear by {period}, {period_interval})'
@@ -679,7 +686,7 @@ templates:
   step_counted: '{unit}'
   step_plain: 'unit of {x_name}'
   slope_per_counted: 'slope {interval} per extra {x_step}'
-  # A line that carries an interval keeps the sign of the estimate, so that both read in the same direction (D021_T009)
+  # A line that carries an interval keeps the sign of the estimate, so that both read in the same direction
   slope_signed: '{label} differed by {value} per extra {x_step} ({interval})'
   correlation_slope: '{label} differed by {value} per {x_step}'
   correlation_slope_increase: '{label} was {size} higher per extra {x_step}'
@@ -773,6 +780,9 @@ templates:
   longer: '{label} was longer with {subject} than with {base} (hazard ratio {value})'
   shorter: '{label} was shorter with {subject} than with {base} (hazard ratio {value})'
   uncertain: 'The difference in {label} remains uncertain (hazard ratio {value})'
+  longer_change: '{label} was longer with {subject} than with {base} (hazard {size} lower)'
+  shorter_change: '{label} was shorter with {subject} than with {base} (hazard {size} higher)'
+  uncertain_change: 'The difference in {label} remains uncertain (change in hazard {value})'
   logrank: 'The test for survival differences gave a log-rank statistic of {value}'
   out_of_spec: 'Measurements outside specification totaled {value}'
   assignment_effect: 'The {label} gap by assignment was {value}'
@@ -792,6 +802,7 @@ templates:
   action_gage_share: 'Repeat the gage study and compare its share of variation with {value}'
   action_factor_contrast: 'Repeat the experiment to check the {subject} contrast of {value}'
   action_hazard: 'Check the hazard ratio of {value} against follow-up and censoring by arm'
+  action_hazard_change: 'Check the change in hazard of {value} against follow-up and censoring by arm'
   action_variance: 'Reconcile {possessive} {value} variance with the {plan} owner'
   action_variance_part: 'Reconcile {possessive} variance of {value} with the {plan} owner'
   action_variance_shift: 'Ask the {plan} owner what changed for {subject} from {at}, behind its variance of {value}'
@@ -838,15 +849,21 @@ templates:
   action_distinct_group: 'Check the {value} distinct entries for {subject} against the source records'
   action_counted_group: 'Check the {value} records for {subject} against the source'
   action_result: 'Check on new data whether {label} stays near {value}'
-  # A change, a share or a multiple is no level of the measure, so action_result does not fit it (D020_T009)
+  action_change: 'Check on new data whether the change of {value} in {label} lasts'
+  # A change, a share or a multiple is no level of the measure, so action_result does not fit it
   action_F05: 'Check on new data whether the share of the leading categories stays near {value}'
   action_F07: 'Check on new data whether {subject} stays as far ahead ({value} times the next category)'
   action_F09: 'Check next period whether the level shift for {subject} holds (so far {value})'
   action_level: 'Check next period whether the level shift for {subject} holds (so far {value})'
+  action_mix_part: 'Find out why the mix of cases changed: it moved {label} by {value}'
+  action_within_part: 'Look at what changed inside the categories: it moved {label} by {value}'
+  action_row_share: 'Find out why the share of {subject} changed by {value}'
+  action_total_change: 'Find out what moved {label} by {value}'
+  action_category_change: 'Start with {subject}, where {label} changed by {value}'
   action_F16: 'Start with {subject}, whose share changed by {value}'
   action_F16_increase: 'Start with {subject}, whose share rose by {value}'
   action_F16_decrease: 'Start with {subject}, whose share fell by {size}'
-  # Two measures that point to different categories, and the other one to look at as well (D021_T004).
+  # Two measures that point to different categories, and the other one to look at as well.
   apart_few_rows: '{label} in {subject} came from {value} of its {rows} cases, while {other} has the highest {other_label}'
   apart_share: 'Share changed most in {subject}, while {label} changed most in {other}. A share is relative to the total, so the two orders can differ'
   apart_rank: '{subject} ranks first, while the share changed most in {other}. A rank does not show how much changed'
@@ -920,6 +937,8 @@ templates:
   action_state_flow: 'Review the cases behind the largest flow of {value}'
   action_state_symmetry: 'Review which moves lie behind the statistic of {value}'
   action_state_sizes: 'Review which states grew or shrank behind the statistic of {value}'
+  flag_read_named: "{column}: '{yes}' counts as 1 and '{no}' as 0"
+  flag_read: "'{yes}' counts as 1 and '{no}' as 0"
   pair_no_control: 'Without a comparison group, a before-after change does not show why it happened'
   pair_one_of_several: 'Read single pairs together with the corrected comparison across pairs'
   pair_uncorrected: 'Several pairs were compared without a correction for multiple testing'
@@ -929,8 +948,22 @@ templates:
   pair_independent: 'Units are independent of each other'
   pair_repeated: 'Repeated rows of a unit were averaged before pairing'
   units: units
-  pair_units: '{up} {units} rose and {down} fell'
-  pair_units_same: '{up} {units} rose, {down} fell and {same} stayed the same'
+  pair_units: '{up} rose and {down} fell'
+  pair_units_same: '{up} rose, {down} fell and {same} stayed the same'
+  pair_units_count: '{n} {units}'
+  units_whole: '{n} {units}'
+  units_who: '{names}, '
+  units_down: '{pair} was lower than {base} in {value} of {whole}'
+  units_up: '{pair} was higher than {base} in {value} of {whole}'
+  units_same: '{pair} was the same as {base} in {value} of {whole}'
+  unit_change: '{subject} changed by {value} from {base}'
+  unit_change_increase: '{subject} rose by {value} from {base}'
+  action_units_down: 'Check in the next period whether {value} of {whole} stay below {base}'
+  action_units_up: 'Check in the next period whether {value} of {whole} stay above {base}'
+  action_units_same: 'Check in the next period whether {value} of {whole} stay at {base}'
+  action_unit_change: 'Look at what is different about {subject}'
+  action_against: 'Find out why {names} went the other way'
+  unit_change_decrease: '{subject} fell by {size} from {base}'
   unpaired: 'Without linked cases, the difference could not be tested'
   unpaired_repeat: 'All groups contain the same cases, but results cannot be linked by case, so the difference could not be tested'
   unpaired_repeat_named: 'The same cases appear under each {group}, but results cannot be linked by case, so the difference could not be tested'
@@ -974,7 +1007,7 @@ templates:
   basis_range: '(mostly {first} to {second})'
   basis_lead: '(largest part: {name}, {value})'
   basis_amounts: '({part} of {whole})'                     # the amounts behind a share of a sum
-  # Which period and which amount the number of a title is about (D021_T003). _brief where the title has less room.
+  # Which period and which amount the number of a title is about. _brief where the title has less room.
   basis_total: '(total for {span})'
   basis_period: '({span})'
   basis_windows: '(share of {label}, {last_window} against {first_window})'
@@ -1048,8 +1081,13 @@ templates:
   F05_gross_below_unnamed: 'The leading categories accounted for {value} of gross shortfalls'
   F05_gross_below_one: '{lead} accounted for {value} of gross shortfalls'
   F05_gross_below_one_unnamed: 'The leading category accounted for {value} of gross shortfalls'
-  first: 'The starting value was {value}'
+  first: '{label} was {value} in the first period'
+  last: '{label} was {value} in the last period'
   change: 'The first-to-last change was {value}'
+  change_increase: '{label} rose by {size} from {was} to {now}'
+  change_increase_unnamed: 'The first-to-last change was {value}'
+  change_decrease: '{label} fell by {size} from {was} to {now}'
+  change_decrease_unnamed: 'The first-to-last change was {value}'
   reference: 'The total for {field} was {value}'
   accuracy: 'The error was {value} lower than the best baseline'
   coverage: 'The share inside the forecast interval was {value}'
@@ -1083,10 +1121,49 @@ templates:
   F09: 'The level shift for {subject} was {value}'
   F10: 'The seasonal measure for {subject} was {value}'
   F11: '{subject} reached {value} outside the usual range'
+  # A change between two periods, split (analysis/methods/decompose.py). "went", not "rose": the share of a category and the
+  # measure can move apart, and a title states the direction of its own number.
+  from_to: '{first} to {last}'
+  every_row: 'rows'
+  mix_part: 'A different mix of {split} moved {label} by {value}'
+  mix_part_increase: 'A different mix of {split} took {label} up {size}'
+  mix_part_decrease: 'A different mix of {split} took {label} down {size}'
+  mix_part_two_increase: '{category} went from {share_ends} of {rows}, taking {label} up {size}'
+  mix_part_two_increase_brief: 'A different mix of {split} took {label} up {size}'
+  mix_part_two_decrease: '{category} went from {share_ends} of {rows}, taking {label} down {size}'
+  mix_part_two_decrease_brief: 'A different mix of {split} took {label} down {size}'
+  mix_part_several_increase: 'A different mix, above all {category} ({share_ends}), took {label} up {size}'
+  mix_part_several_increase_brief: 'A different mix of {split} took {label} up {size}'
+  mix_part_several_decrease: 'A different mix, above all {category} ({share_ends}), took {label} down {size}'
+  mix_part_several_decrease_brief: 'A different mix of {split} took {label} down {size}'
+  within_part: 'Changes within the {split} groups moved {label} by {value}'
+  within_part_increase: 'Changes within the {split} groups took {label} up {size}'
+  within_part_decrease: 'Changes within the {split} groups took {label} down {size}'
+  within_part_rose: 'Within each {split}, {label} rose, which added {size}'
+  within_part_fell: 'Within each {split}, {label} fell, which took off {size}'
+  row_share_increase: '{subject} rose from {share_ends} of {rows}, by {size}'
+  row_share_decrease: '{subject} fell from {share_ends} of {rows}, by {size}'
+  total_change: '{label} changed by {value}'
+  total_change_increase: '{label} rose from {ends}, by {size}'
+  total_change_increase_brief: '{label} rose by {size}'
+  total_change_decrease: '{label} fell from {ends}, by {size}'
+  total_change_decrease_brief: '{label} fell by {size}'
+  category_change: '{label} for {subject} changed by {value}'
+  category_change_increase: '{label} for {subject} rose from {ends}, by {size}'
+  category_change_increase_brief: '{label} for {subject} rose by {size}'
+  category_change_decrease: '{label} for {subject} fell from {ends}, by {size}'
+  category_change_decrease_brief: '{label} for {subject} fell by {size}'
+  category_change_most_increase: '{label} rose most for {subject}, by {size}, from {ends}'
+  category_change_most_increase_brief: '{label} rose most for {subject}, by {size}'
+  category_change_most_decrease: '{label} fell most for {subject}, by {size}, from {ends}'
+  category_change_most_decrease_brief: '{label} fell most for {subject}, by {size}'
   F16: 'The share for {subject} changed by {value}'
   F17: '{subject} accounted for {value} of the gap'
 
   hazard: 'The hazard ratio for {subject} was {value} against {base}'
+  hazard_change_decrease: 'The hazard was {size} lower with {subject} than with {base}'
+  hazard_change_increase: 'The hazard was {size} higher with {subject} than with {base}'
+  superiority: 'In {value} of random pairs {label} was larger in {subject} than in {base}'
   overall_index: 'Overall capability Ppk was {value}'
   unstable: 'The process is unstable and overall capability Ppk is {value}'
   index: '{index} was {value} within subgroups'
@@ -1129,6 +1206,7 @@ templates:
   note: '{subject} recorded {value}'
   short: 'The result was {value}'
   unavailable: 'The available data cannot answer the question'
+  not_answered: 'Not answered by this data: {missing}'
   diagram: 'The source shows how the steps connect'
   driver: 'These components explain the total'
   cover: 'What do the data show about {label}?'
@@ -1157,6 +1235,8 @@ templates:
   explored: 'Patterns found during exploration need independent confirmation'
   tail: 'Few patients remain at risk near the end of follow-up'
   split: 'The breakdown locates the gap but cannot explain its cause'
+  mix_split: 'The split shows how much goes with a different mix, not why the mix changed'
+  change_parts: 'The parts show where the change sits, not why it arose'
   scope: 'The findings apply to the observed sample and conditions'
   missing: 'Unanswered — {question}'
   part_open: 'the result {left} ({shown})'     # after `missing`: only this part of the question is open
@@ -1216,7 +1296,7 @@ rank_wording:
 period_cases: {row: row, day: day, week: week, month: month, quarter: quarter, year: year}     # what counts as one case
 intervals: {confidence: CI, prediction: prediction interval, credible: credible interval, tolerance: tolerance interval, control_limit: control limits}
 plan_names: {budget: budget, target: target, plan: plan}
-# The word of one more of a measure that counts things: "copies per new release" gives "copy per new release" (D021_T003).
+# The word of one more of a measure that counts things: "copies per new release" gives "copy per new release".
 # Only a plural that is told per something is taken for a count, and not one that names money, a rate or a level.
 counted_step:
   head: '^(?P<noun>[A-Za-z]+s)(?=\s+(?:(?:[a-z]+ed|bought|sold|made|held|kept|sent)\s+)?(?:per|for each|of each|in each|at each)\s)'
@@ -1228,7 +1308,7 @@ estimators:
   - {match: 'STL, season removed|seasonal pattern is removed', words: trend without the seasonal pattern}
   - {match: 'least-squares|straight line', words: straight-line fit}
 flag_values: '^(?:yes|no|true|false|y|n|other|none|unknown)$'      # in several columns without a need to say which one
-# A metric card names its number with a noun phrase, and says below it what the number is read against (D014_T002).
+# A metric card names its number with a noun phrase, and says below it what the number is read against.
 # The keys are those of the templates, with _pct where the value is a percentage. A claim without an entry is split
 # around its number (metric_patterns in registry/text).
 cards:
@@ -1240,6 +1320,8 @@ cards:
   F03_lower: {name: '{subject} gap', context: 'of {plan}'}
   # "gap" in both directions: a longer wait or a higher failure rate is no "lift"
   F02_increase: {name: '{label} gap', context: '{subject} against {base}'}
+  hazard_change: {name: 'Change in hazard', context: '{subject} against {base}'}
+  superiority: {name: 'Larger in {subject}', context: 'of random pairs with {base}, ties count half'}
   F02_decrease: {name: '{label} gap', context: '{subject} against {base}'}
   F02_share_change_increase: {name: 'Relative {label} gap', context: '{subject} against {base}'}
   F02_share_change_decrease: {name: 'Relative {label} gap', context: '{subject} against {base}'}
@@ -1273,6 +1355,16 @@ cards:
   F08_increase: {name: '{subject} growth', context: '{label} per {per}', context_brief: 'per {per}'}
   F08_decrease: {name: '{subject} trend', context: 'change in {label} per {per}', context_brief: 'change per {per}'}
   F08_gap: {name: '{subject} gap to {plan}', context: 'change per {per}'}
+  mix_part: {name: 'Part from a different mix', context: 'of {split}, in {label}'}
+  mix_part_two: &mix_named {name: 'Part from a different mix', context: '{category} from {share_ends} of {rows}'}
+  mix_part_several: *mix_named
+  within_part: &within {name: 'Part from within each {split}', name_short: 'Part from within the categories', context: 'in {label}, whatever the mix'}
+  within_part_rose: *within
+  within_part_fell: *within
+  row_share: {name: '{subject} share change', context: 'from {share_ends} of {rows}'}
+  total_change: {name: 'Change in {label}', context: 'from {ends}'}
+  category_change: &category_change {name: '{subject} change', context: '{label} from {ends}'}
+  category_change_most: *category_change
   F16: {name: '{subject} share change', context: 'as a share of {label}', context_brief: 'as a share of the whole'}
   rank_change: {name: '{subject} rank', context: '{base} led at the start'}
   rank_moved: {name: 'Categories that changed rank', context: 'over the whole period'}
@@ -1296,6 +1388,10 @@ cards:
   state_flow: {name: '{subject} share', context: 'of cases in the starting state'}
   pair_change_named: {name: 'Mean change in {pair_name}', context: 'from {base_short}'}
   pair_change: {name: 'Mean change in {subject}', context: 'from {base}'}
+  units_down: {name: 'Lower than {base}', context: '{who}of {whole}'}
+  units_up: {name: 'Higher than {base}', context: '{who}of {whole}'}
+  units_same: {name: 'Same as {base}', context: '{who}of {whole}'}
+  unit_change: {name: 'Change in {subject}', context: 'from {base}'}
   abc_share: {name: 'Class A share', context: 'percent of items'}
   burst_time: {name: 'Time of the strongest component', context: 'seconds'}
   component_map: {name: 'Variance share of the leading components', context: 'first two components'}
@@ -1380,6 +1476,7 @@ checks:
   small_cells: 'Survey group size'
   missing: Missing values
   duplicate_rows: Duplicate rows
+  duplicate_rows.counted: Identical rows were all counted because no column tells them apart
   identifier_duplicates: Duplicate identifiers
   value_range: Values out of range
   time_coverage: Period covered
@@ -1409,7 +1506,7 @@ checks:
   capability_sample: Capability sample
   control_limit_basis: Control limits
   decomposition_sum: Gap reconciliation
-statistics: {sum: 'total {label}', median: 'median {label}', mean: 'mean {label}'}      # the label where a reader has to be told
+statistics: {sum: 'total {label}', median: 'median {label}', mean: 'mean {label}', min: 'lowest {label}', max: 'highest {label}'}     # the label where a reader has to be told
 metric_subjects:
   'Mean ratio per unit of ': 'Mean ratio per unit of {feature}'
   'Mean absolute contribution of ': 'Mean absolute contribution of {feature}'
@@ -1452,9 +1549,10 @@ unanswered:
   concentration: 'Concentration across categories'
   attributes: 'Largest group differences'
   difference: 'Size of the difference'
-# Where the catalog names a family of tests: the part whose results the slides state (D019_T008).
+# Where the catalog names a family of tests: the part whose results the slides state.
 method_names:
   MTH-023: Bland–Altman limits of agreement
+  MTH-042: Different mix and changes within categories
 methods:
   MTH-008: "Test the mean change of the same units"
   MTH-009: "Check the paired change with a rank test"
@@ -1537,7 +1635,8 @@ methods:
   MTH-022: Check the allocation against the design
   MTH-029: Fit a line with robust uncertainty estimates
   MTH-040: Compare results across subgroups
-  MTH-043: Break down the total gap by category
+  MTH-042: Split a change into a different mix of cases and changes within each category
+  MTH-043: Break down a total gap or change by category
   MTH-051: Rank categories by their contribution
   MTH-053: Estimate the typical slope across pairs of periods
   MTH-056: Detect shifts in the level over time

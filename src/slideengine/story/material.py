@@ -609,6 +609,9 @@ def note_fact_ids(figure, plan):
     if claim_kind(lead) in STRETCHES:           # one line on either side of a date is read with the other one
         ids = [f.id for f in plan.ledger.facts if claim_kind(f) == "stretch_trend"
                and (f.measure, f.method_id) == (lead.measure, lead.method_id)]
+    if claim_kind(lead) in ("mix_part", "within_part"):       # the two parts of one change are read together
+        ids = [f.id for f in plan.ledger.facts if claim_kind(f) in ("mix_part", "within_part")
+               and (f.measure, f.breakdown) == (lead.measure, lead.breakdown)] + ids
     if claim_kind(lead) == "correlation":       # how much one value changes with the other says more than how closely
         ids = [f.id for f in plan.ledger.facts if f.id == f"{lead.id}.slope"]
     if (figure.record.profile_snapshot.get("table") == "subgroup_effects"
