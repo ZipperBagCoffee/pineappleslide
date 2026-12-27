@@ -17,7 +17,7 @@ Corners of one region (and part) are joined in sheet order. `part` tells islands
 region apart. Without outlines a map function stops and says so. x and y are drawn as given,
 to equal scale: project longitude and latitude before drawing when the shape matters.
 
-Shared rules (dataviz skill): no title inside the picture, a quiet base map,
+Shared rules: no title inside the picture, a quiet base map,
 numbers as colour only on the theme's one-hue ramp (or its two poles around neutral gray),
 every colour, size or width scale explained inside the picture, labels only where they fit.
 """
@@ -35,16 +35,16 @@ from ._base import (
     series_colors,
 )
 
-MP_MARKER_PX = 8            # dataviz skill: a dot is at least 8 px
+MP_MARKER_PX = 8            # dot diameter (engine default)
 MP_GAP_PX = 6               # between a mark and its label
 MP_EDGE_PX = 1.5            # surface-coloured line between regions
 MP_SYMBOL_MAX_PX = 40       # diameter of the largest sized circle (engine choice)
-MP_SYMBOL_ALPHA = 0.6       # sized circles are see-through (doc 14, GEN-092)
+MP_SYMBOL_ALPHA = 0.6       # sized circles are see-through (engine choice)
 MP_FLOW_MAX_PX = 10         # width of the largest flow line (engine choice)
 MP_DENSITY_DOT_PX = 3       # a dot of a dot-density map (engine choice: many dots must stay apart)
 MP_DENSITY_DOTS = 600       # about this many dots in a dot-density map when no dot_unit is given (engine choice)
 MP_BAR_PX = (8, 36)         # width and largest height of a small bar on a map (engine choice)
-MP_CLASSES = 5              # about this many colour classes (doc 14, GEN-091: 3 to 7 steps)
+MP_CLASSES = 5              # about this many colour classes (proposed: 3 to 7)
 MP_CELLS = 24               # about this many density cells across the map (engine choice)
 MP_WORDS = {"no_data": "No data", "one_dot": "1 dot =", "points_per_cell": "Points per cell, cell width",
             "points_per_hexagon": "Points per hexagon, width"}

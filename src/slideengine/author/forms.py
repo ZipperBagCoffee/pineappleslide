@@ -1,7 +1,7 @@
 """The charts of the catalog in words, for whoever chooses the form of a picture: what one compares in them, and for how much data they are.
 
-`quick` chooses from this catalog by its rules. A report draws each picture by code of its own, so here the catalog is a reminder and no limit: of 265 pictures in 31 reports
-made without it, none was a box plot or a beeswarm, and nobody had weighed one."""
+`quick` chooses from this catalog by its rules. A report draws each picture by code of its own, so here the catalog is a reminder and no limit: without it a
+model draws lines, bars and dots, and does not weigh a box plot or a beeswarm where one would show more."""
 
 from __future__ import annotations
 

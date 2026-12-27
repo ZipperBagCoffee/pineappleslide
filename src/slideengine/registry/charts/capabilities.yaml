@@ -1,6 +1,5 @@
 # Supplement to the archetype contract. Infer capabilities from declared
 # fields/options, tagging visual encodings that have no contractual field.
-source: "doc 08 L01, L03, L10, L20, L30 and doc 16 section 9.2"
 proposed: true
 capabilities:
   baseline:

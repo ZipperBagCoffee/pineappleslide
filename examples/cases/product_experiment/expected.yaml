@@ -95,10 +95,10 @@ conclusion:
 standard_charts:
   - name: "difference with confidence interval (lift scorecard, forest format)"
     catalog_id: "SPC-077"
-    source: "research doc 01 section 3 row 1"
+    source: "Airbnb, Experiment Reporting Framework; Statsig documentation"
   - name: "effect by segment (device) as a forest"
     catalog_id: "SPC-080"
-    source: "research doc 01 section 3 row 4"
+    source: "Airbnb, Experiments at Airbnb; GrowthBook documentation"
 planted_facts:
   - id: "conversion_difference"
     fact_type: "F02"
@@ -123,7 +123,7 @@ planted_facts:
       focus: "treatment vs control"
 tolerance:
   proposed: true
-  note: "Proposed by the example author. Rates are fractions, differences are percentage points."
+  note: "Rates are fractions, differences are percentage points."
   match_realized:
     - value: "realized.conversion_rate.control"
       abs: 0.0005

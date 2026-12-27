@@ -1,4 +1,4 @@
-"""Splits a question into sub-questions (research doc 17, sections 2.5 and 3.2).
+"""Splits a question into sub-questions.
 
 The skeleton is the standard sub-questions of the question type, kept as data in
 registry/question/sub_question_templates.yaml. The engine fills their blanks
@@ -95,7 +95,7 @@ def with_agenda(
 
 
 def closure_gaps(sub_question: SubQuestion) -> list[str]:
-    """What keeps a sub-question from being closed (doc 17, section 10.3 R5). Empty = closed."""
+    """What keeps a sub-question from being closed (R5). Empty = closed."""
     frames = load_frames()
     gaps = []
     if not sub_question.text.strip():

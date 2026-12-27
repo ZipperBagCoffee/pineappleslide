@@ -153,9 +153,9 @@ def expected(frame: pd.DataFrame) -> dict:
         },
         "standard_charts": [
             {"name": "difference with confidence interval (lift scorecard, forest format)",
-             "catalog_id": "SPC-077", "source": "research doc 01 section 3 row 1"},
+             "catalog_id": "SPC-077", "source": "Airbnb, Experiment Reporting Framework; Statsig documentation"},
             {"name": "effect by segment (device) as a forest", "catalog_id": "SPC-080",
-             "source": "research doc 01 section 3 row 4"},
+             "source": "Airbnb, Experiments at Airbnb; GrowthBook documentation"},
         ],
         "planted_facts": [
             {"id": "conversion_difference", "fact_type": "F02",
@@ -171,7 +171,7 @@ def expected(frame: pd.DataFrame) -> dict:
         ],
         "tolerance": {
             "proposed": True,
-            "note": "Proposed by the example author. Rates are fractions, differences are percentage points.",
+            "note": "Rates are fractions, differences are percentage points.",
             "match_realized": [
                 {"value": "realized.conversion_rate.control", "abs": 0.0005},
                 {"value": "realized.conversion_rate.treatment", "abs": 0.0005},

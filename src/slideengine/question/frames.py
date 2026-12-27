@@ -21,7 +21,7 @@ def load_templates() -> dict[str, Any]:
 
 def cue_types(question: str) -> list[str]:
     """Question types whose cue words appear in the question, highest type first
-    (research doc 17, section 3.2: a word list to cross-check the model's type)."""
+    (a word list to cross-check the model's type)."""
     frames = load_frames()
     text = question.lower()
     words = set(re.findall(r"[a-z]+", text))

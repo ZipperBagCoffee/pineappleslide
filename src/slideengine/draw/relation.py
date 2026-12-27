@@ -5,7 +5,7 @@ so everything here uses only what `_base` provides and the module-level names
 below. Those names start with `_rl_` / `RL_` so that they cannot collide with the
 helpers of another drawing module inside one generated script.
 
-Shared rules (dataviz skill): no title inside the picture, direct labels
+Shared rules: no title inside the picture, direct labels
 before a legend, one accent plus context gray when something is emphasised, numbers
 as colour only on the theme's one-hue ramp (or its two poles around neutral gray for
 values with a centre), and every colour or size scale explained inside the picture.
@@ -32,11 +32,11 @@ from ._base import (
     style_axes,
 )
 
-RL_MARKER_PX = 8            # dataviz skill: a dot is at least 8 px
+RL_MARKER_PX = 8            # dot diameter (engine default)
 RL_GAP_PX = 6               # between a mark and its label
-RL_CELL_GAP_PX = 2          # surface gap between touching cells (dataviz skill)
+RL_CELL_GAP_PX = 2          # surface gap between touching cells
 RL_BUBBLE_MAX_PX = 48       # diameter of the largest bubble on measured axes (engine choice)
-RL_BUBBLE_ALPHA = 0.6       # bubbles are see-through so that overlaps stay readable (doc 14, GEN-078)
+RL_BUBBLE_ALPHA = 0.6       # bubbles are see-through so that overlaps stay readable
 RL_WORDS = {"no_data": "No data", "small_n": "Too few answers", "flow_sent": "Total sent", "flow_received": "Total received",
             "flow_net": "Net inflow (received − sent)"}
 

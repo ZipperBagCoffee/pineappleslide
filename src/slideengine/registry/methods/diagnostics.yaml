@@ -1,7 +1,6 @@
 # Premise diagnostics and what the engine does when one fires.
-# Source: research doc 18, section 4.1 (engine rules 2, 3 and 5: a distribution premise never switches
-# the main method; a failed check adds a cross-check method and a limit sentence), section 4.2
-# (thresholds) and section 4.3 (which method is added), section 7.2 (agreement of a cross-check).
+# A distribution premise never switches the main method; a failed check adds a cross-check method
+# and a limit sentence.
 #
 # Each entry:
 #   methods      the main methods the check belongs to (id, or {id, variant})
@@ -11,7 +10,7 @@
 #   limitation   the sentence attached to the main method's facts; {name} is filled from the statistics
 #   trust_check  optional: the check is also listed on the 'Data and checks' slide
 #                (status passed with `passed_detail`, or attention with the limitation)
-# `proposed: true` = the rule or its threshold is a researcher's or engine proposal.
+# `proposed: true` = the rule or its threshold is an engine proposal.
 
 diagnostics:
   - id: DX-09
@@ -19,7 +18,7 @@ diagnostics:
     methods: [MTH-103]
     trigger: [{stat: predicted_positives, op: "==", value: 0}]
     limitation: "The chosen threshold produces no positive predictions. Precision is undefined."
-    source: "doc 18 MTH-103, precision is true positives divided by predicted positives"
+    source: "MTH-103, precision is true positives divided by predicted positives"
     proposed: true
 
   - id: DX-09
@@ -29,7 +28,7 @@ diagnostics:
       - {stat: normality_p, op: "<", value: {limit: capability.normality_alpha}}
     add_methods: []
     limitation: "The raw measurements depart from normality. This check does not test model residuals."
-    source: "doc 18 MTH-024 and section 4.1"
+    source: "SciPy documentation"
     proposed: true
 
   - id: DX-01
@@ -41,7 +40,7 @@ diagnostics:
     add_methods: [MTH-007]
     limitation: "The measure is strongly skewed (skewness {abs_skew_max:.1f}) for {n_min_group:.0f} units in the smaller group; the normal approximation would need about {n_needed_normal_approx:.0f}, so the interval was re-estimated by bootstrap as a cross-check."
     trust_check: {id: normal_approximation, label: "Sample size for a skewed measure", passed_detail: "Group sizes are large enough for the skewness of the measure (smaller group {n_min_group:.0f})."}
-    source: "doc 18 section 4.2 (나) row 1 and section 4.3 (normality of a mean comparison: add MTH-007 or MTH-006) [D01 §4.3]"
+    source: "Kohavi et al. 2014, Seven Rules of Thumb for Web Site Experimenters (sample size for the normal approximation)"
 
   - id: DX-02
     premise: "independent observations for the Mann-Kendall trend test"
@@ -50,7 +49,7 @@ diagnostics:
       - {stat: abs_lag1_autocorrelation, op: ">", value: {stat: acf_bound}}
     add_methods: []
     limitation: "The detrended series is autocorrelated (lag-1 r = {lag1_autocorrelation:.2f}); the Mann-Kendall p-value assumes independent periods, so read the trend from the regression with autocorrelation-robust errors."
-    source: "doc 18 MTH-053 (the original test assumes independence) and section 4.3 (independence in time); bound +/-1.96/sqrt(T) from section 4.2 (다) [D05 §3.1]"
+    source: "pyMannKendall documentation (the original test assumes independence); bound +/-1.96/sqrt(T) from Hyndman and Athanasopoulos, Forecasting: Principles and Practice"
 
   - id: DX-03
     premise: "a process in statistical control before capability is judged"
@@ -60,7 +59,7 @@ diagnostics:
     add_methods: [{id: MTH-099, variant: by_segment}]
     limitation: "The process is not in statistical control ({out_of_control_signals:.0f} control chart signal(s)): Pooled Cp and Cpk cannot establish capability. Judge capability on Pp and Ppk and on each stable segment."
     trust_check: {id: capability_stability, label: "Process stable before capability is judged", passed_detail: "No control chart signal; Cp and Cpk describe the process."}
-    source: "doc 03 section 4.3 (premise: a stable process; Pp/Ppk use the overall spread) [M2][N2]. Doc 18 section 8.3 GUARD-UNSTABLE-CAPABILITY would block the indices; the engine keeps them with this limit and adds the per-segment indices instead"
+    source: "Minitab documentation (premise: a stable process; Pp/Ppk use the overall spread). The engine keeps the indices with this limit and adds the per-segment indices"
     proposed: true
 
   - id: DX-04
@@ -71,7 +70,7 @@ diagnostics:
     add_methods: [{id: MTH-099, variant: percentile, when: [{stat: n, op: ">=", value: {limit: capability.percentile_n_min}}]}]
     limitation: "The measurements depart from a normal distribution ({normality_test} p = {normality_p:.3f}); empirical tail indices require at least {tail_min:.0f} observations (available {n:.0f})."
     trust_check: {id: capability_normality, label: "Measurements close to normal", passed_detail: "No departure from a normal distribution found ({normality_test} p = {normality_p:.3f})."}
-    source: "doc 03 section 4.3 (non-normal data: percentile-based indices [N2]); doc 18 section 4.3"
+    source: "NIST/SEMATECH e-Handbook 6.1.6 (non-normal data: percentile-based indices)"
 
   - id: DX-05
     premise: "proportional hazards for the Cox hazard ratio"
@@ -81,7 +80,7 @@ diagnostics:
     add_methods: []
     limitation: "The hazards do not look proportional over follow-up (test on Schoenfeld residuals p = {ph_test_p:.3f}); the hazard ratio is an average over the follow-up period."
     trust_check: {id: proportional_hazards, label: "Proportional hazards", passed_detail: "No sign of non-proportional hazards (test on Schoenfeld residuals p = {ph_test_p:.3f})."}
-    source: "doc 18 MTH-096 and section 4.3 (proportional hazards: Schoenfeld residual test) [C39]"
+    source: "lifelines documentation (proportional hazards: Schoenfeld residual test)"
 
   - id: DX-06
     premise: "enough subgroups to set control limits"
@@ -91,7 +90,7 @@ diagnostics:
     add_methods: []
     limitation: "The control limits rest on {n_subgroups:.0f} subgroups of size {subgroup_size:.0f}; fewer than 25 subgroups of size 4 makes the limits provisional."
     trust_check: {id: control_limit_basis, label: "Data behind the control limits", passed_detail: "{n_subgroups:.0f} subgroups of size {subgroup_size:.0f} set the limits."}
-    source: "doc 03 section 4.2: Shewhart's rule of thumb, 25 or more subgroups of size 4 [N1]"
+    source: "NIST/SEMATECH e-Handbook 6.3.2: Shewhart's rule of thumb, 25 or more subgroups of size 4"
 
   - id: DX-07
     premise: "uncorrelated forecast errors behind the prediction interval"
@@ -100,7 +99,7 @@ diagnostics:
       - {stat: durbin_watson_outside, op: ">", value: 0}
     add_methods: []
     limitation: "The Durbin-Watson check suggests correlated errors. Trend intervals use robust errors. Forecast intervals assume independent errors and may be too narrow."
-    source: "doc 18 section 4.2 (나) (residual autocorrelation; bounds proposed) and (다) (measure coverage on the hold-out) [C22][D05 §4.3]"
+    source: "statsmodels documentation (Durbin-Watson; bounds proposed); Hyndman, Prediction intervals too narrow"
     proposed: true
 
   - id: DX-08
@@ -111,7 +110,7 @@ diagnostics:
     add_methods: []
     limitation: "Only {events_per_variable:.0f} events per model term; the hazard ratio is imprecise."
     trust_check: {id: events_per_term, label: "Events behind the hazard ratio", passed_detail: "{events_per_variable:.0f} events per model term."}
-    source: "doc 18 section 4.2 (나): EPV 10 is weakly founded; the warning below 10 is a proposal [C42]"
+    source: "van Smeden et al. 2016: EPV 10 is weakly founded; the warning below 10 is a proposal"
     proposed: true
 
   - id: DX-10
@@ -120,7 +119,7 @@ diagnostics:
     trigger: [{stat: lead_outside, op: "==", value: true}]
     limitation: "Pre-treatment differences depart from parallel trends in at least one pointwise interval."
     trust_check: {id: pretrend, label: "Pre-treatment trends", passed_detail: "All pointwise lead intervals include zero. This cannot establish parallel trends."}
-    source: "doc 18 MTH-073 and MTH-074 event-study leads"
+    source: "Roth et al. 2022, event-study leads"
     proposed: true
 
   - id: DX-11
@@ -129,7 +128,7 @@ diagnostics:
     trigger: [{stat: max_smd, op: ">=", value: {limit: causal.smd_threshold}}]
     limitation: "Residual imbalance remains after weighting. Reconsider the propensity model."
     trust_check: {id: balance, label: "Covariate balance", passed_detail: "All weighted standardized differences are below the balance threshold."}
-    source: "doc 18 MTH-077 absolute SMD"
+    source: "Austin 2011, absolute standardized mean difference"
 
   - id: DX-12
     premise: "propensity overlap without extreme weights"
@@ -137,7 +136,7 @@ diagnostics:
     trigger: [{stat: poor_overlap, op: "==", value: true}]
     limitation: "Propensity ranges are disjoint or extreme weights required clipping."
     trust_check: {id: overlap, label: "Propensity overlap", passed_detail: "The propensity ranges intersect and no weights required clipping."}
-    source: "doc 18 MTH-077 and MTH-078 positivity premise, proposed range and clipping diagnostic"
+    source: "Austin 2011, positivity premise; proposed range and clipping diagnostic"
     proposed: true
 
   - id: DX-13
@@ -145,7 +144,7 @@ diagnostics:
     methods: [MTH-031]
     trigger: [{stat: overdispersed, op: "==", value: true}]
     limitation: "Poisson dispersion is high. Check a negative binomial model before relying on intervals."
-    source: "doc 18 MTH-031 Pearson dispersion"
+    source: "MTH-031 Pearson dispersion"
 
   - id: DX-14
     premise: "the ensemble improves on a constant prediction"
@@ -153,14 +152,14 @@ diagnostics:
     trigger: [{stat: weak_fit, op: "==", value: true}]
     limitation: "Held-out performance does not beat the constant baseline. Treat explanations with caution."
     trust_check: {id: predictive_skill, label: "Held-out performance", passed_detail: "The ensemble improves on a constant prediction."}
-    source: "doc 18 MTH-038 held-out baseline comparison"
+    source: "MTH-038 held-out baseline comparison"
 
   - id: DX-15
     premise: "evaluation outcomes vary"
     methods: [MTH-105]
     trigger: [{stat: constant_target, op: "==", value: true}]
     limitation: "Constant evaluation outcomes make the coefficient of determination undefined."
-    source: "doc 18 MTH-105 residual sum of squares relative to total variation"
+    source: "MTH-105 residual sum of squares relative to total variation"
 
   - id: DX-16
     premise: "Visit coverage"
@@ -169,7 +168,7 @@ diagnostics:
     limitation: "Some subjects lack visits. Check whether missingness could bias the trajectory."
     trust_check: {id: incomplete, label: "Visit coverage", passed_detail: "All subjects have complete visits."}
     proposed: true
-    source: "doc 18 MTH-013, MTH-033 study assumptions"
+    source: "SciPy documentation (MTH-013); statsmodels documentation (MTH-033)"
 
   - id: DX-17
     premise: "Cluster separation"
@@ -178,7 +177,7 @@ diagnostics:
     limitation: "No candidate partition has positive mean silhouette."
     trust_check: {id: silhouette, label: "Cluster separation", passed_detail: "The selected partition has positive mean silhouette."}
     proposed: true
-    source: "doc 18 MTH-088 study assumptions"
+    source: "scikit-learn documentation; threshold: engine proposal"
 
   - id: DX-18
     premise: "Neighborhood preservation"
@@ -187,7 +186,7 @@ diagnostics:
     limitation: "Local neighborhoods are poorly preserved. Interpret the map cautiously."
     trust_check: {id: trustworthiness, label: "Neighborhood preservation", passed_detail: "Trustworthiness meets the screening threshold."}
     proposed: true
-    source: "doc 18 MTH-090 study assumptions"
+    source: "scikit-learn documentation; threshold: engine proposal"
 
   - id: DX-19
     premise: "Gage precision"
@@ -196,7 +195,7 @@ diagnostics:
     limitation: "Measurement variation or low resolution warrants a gage review."
     trust_check: {id: gage_warning, label: "Gage precision", passed_detail: "Measurement variation and resolution meet the screening criteria."}
     proposed: true
-    source: "doc 18 MTH-100 study assumptions"
+    source: "Minitab documentation, crossed gage R&R study; MATLAB gagerr documentation"
 
   - id: DX-20
     premise: "Residual degrees of freedom"
@@ -205,7 +204,7 @@ diagnostics:
     limitation: "A saturated design requires approximate Lenth screening. Confirm findings with replicates."
     trust_check: {id: uses_pse, label: "Residual degrees of freedom", passed_detail: "Residual variation is estimable."}
     proposed: true
-    source: "doc 18 MTH-101 study assumptions"
+    source: "Minitab documentation, effects plots for a factorial design"
 
   - id: DX-21
     premise: "Unconditional VaR coverage"
@@ -349,7 +348,7 @@ diagnostics:
     limitation: "Some recorded durations are lower bounds on lifetime"
     trust_check: {id: censored_times, label: "Right censoring", passed_detail: "All failures were observed."}
     proposed: true
-    source: "Doc 15, SPC-001, SPC-002, SPC-003, SPC-004, SPC-033"
+    source: "SPC-001, SPC-002, SPC-003, SPC-004, SPC-033"
 
   - id: DX-37
     premise: Expected cell counts
@@ -358,7 +357,7 @@ diagnostics:
     limitation: "Small expected counts make residual colors less reliable"
     trust_check: {id: sparse_mosaic, label: "Expected cell counts", passed_detail: "Expected counts meet the cell size guideline."}
     proposed: true
-    source: "Doc 15, SPC-010, SPC-032, SPC-038"
+    source: "SPC-010, SPC-032, SPC-038"
 
   - id: DX-38
     premise: Within-unit ties
@@ -367,7 +366,7 @@ diagnostics:
     limitation: "Tied readings share their average rank"
     trust_check: {id: tied_blocks, label: "Within-unit ties", passed_detail: "Each unit has distinct readings."}
     proposed: true
-    source: "Doc 15, SPC-018, SPC-022, SPC-035, SPC-036"
+    source: "SPC-018, SPC-022, SPC-035, SPC-036"
 
   - id: DX-39
     premise: Curve outliers
@@ -376,7 +375,7 @@ diagnostics:
     limitation: "Some curves cross the functional boxplot fences"
     trust_check: {id: flagged_curves, label: "Curve outliers", passed_detail: "All curves stay within the fences."}
     proposed: true
-    source: "Doc 15, SPC-044, SPC-045, SPC-046, SPC-047, SPC-050, SPC-054"
+    source: "SPC-044, SPC-045, SPC-046, SPC-047, SPC-050, SPC-054"
 
   - id: DX-40
     premise: Serial dependence
@@ -385,7 +384,7 @@ diagnostics:
     limitation: "Lag correlation crosses the reference band"
     trust_check: {id: strong_lag, label: "Serial dependence", passed_detail: "Lag correlation stays within the reference band."}
     proposed: true
-    source: "Doc 15, SPC-057, SPC-062, SPC-063, SPC-064"
+    source: "SPC-057, SPC-062, SPC-063, SPC-064"
 
   - id: DX-41
     premise: Forecast coverage
@@ -394,7 +393,7 @@ diagnostics:
     limitation: "Observed coverage falls short of the nominal level"
     trust_check: {id: undercoverage, label: "Forecast coverage", passed_detail: "Coverage meets the study criterion."}
     proposed: true
-    source: "Doc 15, SPC-065, SPC-068, SPC-071"
+    source: "SPC-065, SPC-068, SPC-071"
 
   - id: DX-42
     premise: Pre-rollout fit
@@ -403,7 +402,7 @@ diagnostics:
     limitation: "The synthetic control fits the pre-rollout data poorly"
     trust_check: {id: poor_prefit, label: "Pre-rollout fit", passed_detail: "The pre-rollout fit meets the study criterion."}
     proposed: true
-    source: "Doc 15, SPC-085, SPC-090, SPC-091, SPC-092, SPC-093"
+    source: "SPC-085, SPC-090, SPC-091, SPC-092, SPC-093"
 
   - id: DX-43
     premise: Density continuity
@@ -412,7 +411,7 @@ diagnostics:
     limitation: "Density differs across the eligibility cutoff"
     trust_check: {id: density_jump, label: "Density continuity", passed_detail: "The density test found no clear discontinuity."}
     proposed: true
-    source: "Doc 15, SPC-088, SPC-096, SPC-099"
+    source: "SPC-088, SPC-096, SPC-099"
 
   - id: DX-44
     premise: Brier score
@@ -421,7 +420,7 @@ diagnostics:
     limitation: "Squared error matches or exceeds a constant probability forecast"
     trust_check: {id: worse_brier, label: "Brier score", passed_detail: "Squared error beats the constant probability forecast."}
     proposed: true
-    source: "Doc 15, SPC-146, SPC-147, SPC-148, SPC-149, SPC-151, SPC-152"
+    source: "SPC-146, SPC-147, SPC-148, SPC-149, SPC-151, SPC-152"
 
   - id: DX-45
     premise: Feature independence
@@ -430,7 +429,7 @@ diagnostics:
     limitation: "Linear dependence makes individual coefficients ambiguous"
     trust_check: {id: collinear, label: "Feature independence", passed_detail: "The centered feature matrix has full column rank."}
     proposed: true
-    source: "Doc 15, SPC-163, SPC-165, SPC-167, SPC-168, SPC-169, SPC-170"
+    source: "SPC-163, SPC-165, SPC-167, SPC-168, SPC-169, SPC-170"
 
   - id: DX-46
     premise: Cluster separation
@@ -439,7 +438,7 @@ diagnostics:
     limitation: "Mean silhouette is nonpositive"
     trust_check: {id: low_separation, label: "Cluster separation", passed_detail: "Mean silhouette is positive."}
     proposed: true
-    source: "Doc 15, SPC-175, SPC-178, SPC-181, SPC-182"
+    source: "SPC-175, SPC-178, SPC-181, SPC-182"
 
   - id: DX-47
     premise: Ward distances
@@ -448,7 +447,7 @@ diagnostics:
     limitation: "The last two merges share a distance"
     trust_check: {id: tied_merges, label: "Ward distances", passed_detail: "The final merge heights differ."}
     proposed: true
-    source: "Doc 15, SPC-300, SPC-301, SPC-309, SPC-310"
+    source: "SPC-300, SPC-301, SPC-309, SPC-310"
 
   - id: DX-48
     premise: Event coverage
@@ -457,7 +456,7 @@ diagnostics:
     limitation: "One arm has no events"
     trust_check: {id: empty_arm, label: "Event coverage", passed_detail: "Both arms contain events."}
     proposed: true
-    source: "Doc 15, SPC-102, SPC-103, SPC-104, SPC-122, SPC-124"
+    source: "SPC-102, SPC-103, SPC-104, SPC-122, SPC-124"
 
   - id: DX-49
     premise: Event rates
@@ -466,7 +465,7 @@ diagnostics:
     limitation: "A rate lies on the probability boundary"
     trust_check: {id: boundary_rate, label: "Event rates", passed_detail: "All rates are interior."}
     proposed: true
-    source: "Doc 15, SPC-112, SPC-125"
+    source: "SPC-112, SPC-125"
 
   - id: DX-50
     premise: Visit counts
@@ -475,7 +474,7 @@ diagnostics:
     limitation: "Visit counts differ across patients"
     trust_check: {id: uneven_visits, label: "Visit counts", passed_detail: "Visit counts match across patients."}
     proposed: true
-    source: "Doc 15, SPC-114, SPC-115"
+    source: "SPC-114, SPC-115"
 
   - id: DX-51
     premise: Analysis population
@@ -484,7 +483,7 @@ diagnostics:
     limitation: "Some participants were excluded from the model"
     trust_check: {id: reduced_sample, label: "Analysis population", passed_detail: "All allocated participants were analysed."}
     proposed: true
-    source: "Doc 15, SPC-119, SPC-120"
+    source: "SPC-119, SPC-120"
 
   - id: DX-52
     premise: Locus ranking
@@ -493,7 +492,7 @@ diagnostics:
     limitation: "Tied probabilities make the locus ranking ambiguous"
     trust_check: {id: tied_loci, label: "Locus ranking", passed_detail: "All locus probabilities are distinct."}
     proposed: true
-    source: "Doc 15, SPC-130, SPC-131"
+    source: "SPC-130, SPC-131"
 
   - id: DX-53
     premise: Gene ranking
@@ -502,7 +501,7 @@ diagnostics:
     limitation: "Tied contrasts can change the enrichment curve"
     trust_check: {id: tied_contrasts, label: "Gene ranking", passed_detail: "All gene contrasts are distinct."}
     proposed: true
-    source: "Doc 15, SPC-132, SPC-139, SPC-141, SPC-142"
+    source: "SPC-132, SPC-139, SPC-141, SPC-142"
 
   - id: DX-54
     premise: Link duplication
@@ -511,7 +510,7 @@ diagnostics:
     limitation: "Repeated coordinates can hide overlapping links"
     trust_check: {id: repeated_links, label: "Link duplication", passed_detail: "Each link appears once."}
     proposed: true
-    source: "Doc 15, SPC-145"
+    source: "SPC-145"
 
   - id: DX-55
     premise: Subgroup stability
@@ -520,7 +519,7 @@ diagnostics:
     limitation: "Some subgroup summaries cross control limits"
     trust_check: {id: unstable_subgroups, label: "Subgroup stability", passed_detail: "All subgroup summaries lie within limits."}
     proposed: true
-    source: "Doc 15, SPC-187, SPC-199"
+    source: "SPC-187, SPC-199"
 
   - id: DX-56
     premise: Joint variation
@@ -529,7 +528,7 @@ diagnostics:
     limitation: "A joint distance exceeds the upper control limit"
     trust_check: {id: joint_alarm, label: "Joint variation", passed_detail: "All joint distances lie within the upper limit."}
     proposed: true
-    source: "Doc 15, SPC-188, SPC-194, SPC-195, SPC-196, SPC-197"
+    source: "SPC-188, SPC-194, SPC-195, SPC-196, SPC-197"
 
   - id: DX-57
     premise: Binomial spread
@@ -538,7 +537,7 @@ diagnostics:
     limitation: "Observed spread exceeds binomial variation"
     trust_check: {id: extra_dispersion, label: "Binomial spread", passed_detail: "Observed spread stays within binomial variation."}
     proposed: true
-    source: "Doc 15, SPC-189, SPC-190, SPC-191, SPC-192, SPC-193"
+    source: "SPC-189, SPC-190, SPC-191, SPC-192, SPC-193"
 
   - id: DX-58
     premise: Measurement variation
@@ -547,7 +546,7 @@ diagnostics:
     limitation: "Gage variation reaches the acceptance threshold"
     trust_check: {id: gage_alert, label: "Measurement variation", passed_detail: "Gage variation is within the acceptance threshold."}
     proposed: true
-    source: "Doc 15, SPC-201, SPC-202, SPC-203"
+    source: "SPC-201, SPC-202, SPC-203"
 
   - id: DX-59
     premise: Block consistency
@@ -556,7 +555,7 @@ diagnostics:
     limitation: "The leading heat setting does not win every block"
     trust_check: {id: mixed_wins, label: "Block consistency", passed_detail: "The leading heat setting wins every block."}
     proposed: true
-    source: "Doc 15, SPC-205, SPC-206, SPC-208, SPC-209, SPC-213, SPC-214"
+    source: "SPC-205, SPC-206, SPC-208, SPC-209, SPC-213, SPC-214"
 
   - id: DX-60
     premise: Feasible settings
@@ -565,7 +564,7 @@ diagnostics:
     limitation: "No grid point meets every limit"
     trust_check: {id: no_window, label: "Feasible settings", passed_detail: "Some settings meet all supplied limits."}
     proposed: true
-    source: "Doc 15, SPC-210, SPC-211, SPC-212"
+    source: "SPC-210, SPC-211, SPC-212"
 
   - id: DX-61
     premise: Passing sites
@@ -574,7 +573,7 @@ diagnostics:
     limitation: "No site matches the passing bin"
     trust_check: {id: no_pass, label: "Passing sites", passed_detail: "The passing bin occurs on this wafer."}
     proposed: true
-    source: "Doc 15, SPC-225"
+    source: "SPC-225"
 
   - id: DX-62
     premise: Process capability
@@ -583,7 +582,7 @@ diagnostics:
     limitation: "Some processes miss the capability threshold"
     trust_check: {id: low_capability, label: "Process capability", passed_detail: "Every process meets the capability threshold."}
     proposed: true
-    source: "Doc 15, SPC-229"
+    source: "SPC-229"
 
   - id: DX-63
     premise: Tail observation
@@ -592,7 +591,7 @@ diagnostics:
     limitation: "The last recorded time is censored"
     trust_check: {id: censored_tail, label: "Tail observation", passed_detail: "The last observation records a failure."}
     proposed: true
-    source: "Doc 15, SPC-216, SPC-217, SPC-218"
+    source: "SPC-216, SPC-217, SPC-218"
 
   - id: DX-64
     premise: Activation energy
@@ -601,7 +600,7 @@ diagnostics:
     limitation: "Estimated activation energy is nonpositive"
     trust_check: {id: nonpositive_energy, label: "Activation energy", passed_detail: "Estimated activation energy is positive."}
     proposed: true
-    source: "Doc 15, SPC-220"
+    source: "SPC-220"
   - id: DX-65
     premise: Carrier band
     methods:
@@ -616,7 +615,7 @@ diagnostics:
       label: Carrier band
       passed_detail: The spectral peak falls inside the selected band.
     proposed: true
-    source: Doc 15, SPC-230, SPC-231, SPC-232, SPC-233, SPC-234
+    source: SPC-230, SPC-231, SPC-232, SPC-233, SPC-234
   - id: DX-66
     premise: Decision instant
     methods:
@@ -631,7 +630,7 @@ diagnostics:
       label: Decision instant
       passed_detail: The levels straddle the threshold at sampling.
     proposed: true
-    source: Doc 15, SPC-243, SPC-254
+    source: SPC-243, SPC-254
   - id: DX-67
     premise: Peak direction
     methods:
@@ -646,7 +645,7 @@ diagnostics:
       label: Peak direction
       passed_detail: One direction has the highest power.
     proposed: true
-    source: Doc 15, SPC-245, SPC-246
+    source: SPC-245, SPC-246
   - id: DX-68
     premise: Peak location
     methods:
@@ -661,7 +660,7 @@ diagnostics:
       label: Peak location
       passed_detail: Peak speed occurs inside the grid.
     proposed: true
-    source: Doc 15, SPC-247, SPC-248, SPC-249, SPC-250
+    source: SPC-247, SPC-248, SPC-249, SPC-250
   - id: DX-69
     premise: Frequency span
     methods:
@@ -676,7 +675,7 @@ diagnostics:
       label: Frequency span
       passed_detail: Dominant peaks lie inside the frequency span.
     proposed: true
-    source: Doc 15, SPC-251, SPC-255
+    source: SPC-251, SPC-255
   - id: DX-70
     premise: Loop stability
     methods:
@@ -691,7 +690,7 @@ diagnostics:
       label: Loop stability
       passed_detail: All unit feedback poles have negative real parts.
     proposed: true
-    source: Doc 15, SPC-235, SPC-236, SPC-237, SPC-238, SPC-239
+    source: SPC-235, SPC-236, SPC-237, SPC-238, SPC-239
   - id: DX-71
     premise: Step peak
     methods:
@@ -706,7 +705,7 @@ diagnostics:
       label: Step peak
       passed_detail: The sampled step stays within its final level.
     proposed: true
-    source: Doc 15, SPC-240, SPC-241, SPC-242
+    source: SPC-240, SPC-241, SPC-242
   - id: DX-72
     premise: Tied scores
     methods:
@@ -721,7 +720,7 @@ diagnostics:
       label: Tied scores
       passed_detail: Each score identifies a distinct cutoff.
     proposed: true
-    source: Doc 15, SPC-269, SPC-270
+    source: SPC-269, SPC-270
   - id: DX-73
     premise: Repeated max
     methods:
@@ -736,7 +735,7 @@ diagnostics:
       label: Repeated max
       passed_detail: The largest loss occurred once.
     proposed: true
-    source: Doc 15, SPC-280
+    source: SPC-280
   - id: DX-74
     premise: Capacity shortfall
     methods:
@@ -751,7 +750,7 @@ diagnostics:
       label: Capacity shortfall
       passed_detail: Capacity covers every observed hourly load.
     proposed: true
-    source: Doc 15, SPC-281
+    source: SPC-281
   - id: DX-75
     premise: Overlap orders
     methods:
@@ -766,7 +765,7 @@ diagnostics:
       label: Overlap orders
       passed_detail: Lead time is shorter than the reorder cycle.
     proposed: true
-    source: Doc 15, SPC-282
+    source: SPC-282
   - id: DX-76
     premise: Merged cuts
     methods:
@@ -781,7 +780,7 @@ diagnostics:
       label: Merged cuts
       passed_detail: The value cutoffs fall on different items.
     proposed: true
-    source: Doc 15, SPC-285
+    source: SPC-285
   - id: DX-77
     premise: Open band
     methods:
@@ -796,7 +795,7 @@ diagnostics:
       label: Open band
       passed_detail: Measured times extend beyond the outer band.
     proposed: true
-    source: Doc 15, SPC-293
+    source: SPC-293
   - id: DX-78
     premise: Empty cell
     methods:
@@ -811,7 +810,7 @@ diagnostics:
       label: Empty cell
       passed_detail: Every depot serves part of the region.
     proposed: true
-    source: Doc 15, SPC-296
+    source: SPC-296
   - id: DX-79
     premise: Missing band
     methods:
@@ -826,7 +825,7 @@ diagnostics:
       label: Missing band
       passed_detail: Every rating group has respondents.
     proposed: true
-    source: Doc 15, SPC-316
+    source: SPC-316
   - id: DX-80
     premise: One community
     methods:
@@ -841,4 +840,4 @@ diagnostics:
       label: One community
       passed_detail: The network separates into distinct groups.
     proposed: true
-    source: Doc 15, SPC-323
+    source: SPC-323

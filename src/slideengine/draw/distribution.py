@@ -5,7 +5,7 @@ so everything here uses only what `_base` provides and the module-level names
 below. Those names start with `_ds_` / `DS_` so that they cannot collide with the
 helpers of another drawing module inside one generated script.
 
-Shared rules (dataviz skill): no title inside the picture, one value
+Shared rules: no title inside the picture, one value
 scale, direct labels before a legend, one accent plus context gray when something
 is emphasised, text in the text colours, no rotated text.
 
@@ -45,12 +45,12 @@ from ._base import (
     style_axes,
 )
 
-# Mark sizes in slide pixels (dataviz skill, references/marks-and-anatomy.md).
+# Mark sizes in slide pixels (engine defaults).
 DS_MARKER_PX = 9            # visible dot diameter: at least 8 px
 DS_RING_PX = 2              # surface-coloured ring around a dot
 DS_LINE_PX = 2.5              # data line
 DS_REFERENCE_ZORDER = 1.6    # a reference line lies over the grid and under the marks
-DS_BOX_MAX_PX = 48          # retain the previous box width (two 24px bars)
+DS_BOX_MAX_PX = 48          # a box is at most this wide
 DS_BAR_MAX_PX = 48          # a bar is at most this thick
 DS_BAR_SLOT_SHARE = 0.64    # and never fills its slot (same share as draw_bar)
 DS_GAP_PX = 6               # between a mark and its label
@@ -60,7 +60,7 @@ DS_BIN_TICKS = 8            # at most this many tick steps along a histogram (en
 DS_KDE_POINTS = 256         # points of a density curve (engine choice: smooth at slide size)
 DS_KDE_CHUNK = 2000         # values per step of the kernel sum: memory stays at 2000 x 256 floats
 DS_MIN_BAR_PX = 3           # a histogram with thinner bars than this is refused (engine choice)
-DS_WASH = 0.10              # area fill opacity (dataviz skill: a wash, never a saturated block)
+DS_WASH = 0.10              # area fill opacity: a wash, never a saturated block (engine default)
 
 # Words the functions print when the data gives none. options["words"] replaces any of them
 # (the report language is not known here).

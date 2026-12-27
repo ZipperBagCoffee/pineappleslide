@@ -1,6 +1,6 @@
 """Time-to-event methods: Kaplan-Meier with a number-at-risk table (MTH-094), log-rank
 test (MTH-095), Cox hazard ratio (MTH-096) and a Weibull model as its cross-check
-(MTH-097). Research doc 18, section 3.7; reporting rules from doc 04, sections 3 and 4.1.
+(MTH-097). The number-at-risk table follows Morris et al. 2019 (KMunicate).
 """
 
 from __future__ import annotations

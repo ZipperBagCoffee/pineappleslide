@@ -131,7 +131,6 @@ class MethodRef(Spec):
 
 class ReportRule(Spec):
     interval_kind: IntervalKind | Literal["none"]
-    must_report: str
 
 
 class TableContract(Spec):
@@ -148,7 +147,6 @@ class ChartLink(Spec):
     chart: str = Field(pattern=r"^(SPC|GEN|CMP)-\d{2,3}$")
     table: str
     roles: dict[str, str] = Field(default_factory=dict)   # chart role -> table column
-    note: str | None = None
     # A separate companion picture led by a fact of this run, independent of numeric cell matches.
     lead_fact: str | None = None
     # Drawn only when the data gives none of the method's other tables (or not their columns): see `usable_links`.
@@ -192,7 +190,7 @@ class ImplementedMethod(Implementation):
 
 
 class MethodItem(Spec):
-    """A doc 18 method or a proposed extension, with its implementation if available."""
+    """A method of the catalog or a proposed extension, with its implementation if available."""
 
     id: str = Field(pattern=METHOD_ID)
     proposed: bool = False
@@ -200,19 +198,9 @@ class MethodItem(Spec):
     name_ko: str = Field(min_length=1)
     family: str
     question_types: list[QuestionKind] = Field(min_length=1)
-    question_types_note: str
-    data_conditions: str
-    assumptions: str
-    fallback: str
     fallback_method_ids: list[str] = Field(default_factory=list)
-    output_facts: str
-    standard_chart: str
     chart_ids: list[str] = Field(default_factory=list)
     report: ReportRule
-    misuse: str
-    python: str
-    matlab: str
-    sources: str = Field(min_length=1)
     status: Status = "not_yet"
     implementation: ImplementedMethod | None = None
 
@@ -241,7 +229,6 @@ class MethodItem(Spec):
 class DecisionTableInfo(Spec):
     id: str
     name: str
-    source: str
 
 
 class DecisionRow(Spec):
@@ -255,7 +242,6 @@ class DecisionRow(Spec):
     when: list[Condition] = Field(default_factory=list)
     auto: bool = True
     needs: str | None = None
-    note: str | None = None
     source: str = Field(min_length=1)
     proposed: bool = False
 
@@ -404,7 +390,7 @@ class MethodRegistry:
 
 @lru_cache(maxsize=None)
 def load_method_registry() -> MethodRegistry:
-    """Read the doc 18 catalog first, then proposed methods (MTH-201 onward)."""
+    """Read the catalog first, then proposed methods (MTH-201 onward)."""
     implemented = {entry["id"]: entry for entry in read_registry_yaml("methods", "implemented.yaml")["methods"]}
     methods = []
     for filename in ("catalog.yaml", "extensions.yaml"):

@@ -1,208 +1,205 @@
-# Conditions the decision table (decision_table.yaml, the 59 rows of doc 08 section 2.2) lists as
-# "unexpressed", written with the variables that now exist.
+# Conditions added to the rows of decision_table.yaml, written with the variables selection has.
 #
-# decision_table.yaml is kept as the integration ticket left it; this file adds to a row
 #   when      conditions that must also hold (and)
 #   when_any  alternatives added to the row's own "or"
-# Every condition here is the selection builder's reading of the row's wording, so every one is a proposal
-# (`proposed: true` is implied and the loader sets it). A threshold the source gives no number for says so in `note`.
+# Every condition here is a reading of the row's wording, so every one is a proposal
+# (`proposed: true` is implied and the loader sets it), and so is every threshold.
 # Variables: the data-shape variables of charts/registry.py plus the extra variables of selection.yaml.
 # K1 requires at least one row to look up.
 # `unknown_passes: true` marks an "unless" condition: it keeps a general row from firing in the case a more
 # special row covers, and counts as met when the variable is not known for the table at hand.
-# These additions should move into decision_table.yaml once its owner agrees.
 
 rows:
   A1:
     when:
-      - {var: category_type, op: in, value: [N, O], note: "one nominal field: the category axis is not time"}
-      - {var: labels_fit, op: ==, value: true, note: "labels are short = they fit side by side in the slot"}
-      - {var: range_ratio, op: <, value: 30, unknown_passes: true, note: "unless the values differ by several tens of times (row A6)"}
+      - {var: category_type, op: in, value: [N, O]}    # one nominal field: the category axis is not time
+      - {var: labels_fit, op: ==, value: true}    # labels are short = they fit side by side in the slot
+      - {var: range_ratio, op: <, value: 30, unknown_passes: true}    # unless the values differ by several tens of times (row A6)
   A2:
     when:
-      - {var: category_type, op: in, value: [N, O], note: "categories, not time points"}
-      - {var: n_categories, op: '>=', value: 2, note: "a comparison needs at least two items"}
+      - {var: category_type, op: in, value: [N, O]}    # categories, not time points
+      - {var: n_categories, op: '>=', value: 2}    # a comparison needs at least two items
     when_any:
-      - {var: labels_fit, op: ==, value: false, note: "labels are long = they do not fit side by side in the slot"}
+      - {var: labels_fit, op: ==, value: false}    # labels are long = they do not fit side by side in the slot
   A4:
     when:
-      - {var: n_series, op: '>=', value: 2, note: "two nominal fields: there is a second category field"}
+      - {var: n_series, op: '>=', value: 2}    # two nominal fields: there is a second category field
   A5:
     when:
-      - {var: range_ratio, op: <=, value: 1.1, note: "differences too small to see from zero: largest value within 10 % of the smallest; doc 08 gives no number"}
+      - {var: range_ratio, op: <=, value: 1.1}    # differences too small to see from zero: largest value within 10 % of the smallest
   A6:
     when:
-      - {var: range_ratio, op: '>=', value: 30, note: "'several tens or more'; doc 08 gives no exact number"}
+      - {var: range_ratio, op: '>=', value: 30}    # 'several tens or more'
   A7:
     when:
-      - {var: n_categories, op: '>=', value: 2, unknown_passes: true, note: "several items: at least two"}
+      - {var: n_categories, op: '>=', value: 2, unknown_passes: true}    # several items: at least two
   B1:
     when:
-      - {var: n_categories, op: '>=', value: 2, note: "a comparison needs at least two items"}
-      - {var: category_type, op: in, value: [N, O], note: "one point in time: the category axis is not time"}
-      - {var: n_time_points, op: <=, value: 1, unknown_passes: true, note: "unless the table holds two or more points in time (row B2)"}
+      - {var: n_categories, op: '>=', value: 2}    # a comparison needs at least two items
+      - {var: category_type, op: in, value: [N, O]}    # one point in time: the category axis is not time
+      - {var: n_time_points, op: <=, value: 1, unknown_passes: true}    # unless the table holds two or more points in time (row B2)
   B3:
     when:
-      - {var: has_focus, op: ==, value: true, note: "one specific item is the protagonist"}
-      - {var: n_categories, op: '>=', value: 2, note: "a comparison needs at least two items"}
+      - {var: has_focus, op: ==, value: true}    # one specific item is the protagonist
+      - {var: n_categories, op: '>=', value: 2}    # a comparison needs at least two items
   C1:
     when:
-      - {var: n_measures, op: ==, value: 1, note: "one series = one measure (rows C8 and C9 take two measures)"}
-      - {var: n_time_points, op: <, value: 200, note: "unless there are hundreds of time points (row C14; same bound as there)"}
-      - {var: has_interval, op: ==, value: false, unknown_passes: true, note: "unless the series comes with an interval (row C12)"}
-      - {var: obs_per_group, op: ==, value: 1, unknown_passes: true, note: "unless each time point holds a distribution (row C13)"}
-      - {var: fact_type, op: not_in, value: [F10], unknown_passes: true, note: "unless a cyclical pattern is the message (row C11)"}
+      - {var: n_measures, op: ==, value: 1}    # one series = one measure (rows C8 and C9 take two measures)
+      - {var: n_time_points, op: <, value: 200}    # unless there are hundreds of time points (row C14; same bound as there)
+      - {var: has_interval, op: ==, value: false, unknown_passes: true}    # unless the series comes with an interval (row C12)
+      - {var: obs_per_group, op: ==, value: 1, unknown_passes: true}    # unless each time point holds a distribution (row C13)
+      - {var: fact_type, op: not_in, value: [F10], unknown_passes: true}    # unless a cyclical pattern is the message (row C11)
   C2:
     when:
-      - {var: n_measures, op: ==, value: 1, note: "one series = one measure"}
-      - {var: has_interval, op: ==, value: false, unknown_passes: true, note: "unless the series comes with an interval (row C12)"}
+      - {var: n_measures, op: ==, value: 1}    # one series = one measure
+      - {var: has_interval, op: ==, value: false, unknown_passes: true}    # unless the series comes with an interval (row C12)
   C3:
     when:
-      - {var: n_time_points, op: '>', value: 2, unknown_passes: true, note: "unless there are only two points in time (row C5)"}
-      - {var: n_units, op: <=, value: 1, unknown_passes: true, note: "unless the series are in different units (row C9)"}
-      - {var: fact_type, op: not_in, value: [F04, F16], unknown_passes: true, note: "unless the composition is the message (row C10)"}
+      - {var: n_time_points, op: '>', value: 2, unknown_passes: true}    # unless there are only two points in time (row C5)
+      - {var: n_units, op: <=, value: 1, unknown_passes: true}    # unless the series are in different units (row C9)
+      - {var: fact_type, op: not_in, value: [F04, F16], unknown_passes: true}    # unless the composition is the message (row C10)
   C4:
     when:
-      - {var: n_time_points, op: '>', value: 2, unknown_passes: true, note: "unless there are only two points in time (row C5)"}
-      - {var: fact_type, op: not_in, value: [F04, F16], unknown_passes: true, note: "unless the composition is the message (row C10)"}
+      - {var: n_time_points, op: '>', value: 2, unknown_passes: true}    # unless there are only two points in time (row C5)
+      - {var: fact_type, op: not_in, value: [F04, F16], unknown_passes: true}    # unless the composition is the message (row C10)
   C7:
     when:
-      - {var: has_gaps, op: ==, value: true, note: "missing values or a break in the series"}
+      - {var: has_gaps, op: ==, value: true}    # missing values or a break in the series
   C10:
     when:
-      - {var: n_series, op: '>=', value: 2, note: "composition: several components"}
-      - {var: sums_to_whole, op: ==, value: true, note: "the components add up to the total"}
-      - {var: fact_type, op: in, value: [F04, F16], note: "the total and its composition are the subject: the title fact is a share or a mix shift"}
+      - {var: n_series, op: '>=', value: 2}    # composition: several components
+      - {var: sums_to_whole, op: ==, value: true}    # the components add up to the total
+      - {var: fact_type, op: in, value: [F04, F16]}    # the total and its composition are the subject: the title fact is a share or a mix shift
   C11:
     when:
-      - {var: fact_type, op: ==, value: F10, note: "a cyclical pattern is the message: the title fact is a seasonality fact"}
-      - {var: n_cycles, op: '>=', value: 2, note: "at least two cycles to show a repeat"}
+      - {var: fact_type, op: ==, value: F10}    # a cyclical pattern is the message: the title fact is a seasonality fact
+      - {var: n_cycles, op: '>=', value: 2}    # at least two cycles to show a repeat
   C13:
     when:
-      - {var: obs_per_group, op: '>=', value: 5, note: "a distribution at each time point: several observations per point; 5 = the fewest a box plot summarises (no number in doc 08)"}
-      - {var: category_type, op: in, value: [T, O], note: "successive time points (time, or time binned into ordered periods)"}
+      - {var: obs_per_group, op: '>=', value: 5}    # a distribution at each time point: several observations per point; 5 = the fewest a box plot summarises
+      - {var: category_type, op: in, value: [T, O]}    # successive time points (time, or time binned into ordered periods)
   C14:
     when:
-      - {var: n_time_points, op: '>=', value: 200, note: "'hundreds of time points or more'; doc 08 gives no exact number"}
+      - {var: n_time_points, op: '>=', value: 200}    # 'hundreds of time points or more'
   D1:
-    when: [{var: dominance, op: '>=', value: 1.4, note: "insight/detectors.yaml category_extremes.outstanding_ratio (first / second)"}]
+    when: [{var: dominance, op: '>=', value: 1.4}]    # insight/detectors.yaml category_extremes.outstanding_ratio (first / second)
   D2:
     when:
       - {var: n_groups, op: ==, value: 1}
       - {var: has_negative, op: ==, value: false}
       - {var: n_levels, op: <, value: 2, unknown_passes: true}
-    when_any: [{var: dominance, op: <, value: 1.4, note: "insight/detectors.yaml category_extremes.outstanding_ratio"}]
+    when_any: [{var: dominance, op: <, value: 1.4}]    # insight/detectors.yaml category_extremes.outstanding_ratio
   X57:
-    when: [{var: calendar_cycle, op: "==", value: true, note: "GEN-016 requires periodic categories"}]
+    when: [{var: calendar_cycle, op: "==", value: true}]    # GEN-016 requires periodic categories
   # GEN-068 retains grouped observations below the GEN-074 density threshold.
   X45:
     when:
-      - {var: n_groups, op: ">=", value: 2, note: "single distributions use the empirical curve"}
+      - {var: n_groups, op: ">=", value: 2}    # single distributions use the empirical curve
     when_any:
-      - {var: n_groups, op: "<", value: 5, note: "GEN-074 minimum group count"}
-      - {var: obs_per_group, op: "<", value: 30, note: "GEN-074 minimum observations per group"}
+      - {var: n_groups, op: "<", value: 5}    # GEN-074 minimum group count
+      - {var: obs_per_group, op: "<", value: 30}    # GEN-074 minimum observations per group
   K1:
     when: [{var: n_rows, op: '>=', value: 1}]
   D6:
     when:
-      - {var: n_series, op: '>=', value: 2, note: "two grouping variables crossed: a second category field"}
+      - {var: n_series, op: '>=', value: 2}    # two grouping variables crossed: a second category field
       - {var: category_type, op: ==, value: N}
   D7:
     when:
-      - {var: n_rows, op: ==, value: 1, note: "a single number"}
-      - {var: is_rate, op: ==, value: true, note: "the number is a ratio"}
+      - {var: n_rows, op: ==, value: 1}    # a single number
+      - {var: is_rate, op: ==, value: true}    # the number is a ratio
   D8:
     when:
-      - {var: is_likert, op: ==, value: true, note: "Likert survey responses"}
+      - {var: is_likert, op: ==, value: true}    # Likert survey responses
   E1:
     when:
-      - {var: category_type, op: in, value: [N, O], unknown_passes: true, note: "by category; a deviation over time is row E3"}
+      - {var: category_type, op: in, value: [N, O], unknown_passes: true}    # by category; a deviation over time is row E3
   E3:
     when:
-      - {var: category_type, op: ==, value: T, note: "a deviation observed over time"}
+      - {var: category_type, op: ==, value: T}    # a deviation observed over time
   E4:
     when_any:
       - {var: n_measures, op: ==, value: 2}
-      - {var: n_series, op: ==, value: 2, note: "two groups"}
-      - {var: n_time_points, op: ==, value: 2, note: "two points in time"}
-      - {var: n_categories, op: ==, value: 2, note: "two items compared"}
+      - {var: n_series, op: ==, value: 2}    # two groups
+      - {var: n_time_points, op: ==, value: 2}    # two points in time
+      - {var: n_categories, op: ==, value: 2}    # two items compared
   F1:
     when:
-      - {var: n_groups, op: ==, value: 1, note: "one quantity, not split into groups (rows F3 and F4 take the grouped case)"}
-      - {var: has_interval, op: ==, value: false, unknown_passes: true, note: "unless only summaries with their error are given (row F7)"}
-      - {var: fact_type, op: not_in, value: [F05], unknown_passes: true, note: "unless concentration is the message (row F5)"}
+      - {var: n_groups, op: ==, value: 1}    # one quantity, not split into groups (rows F3 and F4 take the grouped case)
+      - {var: has_interval, op: ==, value: false, unknown_passes: true}    # unless only summaries with their error are given (row F7)
+      - {var: fact_type, op: not_in, value: [F05], unknown_passes: true}    # unless concentration is the message (row F5)
   F2:
     when:
-      - {var: has_interval, op: ==, value: false, unknown_passes: true, note: "unless only summaries with their error are given (row F7)"}
-      - {var: fact_type, op: not_in, value: [F05], unknown_passes: true, note: "unless concentration is the message (row F5)"}
+      - {var: has_interval, op: ==, value: false, unknown_passes: true}    # unless only summaries with their error are given (row F7)
+      - {var: fact_type, op: not_in, value: [F05], unknown_passes: true}    # unless concentration is the message (row F5)
   F5:
     when:
-      - {var: fact_type, op: ==, value: F05, note: "concentration is the message: the title fact is a concentration fact"}
+      - {var: fact_type, op: ==, value: F05}    # concentration is the message: the title fact is a concentration fact
   F6:
     when:
-      - {var: n_series, op: ==, value: 2, note: "two groups"}
-      - {var: category_type, op: ==, value: O, note: "ordered bands"}
+      - {var: n_series, op: ==, value: 2}    # two groups
+      - {var: category_type, op: ==, value: O}    # ordered bands
   F7:
     when:
-      - {var: obs_per_group, op: ==, value: 1, note: "only summary values: one row per group"}
+      - {var: obs_per_group, op: ==, value: 1}    # only summary values: one row per group
   G1:
     when:
-      - {var: n_rows, op: <, value: 2000, note: "'a few hundred points or fewer'; the bound mirrors row G2"}
-      - {var: category_type, op: in, value: [N, O], unknown_passes: true, note: "unless the two quantities are two time series (row G6)"}
+      - {var: n_rows, op: <, value: 2000}    # 'a few hundred points or fewer'; the bound mirrors row G2
+      - {var: category_type, op: in, value: [N, O], unknown_passes: true}    # unless the two quantities are two time series (row G6)
   G2:
     when:
-      - {var: n_measures, op: ==, value: 2, note: "two quantities, as in G1"}
-      - {var: n_rows, op: '>=', value: 2000, note: "'thousands of points or more'; doc 08 gives no exact number"}
+      - {var: n_measures, op: ==, value: 2}    # two quantities, as in G1
+      - {var: n_rows, op: '>=', value: 2000}    # 'thousands of points or more'
   G6:
     when:
-      - {var: category_type, op: ==, value: T, note: "two time series"}
-      - {var: n_measures, op: ==, value: 2, note: "two time series"}
+      - {var: category_type, op: ==, value: T}    # two time series
+      - {var: n_measures, op: ==, value: 2}    # two time series
   G7:
     when:
-      - {var: n_series, op: '>=', value: 2, note: "two category fields crossed"}
-      - {var: n_measures, op: ==, value: 1, note: "one quantity"}
-      - {var: category_type, op: in, value: [N, O], note: "categories, not time"}
+      - {var: n_series, op: '>=', value: 2}    # two category fields crossed
+      - {var: n_measures, op: ==, value: 1}    # one quantity
+      - {var: category_type, op: in, value: [N, O]}    # categories, not time
   G8:
     when:
-      - {var: paired, op: ==, value: true, note: "paired before/after values"}
+      - {var: paired, op: ==, value: true}    # paired before/after values
   H1:
     when:
-      - {var: is_matrix, op: "==", value: false, unknown_passes: true, note: "square flow matrices belong to H3"}
-      - {var: is_edge_list, op: ==, value: true, note: "amounts moving between states: a source-target table"}
+      - {var: is_matrix, op: "==", value: false, unknown_passes: true}    # square flow matrices belong to H3
+      - {var: is_edge_list, op: ==, value: true}    # amounts moving between states: a source-target table
   H2:
     when_any:
-      - {var: fact_type, op: ==, value: F17, note: "a start value, signed changes and an end value: the title fact is a contribution to a change"}
-      - {var: is_bridge, op: ==, value: true, note: "the table holds them, also where the title states the whole change"}
+      - {var: fact_type, op: ==, value: F17}    # a start value, signed changes and an end value: the title fact is a contribution to a change
+      - {var: is_bridge, op: ==, value: true}    # the table holds them, also where the title states the whole change
   H3:
     when_any:
-      - {var: is_matrix, op: ==, value: true, note: "a two-way flow matrix"}
-      - {var: is_edge_list, op: ==, value: true, note: "a network as a source-target table"}
+      - {var: is_matrix, op: ==, value: true}    # a two-way flow matrix
+      - {var: is_edge_list, op: ==, value: true}    # a network as a source-target table
   X75:
     when:
-      - {var: is_two_way, op: ==, value: true, note: "both directions between two places are recorded; a shared name is not enough"}
+      - {var: is_two_way, op: ==, value: true}    # both directions between two places are recorded; a shared name is not enough
   X76:
     when:
-      - {var: repeats_key, op: ==, value: true, note: "raw observations: a group stands in several rows"}
-      - {var: has_interval, op: ==, value: false, unknown_passes: true, note: "unless only summaries with their error are given (row F7)"}
-      - {var: fact_type, op: not_in, value: [F05], unknown_passes: true, note: "unless concentration is the message (row F5)"}
+      - {var: repeats_key, op: ==, value: true}    # raw observations: a group stands in several rows
+      - {var: has_interval, op: ==, value: false, unknown_passes: true}    # unless only summaries with their error are given (row F7)
+      - {var: fact_type, op: not_in, value: [F05], unknown_passes: true}    # unless concentration is the message (row F5)
   X77:
     when:
-      - {var: repeats_key, op: ==, value: true, note: "raw observations: a group stands in several rows"}
-      - {var: has_interval, op: ==, value: false, unknown_passes: true, note: "unless only summaries with their error are given (row F7)"}
-      - {var: fact_type, op: not_in, value: [F05], unknown_passes: true, note: "unless concentration is the message (row F5)"}
+      - {var: repeats_key, op: ==, value: true}    # raw observations: a group stands in several rows
+      - {var: has_interval, op: ==, value: false, unknown_passes: true}    # unless only summaries with their error are given (row F7)
+      - {var: fact_type, op: not_in, value: [F05], unknown_passes: true}    # unless concentration is the message (row F5)
   X78:
     when:
-      - {var: repeats_key, op: ==, value: true, note: "raw observations: a group stands in several rows"}
-      - {var: has_interval, op: ==, value: false, unknown_passes: true, note: "unless only summaries with their error are given (row F7)"}
-      - {var: fact_type, op: not_in, value: [F05], unknown_passes: true, note: "unless concentration is the message (row F5)"}
+      - {var: repeats_key, op: ==, value: true}    # raw observations: a group stands in several rows
+      - {var: has_interval, op: ==, value: false, unknown_passes: true}    # unless only summaries with their error are given (row F7)
+      - {var: fact_type, op: not_in, value: [F05], unknown_passes: true}    # unless concentration is the message (row F5)
   I1:
     when:
-      - {var: is_rate, op: ==, value: true, note: "the value is a rate or ratio"}
+      - {var: is_rate, op: ==, value: true}    # the value is a rate or ratio
   I2:
     when:
-      - {var: is_rate, op: ==, value: false, note: "the value is a total"}
+      - {var: is_rate, op: ==, value: false}    # the value is a total
 
-# More specific shapes from the role and use descriptions in doc 14.
+# More specific shapes, from the roles the charts take and what they are used for.
 # Roles are explicit table bindings. Extensions supply recommendations when
 # the original rows have no matching recommendation for the structure.
 extensions:
@@ -246,7 +243,7 @@ extensions:
   - {id: X38, intent: TREND, chart: CH-0136, roles: [part,x,y], when: [{var: category_type, op: "==", value: T, proposed: true}], proposed: true}
   - {id: X39, intent: RANKING, chart: CH-0008, roles: [], when: [{var: n_rows, op: "<=", value: 12, proposed: true}, {var: category_type, op: "==", value: T, proposed: true}, {var: n_measures, op: "==", value: 1, proposed: true}, {var: n_series, op: "==", value: 1, proposed: true}], proposed: true}
 
-  # Explicit observation schemas (doc 14). Guard general rows only for a complete
+  # Explicit observation schemas. Guard general rows only for a complete
   # role match that passes the item's own shape, hard and drawing conditions.
   - {id: X40, intent: TREND, chart: CH-0031, roles: [x, series, y], guard_base: true, when: [{var: has_negative, op: "==", value: false, proposed: true}], proposed: true}
   - {id: X41, intent: TREND, chart: CH-0039, roles: [time, value], guard_base: true, when: [{var: regular_interval, op: "==", value: true, proposed: true}], proposed: true}
@@ -282,7 +279,7 @@ extensions:
   - {id: X67, intent: MAGNITUDE, chart: CH-0018, roles: [label, value, value2, value3], optional_roles: [value4, value5, value6, value7, value8, color], guard_base: true, when: [], proposed: true}
   - {id: X68, intent: RANKING, chart: CH-0023, roles: [time, category, value], guard_base: true, when: [], proposed: true}
   - {id: X69, intent: PART_WHOLE, chart: CH-0054, roles: [category, series, value], guard_base: true, when: [{var: sums_to_whole, op: "==", value: true, proposed: true}], proposed: true}
-  - {id: X70, intent: DISTRIBUTION, chart: CH-0066, roles: [group, value], guard_base: true, when: [{var: n_groups, op: "<", value: 5, proposed: true, note: "GEN-074 takes five or more groups"}], proposed: true}
+  - {id: X70, intent: DISTRIBUTION, chart: CH-0066, roles: [group, value], guard_base: true, when: [{var: n_groups, op: "<", value: 5, proposed: true}], proposed: true}    # GEN-074 takes five or more groups
   - {id: X71, intent: DISTRIBUTION, chart: CH-0072, roles: [value], guard_base: true, when: [], proposed: true}
   - {id: X72, intent: DISTRIBUTION, chart: CH-0074, roles: [group, value], guard_base: true, when: [], proposed: true}
   - {id: X73, intent: CORRELATION, chart: CH-0109, roles: [source, target], optional_roles: [weight], guard_base: true, when: [{var: read_mode, op: "==", value: summary, proposed: true}], proposed: true}

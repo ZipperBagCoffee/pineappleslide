@@ -367,7 +367,7 @@ def _dom_periods(data, fields, allow_numeric=False):
 
 @archetype("forecast_vs_actual")
 def draw_forecast_vs_actual(data, fields, options, style):
-    """Plot MTH-066 holdout errors as supplied. Optional accuracy rows add per-method MAE."""
+    """Plot holdout errors as supplied. Optional accuracy rows add per-method MAE."""
     holdout = _dom_part(data, "holdout") if "part" in data else data
     dates = _dom_periods(holdout, fields)
     accuracy = _dom_part(data, "accuracy", False) if "part" in data else None

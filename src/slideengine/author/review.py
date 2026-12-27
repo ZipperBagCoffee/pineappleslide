@@ -41,12 +41,10 @@ from .story import Kept, Page, Story, as_said, bare, told_on, without_lost, word
 from .writing import as_json, explained, faults_in, merged, settle, shortened_again, story_task, unexplained
 
 # What a problem weighs, the worst first. The reader: could not follow or took it wrongly at first, was asked for two things at once, got it with effort, dislikes the look. The
-# expert: false, not shown, not said. What only slows the reader is answered once: a reader who is asked finds it on every page, 17 to 34 times in each of
-# thirteen readings of four reports, and as often after the pages were changed for it as before (2026-12-22). What a reader could do without is another
-# matter: it makes a page lighter. It went on with the first reading only, needed no answer there, and every remark of the expert did. So the pages grew
-# with each edit, from 442 words to 541, and a page that two readers in turn did not need went out (cholera). That a page wants two things at once stood among what slows:
-# three readers in turn said it of the page that told them what to do, two of them were not heard, the first got no answer, and it went out so (milling).
-# And what several readers in turn meet at the same place is no longer the taste of one: why bad air would strike evenly, what type L is, how much 3.9 rooms are.
+# expert: false, not shown, not said. What only slows the reader is answered once: a reader who is asked finds it on every page, and
+# as often after the pages were changed for it as before. What a reader could do without is another matter: it makes a page lighter, so it needs an answer after every
+# reading, or the pages grow with each edit. That a page wants two things at once is no mere slowing either: the reader does not know what to do.
+# And what several readers in turn meet at the same place is no longer the taste of one, such as a term that nobody explains.
 # So the editor and the last look see where all readers so far had to stop, and answer what the last one and one before them met.
 GRAVE = {"blocks", "crowded", *EXPERT}
 WAYS = ("now", "corrected", "before")   # how a page that was changed last can go out
@@ -64,6 +62,7 @@ CROWDED = "Too much at once: "          # one that names what is in each other's
 STUCK = "Who does what the pages advise gets stuck: "      # one that names where somebody has to guess who has nothing but the pages
 ASKED_ANEW = (ONLY_NOTES, CROWDED, STUCK)                  # what somebody looks for afresh in the pages as they are
 NEW_PAGE = "The report has a new page, "
+OLD_NUMBERS = "(Slides by their numbers from before pages were taken out, added or moved.)"
 PERSON = "The person who asked for the report read the plan of these pages and says: "
 # How the lines begin that say what left a page, and why.
 TAKEN_OFF = "Taken off the page again, because its reader can do without it there: "
@@ -97,15 +96,14 @@ class Reading:
         """What the newcomer did not need: single things in the order of the pages, then groups of pages of which one would have done. Its place here is the number
         under which an editor answers it. Asked which pages they took the answer from, a reader leaves out others each time and may leave out all that make one point. Asked
         for pages that could be one, they name nearly all, and the page they become is a full one. Asked where one page as it stands was enough, they name the same each
-        time (hotels and cholera); the editor chooses which of them stays."""
+        time; the editor chooses which of them stays."""
         said = self.said or {}
         return [*({"page": _number(page["page"]), "what": what} for page in said.get("pages", []) for what in page.get("spare") or []),
                 *({"pages": group["pages"], "what": group["enough"]} for group in said.get("fewer") or [])]
 
     def only(self, weights: set[str]) -> Reading:
         """The same with nothing but problems of these weights, what the reader did not need, and what they say of the report as a whole and could not answer from it: for
-        an editor who is to add as little as possible. Of the last two there are three to eleven in a reading, and those of the second came back in the third. They go
-        along with an edit and start none."""
+        an editor who is to add as little as possible. The last two go along with an edit and start none: a reader finds some in every reading."""
         def kept(problems: list[dict[str, Any]]) -> list[dict[str, Any]]:
             return [problem for problem in problems if problem["weight"] in weights]
         said = None
@@ -213,7 +211,7 @@ class Review:
             told = reading if number == 1 else reading.only(GRAVE)
             if told.flawless:
                 break
-            # All pages are made shorter once, and early enough to be read again: after the last reading too, it had 28 pictures of six reports drawn anew that nobody had objected to.
+            # All pages are made shorter once, and early enough to be read again: after the last reading too, it has pictures drawn anew that nobody objected to.
             changed = self._answer(folder, told, pages, whole=number == max(1, rounds - 1))
             if changed is None:
                 self.told.append(f"What reading {number} found was not answered: no usable correction came, and the pages are as they were read")
@@ -230,17 +228,25 @@ class Review:
         folder, before, names = self.record / "pages_1", self.report, self._names()
         self.wanted = {names[number - 1] for number in wishes}
         pages, stay = look_at(before, folder), [one for one in before.open if one.page not in self.wanted]
-        self.decided = [prompt("only_these", pages=", ".join(map(str, wishes)), stay="\n".join(f"  - {line}" for line in replace(before, open=stay).still_open()) or "  (nothing)").strip()]
+        self.decided = [self._only_these(stay)]
         self.claims = [Claim(one.page, {"page": names.index(one.page) + 1, "weight": one.weight, "what": one.says}) for one in before.open if one.page in self.wanted]    # the wish may be about these
         wished = [{"page": number, "weight": "wrong", "what": f"{WANTED}{wish}"} for number, wish in wishes.items()]
         known = [{**claim.problem, "instead": ""} for claim in self.claims]
         reading = self._noted(folder, Reading({"checked": [], "faults": wished}, wished)).with_earlier(known)
         self._answer(folder, reading, pages)
         answers = {names[claim.problem["page"] - 1]: claim.answer for claim in self.claims if claim.problem["what"].startswith(WANTED) and claim.answer}       # the page they named, though it went
+        self.decided[0] = self._only_these(stay)            # pages may have other numbers now
         self._look_back(before, pages)                      # also where nothing changed: whether a wish is rightly refused they say, and not the editor alone
         self.because.update({page: f"What the editor had changed was taken back by the expert who read it last: {self.back[page]}" if page in self.back
                              else f"{answer} Corrected after that: {why}" if (why := self.because.get(page)) else answer for page, answer in answers.items()})
-        self.report = replace(self.report, open=[*self._open(), *stay], left=list(dict.fromkeys([*self._left(), *before.left])))
+        left = before.left if self._names() == names else [line if OLD_NUMBERS in line or "slide " not in line else f"{line} {OLD_NUMBERS}" for line in before.left]
+        self.report = replace(self.report, open=[*self._open(), *stay], left=list(dict.fromkeys([*self._left(), *left])))
+
+    def _only_these(self, stay: list[Objection]) -> str:
+        """Which pages a person wants changed, and what is open on the others, by the numbers the pages have now."""
+        there = [str(number) for number, name in enumerate(self._names(), start=1) if name in self.wanted]
+        return prompt("only_these", pages=", ".join(there + ["one that is gone"] * (len(there) < len(self.wanted))),
+                      stay="\n".join(f"  - {line}" for line in replace(self.report, open=stay).still_open()) or "  (nothing)").strip()
 
     def _open(self) -> list[Objection]:
         """What was objected to and nobody has called settled. What a person wants is no judgement on a page until an expert has ruled on it."""
@@ -363,7 +369,7 @@ class Review:
     def _read(self, pages: list[Path], number: int, *, last: bool) -> Reading | None:
         """All readings at the same time: none knows of the others, and it goes on without one. None when neither the newcomer nor the expert gave a usable answer.
         The expert waits for what is counted. Before the last reading all pages are counted again: the first count is of pages that three edits have changed since, and after
-        the last edit no picture is drawn anew. That by another count the lead on a page was gone came out only there (hotels)."""
+        the last edit no picture is drawn anew."""
         def judged() -> tuple[dict[str, Any], list[dict[str, Any]]]:
             jobs = [lambda: self._lay(folder)] if number == BASES_AGAIN else []
             if last:
@@ -380,8 +386,8 @@ class Review:
         return _with([*(kept_back or []), *to_answer], checked, stops + faults, reader)
 
     def _needless(self) -> dict[str, Any] | None:
-        """The pages that a newcomer could do without, while nothing is drawn yet, as an editor hears of them after a reading. Every fifth drawing was of a page that left the report after the first
-        reading; asked about the pages in words, the newcomer named three of the six that three reports then lost. What else they say waits for the pictures: most of it is about them."""
+        """The pages that a newcomer could do without, while nothing is drawn yet, as an editor hears of them after a reading: then no
+        picture is drawn for a page that leaves the report after the first one. What else they say waits for the pictures: most of it is about them."""
         newcomer = self._newcomer(None)
         return {"pages": [], "whole": [], "could_not_say": [], "fewer": newcomer[0]["fewer"]} if newcomer and newcomer[0]["fewer"] else None
 
@@ -454,8 +460,8 @@ class Review:
         return True
 
     def _put_right(self, decisions: list[str]) -> list[str]:
-        """What was false on the pages, kept from their reader or stopped them, with what an editor did about it, and what a new page is there for. Told of nothing, somebody took off a footer that had been put there
-        against a false statement (stroke, 2026-12-23); told of all that was ever said about the pages, they left nearly everything there for it (hotels)."""
+        """What was false on the pages, kept from their reader or stopped them, with what an editor did about it, and what a new page is there for. Told of nothing, whoever makes the pages lighter takes
+        off what was put there against a false statement; told of all that was ever said about the pages, they leave nearly everything there for it."""
         return list(dict.fromkeys([*(f"{claim.problem['what']} -> {claim.answer}" for claim in self.claims if claim.answer and claim.problem["weight"] in FALSE),
                                    *(line for line in [*self.decided, *decisions] if line.startswith((*ASKED_ANEW, TO_READER, NEW_PAGE)))]))
 
@@ -548,7 +554,7 @@ class Review:
 
     def _kept(self, after: Story, answer: dict[str, Any], reading: Reading) -> tuple[Story, list[str]]:
         """The story with the words that answer an objection noted on the pages that say them, and those that no page says. Every remark of the expert has its answer. What
-        answered the newcomer was noted nowhere, and the next who made the page shorter took it off: 3 of 6 times in two reports."""
+        answers the newcomer is noted too, or the next who makes the page shorter takes it off."""
         decided, faults, names = need(answer, "decisions", list), reading.faults, [COVER_NAME, *(page.id for page in self.report.story.pages)]
         if not all(isinstance(item, dict) and isinstance(item.get("change"), str) and item["change"].strip() and isinstance(item.get("words") or "", str) for item in decided):
             raise Unusable("every decision needs 'change', what you do about it or why nothing, and 'words' is a text")
@@ -572,8 +578,7 @@ class Review:
         reader of a page did not need and is to go. Who draws its picture again would keep what the editor forgot to say to them, and only then it is worth a drawing."""
         evidence, language = self.findings.evidence, self.brief.language
         sizes, blocks = build_deck(after, evidence, language)[1], {block.name: block for _, block in before.story.pictures() if block.name in before.pictures}
-        # A color must mean the same thing in every picture. A new thing, or other words for how one is drawn, changes none that was drawn already: that was the
-        # only reason for 32 drawings in three of seven reports, and no color had changed.
+        # A color must mean the same thing in every picture. A new thing, or other words for how one is drawn, changes none that was drawn already.
         colors = {entity.name: entity.color for entity in before.story.look}
         looks = "; ".join(f"{entity.name}: {entity.color}. {entity.drawn_as}" for entity in after.look if colors.get(entity.name, entity.color) != entity.color)
         wanted = {}
@@ -600,10 +605,9 @@ class Review:
     # -- the last change is read too
 
     def _look_back(self, before: Report, read: list[Path]) -> None:
-        """The expert sees every page as it is now, and what the last change touched also as it was read, and decides which goes out. Of eight pages that were called false after
-        the last edit of seventeen reports three had been made false by it or after it, and nobody had read them (2026-12-23). A page that went may have held what
-        a reader has to know, so the notes are set beside the pages once more, and somebody new reads them all: after the third reading 22 of 23 pictures of three
-        reports had changed, and no reader had seen them. What misled that reader can stand on a page that did not change, so the expert can correct all of them."""
+        """The expert sees every page as it is now, and what the last change touched also as it was read, and decides which goes out: an
+        edit can make a page false, and nobody would have read it. A page that went may have held what a reader has to know, so the notes are set beside the pages once more,
+        and somebody new reads them all. What misleads that reader can stand on a page that did not change, so the expert can correct all of them."""
         folder, old, new = self.record / "pages_last", sheets(before), sheets(self.report)
         now, names = look_at(self.report, folder), list(new)
         changed = {name: number for number, name in enumerate(new, start=1) if name in self.changed}
@@ -666,7 +670,7 @@ class Review:
         return chosen, frozenset([page.id for page, one in zip(after.pages, chosen.story.pages) if page != one] + [COVER_NAME] * (after.cover() != chosen.story.cover()) + [on[name] for name in redraw])
 
     def _count_changed(self, folder: Path, listed: str) -> None:
-        """What the pages of the last change say is counted, whatever changed on them: a trial that was split another way had the same numbers and the same picture."""
+        """What the pages of the last change say is counted, whatever changed on them: a trial that is split another way can have the same numbers and the same picture."""
         whole = "" if self.behind or self.counted == NO_TESTS else self._counts(code=False)
         if listed and not whole and not self.wanted:
             self._count_all(folder)
@@ -918,9 +922,8 @@ def _read_kept_back(answer: dict[str, Any], count: int) -> dict[str, Any]:
 
 
 def _read_expert(answer: dict[str, Any], count: int, asked: int) -> tuple[dict[str, Any], list[dict[str, Any]]]:
-    """What the expert says, with a remark for every count by which a statement of a page does not hold. Under `checked` alone nobody has to answer it: twice an
-    expert counted 113 against 72 by the walking distance another page uses, beside a page that said 96 against 86 and called it a tie, noted that this was another
-    rule, and the page went out as it was (cholera)."""
+    """What the expert says, with a remark for every count by which a statement of a page does not hold. Under `checked` alone nobody has to answer it: an expert
+    who gets another result by the rule another page uses would only note that this is another rule, and the page would go out as it is."""
     need(answer, "pages", list, optional=True)              # what is counted beside what is said: to make the expert look, and for the record
     _check_rulings(answer, asked, count)
     faults, checked = need(answer, "faults", list), answer.get("checked") or []

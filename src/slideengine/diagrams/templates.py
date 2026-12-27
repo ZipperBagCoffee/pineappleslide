@@ -1,14 +1,14 @@
 """The layout templates: each turns a checked structure into coordinates for one text size.
 
-A template is a closed set of formulas on the picture's size (research doc 12, section 3:
-templates first, because their size is known in closed form and fits a fixed canvas).
+A template is a closed set of formulas on the picture's size: its size is known in closed form
+and fits a fixed canvas.
 Each `place_*` function places the whole diagram at the canvas's text size, or raises NoFit
 with the reason. It never shrinks text or drops an element: `layout.layout_diagram` tries
 the next text size or variant, and reports when none fits.
 
-Shared rules (research doc 11, section 4): boxes of one role have one size (DR-11), all nodes
-share one text size (DR-33), labels are broken into lines by measured width and never cut,
-lines start and end on box borders (DR-45), a hypothesis line is dashed (doc 13, section 4.6).
+Shared rules: boxes of one role have one size, all nodes share one text size, labels are broken
+into lines by measured width and never cut, lines start and end on box borders, a hypothesis line
+is dashed.
 Coordinates are pixels of the picture, origin top left.
 """
 
@@ -379,7 +379,7 @@ def matrix_variants(canvas: Canvas) -> list[int]:
 
 
 def place_matrix(canvas: Canvas, columns: int) -> DiagramScene:
-    """Four quadrants; the high ends of the criteria are at the top and at the right (research doc 11, DR-04)."""
+    """Four quadrants; the high ends of the criteria are at the top and at the right."""
     s, c = canvas.structure, canvas
     o = s.options
     left, top, right, bottom = c.area()

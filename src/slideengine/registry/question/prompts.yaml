@@ -3,10 +3,9 @@
 # hash of the filled prompt, so any change to this wording makes earlier recordings unusable
 # (replay then says which recording is missing).
 #
-# Sources of the instructions: research doc 17, section 2.1 (the slots), 2.3 (ambiguous
-# questions: keep several readings, k <= 5), 2.5 (standard sub-questions first, the model adds
-# at most 2), 3.2 (closed question types), 10.3 R1 (no intent from data types), R2 (match_type
-# on every slot, defaults logged), R22 (answers only in listed values). The wording is proposed.
+# An ambiguous question keeps several readings, k <= 5 (nvBench 2.0). Standard sub-questions come
+# first, the model adds at most 2. No intent from data types; match_type on every slot, defaults
+# logged; answers only in listed values. The wording is proposed.
 
 question_spec: |
   Move a business question about one data table into a closed frame.

@@ -1,6 +1,6 @@
 # Example cases
 
-Six made-up data sets with a known answer planted in each. The engine's tests use them to check that an analysis finds the planted value, that the deck states the planted conclusion, and that each field gets its standard chart. No real company, person or public data set is used.
+Six made-up data sets with a known answer planted in each. With them you can check that an analysis finds the planted value, that the deck states the planted conclusion, and that each field gets its standard chart. No real company, person or public data set is used.
 
 ## Run from the project root
 
@@ -91,6 +91,6 @@ Every data set has a few exact duplicate rows and a few empty cells, as a real e
 .venv/Scripts/python examples/cases/product_experiment/make_data.py
 ```
 
-With no argument the script rewrites `data.csv` and `expected.yaml` in its own folder; with a folder as argument it writes there. The output is the same byte for byte on every run. `tests/engine/test_examples_data.py` checks that, and recalculates every `realized` value from `data.csv` with separate code.
+With no argument the script rewrites `data.csv` and `expected.yaml` in its own folder; with a folder as argument it writes there. The output is the same byte for byte on every run.
 
-`expected.yaml` is written by the script, so change the script, not the file. The numbers under `tolerance` are proposals by the example author, marked `proposed: true`.
+`expected.yaml` is written by the script, so change the script, not the file. The numbers under `tolerance` are proposed, marked `proposed: true`.

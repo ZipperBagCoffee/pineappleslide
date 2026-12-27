@@ -1,8 +1,7 @@
 # Slide layouts: named slots in canvas pixels (1280 x 720).
-# Title, source and page number sit at the same place on every content slide
-# (research doc 07, section 2.5 "position stays fixed").
-# Reading order: title top-left -> body -> source at the bottom (doc 07, section 2.5).
-# Margins 48 px = 0.5 in (pptx skill: 0.5 in minimum).
+# Title, source and page number sit at the same place on every content slide.
+# Reading order: title top-left -> body -> source at the bottom.
+# Margins 48 px = 0.5 in, the smallest margin (engine default).
 
 # A title is set in `title` when it stands alone and in `title_one_line` when a subtitle follows it:
 # a taller title box would reach into the subtitle's ink search margin (registry/verify.yaml).

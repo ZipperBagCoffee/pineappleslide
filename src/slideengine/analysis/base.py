@@ -29,7 +29,7 @@ class FactDraft:
     """One computed result, before the engine turns it into a ledger Fact."""
 
     key: str                                   # unique within the method run, e.g. "difference"
-    type: str                                  # fact type F01..F18 (research doc 17, section 4.3)
+    type: str                                  # fact type F01..F18
     definition: str                            # what the number means, in words
     number: float
     unit: str = ""

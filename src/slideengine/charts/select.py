@@ -2,7 +2,7 @@
 
     decide(request, context) -> ChartDecision | Rejection
 
-Three paths (research doc 16 section 9.2 and doc 17 section 6.3):
+Three paths:
   requested  a chart the person asked for by name; the only way a discouraged chart is drawn
   method     the analysis method has standard output charts: one of them
   intent     decision table rows whose intent and conditions match give the candidates; hard rules and
@@ -952,8 +952,8 @@ def decide_for_shape(intent: str, shape: dict[str, Any], columns: dict[str, tupl
                      focus: list[str] | None = None, requested: list[str] | None = None,
                      require_drawable: bool = False, size: Size | None = None) -> ChartDecision | Rejection:
     """The intent path for a stated situation instead of a real table: an intent, a data shape and the columns
-    (name -> (field type, kind)). Used by the golden cases of the decision table and to ask 'which chart would
-    the engine draw for data like this'."""
+    (name -> (field type, kind)). It answers 'which chart would the engine
+    draw for data like this'."""
     from ..specs import FactValue
     from ..specs.question import FieldValue, Measure
 

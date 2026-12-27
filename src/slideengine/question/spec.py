@@ -1,10 +1,10 @@
-"""Stage 2: the question moved into a closed frame (research doc 17, sections 2, 3 and 10).
+"""Stage 2: the question moved into a closed frame.
 
 The language model proposes the values; this module checks them against the frame
 and the data profile. A wrong answer is sent back once with the reasons. A second
 wrong answer stops the run and says what stayed unclear. A ready question spec
 file skips the model. Intent comes from the wording of the question, never from
-the column types (doc 17, section 10.3 R1): the engine fills no intent itself.
+the column types: the engine fills no intent itself.
 """
 
 from __future__ import annotations
@@ -334,7 +334,7 @@ def _measures_labels(measure: Measure, column: ColumnProfile) -> bool:
 
 def _check_grounding(spec: QuestionSpec, question: str, frames: dict[str, Any]) -> list[str]:
     """Checks only a model answer has to pass: every claim about the question is tied to its words,
-    and an ambiguous reading carries its alternatives (doc 17, section 10.3 R2 and R3)."""
+    and an ambiguous reading carries its alternatives."""
     problems: list[str] = []
     if not spec.task_chain:
         problems.append(f"task_chain: must name at least one task ({', '.join(frames['tasks'])})")

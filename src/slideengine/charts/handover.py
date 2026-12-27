@@ -333,7 +333,7 @@ def _localize_labels(language, name, frame, fields, options, lead, value_is_meas
     """Translate display text only. Sheet keys, category identities and units remain unchanged."""
     author = author or {}
     wording = load_text(language)
-    # Wording with a gap to fill is no name: "Difference in minutes" was read as "Difference in {name}" with the unit minutes.
+    # Wording with a gap to fill is no name: "Difference in minutes" would be read as "Difference in {name}" with the unit minutes.
     labels = {key: text for key, text in (wording.get("chart_labels") or {}).items() if "{" not in str(text)}
     if not labels:
         return

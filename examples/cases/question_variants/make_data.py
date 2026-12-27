@@ -154,7 +154,7 @@ def expected(frame: pd.DataFrame) -> dict:
                 "intent": "TREND",
                 "chart": {"family": "time", "typical": "line chart of the monthly total",
                           "decision_table_row": "C1", "catalog_ids": ["GEN-025"],
-                          "source": "research doc 08 section 2.2"},
+                          "source": "Financial Times Visual Vocabulary"},
                 "conclusion": {
                     "statement": f"Total monthly revenue has grown over the two years: the last 12 months brought "
                                  f"in {realized['growth_last_12_over_first_12_pct']:.1f}% more than the first 12.",
@@ -169,7 +169,7 @@ def expected(frame: pd.DataFrame) -> dict:
                 "intent": "RANKING",
                 "chart": {"family": "ranking", "typical": "horizontal bars sorted by revenue",
                           "decision_table_row": "B1", "catalog_ids": ["GEN-002"],
-                          "source": "research doc 08 section 2.2"},
+                          "source": "Financial Times Visual Vocabulary"},
                 "conclusion": {
                     "statement": f"{regions[0]} brings in the most revenue ({top_region['share_pct']:.0f}% of the "
                                  f"total), followed by {', '.join(regions[1:-1])} and {regions[-1]}.",
@@ -186,7 +186,7 @@ def expected(frame: pd.DataFrame) -> dict:
                 "chart": {"family": "part_whole",
                           "typical": "sorted bars on a percent axis, or a pie or donut (four parts)",
                           "decision_table_row": "D2", "catalog_ids": ["GEN-002", "GEN-047", "GEN-048"],
-                          "source": "research doc 08 section 2.2"},
+                          "source": "UK Government Analysis Function, Data visualisation: charts"},
                 "conclusion": {
                     "statement": f"{lines[0]} is the largest product line with {top_line['share_pct']:.0f}% of "
                                  f"revenue; {fastest} is second and growing fastest.",
@@ -216,7 +216,7 @@ def expected(frame: pd.DataFrame) -> dict:
         ],
         "tolerance": {
             "proposed": True,
-            "note": "Proposed by the example author. These are sums and shares, so the engine should reproduce "
+            "note": "These are sums and shares, so the engine should reproduce "
                     "them once the duplicate rows are removed.",
             "match_realized": [
                 {"value": "realized.by_region.*.share_pct", "abs": 0.5},

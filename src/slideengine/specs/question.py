@@ -1,4 +1,4 @@
-"""Question spec: the question moved into a closed frame (research doc 17, sections 2 and 10.2).
+"""Question spec: the question moved into a closed frame.
 
 A language model proposes the values; the engine validates them against the data profile.
 """
@@ -11,7 +11,7 @@ from pydantic import Field, model_serializer
 
 from .base import Audience, Intent, Purpose, Spec
 
-QuestionType = Literal["W1", "W2", "W3", "W4", "W5", "mixed"]   # research doc 17, section 3
+QuestionType = Literal["W1", "W2", "W3", "W4", "W5", "mixed"]   # registry/question/frames.yaml
 ReadMode = Literal["value", "summary"]
 MatchType = Literal["explicit", "implicit", "default"]
 Aggregation = Literal["sum", "mean", "median", "count", "count_distinct", "min", "max", "rate", "none"]

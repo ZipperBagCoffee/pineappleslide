@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.13 (2026-12-27)
+
+### Fixed
+
+- Where a report advises a trial, the page tells both results: the one that says the answer was right and the one that says it was wrong, and what one does after each. The page could name only the first.
+- When `change` takes a page out or moves it, whoever reads the pages last hears the slide numbers of now. They heard the old ones, and an objection that was already open could be listed twice, once under its old number. A line about how the pages were checked that names a slide by its old number says so.
+
+### Changed
+
+- Comments, docstrings and descriptions in the registry say why something is so and which public source it rests on. They named internal notes that are not part of this repository.
+- Fields of the registry that held such notes, and the prose of the method catalog that no code reads, are gone. So are files that only the tests of the engine read: the expected answers of 66 example cases, a list of chart names, a checklist for diagrams, and the sample data and the tool (`slideengine.charts.gallery`) that drew one example of every chart.
+
 ## 0.2.12 (2026-12-27)
 
 A report came out after two hours, and whoever got it could take it or leave it: the assumptions were seen at the end, a wish about one page meant a new report, and a table in PowerPoint was a picture or a heap of loose texts. This version lets the reader step in: before the pictures, page by page afterwards, and in PowerPoint itself.

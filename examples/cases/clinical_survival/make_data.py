@@ -164,9 +164,9 @@ def expected(frame: pd.DataFrame) -> dict:
         },
         "standard_charts": [
             {"name": "Kaplan-Meier survival curves with a number-at-risk table", "catalog_id": "SPC-101",
-             "source": "research doc 04 section 3 (time to event)"},
+             "source": "Morris et al. 2019 (KMunicate)"},
             {"name": "subgroup forest plot", "catalog_id": "SPC-108",
-             "source": "research doc 04 section 3 (is the effect consistent across subgroups)"},
+             "source": "ICH E9, section 5.7; TLG Catalog FSTG01"},
         ],
         "planted_facts": [
             {"id": "survival_difference", "fact_type": "F02",
@@ -178,7 +178,7 @@ def expected(frame: pd.DataFrame) -> dict:
         ],
         "tolerance": {
             "proposed": True,
-            "note": "Proposed by the example author. The engine is expected to report a Cox hazard ratio; "
+            "note": "The engine is expected to report a Cox hazard ratio; "
                     "the realized rate ratio is its plain-formula counterpart for exponential data.",
             "match_realized": [
                 {"value": "realized.rate_ratio", "abs": 0.05, "for": "the engine's unadjusted hazard ratio"},
@@ -187,8 +187,8 @@ def expected(frame: pd.DataFrame) -> dict:
                 {"value": "realized.control.at_risk", "abs": 0},
                 {"value": "realized.treatment.at_risk", "abs": 0},
             ],
-            "match_realized_basis": "0.05 covers the gap between a rate ratio and a Cox estimate (checked in "
-                                    "tests/engine/test_examples_data.py); medians and at-risk counts are exact",
+            "match_realized_basis": "0.05 covers the gap between a rate ratio and a Cox estimate; "
+                                    "medians and at-risk counts are exact",
             "interval_must_contain_truth": ["truth.hazard_ratio"],
         },
         "quality": {

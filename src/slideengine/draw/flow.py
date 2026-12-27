@@ -9,7 +9,7 @@ starts with `_wf_` or `WF_` so that it cannot replace a name of another module.
 from ._base import (PX_PER_INCH, archetype, chart_number, currency_apart, format_number, matplotlib, new_axes, np, pd,
                     pick_scale, scale_decimals, short_ticks, unit_note)
 
-# Mark sizes in slide pixels (dataviz skill, references/marks-and-anatomy.md).
+# Mark sizes in slide pixels (engine defaults).
 WF_BAR_MAX_PX = 44            # a bar is at most this thick
 WF_BAR_SLOT_SHARE = 0.64      # and never fills its slot
 WF_MARKER_PX = 9              # visible dot diameter: at least 8 px
@@ -19,7 +19,7 @@ WF_HAIRLINE_PX = 1            # connectors and the zero line
 WF_BASE_VALUE_SHARE = 0.05    # steps that span less than this share of the total are drawn from a base level
 WF_WORDS = {"no_zero": "Axis does not start at zero"}      # options["words"] replaces it
 WF_CHAR_SHARE = 0.55          # average width of a character, in font sizes (Arial and Malgun Gothic digits and
-                              # Latin letters; measured widths are checked after drawing by the layout tests)
+                              # Latin letters)
 
 
 def _wf_number(value, decimals=None, unit=""):

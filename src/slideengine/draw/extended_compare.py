@@ -376,7 +376,7 @@ def draw_horizon(data, fields, options, style):
     ax.spines[:].set_visible(False)
     ax.set(xlim=(0, wide.shape[1] - 1), ylim=(-.1, len(wide)))
     ax.set_yticks(np.arange(len(wide)) + .42, wide.index[::-1])
-    # Three equal bands per side of zero (CH-0041). Interpolate before clipping
+    # Three equal bands per side of zero. Interpolate before clipping
     # so a sign change leaves a valley, not overlapping positive/negative ink.
     width = (np.nanmax(np.abs(wide.to_numpy())) or 1) / 3
     x = np.arange(wide.shape[1])

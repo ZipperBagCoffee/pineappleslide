@@ -1,6 +1,4 @@
 """Chart and diagram specs: what to draw. Drawing itself is done by the generated script.
-
-Chart: research doc 17 section 10.2. Diagram: doc 12 section 6.
 """
 
 from __future__ import annotations
@@ -51,7 +49,7 @@ class ChartSpec(Spec):
 
 
 class Evidence(Spec):
-    """Where a diagram element comes from. Every element needs one (project goal G11)."""
+    """Where a diagram element comes from. Every element needs one."""
 
     kind: Literal["text_span", "fact", "data"]
     ref: str                                # reference text location, fact id, or data column

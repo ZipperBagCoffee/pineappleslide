@@ -581,7 +581,7 @@ def _sizes_to_try(element: TextElement, theme: str, purpose: str) -> list[float]
     if element.role in _WHOLE_PIXEL_ROLES:
         # Prefer sizes on both the point and screen pixel grids. At 96 dpi
         # a fractional display em changes glyph outlines in Chromium print
-        # (manufacturing cover: 40 pt vs 39 pt). Keep the floor.
+        # (39 pt against 40 pt). Keep the floor.
         sizes = [s for s in sizes[:-1] if (s / PT_PER_PX).is_integer()] + sizes[-1:]
     return [round(s, 2) for s in sizes]      # pptx stores sizes in hundredths of a point
 

@@ -34,7 +34,7 @@ from .wording import (as_name, claim_kind, comparison_facts, display, foreign, l
 # What one number can stand for. The first four describe a part or a condition of the analysis, not its answer.
 SUPPORTING_KINDS = ("single_observation", "test_statistic", "diagnostic", "sample_count")
 CONCLUDING_KINDS = ("effect", "model_summary", "aggregate")          # best first
-_EFFECT_TYPES = ("F02", "F03", "F08", "F09", "F15", "F16", "F17")    # doc 17 section 4.3: differences, trends, associations
+_EFFECT_TYPES = ("F02", "F03", "F08", "F09", "F15", "F16", "F17")    # differences, trends, associations
 MAX_FACTS = 3                                                        # a message groups one to three facts
 # With the summary and the checks, two pictures make half of the slides pictures (limits.yaml, the least figure share).
 MIN_BODY = 2

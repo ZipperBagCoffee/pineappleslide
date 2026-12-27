@@ -1,7 +1,7 @@
 """Process quality methods: Xbar-R control chart with run rules (MTH-098) and process
 capability against specification limits (MTH-099, with per-segment and percentile
 variants), measurement system analysis and factorial designs (MTH-100/101).
-Research doc 18, section 3.8; formulas and rules from doc 03, sections 4.1 to 4.3.
+Formulas and rules from the NIST/SEMATECH e-Handbook and the Minitab documentation.
 """
 
 from __future__ import annotations

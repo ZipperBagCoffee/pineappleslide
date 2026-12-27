@@ -176,9 +176,9 @@ def expected(frame: pd.DataFrame) -> dict:
         },
         "standard_charts": [
             {"name": "variance waterfall (budget, then the variance of each category, then actual)",
-             "catalog_id": "GEN-087", "source": "research doc 02 section 3 row 1"},
+             "catalog_id": "GEN-087", "source": "IBCS Standards 1.1; think-cell manual"},
             {"name": "variance chart by category (actual against budget with the difference)",
-             "catalog_id": "GEN-060", "source": "research doc 02 section 3 row 4"},
+             "catalog_id": "GEN-060", "source": "IBCS Standards 1.1"},
         ],
         "planted_facts": [
             {"id": "total_over_budget", "fact_type": "F03",
@@ -201,8 +201,7 @@ def expected(frame: pd.DataFrame) -> dict:
         ],
         "tolerance": {
             "proposed": True,
-            "note": "Proposed by the example author. These are sums, so the engine should reproduce them "
-                    "exactly once the duplicate rows are removed.",
+            "note": "These are sums, so the engine should reproduce them exactly once the duplicate rows are removed.",
             "match_realized": [
                 {"value": "realized.total.variance_usd", "abs": 1},
                 {"value": "realized.by_category.*.variance_usd", "abs": 1},

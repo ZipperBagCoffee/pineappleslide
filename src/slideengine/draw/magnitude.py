@@ -6,7 +6,7 @@ the copies of other drawing modules. So everything here uses only what `_base` p
 the module-level names below, and every module-level name starts with `mag`/`MAG` so that it
 cannot collide with a helper of another module in the same script.
 
-Shared rules (dataviz skill): no title inside the picture, one value scale,
+Shared rules: no title inside the picture, one value scale,
 direct labels before a legend, one accent plus context gray when something is emphasised,
 text in the text colours, bars from a zero baseline, horizontal text only.
 
@@ -43,7 +43,7 @@ from ._base import (
     unit_note,
 )
 
-# Mark sizes in slide pixels (dataviz skill, references/marks-and-anatomy.md).
+# Mark sizes in slide pixels (engine defaults).
 MAG_DOT_MAX_PX = 24         # keeps bubbles and target ticks independent of bar widths
 MAG_RADAR_MIN_R_PX = 24
 MAG_BAR_MAX_PX = 48         # a bar is at most this thick
@@ -52,8 +52,8 @@ MAG_MARKER_PX = 9           # visible dot diameter: at least 8 px
 MAG_RING_PX = 2             # surface-coloured ring around a dot, and the gap between touching marks
 MAG_LINE_PX = 2.5             # line and stem width
 MAG_GAP_PX = 6              # between a mark and its direct label
-MAG_LABEL_CHARS = 28        # a category label wraps after this many characters (builder's choice)
-MAG_MAX_TICKS = 10          # tick labels kept along a crowded ordinal axis (doc 08 R-GR1: at most 10 gridlines)
+MAG_LABEL_CHARS = 28        # a category label wraps after this many characters (engine choice)
+MAG_MAX_TICKS = 10          # tick labels kept along a crowded ordinal axis (UK Government Analysis Function: at most 10 gridlines)
 MAG_SLOPE_POINTS = 3        # a slope chart joins two, at most three positions (registry: slope)
 MAG_NAMED_AGAINST = 3       # so many units that went against the others are named beside a paired slope (as the analysis names them)
 
@@ -87,7 +87,7 @@ def _mag_columns(fields, role):
 
 
 def _mag_refuse(name, options, bars=True):
-    """Stop on options that a hard rule removes (research doc 08, R-AX1, R-AX4, R-AX6, L03)."""
+    """Stop on options that a hard rule removes."""
     if options.get("three_d"):
         raise ValueError("%s: three_d is not drawn (hard rule: no 3-D)" % name)
     if options.get("dual_axis"):
@@ -479,7 +479,7 @@ def draw_diverging_bar(data, fields, options, style):
                           low and high end of a range around a reference
              series       optional: two groups (long form) for back-to-back halves, or the colour groups
              reference    with baseline "reference": the row's starting value
-             favourable   optional (not in the registry's field list): true where the difference is good news
+             favourable   optional: true where the difference is good news
     options  layout       "signed" (default) or "back_to_back" (two mirrored halves, category labels in the middle)
              baseline     "zero" (default) or "reference" (bars run from the reference to each value column)
              color_by     "sign" (default), "favourable" or "series"
@@ -660,7 +660,7 @@ def draw_lollipop(data, fields, options, style):
     """A thin stem from zero with a dot at the value, one per category.
 
     fields   category, value
-             favourable   optional (not in the registry's field list): true where the value is good news
+             favourable   optional: true where the value is good news
     options  orientation  "h" (default) or "v"
              sort         "none" (default), "asc", "desc", "auto"
              color_by     "none" (default) or "favourable" (two colours: good and bad news)
@@ -1129,7 +1129,7 @@ def draw_funnel(data, fields, options, style):
     """Bars of ordered stages from a common zero line, in the order of the sheet.
 
     fields   stage, value
-             rate   optional (not in the registry's field list): the conversion from the previous stage,
+             rate   optional: the conversion from the previous stage,
                     printed after the stage value; the column name is spelled out on the first row that has one
     options  emphasis, value_decimals, value_unit
     The bars are left-aligned (not centred) so that their lengths compare from one baseline.
@@ -1164,7 +1164,7 @@ def draw_funnel(data, fields, options, style):
 
 # ------------------------------------------------------------------ radar
 
-MAG_RADAR_RINGS = 4         # grid rings of a radar (builder's choice; doc 08 R-GR1 allows up to 10)
+MAG_RADAR_RINGS = 4         # grid rings of a radar (engine choice)
 MAG_RADAR_MIN_AXES = 3      # fewer measures do not make a polygon
 
 

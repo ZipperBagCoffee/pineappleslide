@@ -5,16 +5,15 @@
     fact        the fact id must be in the fact ledger
     data        the column must be in the data profile ("@rows_..." names a row count of the profile)
 
-One element without found evidence and the diagram is not drawn; the report says which
-(research doc 11 rule J1, doc 13 sections 4.2 and 7.2). What this
+One element without found evidence and the diagram is not drawn; the report says which. What this
 cannot tell is whether found words really support the element: that needs a reader.
 
 Numbers: a number shown in a node comes only from the fact named by value_fact_id or from
 a row count of the data profile; a number written inside a label must be in its evidence.
-Counts of a count flow must be conserved, and a driver tree's parts must give their parent
-(doc 13 section 6.3). Claim status: a cause line keeps a status above hypothesis only when
+Counts of a count flow must be conserved, and a driver tree's parts must give their parent.
+Claim status: a cause line keeps a status above hypothesis only when
 the groups were assigned at random and a fact that allows causal wording backs it; a status
-is lowered, never raised (doc 13 section 4.6).
+is lowered, never raised.
 
 Drawings that explain: a count of items or marks must be stated in the text, in digits or in words; a line
 through two items needs a text that speaks of one; a lane is not given a status its quote contradicts,
@@ -141,7 +140,7 @@ def node_values(spec: DiagramSpec, ledger: FactLedger | None, profile: DataProfi
 
 
 def check_count_flow(spec: DiagramSpec, values: dict[str, NodeValue]) -> list[str]:
-    """What came in = what went on + what was excluded, at every node counts leave from (research doc 11 check G15)."""
+    """What came in = what went on + what was excluded, at every node counts leave from."""
     labels = {node.id: node.label for node in spec.nodes}
     problems = [f"node {node.id!r} ({node.label}) shows no count" for node in spec.nodes if node.id not in values]
     leaving: dict[str, list[str]] = {}
@@ -160,7 +159,7 @@ def check_count_flow(spec: DiagramSpec, values: dict[str, NodeValue]) -> list[st
 
 
 def check_driver_tree(spec: DiagramSpec, values: dict[str, NodeValue]) -> list[str]:
-    """Each parent equals the sum or product of its parts, to the parent's shown decimals (research doc 11 check G13)."""
+    """Each parent equals the sum or product of its parts, to the parent's shown decimals."""
     labels = {node.id: node.label for node in spec.nodes}
     operators = spec.options.get("operators") or {}
     parts: dict[str, list[str]] = {}

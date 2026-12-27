@@ -9,7 +9,7 @@ These pictures are laid out on a canvas in slide pixels: text is measured with t
 renderer before it is placed, and a table that cannot fit stops with the reason instead of
 being cut or shrunk below the theme's text sizes.
 
-Table rules (research doc 08, R-TB2; doc 14, GEN-112): numbers and their headers right-aligned,
+Table rules (UK Government Analysis Function, IBCS Standards): numbers and their headers right-aligned,
 text left-aligned, thin horizontal rules only, one precision per column.
 """
 
@@ -30,19 +30,19 @@ TAB_MARGIN_PX = 12          # air kept free at the edge of the picture
 TAB_STRIPE_PX = 3           # accent bar along the top edge of a number card
 TAB_PAD_PX = 14             # air on each side of a cell's content
 TAB_ROW_AIR = 0.6           # air above and below a row's text, as a share of the text size (12 rows fit a slide slot)
-TAB_ROW_STRETCH = 1.5       # rows grow up to this much when the picture has spare height (builder's choice)
-TAB_LABEL_CHARS = (32, 16)  # wrap width of a tile's name, and the narrowest one of a row label (builder's choice)
+TAB_ROW_STRETCH = 1.5       # rows grow up to this much when the picture has spare height (engine choice)
+TAB_LABEL_CHARS = (32, 16)  # wrap width of a tile's name, and the narrowest one of a row label (engine choice)
 TAB_MARK_PX = 150           # width of an in-cell bar or sparkline; narrowed to TAB_MARK_MIN_PX when space is short
 TAB_MARK_MIN_PX = 60
-TAB_BAR_PX = 12             # thickness of an in-cell bar (dense rows: half the 24 px bar cap of the dataviz skill)
-TAB_DOT_PX = 8              # end dot of a sparkline or pin: at least 8 px (dataviz skill)
+TAB_BAR_PX = 12             # thickness of an in-cell bar (engine default for dense rows)
+TAB_DOT_PX = 8              # end dot of a sparkline or pin (engine default)
 TAB_LINE_PX = 2
 TAB_ICON_PX = 18            # status symbol and Harvey ball diameter
-TAB_BALL_LEVELS = 4         # a Harvey ball fills in quarters: levels 0 to 4 (research doc 14, GEN-121)
+TAB_BALL_LEVELS = 4         # a Harvey ball fills in quarters: levels 0 to 4
 TAB_STATUS = ("good", "warning", "serious", "critical")    # status keys of the theme, best first
 TAB_STATUS_SHAPES = {"good": "o", "warning": "^", "serious": "D", "critical": "s"}   # colour and shape both tell the status
 TAB_BIG = (3.0, 2.5, 2.0, 1.5)   # the big number of a tile, as multiples of the chart text size, largest first
-                                 # (builder's choice; the theme has no size for it)
+                                 # (engine choice; the theme has no size for it)
 
 
 def _tab_number(value, decimals=None, unit=""):
@@ -255,7 +255,7 @@ def draw_table(data, fields, options, style):
              cell_icons     "none" (default); "status" draws a symbol per cell (a theme status name, or a level
                             1 = best to 4); "harvey_ball" draws a ball filled to level / 4 (levels 0 to 4)
              emphasis       row labels (the whole row is set apart), or "row label | column name" for one cell
-             total_rows     row labels set apart as totals: bold with a rule above (not in the registry's option list)
+             total_rows     row labels set apart as totals: bold with a rule above
              value_decimals, value_unit
     Rows and columns keep the order of the sheet. A table that does not fit stops the function.
     """
@@ -424,7 +424,7 @@ def draw_sparkline_table(data, fields, options, style):
              columns     the table's columns in order; an entry ending in "_bar" is a bar cell, in "_pin" a
                          pin cell, "sparkline" a line cell, anything else a plain cell
              emphasis    row labels set apart
-             total_rows  row labels set apart as totals or subtotals (not in the registry's option list)
+             total_rows  row labels set apart as totals or subtotals
              value_decimals, value_unit
     Each sparkline uses its own row's range, so the lines compare shape, not level.
     """

@@ -1,25 +1,22 @@
 # Diagram selection table: what is to be conveyed x the shape of the input -> diagram kind.
-# Research doc 11 (doc 11), section 2: 30 rows (2.2),
-# the order of judgement (2.1) and the 6 reject and demote rules (2.4).
+# 30 rows, the order of judgement and the 6 reject and demote rules.
 # Read by slideengine/diagrams/registry.py.
 #
-# The whole table is the researcher's proposal (doc 11 section 2: "전부 [제안]"). Rows are applied
-# from the top; the first one that fits is used.
+# The whole table is proposed. Rows are applied from the top; the first one that fits is used.
 #
 # conveys      the closed key of a row. The language model names one of these keys for a reference
 #              text; the engine, not the model, turns the key into a diagram kind through this table.
 # diagram      catalog id (catalog.yaml). null = the row sends the content to a chart.
-# variants     the row's own exceptions written inside its "-> diagram" cell.
+# variants     exceptions of the row: another kind of diagram under a condition of their own.
 # otherwise    what the row says to do when its condition does not hold.
-# enforced_by  (reject rules) where the engine applies the rule today; null = not applied by code yet.
+# enforced_by  (reject rules) where the engine applies the rule today; null = the engine does not apply it.
 
-source: "research doc 11, section 2"
 proposed: true
 
-order:                                   # doc 11 section 2.1
+order:
   - "The title sentence states a numeric relation (size, trend, distribution, composition, correlation): use a chart, not a diagram."
   - "The title sentence states a non-numeric relation: classify it (order, repetition, time, decomposition, classification or rating, overlap, change, cause, structure, sample selection, study design, real object)."
-  - "Check that the input holds structured material that supports the relation (the input shapes of section 2.3). If not, apply the reject rules."
+  - "Check that the input holds structured material that supports the relation (input_shape). If not, apply the reject rules."
   - "Decide the kind with the table below."
   - "If the element count is above the limit: group, then split into overview and detail, then move to an appendix table."
 
@@ -35,7 +32,7 @@ rows:
      diagram: FLOW-3, otherwise: "The owner is not the point: FLOW-1 with the owner written under each step"}
   - {n: 4, conveys: stepwise_decrease, conveys_en: "A decrease step by step", conveys_ko: "단계별 감소",
      input_shape: flow_counts, input_en: "Steps with a count at each step",
-     diagram: null, chart: "funnel bar chart when the steps are successive subsets (research doc 08)",
+     diagram: null, chart: "funnel bar chart when the steps are successive subsets",
      variants: [{when: "reasons for exclusion are given", diagram: STUDY-1}],
      otherwise: "No counts: FLOW-5"}
   - {n: 5, conveys: repeating_process, conveys_en: "A repeating process", conveys_ko: "반복 과정",
@@ -83,7 +80,7 @@ rows:
      diagram: MAT-3, otherwise: "Quantities: a table, heat map or bars"}
   - {n: 19, conveys: overlap, conveys_en: "Overlap and inclusion", conveys_ko: "겹침·포함",
      input_shape: sets, input_en: "2 or 3 sets with their overlaps",
-     diagram: MAT-4, otherwise: "4 or more sets: a set chart (research doc 08)"}
+     diagram: MAT-4, otherwise: "4 or more sets: a set chart"}
   - {n: 20, conveys: structure_change, conveys_en: "A change of structure", conveys_ko: "구조의 변화",
      input_shape: graph, input_en: "The same frame before and after",
      diagram: MAT-5, otherwise: "A numeric before and after: a chart"}
@@ -98,7 +95,7 @@ rows:
      diagram: CAUS-3, otherwise: null}
   - {n: 24, conveys: cause_candidates, conveys_en: "All candidate causes", conveys_ko: "원인 후보 망라",
      input_shape: hierarchy, input_en: "A problem with causes by category",
-     diagram: CAUS-4, otherwise: "A frequency for each cause exists: a Pareto chart (research doc 03)"}
+     diagram: CAUS-4, otherwise: "A frequency for each cause exists: a Pareto chart"}
   - {n: 25, conveys: components_and_connections, conveys_en: "Components and connections", conveys_ko: "구성과 연결",
      input_shape: graph, input_en: "Components with their connections",
      diagram: SYS-1, otherwise: null}
@@ -118,7 +115,7 @@ rows:
      input_shape: image, input_en: "An image with the regions to point at",
      diagram: IMG-1, otherwise: null}
 
-additions:                               # not in research doc 11: kinds that explain a relation of a report
+additions:                               # kinds that explain a relation of a report
   - {n: 31, conveys: reference_dependence, conveys_en: "The same things judged against another reference", conveys_ko: "기준에 따라 달라지는 판단",
      input_shape: graph, input_en: "A few things and the choices of reference they are held against",
      diagram: ILL-1, otherwise: "Measured values against a reference: a chart"}
@@ -126,7 +123,7 @@ additions:                               # not in research doc 11: kinds that ex
      input_shape: graph, input_en: "Two or more ways with their steps, and how the result of each came about",
      diagram: ILL-2, otherwise: "Only their results differ: a chart"}
 
-reject_rules:                            # doc 11 section 2.4
+reject_rules:
   - id: J1
     condition: "The grounds of a relation (order, parent, line) are not in the input; only the language model's inference gives them"
     action: "Make no diagram; use a list or table. If an inferred line must be used, mark it as an assumption (dashed) and put it on the list for the person to confirm"

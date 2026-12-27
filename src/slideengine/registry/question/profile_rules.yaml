@@ -1,16 +1,14 @@
 # Rules the data profile and the quality checks use.
-# Every number has its source. "proposed" marks a value no source fixes:
-# either a researcher's proposal in the research docs or an engine default.
-# Proposed values are meant to be tuned on the example cases.
+# Every number has its source. "proposed" marks a value no source fixes.
 
 reading:
   # Cell texts read as "missing" in every column.
-  # Source: research doc 06, section 3.A row A1 (empty string, "N/A"); the other spellings are proposed.
+  # The spellings are proposed.
   missing_tokens: ["", "N/A", "n/a", "#N/A", "NaN", "nan", "NULL", "null", "None"]
   # Read as "missing" only when every other value of the column is a number or a date.
   # ("NA" can be a real label, e.g. a region code.) proposed
   soft_missing_tokens: ["NA", "na", "-", "?"]
-  # Source: research doc 16, section 3.1 (VizML name features "$ EUR GBP YEN"); the won sign is proposed.
+  # Source: VizML (Hu et al. 2018), name features "$ EUR GBP YEN"; the won sign is proposed.
   currency_symbols: ["$", "€", "£", "¥", "₩"]
   # Text date layouts tried in this order; every value of a column must fit one layout. proposed
   date_formats:
@@ -29,20 +27,19 @@ reading:
 types:
   # A numeric column of whole numbers is a category when its values repeat enough.
   low_cardinality:
-    small_max_unique: 5            # fewer than 5 distinct values. Source: doc 18, section 5.1 row "범주" [C20][C06]
-    row_split: 1000                # Source: doc 18, section 5.1 row "범주 대 연속" [C20]
+    small_max_unique: 5            # fewer than 5 distinct values. Source: ydata-profiling (low_categorical_threshold)
+    row_split: 1000                # Source: AutoGluon (infer_problem_type)
     ratio_rows_le_split: 0.1       #   distinct/rows <= 0.1 up to 1000 rows
     ratio_rows_gt_split: 0.05      #   distinct/rows <= 0.05 above 1000 rows
     # The source gives "fewer than 5 distinct values" without a ratio. Requiring the ratio as well
     # keeps a 4-row table of four different amounts numeric. proposed
-    compass_max_unique: 40         # Source: doc 16, section 3.3 (CompassQL: integer, distinct < 40
+    compass_max_unique: 40         # Source: CompassQL (integer, distinct < 40
     compass_max_ratio: 0.05        #   and distinct/rows < 0.05 -> nominal)
   identifier:
-    key_min_unique_ratio: 0.8      # Source: doc 16, section 3.3 (CompassQL: nominal, distinct/rows > 0.8
+    key_min_unique_ratio: 0.8      # Source: CompassQL (nominal, distinct/rows > 0.8
     key_min_rows: 50               #   and rows > 50 -> key)
-    high_cardinality: 50           # Source: doc 18, section 5.1 row "고카디널리티 범주" [C06]: more than 50 distinct values
-  # Label sets with a natural order (doc 16 section 3.3 "순서 범주"; doc 18 section 5.1 says
-  # order can only be proposed from value-name patterns). Matching ignores case. proposed
+    high_cardinality: 50           # Source: ydata-profiling: more than 50 distinct values
+  # Label sets with a natural order. Matching ignores case. proposed
   ordered_scales:
     - [low, medium, high]
     - [low, mid, high]
@@ -95,9 +92,7 @@ types:
     weight: {type: Q}
 
 # Column-name dictionary for meaning types. `tokens` match a whole word of the name
-# (split on non-letters and camelCase), `substrings` match anywhere (Korean has no word breaks).
-# Source: doc 16, section 3.3, proposal layer 1 gives the examples 매출·금액·원, 율·비율·rate·pct,
-# 건수·count, 일자·date, 지역·region, ID·코드; the remaining words are proposed.
+# (split on non-letters and camelCase), `substrings` match anywhere (Korean has no word breaks). proposed
 names:
   identifier: {tokens: [id, uuid, guid, key, code, sku], substrings: [아이디, 번호, 코드, 식별]}
   year: {tokens: [year, yr, fy], substrings: [연도, 년도]}
@@ -117,7 +112,7 @@ names:
 numeric_meaning_order: [percent, rate_or_percent, rate, count, currency, score, duration]
 
 stats:
-  outlier_iqr_multiplier: 1.5      # Tukey inner fence. Source: doc 06, section 3.A row A6 [S08]
+  outlier_iqr_multiplier: 1.5      # Tukey inner fence. Source: NIST/SEMATECH e-Handbook
   min_values_for_skew: 3           # sample skewness needs at least 3 values (definition)
   top_values: 20                   # most frequent labels kept per category column. proposed
   sums_to_whole_tolerance: 0.01    # a percent column "sums to the whole" within 1 % of 100 or of 1. proposed
@@ -129,26 +124,25 @@ quality:
       label: "How the file was read"   # only when the file itself does not tell, such as which line holds the titles
     missing:
       label: "Missing values"
-      # doc 06 A1 asks for the rate to be stated and fixes no limit. proposed
-      attention_rate: 0.05
+      attention_rate: 0.05         # proposed
     duplicate_rows:
-      # doc 06, section 3.A row A2: fully identical rows are counted. Where a column tells the rows apart they are copies
+      # Fully identical rows are counted. Where a column tells the rows apart they are copies
       # and leave the table before anything is calculated. Else they stay, and the check says so.
       label: "Duplicate rows"
     identifier_duplicates:
-      label: "Duplicate identifiers"   # doc 06 A2 (key duplicates)
+      label: "Duplicate identifiers"
     value_range:
-      label: "Values out of range"     # doc 06 A4
-      # Meaning types and column roles whose values cannot be below zero (doc 06 A4 "음수 수량"). proposed
+      label: "Values out of range"
+      # Meaning types and column roles whose values cannot be below zero. proposed
       non_negative_meanings: [count, duration]
       non_negative_roles: [duration, weight]
       event_values: [0, 1]             # specs/inputs.py: event is 1 = happened, 0 = censored
     time_coverage:
-      label: "Period covered"          # doc 06 A5 (first and last date, missing periods)
+      label: "Period covered"          # first and last date, missing periods
     sample_size:
-      label: "Sample size"             # doc 06, section 3.B row B9
+      label: "Sample size"
       # Below 35 rows a bootstrap interval for a mean is less accurate than a t interval
-      # (doc 18, section 4.2 table (나), [C43]: n <= 34). Using it as the attention limit is proposed.
+      # (Hesterberg 2015: n <= 34). Using it as the attention limit is proposed.
       min_rows: 35
-      # doc 18, section 4.2 table (가): Kruskal-Wallis needs 5 per group [C21]. Using it as the limit is proposed.
+      # Kruskal-Wallis needs 5 per group (SciPy documentation). Using it as the limit is proposed.
       min_group_rows: 5

@@ -1,7 +1,6 @@
 """Deck-level rules: what one chart decision takes from the others.
 
-Research doc 16 section 5.4 and doc 17 section 7.2; the rules and their sources are in
-`registry/charts/deck_rules.yaml`. Built here:
+The rules and their sources are in `registry/charts/deck_rules.yaml`:
 
   DK-1  same kind of comparison, same form      applied while a chart is chosen (select.py keeps the anchors)
   DK-2  same measure, same value-axis range     sets the shared range and writes it into the record
@@ -58,7 +57,7 @@ def _axis_column(decision: ChartDecision) -> str | None:
 
 
 # Charts whose drawing function gives every emphasised group the same accent: the groups are bands, or dots picked out
-# of a gray cloud. A test compares this with what the functions draw.
+# of a gray cloud. A drawing function that changes this belongs in or out of the list.
 GROUPS_SHARE_ACCENT = frozenset({"box", "bubble", "scatter", "strip", "symbol_map"})
 
 

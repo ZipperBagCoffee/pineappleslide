@@ -3,11 +3,9 @@
 # hash of the filled prompt, so any change to this wording (or to selection.yaml, whose rows are
 # listed in the prompt) makes earlier recordings unusable; replay then says which one is missing.
 #
-# Sources of the instructions: research doc 13 section 7.2 (the model writes structure, never
-# coordinates; every element carries a quote that is checked by string match; size limits are not
-# told to the model, because it then drops steps), section 4.1 (invented and missing elements),
-# section 4.6 (claim status); doc 11 section 7 item 3 (the model names the relation, the table
-# decides the kind). The wording is proposed.
+# The model writes structure, never coordinates. Every element carries a quote that is checked by
+# string match. Size limits are not told to the model, because it then drops steps. The model names
+# the relation, the table decides the kind. The wording is proposed.
 
 diagram_structure: |
   Decide whether a reference text holds an order, a structure or a relation that helps to answer a question. If it does, write it down as the structure of one diagram.

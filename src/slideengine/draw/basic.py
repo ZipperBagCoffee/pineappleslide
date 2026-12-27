@@ -4,7 +4,7 @@ The generated script carries a copy of this source without the package around
 it, so everything here uses only what `_base` provides (its helpers and its
 `np`, `pd`, `plt`, `matplotlib`, `math`) and the module-level names below.
 
-Shared rules (dataviz skill): no title inside the picture, one axis,
+Shared rules: no title inside the picture, one axis,
 direct labels before a legend, one accent plus context gray when something is
 emphasised, text in the text colours and never in a series colour.
 """
@@ -35,7 +35,7 @@ from ._base import (
     unit_note,
 )
 
-# Mark sizes in slide pixels (dataviz skill, references/marks-and-anatomy.md).
+# Mark sizes in slide pixels (engine defaults).
 BAR_MAX_PX = 48             # a bar is at most this thick
 BAR_SLOT_SHARE = 0.64       # and never fills its slot
 MARKER_PX = 9               # visible dot diameter: at least 8 px
@@ -88,14 +88,13 @@ def _dot_style(style):
 # Constants and helpers that only draw_bar uses. Their names start with BAR_ / _bar_ so that, in a
 # generated script (all drawing modules in one namespace), they cannot replace another module's.
 #
-# How the pieces of a chart spec reach draw_bar (the registry names the options; these forms are the
-# drawing code's reading of "the chart spec resolves it"):
+# How the pieces of a chart spec reach draw_bar:
 #   hierarchy levels   fields["category"] as a list of columns from the outer level to the inner one
 #                      (or category, category2, category3); a parent row leaves the inner columns empty
 #   reference_lines    each entry a number, a {"label": ..., "value": ...} pair, or the name of a column
 #                      of the sheet that holds that one value (the line is labelled with name and value)
 
-BAR_LABEL_CHARS = 28          # a category label wraps after this many characters (builder's choice)
+BAR_LABEL_CHARS = 28          # a category label wraps after this many characters (engine choice)
 BAR_INDENT = "\u00a0" * 4     # one hierarchy level of indent in front of a category label
 BAR_HAIRLINE_PX = 1           # reference lines and interval whiskers
 BAR_TARGET_PX = 3             # target marker line: heavier than a whisker, lighter than a bar
@@ -152,7 +151,7 @@ def _bar_title_below(fig, ax, text, options, style):
 
 
 def _bar_refuse(options):
-    """Stop on options that a hard rule removes (research doc 08: R-AX1, R-AX4, R-AX6, L03)."""
+    """Stop on options that a hard rule removes."""
     if options.get("three_d"):
         raise ValueError("bar: three_d is not drawn (hard rule: no 3-D)")
     if options.get("dual_axis"):
@@ -496,8 +495,7 @@ def draw_bar(data, fields, options, style):
 # Constants and helpers that only draw_line uses. Their names start with LINE_ / _line_ so that,
 # in a generated script (all drawing modules in one namespace), they cannot replace another module's.
 #
-# How the pieces of a chart spec reach draw_line (the registry names the options; these forms are
-# the drawing code's reading of "the chart spec resolves it"):
+# How the pieces of a chart spec reach draw_line:
 #   a second y column                    fields["y2"] (or fields["y"] as a list of two)
 #   reference_lines / x_reference_lines  each entry a number (or date / category for x), a
 #                                        {"label": ..., "value": ...} pair, or the name of a column
@@ -509,17 +507,17 @@ def draw_bar(data, fields, options, style):
 #   a gap                                a row whose y is empty; rows that are simply absent are not seen
 
 LINE_HAIRLINE_PX = 1          # reference lines, context and spaghetti lines, leaders
-LINE_CENTER_PX = 4            # the centre line over a spaghetti of thin lines (research doc 08, 4.13: 2.5-3 pt, proposed)
+LINE_CENTER_PX = 4            # the centre line over a spaghetti of thin lines: 3 pt (proposed)
 LINE_SPAGHETTI_ALPHA = 0.6    # many thin lines: let crossings show through (engine choice)
-LINE_FILL_ALPHA = 0.16        # fill between two lines: a wash, not a block (engine choice; dataviz: about 10 %)
-LINE_SPAN_ALPHA = 0.5         # shaded period: the grid gray, lighter (research doc 14, CMP-03: light gray)
+LINE_FILL_ALPHA = 0.16        # fill between two lines: a wash, not a block (engine choice)
+LINE_SPAN_ALPHA = 0.5         # shaded period: the grid gray, lighter
 LINE_DASH = (0, (4, 3))       # dashed: reference, plan and benchmark lines (never the grid)
 LINE_ISO_DATE = r"\d{4}-\d{2}(-\d{2})?([ T]\d{2}:\d{2}(:\d{2}(\.\d+)?)?)?"
 LINE_QUIET_MARKERS = ("o", "s", "^", "D", "v", "P")   # gray lines share a colour: their dots tell them apart
 LINE_ZOOM_SHARE = 0.42        # height of the panel that enlarges background lines (engine choice); at most half
 LINE_ZOOM_NOTE = "Other series, enlarged scale"       # its name (options["words"]["enlarged"] replaces it)
 LINE_GAP_NOTE = "No data"     # written at a gap when annotate_gaps is on (options["gap_label"] replaces it)
-LINE_LOG_NOTE = "log scale"   # added to the title of a logarithmic axis (research doc 08, R-AX5)
+LINE_LOG_NOTE = "log scale"   # added to the title of a logarithmic axis
 LINE_CENTER_NOTE = "Mean"     # name of the centre line (options["center_label"] replaces it)
 
 

@@ -74,7 +74,6 @@ class ChartRef(Spec):
     panel: str | None = Field(default=None, pattern=CHART_ID)   # for a composite form: the chart in its panels
     options: dict[str, Any] = Field(default_factory=dict)        # draw options the row asks for
     when: list[Condition] = Field(default_factory=list)          # extra conditions for this entry only
-    note: str | None = None
 
 
 class Forbidden(Spec):
@@ -92,21 +91,17 @@ class Forbidden(Spec):
 
 
 class DecisionRow(Spec):
-    """One row of research doc 08, section 2.2: intent x data condition -> candidates."""
+    """One row of the decision table: intent x data condition -> candidates."""
 
-    id: str = Field(pattern=r"^[A-KX]\d{1,2}$")                   # the row id of doc 08
+    id: str = Field(pattern=r"^[A-KX]\d{1,2}$")
     intent: Intent
-    when_text: str                                               # the source condition, in words
+    when_text: str                                               # the condition in words
     when: list[Condition] = Field(default_factory=list)          # all must hold
-    when_any: list[Condition] = Field(default_factory=list)      # at least one must hold (an "or" in the source)
-    when_unexpressed: list[str] = Field(default_factory=list)    # parts no data-shape variable can test yet
-    when_any_unexpressed: list[str] = Field(default_factory=list)   # untestable members of the "or"
+    when_any: list[Condition] = Field(default_factory=list)      # at least one must hold (an "or" in the words)
     recommend: list[ChartRef] = Field(min_length=1)
     alternative: list[ChartRef] = Field(default_factory=list)
     forbid: list[Forbidden] = Field(default_factory=list)
-    unmapped: list[str] = Field(default_factory=list)            # charts of the source row with no registry item
     source: list[str] = Field(min_length=1)
-    notes: str | None = None
 
     def chart_ids(self) -> list[str]:
         ids: list[str] = []
@@ -119,8 +114,7 @@ class DecisionRow(Spec):
 
 
 class DecisionTable(Spec):
-    source: str
-    hit_policy: Literal["collect"]          # every matching row adds its candidates (doc 16, section 7.2)
+    hit_policy: Literal["collect"]          # every matching row adds its candidates
     rows: list[DecisionRow] = Field(min_length=1)
 
     @model_validator(mode="after")
@@ -148,7 +142,7 @@ class RuleTarget(Spec):
 
 
 class HardRule(Spec):
-    """A rule that removes a candidate outright (doc 16, section 9.2 item 4)."""
+    """A rule that removes a candidate outright."""
 
     id: str = Field(pattern=r"^HR-\d{2}$")
     name: str = Field(pattern=r"^[a-z][a-z0-9_]*$")
@@ -164,7 +158,6 @@ class HardRule(Spec):
     exempt_requires: str | None = None                           # the exemption counts only when this setting is on
     proposed: bool = False
     source: list[str] = Field(min_length=1)
-    notes: str | None = None
 
     @model_validator(mode="after")
     def _exemption_is_complete(self) -> "HardRule":
@@ -174,7 +167,6 @@ class HardRule(Spec):
 
 
 class HardRules(Spec):
-    source: str
     rules: list[HardRule] = Field(min_length=1)
 
     @model_validator(mode="after")
@@ -191,11 +183,9 @@ class HardRules(Spec):
 # ---------------------------------------------------------------- chart-kind priority
 
 class TypePriority(Spec):
-    """Per intent, the order in which chart kinds win a tie. No weights (doc 16, section 9.2 item 5)."""
+    """Per intent, the order in which chart kinds win a tie. No weights."""
 
     proposed: bool
-    basis: str
-    source: list[str] = Field(min_length=1)
     order: dict[Intent, list[str]]
 
     @model_validator(mode="after")

@@ -5,7 +5,7 @@ the copies of other drawing modules. So everything here uses only what `_base` p
 the module-level names below, and every module-level name starts with `part`/`PART` so that
 it cannot collide with a helper of another module in the same script.
 
-Shared rules (dataviz skill): no title inside the picture, direct labels before a
+Shared rules: no title inside the picture, direct labels before a
 legend, text in the text colours (white or near-black inside a fill), a surface-coloured gap
 between touching marks, horizontal text only, the same picture for the same input.
 
@@ -31,8 +31,8 @@ from ._base import (
     series_colors,
 )
 
-# Mark sizes in slide pixels (dataviz skill, references/marks-and-anatomy.md).
-PART_ICON_MAX_PX = 24       # keeps the icon and circle limits
+# Mark sizes in slide pixels (engine defaults).
+PART_ICON_MAX_PX = 24       # an icon is at most this large
 PART_ROW_MIN_R_PX = 12
 PART_BAR_MAX_PX = 76        # a bar is at most this thick
 PART_SLOT_SHARE = 0.64      # a bar never fills its slot
@@ -40,11 +40,11 @@ PART_GAP_PX = 2             # surface-coloured gap between touching marks
 PART_LABEL_GAP_PX = 6       # between a mark and its direct label
 PART_LINE_PX = 2.5
 PART_MARGIN_PX = 12         # air kept free at the edge of a canvas picture
-PART_LABEL_CHARS = 28       # a label wraps after this many characters (builder's choice)
+PART_LABEL_CHARS = 28       # a label wraps after this many characters (engine choice)
 PART_BIG = 2.5              # the one big number of a picture, as a multiple of the chart text size
-                            # (builder's choice; the theme has no size for it)
-PART_MIN_RADIUS_PX = 40     # below this a pie or a set circle is not readable (builder's choice)
-PART_ICONS_PER_ROW = 25     # most icons in one pictogram row (builder's choice)
+                            # (engine choice; the theme has no size for it)
+PART_MIN_RADIUS_PX = 40     # below this a pie or a set circle is not readable (engine choice)
+PART_ICONS_PER_ROW = 25     # most icons in one pictogram row (engine choice)
 PART_ICON_UNITS = (1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000, 10000)
 PART_VENN_GRID = 240        # sampling grid for the regions of a Venn diagram (cells per side)
 
@@ -82,7 +82,7 @@ def _part_columns(fields, role):
 
 
 def _part_refuse(name, options):
-    """Stop on options that a hard rule removes (research doc 08, R-AX1, R-AX4, R-AX6, L03)."""
+    """Stop on options that a hard rule removes."""
     if options.get("three_d"):
         raise ValueError("%s: three_d is not drawn (hard rule: no 3-D)" % name)
     if options.get("dual_axis"):
@@ -265,10 +265,10 @@ def draw_stacked_bar(data, fields, options, style):
     fields   series     the column that names the segments; the first series sits next to the axis
              value      one number per category and series (long form)
              category   optional: without it (or with single_bar) the sheet is one bar
-             total      optional (not in the registry's field list): printed at the end of each summed bar
-             summary    optional (not in the registry's field list): one number per bar printed at its end,
+             total      optional: printed at the end of each summed bar
+             summary    optional: one number per bar printed at its end,
                         for example a net-positive score or an NPS; named once on the first bar
-             n          optional (not in the registry's field list): sample size under the category label
+             n          optional: sample size under the category label
     options  stack        "stacked" (default), "percent" (each bar scaled to 100 %; the same as value_axis
                           "percent") or "diverging" (series in their order from most negative to most positive,
                           the middle one of an odd count centred on zero)

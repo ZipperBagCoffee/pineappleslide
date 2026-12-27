@@ -16,7 +16,7 @@ from .quality import _crossed_variances
 
 
 def _study(task, results, **checks):
-    # Nelson rule one, beyond the control limits (doc 03, section 4.1).
+    # Nelson rule one, beyond the control limits.
     for frame, _ in results.values():
         for name in list(frame):
             if not name.endswith("_lcl"):

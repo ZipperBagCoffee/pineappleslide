@@ -1,6 +1,6 @@
 """Structure -> DiagramScene: places a checked structure into its picture, or says why it cannot.
 
-Procedure (research doc 12, section 2.2: "do not shrink to fit, place again"):
+Procedure (OPF, Open Presentation Format: do not shrink to fit, place again):
 
     1. element limits of the template (registry/diagrams/layout.yaml) - above a limit nothing is drawn
     2. for each text size from body (flows and trees) or chart_text down to chart_text_min, and each variant of
@@ -35,7 +35,7 @@ class LayoutError(SpecError):
 
 
 def check_limits(structure: Structure) -> None:
-    """Element counts against the template's limits (research doc 11 check G7). Raises LayoutError naming each limit broken."""
+    """Element counts against the template's limits. Raises LayoutError naming each limit broken."""
     spec, layout = structure.spec, load_layout()
     counts = {
         "process": {"max_nodes": len(structure.order), "max_back_edges": len(structure.back)},
@@ -58,7 +58,7 @@ def check_limits(structure: Structure) -> None:
         raise LayoutError(
             f"diagram {spec.id!r} ({spec.template}) has more elements than the template's limit and is not drawn:\n"
             + "\n".join(f"  - {item}" for item in broken)
-            + "\n  Group the elements, split the diagram, or use a table (research doc 11, DR-21)."
+            + "\n  Group the elements, split the diagram, or use a table."
         )
 
 
@@ -158,7 +158,7 @@ def layout_diagram(structure: Structure, style: dict, *, value_lines: dict[str, 
         f"{spec.size.width}x{spec.size.height} px picture with text of {style['font_size_min_pt']:g} pt or larger, "
         "so it is not drawn: it has more elements, or longer labels, than this template can place at this size.\n"
         f"  At {style['font_size_min_pt']:g} pt:\n" + "\n".join(f"  - {reason}" for reason in dict.fromkeys(last_reasons))
-        + "\n  Shorten the labels, group the elements or split the diagram (research doc 11, DR-21 and DR-33)."
+        + "\n  Shorten the labels, group the elements or split the diagram."
     )
 
 

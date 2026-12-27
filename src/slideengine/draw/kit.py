@@ -275,7 +275,7 @@ def words_of(fig):
 
 def save_picture(fig, stem, dpi):
     """Write <stem>.png and <stem>.svg, then release the figure. Its letters are drawn as shapes, so the svg also carries its words, for a
-    search, for a screen reader, and to see that it shows what the version that was judged showed."""
+    search, for a screen reader, and to tell whether a picture drawn again still says the same."""
     words = words_of(fig)
     fig.savefig(str(stem) + ".png", dpi=dpi, metadata={"Software": None})
     fig.savefig(str(stem) + ".svg", metadata={"Date": None, "Creator": None, "Description": words})

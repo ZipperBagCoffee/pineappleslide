@@ -1,5 +1,5 @@
 """What the person gives the engine: the question, the data, and optional facts
-that data alone cannot tell (research doc 18, section 5.2)."""
+that data alone cannot tell."""
 
 from __future__ import annotations
 

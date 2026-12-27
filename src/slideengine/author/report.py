@@ -198,13 +198,13 @@ def _finished(model: Model, brief: Brief, review: Review, place: Path) -> tuple[
 
 def agreeing(model: Model, brief: Brief, findings: Findings, report: Report) -> tuple[Findings, list[str]]:
     """The findings with conditions and doubts that agree with the pages, and what the person has to know about them. Both were written when the analysis was done;
-    since then the pages were counted again and corrected. A report said that a gain is gone between 9 and 15%, and its summary still 15% (hotels)."""
+    since then the pages were counted again and corrected, and the summary must not say another number than they do."""
     conditions, evidence = findings.conditions, report.evidence
     lines, drawn = [*conditions, *findings.thought("doubts")], [label for picture in report.pictures.values() for label in picture.labels]
     known = known_numbers(brief.question, "\n".join([brief.context, *drawn]), brief.sources, evidence)     # a number worked out while drawing stands on a page and is no fact
     if not lines:
         return findings, []
-    # what was worked out again may stand in the notes alone: a page said nothing of it, its notes 12 and 36 weeks, and the summary still 5 and 12 (hotels)
+    # what was worked out again may stand in the notes alone
     notes = ["", *(" ".join(fill(page.notes, evidence).text.split()) for page in report.story.pages)]
     pages = [f"{said}\nIts speaker notes: {noted}" if noted else said for said, noted in zip(page_words(report), notes)]
 
@@ -224,8 +224,8 @@ def agreeing(model: Model, brief: Brief, findings: Findings, report: Report) -> 
 
 def _corrected(lines: list[str], answer: dict[str, Any], pages: list[str], evidence: Evidence, known: Known) -> tuple[list[str], list[int]]:
     """The lines with other words in the place of those that are not so any more, and the numbers of those that were named and could not be put right. The rest of
-    a line stays: asked for whole lines, a model wrote ten of nineteen anew, and what the pages do not say was gone. So a change also gives the words of a page
-    that contradict the line: with "not mentioned" as the reason the only word on what nobody had measured went."""
+    a line stays: asked for whole lines, a model writes them anew, and what the pages do not say is gone. A change also gives the words of a page that contradict the
+    line: that no page mentions a thing is no reason to drop the only word on it."""
     changes: dict[int, list[tuple[int, int, str]]] = {}
     wrong: dict[int, list[str]] = {}
     for item in need(answer, "lines", list):

@@ -133,7 +133,7 @@ def _diagrams(inputs, profile, ledger, client):
         except LlmError:
             if inputs.llm != "replay" or request is inputs:
                 raise
-            # Early recordings used the original question alone.
+            # A replay folder may hold an answer that was recorded for the question alone.
             return plan_diagrams(inputs, profile, ledger, client)
     except LlmError as exc:
         # Only the reference diagram needs a model. Keep the row flow and any decomposition.

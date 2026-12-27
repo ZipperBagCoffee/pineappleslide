@@ -1,7 +1,7 @@
 """Data shape of the table a chart would show: the values the selection rules test.
 
-The variables are those of `charts/registry.py` (SHAPE_VARS; research doc 08 section 2.1, doc 16
-section 3), computed for the table as it will be drawn, plus the question-side variables that
+The variables are those of `charts/registry.py` (SHAPE_VARS), computed for the table as it will be
+drawn, plus the question-side variables that
 `registry/charts/selection.yaml` names (`extra_variables`). A variable that cannot be computed
 is left out, so a condition on it evaluates to "unknown" (None), not to false.
 

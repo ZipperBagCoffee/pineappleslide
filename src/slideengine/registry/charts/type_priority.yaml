@@ -1,18 +1,15 @@
-# Chart-kind priority per intent: the last, deterministic tie-break of the intent path
-# (doc 16, section 9.2 item 5 and section 4.3 layer 4). No weights.
+# Chart-kind priority per intent: the last, deterministic tie-break of the intent path. No weights.
 #
-# The research gives no ready-made list, so this order is a proposal derived from sourced
+# No ready-made list was found, so this order is a proposal derived from
 # attributes of the registry items. Within an intent the charts are ordered by
-#   1. tier: core, then extended, then discouraged (doc 14 section 7.2)
-#   2. the intent is the chart's primary intent, then secondary (doc 14 section 2)
-#   3. familiarity: high, medium, low (doc 14 sections 5.3 and 7.3: the familiar chart wins a tie)
+#   1. tier: core, then extended, then discouraged
+#   2. the intent is the chart's primary intent, then secondary
+#   3. familiarity: high, medium, low (the familiar chart wins a tie)
 #   4. registry id
 # and any chart a decision row of that intent names but that does not carry the intent
 # (composite forms, cross-intent alternatives) follows at the end in row order.
 
 proposed: true
-basis: 'Derived by rule from registry attributes: tier, primary before secondary intent, familiarity, registry id; charts named only by a decision row of the intent are appended in row order.'
-source: [doc 16 section 9.2 item 5 and section 4.3 (a priority list is needed; no list is given), doc 14 section 7.2 (tier), doc 14 sections 5.3 and 7.3 (familiarity wins a tie; proposed there), doc 08 section 2.2 (charts named by the decision rows)]
 order:
   MAGNITUDE:
     - CH-0001    # GEN-001 Column chart

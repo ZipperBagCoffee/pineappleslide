@@ -1,8 +1,7 @@
 """Measurements on a placed diagram: overlaps, overflowing text, lines across boxes, crossings, bends.
 
 Works on the DiagramScene alone (the coordinates that go to the xlsx sheets), so the same
-numbers can be taken of any scene, whoever placed it. Research doc 11 section 6.3 (checks
-G21, G22, G23, G26), check G10; doc 13 section 7.1 step D7 (geometry checks by algorithm).
+numbers can be taken of any scene, whoever placed it.
 """
 
 from __future__ import annotations

@@ -45,7 +45,7 @@ class PictureBlock(Spec):
     kind: Literal["picture"]
     name: str = Field(pattern=NAME)
     shows: str = Field(min_length=20)           # what the reader sees and concludes, one or two sentences
-    options: list[Form] = Field(min_length=1, max_length=4)     # forms that were weighed. With two asked of everything, 14 of 54 pictures had one that stood there to be turned down
+    options: list[Form] = Field(min_length=1, max_length=4)     # forms that were weighed. Were two asked for, one would often stand there only to be turned down
     form: str = Field(min_length=10)            # the one that was chosen, described so that it can be drawn
     because: str = ""                           # what the reader compares in it, and why this form shows it best. Whoever gives another form gives another reason
     tables: list[str] = Field(default_factory=list)
@@ -115,8 +115,7 @@ class Band(Spec):
 
 class Kept(Spec):
     """Words without which a statement of a page would be false, or claim more than is shown: an objection was answered with them. Whoever makes
-    the page shorter may say them in another way, or take the whole statement off, but should not leave it there without them. (In one round nine of
-    thirteen late objections had been answered before, and the answer was taken off the page again.)"""
+    the page shorter may say them in another way, or take the whole statement off, but should not leave it there without them."""
 
     words: str = Field(min_length=1)
     because: str = ""
@@ -225,7 +224,7 @@ def bare(text: str) -> str:
 
 
 def labels(form: str) -> list[str]:
-    """What a picture is to say: the words in quotation marks. The rest of its form tells how it is drawn, and stood in two pictures as if it were a label."""
+    """What a picture is to say: the words in quotation marks. The rest of its form tells how it is drawn, and is no label."""
     return [next(filter(None, found)) for found in _LABEL.findall(form)]
 
 

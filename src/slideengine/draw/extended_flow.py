@@ -255,7 +255,7 @@ def draw_sankey(data, fields, options, style):
         fills = [colors["accent"] if named else colors["context"]
                  for named in _xf_named(table[list(stages)].itertuples(index=False), options)]
     else:
-        # In the time view, emphasise the two largest cohorts (SPC-305).
+        # In the time view, emphasise the two largest cohorts.
         order = np.argsort(-np.bincount(origin, weights=shares), kind="stable")
         palette = colors["categorical"]
         hues = {j: palette[i % len(palette)] if mode == "parallel_sets" or i < 2 else colors["context"]

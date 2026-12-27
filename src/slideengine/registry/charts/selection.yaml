@@ -1,18 +1,17 @@
 # Rules of chart selection that are not rows of the decision table, hard rules or the priority list.
 # Selection code evaluates these; it has no branch on a chart, method or field name.
-# `proposed: true` marks what no outside source fixes. "doc 17" and the like are
-# the working papers behind the rules.
+# `proposed: true` marks what no outside source fixes.
 
 settings:
-  allow_dual_axis_bar_line: {value: false, source: "doc 08 section 2.3 step 3: the bar-plus-line dual axis is an exception that must be switched on (hard rule HR-16)"}
+  allow_dual_axis_bar_line: {value: false, source: "engine default (hard rule HR-16): the Financial Times Visual Vocabulary accepts bars for an amount with a line for a rate, the UK Government Analysis Function advises against two axes, so it must be switched on"}
   snapshot_significant_digits: {value: 12, proposed: true, source: "engine default: numbers in a record's data conditions are written with this many significant digits, so that the last bits of a sum taken in another row order do not change the record"}
-  label_char_px: {value: 9, proposed: true, source: "engine proposal: width of one label character at the smallest chart font, used to tell whether category labels fit side by side in the slot (doc 08 section 4.11 R-LC1 gives no number)"}
+  label_char_px: {value: 9, proposed: true, source: "engine default: width of one label character at the smallest chart font, used to tell whether category labels fit side by side in the slot"}
 
 # Selection variables beyond the data-shape variables of charts/registry.py (SHAPE_VARS). They describe the
 # question and the fact, not the table. decision_table_extra.yaml and the rules below may test them.
 extra_variables:
   calendar_cycle: "one complete week or annual cycle of named calendar categories (GEN-016)"
-  fact_type: "type of the fact the chart's title states (F01 to F18, doc 17 section 4.3)"
+  fact_type: "type of the fact the chart's title states (F01 to F18)"
   has_focus: "the question or the title fact names one or two items to single out"
   basis: "comparison basis of the question (specs/question.py ComparisonBasis)"
   labels_fit: "the category labels fit side by side in the slot (n_categories x max_label_len x settings.label_char_px <= slot width)"
@@ -59,35 +58,35 @@ fact_intents:
     F17: [FLOW, DEVIATION, PART_WHOLE]
     F18: [DEVIATION, MAGNITUDE, UNCERTAINTY]
   proposed: true
-  source: "doc 17 section 4.3 (column 'standard chart' names the decision rows of each fact type) and section 1.2 (intent to fact types); the lists are the engine's reading of those two tables"
+  source: "engine default: the intents of the standard charts of each fact type"
 
 # Which specialist field the data belongs to. A method's standard chart from that field wins over one from another.
 domain_signals:
   proposed: true
-  source: "engine proposal; the field names are the `domain` values of registry/charts/items (doc 15 section 2)"
+  source: "engine proposal; the field names are the `domain` values of registry/charts/items"
   rules:
     - {domain: survival-clinical, when: [{var: has_censoring, op: ==, value: true}]}
     - {domain: experiment-causal, when: [{var: has_treatment, op: ==, value: true}]}
 
-# Decision point 1, the transform (doc 17 section 6.3 D1). The first rule whose fact type and conditions match wins.
+# Decision point 1, the transform. The first rule whose fact type and conditions match wins.
 transforms:
   proposed: true
-  source: "doc 17 section 6.3 D1 (the fact type decides; a proposal there)"
+  source: "engine default: the fact type decides"
   rules:
     - {id: TR-1, fact_types: [F02, F03, F17], transform: difference, reason: "a difference or a deviation is drawn as the difference itself, so that the reader does not have to subtract"}
     - {id: TR-2, fact_types: [F04, F16], transform: share, reason: "a share of a whole is drawn as a share"}
     - {id: TR-3, fact_types: [F05], transform: cumulative, reason: "concentration is read from the running total"}
     - id: TR-4
       fact_types: [F08]
-      when: [{var: n_series, op: '>=', value: 2}, {var: series_scale_ratio, op: '>=', value: 5, proposed: true, note: "doc 17 says 'when the series differ in unit or size' without a number"}]
+      when: [{var: n_series, op: '>=', value: 2}, {var: series_scale_ratio, op: '>=', value: 5, proposed: true}]
       transform: index
       reason: "series of very different size are indexed to their first value so that their trends can be compared"
     - {id: TR-0, fact_types: [], transform: raw, reason: "the values are shown as they are"}
 
-# Read-mode and intent rules on candidates (doc 17 section 1.3, rules derived from Saket et al.; section 10.3 R13).
+# Read-mode and intent rules on candidates.
 candidate_rules:
   proposed: true
-  source: "doc 17 section 1.3 (translation into engine rules is a proposal there) and section 10.3 R13; RM-3 is doc 08 section 2.3 step 3 (first hard constraint: a bar whose value axis cannot include zero is replaced by a dot plot, row A5)"
+  source: "RM-1 and RM-2 are derived from Saket et al. 2018; RM-3: a bar whose value axis cannot include zero is replaced by a dot plot, as in decision row A5"
   rules:
     - id: RM-5
       description: "GEN-109 sizes nodes by centrality and labels key nodes."
@@ -118,7 +117,7 @@ candidate_rules:
     - id: RM-3
       intents: [MAGNITUDE, RANKING]
       description: "Values so close that their difference cannot be seen from a zero baseline are not drawn as bars; a dot plot, which need not start at zero, takes their place."
-      when: [{var: range_ratio, op: <=, value: 1.1, note: "same bound as row A5 in decision_table_extra.yaml; doc 08 gives no number"}]
+      when: [{var: range_ratio, op: <=, value: 1.1}]    # same bound as row A5 in decision_table_extra.yaml
       applies_to: {archetypes: [bar, grouped_bar, stacked_bar]}
       effect: remove
     - id: RM-8
@@ -135,7 +134,7 @@ candidate_rules:
       options: {sort: desc}
     - id: RM-7
       description: "A comparison chart needs at least two rows: one value on its own is a sentence or a tile, not a lone bar or dot."
-      when: [{var: n_rows, op: <=, value: 1, note: "one row = one mark, so there is nothing to compare it with"}]
+      when: [{var: n_rows, op: <=, value: 1}]
       applies_to: {archetypes: [dot_plot, bar, lollipop, scatter, grouped_bar, diverging_bar]}
       effect: remove
     - id: RM-10
@@ -149,11 +148,11 @@ candidate_rules:
       applies_to: {archetypes: [strip]}
       effect: remove
 
-# Decision point 3, the arrangement (doc 17 section 6.3 D3; doc 08 sections 4.3 and 4.11). Every rule whose
+# Decision point 3, the arrangement. Every rule whose
 # conditions hold sets its options on the chosen chart, if the chart's drawing archetype has that option.
 arrangement:
   proposed: true
-  source: "doc 08 section 4.3 (order), section 2.3 step 4 (time on the horizontal axis, horizontal bars for long labels), section 4.11 R-LC1; doc 17 section 6.3 D3"
+  source: "Wilke, Fundamentals of Data Visualization (order, horizontal bars for long labels); Draco, Moritz et al. 2019 (time on the horizontal axis)"
   rules:
     - {id: AR-1, description: "time and ordered categories keep their own order", when: [{var: category_type, op: in, value: [T, O]}], options: {sort: none}}
     - id: AR-2
@@ -178,19 +177,19 @@ arrangement:
       applies_to: {archetypes: [heatmap]}
       options: {flow_totals: true}
 
-# Decision point 4, the emphasis (doc 17 section 6.3 D4 and section 4.3, column 'emphasis').
+# Decision point 4, the emphasis.
 emphasis:
-  max_targets: {value: 2, proposed: true, source: "doc 17 section 6.3 D4 (at most two targets, the rest gray; a proposal there)"}
+  max_targets: {value: 2, proposed: true, source: "engine default: at most two targets, the rest gray"}
   means:
     value: {default: color, F02: color, F03: color, F08: line, F09: line, F10: color, F11: color, F13: band, F15: line}
     proposed: true
-    source: "doc 17 section 4.3, column 'emphasis' (trend line for a trend, reference line at a change point, band for a range); mapped to the means of specs/figure.py by the engine"
+    source: "engine default: trend line for a trend, reference line at a change point, band for a range; the means are those of specs/figure.py"
 
 # Is the sum of the plotted values a meaningful whole (data-shape variable sums_to_whole)? Decided from the title
-# fact; when neither list matches the variable is left unknown and pies and stacks stay out (doc 16 section 9.1).
+# fact; when neither list matches the variable is left unknown and pies and stacks stay out.
 whole:
   proposed: true
-  source: "doc 16 section 9.1 ('is the sum a meaningful whole': semantic rule, careful side when unsure) and section 2.6 (stack only summative aggregates)"
+  source: "engine default: careful side when unsure; stack only summative aggregates: Draco (Moritz et al. 2019)"
   additive_aggregations: [sum, count]
   share_fact_types: [F04, F05, F16]
   other_aggregations: [mean, median, rate, min, max, count_distinct]
@@ -205,7 +204,7 @@ natural_order:
   source: "engine data: the cardinal numbers of each report language, from zero"
 
 rate_units: {value: ["%", "pp"], proposed: true, source: "engine proposal: units of ledger facts that are ratios (registry/methods/limits.yaml display.unit_suffixes; percentage points from the comparison methods)"}
-outlier_iqr_multiplier: {value: 1.5, source: "doc 17 section 4.2 [VODER]: below Q1 - 1.5 IQR or above Q3 + 1.5 IQR (data-shape variable has_outliers)"}
+outlier_iqr_multiplier: {value: 1.5, source: "Voder (Srinivasan et al. 2018): below Q1 - 1.5 IQR or above Q3 + 1.5 IQR (data-shape variable has_outliers)"}
 
 # Extra inputs a registry item names in `needs`, as conditions. A need not listed here cannot be tested and passes.
 needs:
@@ -272,7 +271,7 @@ engine_rules:
   DRAW-OPTIONS: "drawing inputs supplied by the table and fact metadata"
   RANK-VARIANT: "among equally ranked variants the more specific option set wins"
 
-# Proposed handover metadata for method outputs (implemented.yaml, doc 15 section 3).
+# Proposed handover metadata for method outputs (implemented.yaml).
 # Keys are output contracts, never raw data-set fields.
 handover:
   proposed: true
@@ -600,7 +599,7 @@ handover:
     learning:
       plot: {x_label: "Training examples", y_label: "Score (mean ± SD)", band_labels: ["", ""]}
     drift:
-      guide_source: "SPC-171 reference lines, doc 18 MTH-109 monitoring conventions"
+      guide_source: "Population stability index limits 0.1 and 0.25: SAS Global Forum 2010, Paper 288-2010 (a working convention, not derived from statistics)"
       plot: {y_label: "Population stability index", x_label: "Monitoring period (first window is the reference)"}
     distribution_shift:
       plot: {x_label: "Reference bin", y_label: "Share of observations (%)", words: {bin_note: "PSI contribution per bin"}}
@@ -718,7 +717,7 @@ handover:
     forecast: {history: actual, bounds: [lower_80, upper_80]}
   index_guide_source: "GEN-033 base period of the index"
   symbolic_lines: [diagonal]
-  # Doc 08 prohibitions. Conditions on the table/fields are checked
+  # Practices the decision table forbids. Conditions on the table/fields are checked
   # against the actual bindings, separately from drawing options.
   proposed_practices:
     "a different colour for every category": &rainbow {archetypes: [bar], shape: {category_colors: true}}
@@ -734,8 +733,8 @@ handover:
     "bars at uneven intervals": {shape: {regular_interval: false}}
     "leaving slices out": {archetypes: [pie], shape: {missing_slices: true}}
     "a legend of 8 colours": {archetypes: [line, stacked_area], shape: {crowded_legend: true}}
-  max_bars: 20  # doc 08 A2/A3, includes the folded remainder
-  legend_limit: 8  # doc 08 C4
+  max_bars: 20  # decision rows A2 and A3, includes the folded remainder
+  legend_limit: 8  # decision row C4
   references: {lsl: lower_spec, target: target, usl: upper_spec}
   # Slot roles for the composite_layout and annotation_overlay archetypes.
   layouts:

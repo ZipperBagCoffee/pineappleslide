@@ -4,8 +4,7 @@ A DiagramSpec is the same shape for every template; what the template needs beyo
 edges travels in `spec.options` and is validated here once (the option models below).
 `read_structure` returns the structure in the form the layout uses, or raises StructureError
 listing every problem. A shape must not imply a relation the input does not hold
-(research doc 11, section 2.4 rule J5 and check G2; doc 13, section 4.5: structure rules are
-checked by algorithm, not by a model).
+(rule J5). Structure rules are checked by algorithm, not by a model.
 
 How each template reads a spec:
 

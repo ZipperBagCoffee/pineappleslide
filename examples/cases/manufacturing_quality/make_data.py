@@ -30,7 +30,7 @@ N_DUPLICATE_ROWS, N_MISSING_OPERATOR = 2, 2
 # Control chart constants for subgroups of 5 (NIST/SEMATECH e-Handbook of Statistical Methods,
 # section 6.3.2; Montgomery, Introduction to Statistical Quality Control, appendix table VI).
 D2, A2, D3, D4 = 2.326, 0.577, 0.0, 2.114
-CAPABILITY_GUIDELINE = 1.33   # minimum Cpk for an existing process, two-sided spec (research doc 03 section 4.3)
+CAPABILITY_GUIDELINE = 1.33   # minimum Cpk for an existing process, two-sided spec (Montgomery, as cited by Wikipedia)
 
 
 def operator_on_shift(hour: int) -> str:
@@ -167,9 +167,9 @@ def expected(frame: pd.DataFrame) -> dict:
         },
         "standard_charts": [
             {"name": "Xbar-R control chart", "catalog_id": "SPC-186",
-             "source": "research doc 03 section 3.1 (is the process stable)"},
+             "source": "NIST/SEMATECH e-Handbook, section 6.3.2; Minitab documentation"},
             {"name": "capability histogram with spec limits and capability indices", "catalog_id": "SPC-198",
-             "source": "research doc 03 section 3.1 (is the process capable)"},
+             "source": "NIST/SEMATECH e-Handbook, section 6.1.6; Minitab documentation"},
         ],
         "planted_facts": [
             {"id": "mean_shift", "fact_type": "F09",
@@ -190,7 +190,7 @@ def expected(frame: pd.DataFrame) -> dict:
         ],
         "tolerance": {
             "proposed": True,
-            "note": "Proposed by the example author. Limits and indices follow textbook formulas, so the engine "
+            "note": "Limits and indices follow textbook formulas, so the engine "
                     "should reproduce them closely once the duplicate rows are removed.",
             "match_realized": [
                 {"value": "realized.xbar_chart.*", "abs": 0.0005},

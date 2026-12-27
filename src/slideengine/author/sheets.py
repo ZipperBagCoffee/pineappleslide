@@ -64,8 +64,7 @@ def changed_pages(before: Report, after: Report) -> list[str]:
 @dataclass(frozen=True)
 class Claim:
     """Something that was objected to. It is open until an expert who has the pages before them says that it is settled, and again when its page changes
-    after that, or one on which it stood in between: whoever changes a page has answered it, and may have answered it badly. In one report a claim was
-    forgotten with any change of its page, and of 75 that were answered by an edit 70 had their page changed."""
+    after that, or one on which it stood in between: whoever changes a page has answered it, and may have answered it badly."""
 
     page: str                                   # its name: the cover's, or the id of a page
     problem: dict[str, Any]                     # page, weight, what

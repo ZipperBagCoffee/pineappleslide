@@ -1,7 +1,6 @@
 """Turns raw cells into typed values and decides what each column is.
 
-Rule layer only (research doc 16, section 3.3, layers 1 and 2; doc 18, section 5.1):
-cell patterns, a column-name dictionary and counts. No language model. A column
+Rule layer only: cell patterns, a column-name dictionary and counts. No language model. A column
 role given by the person wins over every rule here. The thresholds and word
 lists are data: registry/question/profile_rules.yaml.
 """

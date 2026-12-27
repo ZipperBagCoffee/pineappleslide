@@ -1,7 +1,7 @@
 """The decision log as text a person reads: one paragraph per chart (`record/decisions.md`).
 
-The sentences are built from the record itself and from the rule texts in the registry files
-(research doc 16 section 6.2: the record is a by-product of the decision, not a generated explanation).
+The sentences are built from the record itself and from the rule texts in the registry files:
+the record is a by-product of the decision, not a generated explanation.
 """
 
 from __future__ import annotations

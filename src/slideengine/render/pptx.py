@@ -45,8 +45,8 @@ def _hundredths_pt(pixels: float) -> int:
 
 
 def language_tag(language: str) -> str:
-    """Language tag written on every run; PowerPoint breaks and proofs text by it
-    (research review R1, appendix A1). It is a setting of the language's wording file."""
+    """Language tag written on every run; PowerPoint breaks and proofs text by it.
+    It is a setting of the language's wording file."""
     return language_setting(language, "office_language_tag")
 
 

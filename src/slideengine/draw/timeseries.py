@@ -5,13 +5,12 @@ it, next to the copies of the other drawing modules, all in one namespace. So
 everything here uses only what `_base` provides, and every module-level name
 starts with `_ts_` or `TS_` so that it cannot replace a name of another module.
 
-Shared rules (dataviz skill; research doc 08 section 4): no title
+Shared rules: no title
 inside the picture, direct labels before a legend, one accent plus context gray
 when something is emphasised, text in the text colours, bars and areas from zero,
 x values placed at their real distance, no rotated text.
 
-How the pieces of a chart spec reach these functions (the registry names the
-options; these forms are this module's reading of "the chart spec resolves it"):
+How the pieces of a chart spec reach these functions:
 
     a field that takes several columns   fields["lower"], fields["lower2"], fields["lower3"] (or one list)
     reference_lines / x_reference_lines  each entry a number (or date / category for x), a
@@ -43,7 +42,7 @@ from ._base import (
     series_colors,
 )
 
-# Mark sizes in slide pixels (dataviz skill, references/marks-and-anatomy.md).
+# Mark sizes in slide pixels (engine defaults).
 TS_MARKER_PX = 9              # visible dot diameter: at least 8 px
 TS_RING_PX = 2                # surface-coloured ring around a dot; also the gap between touching fills
 TS_LABEL_GAP_PX = 6           # between a mark and its direct label
@@ -54,12 +53,12 @@ TS_WASH_ALPHA = 0.10          # area fill: the series hue at about 10 % opacity
 TS_BAND_ALPHA = 0.16          # one interval band; nested bands add up, so the inner level is darker (engine choice)
 TS_STACK_ALPHA = 0.60         # stacked bands: softened so a large block is not a saturated fill (engine choice)
 TS_PLOT_SHARE = 0.8           # width of the plot in shares of the picture, for texts broken before the layout is known
-TS_SPAN_ALPHA = 0.5           # shaded period: the grid gray, lighter (research doc 14, CMP-03: light gray)
+TS_SPAN_ALPHA = 0.5           # shaded period: the grid gray, lighter
 TS_MAX_AXIS_LABELS = 8        # labels shown along the x axis (same as the line chart)
 TS_DASH = (0, (4, 3))         # dashed: reference, forecast and boundary lines (never the grid)
 TS_ISO_DATE = r"\d{4}-\d{2}(-\d{2})?([ T]\d{2}:\d{2}(:\d{2}(\.\d+)?)?)?"
 TS_GAP_NOTE = "No data"       # written at a gap when annotate_gaps is on (options["gap_label"] replaces it)
-TS_LOG_NOTE = "log scale"     # added to the title of a logarithmic axis (research doc 08, R-AX5)
+TS_LOG_NOTE = "log scale"     # added to the title of a logarithmic axis
 
 
 def _ts_display(options, column):
@@ -770,7 +769,7 @@ def draw_combo_bar_line(data, fields, options, style):
              flag (optional: rows to accent when highlight is "flagged")
     options  dual_axis      False (default): the line is read on the bars' axis (same unit).
                             True: the line has its own scale on the right. This is the one allowed
-                            second scale (amount bars + rate line; registry hard rule HR-16)
+                            second scale (amount bars + rate line)
              zero_baseline  True; False is refused (bars start at zero)
              log_scale      False; True is refused
              emphasis       categories whose bars take the accent colour (the rest turn gray)

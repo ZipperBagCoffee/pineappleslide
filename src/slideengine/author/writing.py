@@ -53,8 +53,8 @@ def faults_in(story: Story, brief: Brief, evidence: Evidence, known: Known) -> l
 
 
 def _no_worse_than(story: Story, brief: Brief, evidence: Evidence) -> Callable[[Story], Story]:
-    """Lets pages through that are made of these, unless these were right and they are not. Such a version went on to the repairs, and when they failed the
-    report was over or the edit lost, with a good version in hand."""
+    """Lets pages through that are made of these, unless these were right and they are not. Else such a version would go on to the repairs, and when they fail the
+    report would be over or the edit lost, with a good version in hand."""
     known = known_numbers(brief.question, brief.context, brief.sources, evidence)
     right = not faults_in(story, brief, evidence, known)
 
@@ -248,12 +248,11 @@ def _stands_without(words: str, was: Sequence[str], now: Sequence[str]) -> str:
 
 
 def _with_less_on_the_cover(story: Story, after: Story, brief: Brief, evidence: Evidence, judged: list[dict[str, Any]]) -> Story:
-    """The story with the cover it goes on with, where no editor had touched that. It was not to change then, and in five of seventeen reports a shorter
-    one was refused: the first page stayed heavier than it need be. It takes no more words than it has, and nothing up: the last expert
+    """The story with the cover it goes on with, where no editor had touched that. Then a shorter one is taken too, or the first page stays heavier
+    than it need be. It takes no more words than it has, and nothing up: the last expert
     chooses between two versions page by page, and with the cover from before that would be gone from the report. A plainer cover is a gain and no
     need. One that came without a reason, with a wrong number or without words that answered an objection is left out and the old one stays, so that
-    it never costs the edit. Words count and not letters: "confirm" was sent back for being longer than "commit", and the last reader thought of paying
-    (hotels)."""
+    it never costs the edit. Words count and not letters: "confirm" is no more to read than "commit"."""
     if after.cover() == story.cover():
         return after.model_copy(update={"keeps": story.keeps})
     known = known_numbers(brief.question, brief.context, brief.sources, evidence)
@@ -327,8 +326,7 @@ def as_json(story: Story) -> str:
 
 
 def unexplained(before: Story, after: Story, answer: dict[str, Any]) -> list[str]:
-    """The pages and pictures that are no longer there, and of which the answer does not say why they go. A page takes its pictures with it: asked about each of them again, ten
-    editors gave none of eighteen back."""
+    """The pages and pictures that are no longer there, and of which the answer does not say why they go. A page takes its pictures with it."""
     there, drawn = {page.seen() for page in after.pages}, {picture.name for _, picture in after.pictures()}
     gone = {page.id: page for page in before.pages if page.id not in [other.id for other in after.pages] and page.seen() not in there}
     told = " ".join(str(item.get("what")) for item in answer.get("goes") or [] if isinstance(item, dict) and str(item.get("why") or "").strip())
@@ -386,7 +384,7 @@ def _with_pictures(part: Any, known: dict[str, dict[str, Any]]) -> Any:
         return part
     if part.get("kind") == "picture":
         old = known.get(str(part.get("name")), {})
-        # The reason for the old form is none for another one: of 54 pictures 20 did not show, or not whole, what their reason named, mostly because they had become other ones.
+        # The reason for the old form is none for another one.
         reason = {"because": ""} if old and part.get("form", old["form"]) != old["form"] else {}
         return {**old, **reason, **part}
     return {key: _with_pictures(value, known) for key, value in part.items()}

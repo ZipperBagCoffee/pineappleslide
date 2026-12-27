@@ -17,7 +17,7 @@ A held chart ("part") is written as a dict:
 
 The parts come in options["parts"] (composite_layout) or options["base"] (annotation_overlay);
 the generated script copies the source of every archetype named there. Where options carry
-none (the gallery passes only the registry item's options), fields["parts"] / fields["base"]
+none (a call may pass only the registry item's options), fields["parts"] / fields["base"]
 are read instead. All parts read the one sheet of the composite chart.
 """
 
@@ -25,14 +25,14 @@ from ._base import ARCHETYPES, PX_PER_INCH, archetype, format_number, matplotlib
 
 CP_HAIRLINE_PX = 1            # threshold lines and arrows
 CP_LABEL_GAP_PX = 6           # between a mark and its label
-CP_MARKER_PX = 9              # visible dot diameter: at least 8 px (dataviz skill)
+CP_MARKER_PX = 9              # visible dot diameter: at least 8 px (engine default)
 CP_RING_PX = 2                # surface-coloured ring around a dot
-CP_SPAN_ALPHA = 0.5           # shaded period: the grid gray, lighter (research doc 14, CMP-03: light gray)
+CP_SPAN_ALPHA = 0.5           # shaded period: the grid gray, lighter
 CP_DASH = (0, (4, 3))         # dashed: threshold and summary lines (never the grid)
 CP_WRAP_CHARS = 22            # a note breaks into lines of about this many characters (engine choice)
-CP_COLUMN_SLOTS = {"table", "kpi_tiles"}        # slots that sit above or below their neighbour (doc 14: CMP-02, CMP-04)
+CP_COLUMN_SLOTS = {"table", "kpi_tiles"}        # slots that sit above or below their neighbour
 # Share of the picture a slot takes; the other slots split the rest evenly (engine choice;
-# options["shares"] replaces it). Doc 14 gives the arrangement (CMP-02, 04, 07, 15), not the sizes.
+# options["shares"] replaces it).
 CP_SHARES = {"table": 0.35, "kpi_tiles": 0.30, "extension": 0.25, "zoom_panel": 0.40}
 
 
@@ -183,7 +183,7 @@ def _cp_chart_categories(rows, spec):
 
 def _cp_data_rows(fig, ax, labels, heads, cells, options, style):
     """A table as data rows under a chart: one line of text per table row, each cell centred under
-    the chart's mark of the same name (research doc 14, CMP-02: the data row sits directly under the bars)."""
+    the chart's mark of the same name."""
     decimals, unit = options.get("value_decimals"), options.get("value_unit", "")
     size, color = style["font_size_min_pt"], style["colors"]["text_primary"]
     fig.draw_without_rendering()

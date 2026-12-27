@@ -1,6 +1,5 @@
 """Stats-only fact detectors: what stands out in the data although the question did not ask for it.
 
-Research doc 17 section 4 (fact types and their detection formulas) and section 5.3 (trivial facts).
 Every limit comes from `registry/insight/detectors.yaml` or, where the analysis stage owns it,
 from `registry/methods/limits.yaml`. A detector makes ledger facts (origin `stats_only`) and the
 table a chart of them would show; it never repeats a fact the analysis already gave.
@@ -201,7 +200,7 @@ class _Run:
     @staticmethod
     def _scale_by_effect(facts: list[Fact], effects: dict[str, float], largest: float | None = None) -> None:
         """Facts of one detector about the levels of one column: strength = (1 - p) x effect / largest effect,
-        so that the level that moved most leads (engine proposal; doc 17 section 4.2 gives no size term for these types).
+        so that the level that moved most leads (engine proposal).
         `largest` may come from a level without a fact of its own."""
         if largest is None:
             largest = max(effects.values(), default=0.0) if len(facts) > 1 else 0.0

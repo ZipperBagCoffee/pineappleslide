@@ -1,9 +1,7 @@
 # Rules for checking a diagram's elements against their evidence.
 # Read by slideengine/diagrams/registry.py; applied by diagrams/ground.py.
-# Sources: research doc 13 (doc 13) sections 4.2
-# (quoted words checked by string match), 4.6 (claim status and line style) and 6.3 (numbers only
-# from facts; conservation of counts). The research proposes the
-# rules; the concrete normalisation below is a default of the engine (proposed).
+# The rules (quoted words checked by string match, claim status and line style, numbers only from
+# facts, conservation of counts) and the normalisation below are proposed.
 
 quote_match:
   # A text_span quote must be found in the reference text character for character, after both
@@ -27,10 +25,10 @@ profile_counts:
   "@rows_removed": "rows removed before the analysis (n_rows_in_file minus n_rows; exact duplicate rows)"
 
 claim_status:
-  dashed: [hypothesis]            # doc 13 section 4.6: a hypothesised line is drawn dashed
+  dashed: [hypothesis]            # a hypothesised line is drawn dashed
   cause_edge:
     # A line of kind "cause" may carry a status other than hypothesis only when all three hold;
-    # otherwise it is lowered to `lowered_to`. A status is never raised (doc 13 section 4.6).
+    # otherwise it is lowered to `lowered_to`. A status is never raised.
     needs_randomized: true                 # RunInputs.randomized is true
     needs_evidence_kind: fact              # backed by a fact of the ledger, not by a quote
     needs_fact_causal_language: true       # that fact has causal_language_allowed

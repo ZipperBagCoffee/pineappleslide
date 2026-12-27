@@ -1,6 +1,6 @@
 """Gates on facts: correction for many tests and the reversal (Simpson) check.
 
-Research doc 17 section 5.4. The rules and their ids are in `registry/insight/filters.yaml`.
+The rules and their ids are in `registry/insight/filters.yaml`.
 Trivial facts and repeats of ledger facts are stopped where they would be made (detect.py);
 same-picture merging happens after the charts are chosen (charts/plan.py).
 """

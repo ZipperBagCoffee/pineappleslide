@@ -1,4 +1,4 @@
-"""Data quality checks shown on the 'Data and checks' slide (research doc 06, section 3.A).
+"""Data quality checks shown on the 'Data and checks' slide.
 
 The table checked here is the one the analysis uses. Exact copies are gone from it only where a column tells the rows apart.
 

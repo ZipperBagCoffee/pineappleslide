@@ -7,8 +7,6 @@ that cites the reference text). An answer that breaks the format is asked for ag
 times as registry/diagrams/grounding.yaml allows; then ProposalError says what is wrong.
 Whether the quoted words are really in the text is checked afterwards by ground.py.
 
-Research doc 13 section 7.2.
-
 `propose_explanations` asks the same kind of question about a whole report: which relations a reader would have
 to piece together from its sentences, and the structure of a drawing for each. One unusable proposal costs only itself.
 """
@@ -108,8 +106,8 @@ def explanation_templates() -> dict[str, str]:
 
 def build_prompt(question: str, reference_text: str) -> str:
     table = load_selection_table()
-    # Only the rows of the research document. A changed prompt would lose every recorded answer to it, so the kinds added
-    # later are offered where a report is explained.
+    # Without the additions. A changed prompt would lose every recorded answer to it, so those kinds are offered where a
+    # report is explained.
     conveys = "\n".join(f"{row.conveys}: {row.conveys_en} (input: {row.input_en})" for row in table.rows)
     structures = "\n".join(f"{key}: {text}" for key, text in text_templates().items())
     return Template(load_prompts()["diagram_structure"]).substitute(

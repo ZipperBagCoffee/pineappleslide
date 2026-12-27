@@ -1,7 +1,7 @@
 """What a time column covers: its points, their step, and the periods that are absent.
 
-The step is the most common gap between consecutive days (research doc 18,
-section 5.1, row "시계열 구조": the mode of the gaps gives the frequency).
+The step is the most common gap between consecutive days
+(the mode of the gaps gives the frequency).
 """
 
 from __future__ import annotations

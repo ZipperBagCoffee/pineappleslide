@@ -1,6 +1,6 @@
 """Descriptive methods: summary (MTH-001), contribution to a gap against a reference
-(MTH-043) and concentration (MTH-051). Research doc 18, sections 3.1 and 3.3: a
-decomposition is accounting, so it reports that its parts add up instead of an interval.
+(MTH-043) and concentration (MTH-051). A decomposition is accounting, so it reports
+that its parts add up instead of an interval.
 """
 
 from __future__ import annotations
@@ -253,7 +253,7 @@ def agreement(task: MethodTask) -> MethodOutput:
         raise NotApplicable("agreement needs at least two finite pairs to estimate variability")
     means, diff = pairs.mean(axis=1), pairs[:, 0] - pairs[:, 1]
     bias, sd = diff.mean(), diff.std(ddof=1)
-    z = 1.96  # doc 18 MTH-023, 95% limits of agreement
+    z = 1.96  # 95% limits of agreement
     lower, upper = bias-z*sd, bias+z*sd
     # Bland & Altman (1999), eq. 5.9. Uncertainty of each limit is separate
     # from the range of differences and from the bias fact (interval_kind none).

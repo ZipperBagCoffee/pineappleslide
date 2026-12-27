@@ -15,14 +15,14 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 
 FORMAT_VERSION = 1
 
-# The 12 message intents (research doc 08, section 2.1).
+# The 12 message intents.
 Intent = Literal[
     "MAGNITUDE", "RANKING", "TREND", "PART_WHOLE", "DEVIATION", "DISTRIBUTION",
     "CORRELATION", "FLOW", "SPATIAL", "UNCERTAINTY", "LOOKUP", "SINGLE_VALUE",
 ]
 INTENTS: tuple[str, ...] = Intent.__args__  # type: ignore[attr-defined]
 
-# Field measurement types (research doc 08, section 2.1): nominal, ordinal, quantitative, temporal.
+# Field measurement types: nominal, ordinal, quantitative, temporal.
 FieldType = Literal["N", "O", "Q", "T"]
 
 Audience = Literal["executive", "practitioner", "expert"]

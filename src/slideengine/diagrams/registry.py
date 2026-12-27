@@ -1,8 +1,7 @@
-"""Diagram rules as data: catalog, selection table, checklist, layout values, grounding rules, wording.
+"""Diagram rules as data: catalog, selection table, layout values, grounding rules, wording.
 
 The files live in `registry/diagrams/`. This module is the one place that reads them; each
 file is validated once when first read, and a broken file stops with the wrong fields named.
-Research doc 11 (kinds, selection table, checks), docs 12 and 13 (layout, grounding).
 """
 
 from __future__ import annotations
@@ -20,14 +19,11 @@ from ..specs.figure import DiagramTemplate
 Family = Literal["flow", "time", "tree", "matrix", "causal", "system", "study", "image", "illustration"]
 InputShape = Literal["ordered_list", "graph", "hierarchy", "time", "grid", "sets", "flow_counts", "image", "views"]
 Status = Literal["implemented", "not_yet"]
-JudgedBy = Literal["A", "L", "H"]
 
 TEMPLATES: tuple[str, ...] = get_args(DiagramTemplate)
-N_KINDS = 35               # research doc 11, section 1 (ids counted)
-N_SELECTION_ROWS = 30      # research doc 11, section 2.2
-N_REJECT_RULES = 6         # research doc 11, section 2.4
-N_CHECKS = 38              # research doc 11, section 6
-N_AUTO_CHECKS = 31         # research doc 11, section 7 item 11
+N_KINDS = 35               # without the additions
+N_SELECTION_ROWS = 30      # without the additions
+N_REJECT_RULES = 6
 
 
 # ---------------------------------------------------------------- catalog
@@ -41,7 +37,6 @@ class DiagramItem(Spec):
     use_when: str = Field(min_length=1)
     input_shape: InputShape
     input_fields: str = Field(min_length=1)
-    input_source: str = Field(min_length=1)
     required_elements: list[str] = Field(min_length=1)
     convention: str
     limit: str = Field(min_length=1)
@@ -49,7 +44,6 @@ class DiagramItem(Spec):
     misuse: list[str] = Field(min_length=1)
     status: Status
     template: DiagramTemplate | None
-    sources: list[str] = Field(min_length=1)
 
     @model_validator(mode="after")
     def _implemented_names_its_template(self) -> "DiagramItem":
@@ -59,9 +53,8 @@ class DiagramItem(Spec):
 
 
 class DiagramCatalog(Spec):
-    source: str
-    items: list[DiagramItem]                                        # the kinds of the research document
-    additions: list[DiagramItem] = Field(default_factory=list)      # kinds the engine added later
+    items: list[DiagramItem]
+    additions: list[DiagramItem] = Field(default_factory=list)      # drawings that explain a principle
 
     @property
     def every_item(self) -> list[DiagramItem]:
@@ -73,7 +66,7 @@ class DiagramCatalog(Spec):
         if len(set(ids)) != len(ids):
             raise ValueError("diagram ids must be unique")
         if len(self.items) != N_KINDS:
-            raise ValueError(f"the catalog must hold the {N_KINDS} kinds of research doc 11, found {len(self.items)}")
+            raise ValueError(f"the catalog must hold the {N_KINDS} kinds, found {len(self.items)}")
         templates = [item.template for item in self.every_item if item.template]
         if len(set(templates)) != len(templates):
             raise ValueError("a layout template draws exactly one diagram kind")
@@ -126,11 +119,10 @@ class RejectRule(Spec):
 
 
 class SelectionTable(Spec):
-    source: str
     proposed: bool
     order: list[str] = Field(min_length=1)
-    rows: list[SelectionRow]                                         # the rows of the research document
-    additions: list[SelectionRow] = Field(default_factory=list)      # rows for the kinds the engine added later
+    rows: list[SelectionRow]
+    additions: list[SelectionRow] = Field(default_factory=list)      # kinds that explain a relation of a report
     reject_rules: list[RejectRule]
 
     @model_validator(mode="after")
@@ -173,40 +165,6 @@ class SelectionTable(Spec):
         raise SpecError(f"no reject rule {rule_id!r}")
 
 
-# ---------------------------------------------------------------- checklist
-
-class CheckItem(Spec):
-    id: str = Field(pattern=r"^G\d+$")
-    section: Literal["kind", "components", "placement", "encoding"]
-    judged_by: list[JudgedBy] = Field(min_length=1)
-    rule: str
-    text_en: str = Field(min_length=1)
-    text_ko: str = Field(min_length=1)
-    implemented_in: str | None
-    note: str | None = None
-
-    @property
-    def automatic(self) -> bool:
-        return "A" in self.judged_by
-
-
-class CheckList(Spec):
-    source: str
-    checks: list[CheckItem]
-
-    @model_validator(mode="after")
-    def _whole(self) -> "CheckList":
-        if [check.id for check in self.checks] != [f"G{i}" for i in range(1, N_CHECKS + 1)]:
-            raise ValueError(f"checks must be G1 to G{N_CHECKS} in order")
-        automatic = sum(check.automatic for check in self.checks)
-        if automatic != N_AUTO_CHECKS:
-            raise ValueError(f"research doc 11 marks {N_AUTO_CHECKS} checks as automatic, the file marks {automatic}")
-        for check in self.checks:
-            if check.implemented_in and not check.automatic:
-                raise ValueError(f"{check.id} is not an automatic check but names code that computes it")
-        return self
-
-
 # ---------------------------------------------------------------- layout values
 
 class Value(Spec):
@@ -218,7 +176,6 @@ class Value(Spec):
 
 
 class LayoutData(Spec):
-    source: str
     operators: dict[Literal["sum", "product"], str]
     slots: dict[Literal["count_flow", "reference_text", "driver_tree"], tuple[str, str]]
     common: dict[str, Value]
@@ -322,11 +279,6 @@ def load_selection_table() -> SelectionTable:
         raise SpecError("registry/diagrams/selection.yaml names diagram kinds that are not in the catalog: "
                         + ", ".join(unknown))
     return table
-
-
-@lru_cache(maxsize=None)
-def load_checks() -> CheckList:
-    return _load(CheckList, "checks.yaml")
 
 
 @lru_cache(maxsize=None)

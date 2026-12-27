@@ -1,5 +1,4 @@
-"""Association of two continuous measures: Pearson (MTH-025) with a rank correlation beside it (MTH-026).
-Research doc 18, section 3.3, rule B01."""
+"""Association of two continuous measures: Pearson (MTH-025) with a rank correlation beside it (MTH-026)."""
 
 from __future__ import annotations
 

@@ -291,7 +291,7 @@ class _Drawer:
             raise Unusable("The picture must be changed: " + "; ".join([*filter(None, [latest.error, complaint]), *latest.faults]) + ". Answer with the whole corrected code.")
         if any(told := self._other_form(answer, latest.shows)):           # the picture is right, and was said to show something else
             latest.form, latest.because, latest.shows = told
-        return None                                         # a new `form` that the old picture fulfils too: sent back for a new one, five of five came with a paler grey or slimmer bars
+        return None                                         # a new `form` that the old picture fulfils too: asking for another picture would bring only a paler grey or slimmer bars
 
     def _look_prompt(self, latest: Picture) -> str:
         seen = f"IT DID NOT RUN\n{latest.error}" if latest.error else "The picture it drew is above, under the name [your picture], at twice its size on the page."

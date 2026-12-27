@@ -2,7 +2,7 @@
 
     select_facts(analysis_output, question_spec, profile, inputs, frame) -> FactSelection
 
-Research doc 17 section 5: stats-only detection, gates (trivial, repeated, many tests, reversal), then
+Stats-only detection, gates (trivial, repeated, many tests, reversal), then
 priority = relevance x (strength, impact) x novelty, at least one exhibit per deciding sub-question.
 Weights, limits and rule ids are data in `registry/insight/`. Nothing here knows a method, a chart or
 a field by name.
@@ -35,7 +35,7 @@ from .rules import InsightRules, load_insight_rules
 
 @dataclass
 class _Slots:
-    """The slots of the question a fact is matched against (doc 17 section 5.2)."""
+    """The slots of the question a fact is matched against."""
 
     measures: set[str]
     breakdowns: set[str]

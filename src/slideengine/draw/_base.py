@@ -146,7 +146,7 @@ def apply_style(style):
 
 
 def validate_options(options, *, flags=(), lists=(), **choices):
-    """Validate gallery and direct calls, which may bypass the registry."""
+    """Validate direct calls, which may bypass the registry."""
     for name in ("value_labels", "direct_labels", "shaded_spans", "dual_axis", "three_d", *flags):
         if name in options and not isinstance(options[name], bool):
             raise ValueError(f"{name} must be boolean")

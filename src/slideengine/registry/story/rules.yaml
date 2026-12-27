@@ -1,6 +1,5 @@
-# Research docs 06 sections 2 and 4, 07 sections 1–3, 17 sections 7 and 9.
 proposed: true
-key_figure: CH-0116  # doc 14, GEN-116
+key_figure: CH-0116  # GEN-116
 answers:
   W4: &forecast_answers ['^Forecast of .* per .*averaged', '^Forecast total']
   W5: *forecast_answers
@@ -43,7 +42,7 @@ asks_count: '\bhow many\b|몇|개수|건수'      # a question whose answer is a
 additive_views:     # with no spread between the curves, the individual view repeats the average view of the same feature
   average: CH-1167      # SPC-167 partial dependence
   individual: CH-1169   # SPC-169 individual conditional expectation
-  max_spread: 1.0e-6    # An additive model leaves only rounding error (4e-14 on d5_ml_explain)
+  max_spread: 1.0e-6    # An additive model leaves only rounding error (about 4e-14 measured)
 semantic:           # verify/semantic.py. Both shares are engine defaults (SEM-2, SEM-3)
   zero_share: 0.5       # a mean over at least this share of zeros must say which rows it covers
   missing_share: 0.05   # a missing or excluded part that moves this much of the change must be named

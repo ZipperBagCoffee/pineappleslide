@@ -3,10 +3,10 @@
     run_analysis(frame, profile, question_spec, inputs) -> AnalysisOutput
 
 The engine picks methods from the decision table, runs them, lets each premise
-diagnostic add a cross-check and a limit sentence (it never swaps the main method:
-research doc 18, section 4.1), compares every cross-check with what it checks
-(section 7.2) and writes every number into the fact ledger with its definition,
-interval, sample size, method and the function that computed it.
+diagnostic add a cross-check and a limit sentence (it never swaps the main method),
+compares every cross-check with what it checks and writes every number into the
+fact ledger with its definition, interval, sample size, method and the function that
+computed it.
 """
 
 from __future__ import annotations
@@ -212,9 +212,9 @@ class _Run:
     # ------------------------------------------------------------ cross-check agreement
 
     def _compare(self, parent_id: str, cross: PlannedRun) -> None:
-        """Agreement of a cross-check with the result it checks (research doc 18, section 7.2; the rule is
-        the researcher's proposal): agree = same direction, the cross-check estimate inside the main interval
-        and the same statement about the no-effect value; partly = same direction only; disagree = opposite."""
+        """Agreement of a cross-check with the result it checks (the rule is an engine proposal): agree = same
+        direction, the cross-check estimate inside the main interval and the same statement about the
+        no-effect value; partly = same direction only; disagree = opposite."""
         main, other = self.outputs[parent_id], self.outputs[cross.run_id]
         verdict, basis = other.verdict or _agreement(main, other)
         self.agreement.setdefault(parent_id, {})[cross.run_id] = {"verdict": verdict, "basis": basis}

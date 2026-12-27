@@ -28,8 +28,8 @@ from ._base import PX_PER_INCH, archetype, math, matplotlib, plt
 
 LINE_PITCH = 1.2            # distance between text lines, in font sizes (same as the theme's line_height)
 BASELINE_SHARE = 0.78       # where the baseline sits inside one line pitch, measured from its top
-EDGE_WIDTH_PX = 2.0         # 2 px = 1.5 pt: lines at least 1.5 pt wide for presenting (research doc 11, DR-122, proposed)
-ARROW_LENGTH_PX = 10.0      # arrow heads are triangles of a fixed size (research doc 12, section 5.3)
+EDGE_WIDTH_PX = 2.0         # 2 px = 1.5 pt, the least for presenting (proposed): thinner lines look paler than their colour (WCAG 1.4.11)
+ARROW_LENGTH_PX = 10.0      # arrow heads are triangles of a fixed size
 ARROW_WIDTH_PX = 8.0
 DASH_ON_OFF = (4.0, 3.0)    # dashed line pattern, in line widths
 
@@ -128,7 +128,7 @@ ICONS = {
                 ("block", False, 0.4, 0.38, 0.2, 0.16, 0.0)],
 }
 
-# Arrow heads only on asymmetric relations; membership is a plain line (research doc 11, DR-40).
+# Arrow heads only on asymmetric relations; membership is a plain line (Tversky 2011, Visualizing Thought).
 EDGE_ARROWS = {"sequence": True, "flow": True, "cause": True, "contains": False, "reference": False, "gap": False}
 EDGE_COLOURS = {"reference": "text_primary", "gap": "accent"}      # every other kind: "axis"
 

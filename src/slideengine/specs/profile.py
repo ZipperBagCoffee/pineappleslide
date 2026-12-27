@@ -1,5 +1,4 @@
-"""Data profile: what the engine computes about the data before anything else
-(research doc 08 section 2.1, doc 16 section 3)."""
+"""Data profile: what the engine computes about the data before anything else."""
 
 from __future__ import annotations
 

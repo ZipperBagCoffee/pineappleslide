@@ -1,5 +1,5 @@
 """Method selection: the decision table (registry/methods/decision_table.yaml) applied to
-each sub-question and measure. Research doc 18, section 8.2 steps 2 and 3.
+each sub-question and measure.
 
 Nothing here knows a method by name. A row fires when its `when` conditions hold;
 what fired, and why a sub-question got no method, is kept for the decision record.

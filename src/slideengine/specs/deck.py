@@ -1,6 +1,6 @@
 """Deck spec: one fixed-canvas description that html and pptx are both drawn from.
 
-Coordinates are pixels on a 1280x720 canvas (research doc 09, section 10.1).
+Coordinates are pixels on a 1280x720 canvas.
 Text lines are already broken by the engine, so both formats show the same breaks.
 """
 

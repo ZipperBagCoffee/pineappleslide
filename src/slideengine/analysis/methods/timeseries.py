@@ -1,7 +1,8 @@
 """Time-series methods: period comparison (MTH-058), trend test (MTH-053), regression
 (MTH-029), STL (MTH-052), harmonic regression for decomposition and forecast (MTH-063),
 anomalies (MTH-057), change points (MTH-056), trends before and after a named date (MTH-080),
-baseline forecasts (MTH-059) and hold-out accuracy (MTH-066). Research doc 18, section 3.4; conventions from doc 05, section 4.
+baseline forecasts (MTH-059) and hold-out accuracy (MTH-066). The baseline forecasts follow Hyndman and Athanasopoulos,
+Forecasting: Principles and Practice (3rd edition).
 """
 
 from __future__ import annotations
@@ -767,7 +768,7 @@ def harmonic_forecast(task: MethodTask) -> MethodOutput:
 def _expected(series: Series, task: MethodTask) -> tuple[np.ndarray, str]:
     """Trend plus season per period, from the harmonic regression.
 
-    Doc 18 MTH-057 names the STL remainder. Measured with the engine on 200 simulated monthly series
+    Not the STL remainder. Measured on 200 simulated monthly series
     (6 cycles, one planted spike, fences at 3 x IQR): the remainder of statsmodels' robust STL gave 6.4
     false alarms per series (1.7 without `robust`), the harmonic remainder 0.005, because STL fits part
     of the noise and so narrows the fences. Both found the spike every time."""
@@ -939,7 +940,7 @@ def change_points_detrended(task: MethodTask) -> MethodOutput:
 # ---------------------------------------------------------------- MTH-059, MTH-066
 
 def _baselines(values: np.ndarray, steps: int, cycle: int | None) -> dict[str, tuple[np.ndarray, np.ndarray]]:
-    """Baseline point forecasts and the standard deviation of each step's error (doc 05 section 4.2)."""
+    """Baseline point forecasts and the standard deviation of each step's error."""
     h = np.arange(1, steps + 1)
     out = {"naive": (np.full(steps, values[-1]), np.std(np.diff(values), ddof=1) * np.sqrt(h))}
     if cycle and len(values) > cycle:
@@ -976,7 +977,7 @@ def baseline_forecast(task: MethodTask) -> MethodOutput:
 def _rolling_origin(task: MethodTask, series: Series, steps: int, holdout: pd.DataFrame,
                     output: MethodOutput) -> None:
     """Refit on expanding prefixes. Dates in the window table are half-open."""
-    # Five recent disjoint test windows as in draw/_samples_items.py CH-1070.
+    # The five most recent test windows that do not overlap (engine default).
     # Retain the holdout policy (more training history than test periods).
     n = len(series.periods)
     windows, scores = [], []

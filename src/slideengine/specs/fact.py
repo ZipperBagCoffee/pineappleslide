@@ -1,7 +1,6 @@
 """Fact ledger: every computed result, with where it came from.
 
-The deck may only state numbers that are in this ledger (project goal G8).
-Research doc 17 section 10.2.
+The deck may only state numbers that are in this ledger.
 """
 
 from __future__ import annotations
@@ -40,7 +39,7 @@ class FactValue(Spec):
 
 class Fact(Spec):
     id: str                                # unique within a ledger
-    type: str = Field(pattern=r"^F\d{2}$")  # fact type, research doc 17 section 4
+    type: str = Field(pattern=r"^F\d{2}$")  # fact type, registry/question/frames.yaml
     definition: str                        # what the number means, in words
     measure: str | None = None
     aggregation: str | None = None

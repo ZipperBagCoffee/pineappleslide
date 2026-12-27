@@ -5,9 +5,10 @@ the copies of other drawing modules. A drawing module may not call another one, 
 bar, line and scatter panels are drawn here. Every module-level name starts with `pan`/`PAN`
 so that it cannot collide with a helper of another module in the same script.
 
-Rules for panels (research doc 08, R-SM2, R-SM3; dataviz skill): every panel has the same
-chart type; panels of one measure share one value scale; axis texts only on the outer edge;
-each panel is named; no second value scale inside a panel; horizontal text only.
+Rules for panels (Wilke, Fundamentals of Data Visualization, multi-panel figures; UK Government
+Analysis Function): every panel has the same chart type; panels of one measure share one value
+scale; axis texts only on the outer edge; each panel is named; no second value scale inside a
+panel; horizontal text only.
 """
 
 import textwrap
@@ -28,15 +29,15 @@ from ._base import (
     style_axes,
 )
 
-PAN_BAR_MAX_PX = 36         # a bar is at most this thick (dataviz skill)
+PAN_BAR_MAX_PX = 36         # a bar is at most this thick (engine default)
 PAN_SLOT_SHARE = 0.64       # and never fills its slot
-PAN_MARKER_PX = 6           # dots in small panels (doc 08, section 4.13: ordinary marker 6)
+PAN_MARKER_PX = 6           # dots in small panels (engine default)
 PAN_LINE_PX = 2
 PAN_GAP_PX = 6              # between a mark and its direct label
-PAN_TICKS = 3               # value ticks per small panel (builder's choice: small panels, few ticks)
-PAN_X_LABELS = 4            # category labels kept along the x axis of a small panel (builder's choice)
-PAN_BINS = 10               # histogram bars on the diagonal of a matrix (builder's choice)
-PAN_LABEL_CHARS = 22        # a label wraps after this many characters (builder's choice)
+PAN_TICKS = 3               # value ticks per small panel (engine choice: small panels, few ticks)
+PAN_X_LABELS = 4            # category labels kept along the x axis of a small panel (engine choice)
+PAN_BINS = 10               # histogram bars on the diagonal of a matrix (engine choice)
+PAN_LABEL_CHARS = 22        # a label wraps after this many characters (engine choice)
 PAN_MAX_PANELS = 25         # registry default of options["max_panels"]
 
 
@@ -212,7 +213,6 @@ def _pan_violins(ax, xs, ys, groups, style):
 def draw_small_multiples(data, fields, options, style):
     """One small chart per group or per measure, laid out in a grid, in tiers, on a geo grid or as a matrix.
 
-    The registry gives this composite no field names; the roles below are this function's.
     fields   x        the shared category or x column ("category" and "time" are read as the same role)
              y        the measure: one column with `panel` (long form), or several columns, one panel per
                       column (wide form) ("value" is read as the same role)
@@ -232,7 +232,6 @@ def draw_small_multiples(data, fields, options, style):
              diagonal    layout "matrix": "none" (default) or "histogram"
              max_panels  25 (default): more panels stop the function
              emphasis (panel names), value_labels, value_decimals, value_unit, x_reference_lines (numbers or dates)
-    Not built: diagonal "density".
     """
     _pan_refuse(options)
     x_name = fields.get("x") or fields.get("category") or fields.get("time")

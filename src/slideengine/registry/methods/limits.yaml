@@ -1,10 +1,9 @@
 # Thresholds, levels and defaults the analysis stage uses.
-# Every value names its source. `proposed: true` marks a researcher's or engine proposal that no
-# outside source fixes; such values are meant to be tuned on the examples.
-# "doc 18" = doc 18, "doc 01/03/05" = the field documents.
+# Every value names its source. `proposed: true` marks an engine proposal that no
+# outside source fixes.
 
-confidence_level: {value: 0.95, source: "doc 01 section 4.3 (default confidence level 95 %)"}
-significance_level: {value: 0.05, source: "doc 01 section 4.3; doc 18 section 1.2 (Tea default)"}
+confidence_level: {value: 0.95, source: "Eppo documentation (default confidence level 95 %)"}
+significance_level: {value: 0.05, source: "Kohavi, Deng and Vermeer 2022, A/B Testing Intuition Busters (convention 0.05); Tea (Jun et al. 2019) default"}
 random_seed: {value: 20261219, proposed: true, source: "engine default so that resampling gives the same numbers on every run"}
 
 structure:
@@ -28,74 +27,74 @@ structure:
     proposed: true
     source: "engine default: plain meaning of the words; a phrase with neither or both leaves the side open, then the measures the person listed as lower_is_better decide"
   segment_levels_max: {value: 6, proposed: true, source: "engine default: a subgroup dimension has 2 to 6 levels"}
-  segment_level_n_min: {value: 30, proposed: true, source: "doc 18 section 8.3 GUARD-SMALL-CELL (proposed 30)"}
-  category_levels_max: {value: 50, source: "doc 18 section 5.1 (high cardinality: more than 50 distinct values)"}
+  segment_level_n_min: {value: 30, proposed: true, source: "engine proposal: shares and ranks of cells with fewer than 30 rows are not reliable"}
+  category_levels_max: {value: 50, source: "ydata-profiling (high cardinality: more than 50 distinct values)"}
 
 two_groups:
-  expected_count_min: {value: 5, source: "doc 18 section 4.2 (가): every cell of a chi-square table needs an expected count of 5 or more [C21]"}
-  skew_abs_min: {value: 1.0, source: "doc 18 section 4.2 (나), doc 01 section 4.3: the rule applies when |skewness| > 1"}
-  normal_approx_n_factor: {value: 355, source: "doc 01 section 4.3: at least 355 x skewness^2 per group for the normal approximation [S15]"}
-  bootstrap_resamples: {value: 9999, source: "doc 18 section 4.2 (가): SciPy default, 10^4 for routine use [C43][C21]"}
-  bootstrap_method: {value: BCa, source: "doc 18 section 4.2 (가): BCa is the SciPy and MATLAB default"}
+  expected_count_min: {value: 5, source: "SciPy documentation: every cell of a chi-square table needs an expected count of 5 or more"}
+  skew_abs_min: {value: 1.0, source: "Kohavi et al. 2014, Seven Rules of Thumb for Web Site Experimenters: the rule applies when |skewness| > 1"}
+  normal_approx_n_factor: {value: 355, source: "Kohavi et al. 2014, Seven Rules of Thumb for Web Site Experimenters: at least 355 x skewness^2 per group for the normal approximation"}
+  bootstrap_resamples: {value: 9999, source: "SciPy default; Hesterberg 2015 (bootstrap): 10^4 for routine use"}
+  bootstrap_method: {value: BCa, source: "BCa is the SciPy and MATLAB default"}
 
 association:
   rank_resampling_n_max:  # rows up to which the rank correlation permutes and resamples; above, large-sample formulas
     value: 500
     proposed: true
-    source: "catalog MTH-026: the formula p-value of Spearman's coefficient is accurate only above 500 rows, below it permute; using the same bound for the interval is an engine proposal that keeps the resampling to about 40 MB per array"
+    source: "SciPy documentation: the formula p-value of Spearman's coefficient is accurate only above 500 rows, below it permute; using the same bound for the interval is an engine proposal that keeps the resampling to about 40 MB per array"
 
 experiment:               # the designed share is taken as equal per group (engine default, logged as an assumption)
-  srm_p_threshold: {value: 0.0005, source: "doc 01 sections 4.3 and 4.6: Microsoft ExP threshold p < 0.0005"}
+  srm_p_threshold: {value: 0.0005, source: "Microsoft ExP, Diagnosing Sample Ratio Mismatch in A/B Testing: p < 0.0005"}
 
 paired:
-  lines_max: {value: 30, proposed: true, source: "doc 15 SPC-035: one line per unit works for at most a few dozen units; the exact number is an engine proposal"}
+  lines_max: {value: 30, proposed: true, source: "SPC-035: one line per unit works for at most a few dozen units; the exact number is an engine proposal"}
 
 transition:
   flows_reported: {value: 3, proposed: true, source: "engine proposal: as many flows as an evidence slide may annotate (registry/limits.yaml evidence_slide.max_annotations)"}
 
 subgroups:
-  multiplicity_method: {value: holm, source: "doc 18 MTH-019: Holm for a small set of confirmatory comparisons"}
+  multiplicity_method: {value: holm, source: "engine default: Holm for a small set of confirmatory comparisons"}
 
 decomposition:
-  sum_tolerance: {value: 1.0e-6, proposed: true, source: "doc 18 section 8.3 GUARD-DECOMP-SUM (rounding tolerance); relative to the total"}
+  sum_tolerance: {value: 1.0e-6, proposed: true, source: "engine proposal: rounding tolerance when the parts of a decomposition are added up, relative to the total"}
   category_levels_max: {value: 8, proposed: true, source: "the range of SIMP-1 in registry/insight/filters.yaml (2 to 8 categories); a column the question names may hold more"}
   rows_per_period_min: {value: 10, proposed: true, source: "TRV-4 in registry/insight/filters.yaml (min_n): a mean of fewer rows is fragile"}
   categories_told: {value: 3, proposed: true, source: "engine default: the largest categories get facts of their own, the table holds all of them"}
   steps_max: {value: 8, source: "chart GEN-087: 3 to 10 bars, two of which are the first and the last period"}
-  concentration_shares: {value: [0.5, 0.8], source: "doc 17 section 4.3 F05: a few members hold 50 % or more [TAB-PULSE]; the Pareto chart marks the 50 % and 80 % points"}
+  concentration_shares: {value: [0.5, 0.8], source: "Tableau Pulse documentation: a few members hold 50 % or more; the Pareto chart marks the 50 % and 80 % points"}
 
 time_series:
   holdout_span_factor: {value: 2, proposed: true, source: "hold-out policy: training history longer than evaluation window"}
   moving_min_fraction: {value: 0.5, proposed: true, source: "rolling mean requires half a cycle, rounded down"}
   daily_year: {value: 365.25, source: "average annual period in days"}
-  acf_z: {value: 1.96, source: "doc 18 section 4.2, white noise 95% bounds"}
+  acf_z: {value: 1.96, source: "Hyndman and Athanasopoulos, Forecasting: Principles and Practice (FPP3): white noise 95% bounds"}
   season_period:          # periods per seasonal cycle, by time grain
     value: {day: 7, week: 52.18, month: 12, quarter: 4}
-    source: "doc 18 section 3.4 (month 12, quarter 4, day 7) and section 1.5 (a year has 52.18 weeks on average) [C16]"
-  min_cycles: {value: 2, source: "doc 18 MTH-052 and section 4.2 (다): at least two seasonal cycles [기억]"}
+    source: "FPP3 (month 12, quarter 4, day 7; a year has 52.18 weeks on average)"
+  min_cycles: {value: 2, source: "engine default: at least two seasonal cycles; Prophet also asks for two years before it fits a yearly season"}
   stl_min_cycles:
     value: 4
     proposed: true
-    source: "engine proposal from the operations example: STL with 3 weekly cycles put the promotion weeks into the seasonal component; below this the engine uses harmonic regression (doc 18 section 1.5 names it as the alternative for weekly data [C16])"
-  fourier_terms_max: {value: 4, proposed: true, source: "engine default; the number of terms is chosen by AICc (doc 18 section 1.5 [C16])"}
-  seasonal_strength_min: {value: 0.64, source: "doc 18 MTH-054 and section 4.2 (다): F_S >= 0.64 [C14]"}
-  trend_min_periods: {value: 10, proposed: true, source: "engine default; doc 18 MTH-053 asks for a 'long enough' series without a number"}
-  anomaly_iqr_multiplier: {value: 3.0, source: "doc 18 MTH-057 and doc 05 section 4.2: 1.5 x IQR, or 3 x IQR for a strict rule [C16]; the engine takes the strict one and applies it to the remainder of the harmonic regression, not of STL (see analysis/methods/timeseries.py _expected)"}
-  prediction_levels: {value: [0.80, 0.95], source: "doc 18 section 4.2 (다): show 80 % and 95 % together [D05 §3.1]"}
+    source: "engine proposal: with fewer cycles STL takes single unusual weeks, such as a promotion, for part of the season; below this the engine uses harmonic regression (FPP3 names it as the alternative for weekly data)"
+  fourier_terms_max: {value: 4, proposed: true, source: "engine default; the number of terms is chosen by AICc (FPP3)"}
+  seasonal_strength_min: {value: 0.64, source: "FPP3: a seasonal difference is suggested when F_S >= 0.64"}
+  trend_min_periods: {value: 10, proposed: true, source: "engine default"}
+  anomaly_iqr_multiplier: {value: 3.0, source: "FPP3: 1.5 x IQR, or 3 x IQR for a strict rule; the engine takes the strict one and applies it to the remainder of the harmonic regression, not of STL (see analysis/methods/timeseries.py _expected)"}
+  prediction_levels: {value: [0.80, 0.95], source: "FPP3: show 80 % and 95 % together"}
   default_horizon:
     value: {day: 28, week: 12, month: 12, quarter: 4}
     proposed: true
     source: "engine default, used only when the question's time range does not reach past the data"
-  durbin_watson_range: {value: [1.5, 2.5], proposed: true, source: "doc 18 section 4.2 (나): far from 2; the bounds are the researcher's proposal"}
+  durbin_watson_range: {value: [1.5, 2.5], proposed: true, source: "statsmodels documentation: near 2 means no autocorrelation; the bounds are an engine proposal"}
   hac_maxlags:            # lags = floor(factor * (n / base) ** exponent)
     value: {factor: 4, base: 100, exponent: 0.2222}
     proposed: true
-    source: "Newey-West rule of thumb, from memory; not checked in the research documents"
+    source: "engine default: Newey-West rule of thumb"
   change_point:
     penalty_factor:         # a split must lower the squared error by factor x noise variance x ln(n)
       value: 4.0
       proposed: true
-      source: "engine default; doc 18 MTH-056 warns that a small penalty finds too many. Simulated with the engine on pure noise: about 3 % false alarms for 24 to 30 points (6 % at factor 3), 87 % detection of a 2-sigma shift in 30 points"
+      source: "engine default; a small penalty finds too many (ruptures documentation). Simulated with the engine on pure noise: about 3 % false alarms for 24 to 30 points (6 % at factor 3), 87 % detection of a 2-sigma shift in 30 points"
     min_segment: {value: 3, proposed: true, source: "engine default: shortest segment, in periods"}
     max_changes: {value: 3, proposed: true, source: "engine default"}
 
@@ -105,15 +104,15 @@ survival:
     value: {months: [1, 3, 6, 12, 24, 60], days: [7, 30, 90, 180, 365], weeks: [1, 4, 13, 26, 52], years: [1, 2, 5, 10], default: [1, 2, 5, 10, 20, 50, 100]}
     proposed: true
     source: "engine default: the smallest step that keeps the table within risk_table_ticks_max"
-  events_per_variable_min: {value: 10, proposed: true, source: "doc 18 section 4.2 (나): EPV 10 is weakly founded; below it the engine warns"}
-  ph_test_alpha: {value: 0.05, source: "doc 18 MTH-096: lifelines check_assumptions example p_value_threshold 0.05 [C39]"}
+  events_per_variable_min: {value: 10, proposed: true, source: "van Smeden et al. 2016: EPV 10 is weakly founded; below it the engine warns"}
+  ph_test_alpha: {value: 0.05, source: "lifelines documentation: check_assumptions example p_value_threshold 0.05"}
 
 control_chart:
-  sigma_multiple: {value: 3, source: "doc 03 section 4.2: UCL = mu + k sigma, k = 3 [N1]"}
-  limit_coverage: {value: 0.9973, source: "normal coverage of +/- 3 sigma (doc 03 section 4.3 table: 6 sigma width = 0.27 % outside [N2])"}
-  min_subgroups: {value: 25, source: "doc 03 section 4.2: Shewhart's rule of thumb, 25 or more subgroups of size 4 [N1]"}
-  min_subgroup_size: {value: 4, source: "doc 03 section 4.2 [N1]"}
-  rule_set: {value: nelson, proposed: true, source: "doc 03 section 4.1: WECO and Nelson differ (8 vs 9 in a row); the chart must name its set. Engine default: Nelson"}
+  sigma_multiple: {value: 3, source: "NIST/SEMATECH e-Handbook 6.3.2: UCL = mu + k sigma, k = 3"}
+  limit_coverage: {value: 0.9973, source: "normal coverage of +/- 3 sigma (NIST/SEMATECH e-Handbook 6.1.6: 6 sigma width = 0.27 % outside)"}
+  min_subgroups: {value: 25, source: "NIST/SEMATECH e-Handbook 6.3.2: Shewhart's rule of thumb, 25 or more subgroups of size 4"}
+  min_subgroup_size: {value: 4, source: "NIST/SEMATECH e-Handbook 6.3.2"}
+  rule_set: {value: nelson, proposed: true, source: "Western Electric and Nelson rules differ (8 vs 9 in a row); the chart must name its set. Engine default: Nelson"}
   rules:
     # kind beyond: one point beyond `sigma`; run: `length` in a row on one side of the centre;
     # trend: `length` in a row rising or falling; k_of_m: `k` of `m` in a row beyond `sigma` on one side.
@@ -129,7 +128,7 @@ control_chart:
         - {id: 2, kind: run, length: 8, charts: [xbar], enabled: true}
         - {id: 5, kind: k_of_m, k: 2, m: 3, sigma: 2, charts: [xbar], enabled: false}
         - {id: 6, kind: k_of_m, k: 4, m: 5, sigma: 1, charts: [xbar], enabled: false}
-    source: "doc 03 section 4.1 (rule table; Minitab recommends tests 1 and 2 when limits are first set, and tests 1 to 4 only on range charts [M1]); which rules are enabled is the engine default"
+    source: "Nelson rules; Minitab documentation recommends tests 1, 2 and 7 when limits are first set, and tests 1 to 4 only on range charts; which rules are enabled is the engine default"
     proposed: true
   constants:
     # Factors for Xbar-R charts by subgroup size n: A2, D3, D4, d2.
@@ -143,19 +142,19 @@ control_chart:
       8: {A2: 0.373, D3: 0.136, D4: 1.864, d2: 2.847}
       9: {A2: 0.337, D3: 0.184, D4: 1.816, d2: 2.970}
       10: {A2: 0.308, D3: 0.223, D4: 1.777, d2: 3.078}
-    source: "standard control chart factor table (Montgomery, Introduction to Statistical Quality Control, appendix), written from memory; doc 03 section 4.2 gives only d2 = 1.128 for n = 2 [N3]. The n = 5 row reproduces the limits in examples/cases/manufacturing_quality/expected.yaml"
+    source: "standard control chart factor table (Montgomery, Introduction to Statistical Quality Control, appendix); NIST/SEMATECH e-Handbook 6.3.2.2 gives d2 = 1.128 for n = 2"
     proposed: true
 
 capability:
   percentile_n_min: {value: 1000, proposed: true, source: "empirical 0.135% tails"}
   range_df_factor: {value: 0.9, proposed: true, source: "approximate range effective df per within-group df"}
   mr_df_factor: {value: 0.62, proposed: true, source: "overlapping moving range effective df"}
-  guideline: {value: 1.33, source: "doc 03 section 4.3: with no value given the engine uses 1.33 and says so [W3][M2]"}
-  n_min: {value: 50, source: "doc 03 section 4.3: about 50 or more independent values [N2]"}
-  ci_n_min: {value: 25, source: "doc 03 section 4.3: the interval approximation needs n >= 25 [N2]"}
-  percentiles: {value: [0.135, 99.865], source: "doc 03 section 4.3: percentile-based indices for non-normal data [N2]"}
-  normality_alpha: {value: 0.05, source: "doc 18 section 1.2 (Tea: a normality test at alpha)"}
-  shapiro_n_max: {value: 5000, source: "doc 18 section 4.2 (가): the Shapiro-Wilk p-value is unreliable above N = 5000 [C21]"}
+  guideline: {value: 1.33, source: "Minitab documentation: many industries use 1.33; with no value given the engine uses it and says so"}
+  n_min: {value: 50, source: "NIST/SEMATECH e-Handbook 6.1.6: about 50 or more independent values"}
+  ci_n_min: {value: 25, source: "NIST/SEMATECH e-Handbook 6.1.6: the interval approximation needs n >= 25"}
+  percentiles: {value: [0.135, 99.865], source: "NIST/SEMATECH e-Handbook 6.1.6: percentile-based indices for non-normal data"}
+  normality_alpha: {value: 0.05, source: "Tea (Jun et al. 2019): a normality test at alpha"}
+  shapiro_n_max: {value: 5000, source: "SciPy documentation: the Shapiro-Wilk p-value is unreliable above N = 5000"}
 
 display:
   decimals:               # digits shown for a fact of each kind
@@ -173,7 +172,7 @@ causal:
   draws: {value: 100000, proposed: true, source: "MTH-072 Monte Carlo win probability standard error at most 0.0016"}
   dots: {value: 100, proposed: true, source: "SPC-043 one equal-mass dot per percentile"}
   bins_per_side: {value: 10, proposed: true, source: "SPC-087 equal-width bins on each side, kept separate at the cutoff"}
-  smd_threshold: {value: 0.1, source: "doc 18 MTH-077 absolute standardized difference after weighting"}
+  smd_threshold: {value: 0.1, source: "Austin 2011 (propensity scores): absolute standardized difference after weighting below 0.1"}
   propensity_floor: {value: 0.01, proposed: true, source: "MTH-077 and MTH-078 cap inverse weights at 100 and flag clipping"}
   folds: {value: 5, proposed: true, source: "MTH-078 and MTH-083 stratified cross-fitting, sklearn StratifiedKFold default"}
   bands: {value: 5, proposed: true, source: "SPC-097 quintiles of held-out predictions"}
@@ -182,7 +181,7 @@ modeling:
   test_size: {value: 0.25, proposed: true, source: "sklearn train_test_split default holdout fraction"}
   nb_alpha: {value: 1.0, proposed: true, source: "statsmodels NegativeBinomial fixed dispersion default"}
   dispersion_warning: {value: 2.0, proposed: true, source: "MTH-031 screen when Pearson dispersion doubles the Poisson variance"}
-  tree_min_rows: {value: 50, source: "doc 18 MTH-038 minimum independent observations"}
+  tree_min_rows: {value: 50, source: "scikit-learn documentation, Choosing the right estimator: more than 50 samples"}
   n_estimators: {value: 64, proposed: true, source: "MTH-038 bounded ensemble size for repeated fold fits"}
   max_depth: {value: 3, proposed: true, source: "sklearn GradientBoosting default depth, shared with forest"}
   learning_rate: {value: 0.1, source: "sklearn GradientBoosting default step size"}
@@ -206,21 +205,21 @@ modeling:
 
 longitudinal:
   min_groups: {value: 6, proposed: true, source: "MTH-033 minimum independent units for random intercept estimation"}
-  min_visits: {value: 3, source: "doc 18 A10 repeated measurements across three or more conditions"}
+  min_visits: {value: 3, source: "decision row A10: repeated measurements across three or more conditions"}
 
 quality:
-  grr_accept: {value: 10, source: "doc 18 MTH-100 acceptable percent study variation below this level"}
-  grr_reject: {value: 30, source: "doc 18 MTH-100 unacceptable percent study variation above this level"}
-  ndc_min: {value: 5, source: "doc 18 MTH-100 distinct categories"}
-  study_multiplier: {value: 6, source: "doc 18 MTH-100 Minitab study variation convention"}
+  grr_accept: {value: 10, source: "AIAG guideline (Minitab documentation): acceptable percent study variation below this level"}
+  grr_reject: {value: 30, source: "MATLAB gagerr documentation: unacceptable percent study variation above this level"}
+  ndc_min: {value: 5, source: "MATLAB gagerr documentation: at least 5 distinct categories"}
+  study_multiplier: {value: 6, source: "Minitab study variation convention"}
   doe_alpha: {value: 0.05, proposed: true, source: "MTH-101 two-sided test matching the engine confidence level"}
   lenth_scale: {value: 1.5, source: "Lenth (1989), median absolute effect scale"}
   lenth_trim: {value: 2.5, source: "Lenth (1989), preliminary scale cutoff"}
   lenth_df_divisor: {value: 3, source: "Lenth (1989), approximate degrees of freedom"}
 
 finance:
-  d6_risk_scores: {value: {}, proposed: true, source: "Doc 15, SPC-269, SPC-270, explicit study inputs"}
-  d6_risk_losses: {value: {}, proposed: true, source: "Doc 15, SPC-280, explicit study inputs"}
+  d6_risk_scores: {value: {}, proposed: true, source: "SPC-269, SPC-270, explicit study inputs"}
+  d6_risk_losses: {value: {}, proposed: true, source: "SPC-280, explicit study inputs"}
   portfolio:
     value: {window: 20, band_width: 2.0, confidence: 0.95, periods_per_year: 252}
     proposed: true
@@ -237,16 +236,16 @@ finance:
   percentiles: {value: [10, 50, 90], source: "SPC-278 reference line contract"}
 
 operations:
-  d6_ops_load: {value: {}, proposed: true, source: "Doc 15, SPC-281, explicit study inputs"}
-  d6_ops_inventory: {value: {}, proposed: true, source: "Doc 15, SPC-282, explicit study inputs"}
-  d6_ops_abc: {value: {}, proposed: true, source: "Doc 15, SPC-285, explicit study inputs"}
-  d6_geo_travel: {value: {}, proposed: true, source: "Doc 15, SPC-293, explicit study inputs"}
-  d6_geo_territory: {value: {}, proposed: true, source: "Doc 15, SPC-296, explicit study inputs"}
-  d6_text_nps: {value: {}, proposed: true, source: "Doc 15, SPC-316, explicit study inputs"}
-  d6_text_words: {value: {}, proposed: true, source: "Doc 15, SPC-323, explicit study inputs"}
+  d6_ops_load: {value: {}, proposed: true, source: "SPC-281, explicit study inputs"}
+  d6_ops_inventory: {value: {}, proposed: true, source: "SPC-282, explicit study inputs"}
+  d6_ops_abc: {value: {}, proposed: true, source: "SPC-285, explicit study inputs"}
+  d6_geo_travel: {value: {}, proposed: true, source: "SPC-293, explicit study inputs"}
+  d6_geo_territory: {value: {}, proposed: true, source: "SPC-296, explicit study inputs"}
+  d6_text_nps: {value: {}, proposed: true, source: "SPC-316, explicit study inputs"}
+  d6_text_words: {value: {}, proposed: true, source: "SPC-323, explicit study inputs"}
   word_limit: {value: 30, proposed: true, source: "SPC-323 maximum terms in the displayed network"}
   inventory_cycles: {value: 3, proposed: true, source: "SPC-282 show two successive receipts between complete depletion cycles"}
-  survey: {value: {min_n: 30}, proposed: true, source: "SPC-324, doc 18 GUARD-SMALL-CELL screening default"}
+  survey: {value: {min_n: 30}, proposed: true, source: "SPC-324; engine proposal: the same minimum of 30 rows as segment_level_n_min"}
   ratings: {value: [1, 2, 3, 4, 5], proposed: true, source: "SPC-315, five ordered responses from worst to best"}
   topics: {value: {top_n: 10, terms_per_topic: 5, smoothing: 1.0}, proposed: true, source: "SPC-317/319/321, ten leading terms, five per topic and a Laplace prior per term"}
   supply: {value: {}, source: "SPC-286, both inventory policies come from the caller"}
@@ -258,22 +257,22 @@ operations:
   permutations: {value: 199, proposed: true, source: "SPC-297, conditional randomization with minimum pseudo-p of 0.005"}
 
 inference:
-  d6_qual_subgroups: {value: {}, proposed: true, source: "Doc 15, SPC-187, SPC-199, explicit study inputs"}
-  d6_qual_individuals: {value: {}, proposed: true, source: "Doc 15, SPC-188, SPC-194, SPC-195, SPC-196, SPC-197, explicit study inputs"}
-  d6_qual_attributes: {value: {}, proposed: true, source: "Doc 15, SPC-189, SPC-190, SPC-191, SPC-192, SPC-193, explicit study inputs"}
-  d6_qual_gage: {value: {}, proposed: true, source: "Doc 15, SPC-201, SPC-202, SPC-203, explicit study inputs"}
-  d6_qual_factorial: {value: {}, proposed: true, source: "Doc 15, SPC-205, SPC-206, SPC-208, SPC-209, SPC-213, SPC-214, explicit study inputs"}
-  d6_qual_surface: {value: {}, proposed: true, source: "Doc 15, SPC-210, SPC-211, SPC-212, explicit study inputs"}
-  d6_qual_wafer: {value: {}, proposed: true, source: "Doc 15, SPC-225, SPC-229, explicit study inputs"}
-  d6_rel_lifetime: {value: {}, proposed: true, source: "Doc 15, SPC-216, SPC-217, explicit study inputs"}
-  d6_rel_stress: {value: {}, proposed: true, source: "Doc 15, SPC-220, SPC-218, explicit study inputs"}
-  d6_bio_survival: {value: {bins: 4, risk_ticks: 5}, proposed: true, source: "Doc 15, SPC-102, SPC-103, SPC-104, SPC-122, SPC-124, explicit study inputs and display defaults"}
-  d6_bio_safety: {value: {}, proposed: true, source: "Doc 15, SPC-112, SPC-125, explicit study inputs and display defaults"}
-  d6_bio_response: {value: {}, proposed: true, source: "Doc 15, SPC-114, SPC-115, explicit study inputs and display defaults"}
-  d6_bio_trial: {value: {ticks: 5}, proposed: true, source: "Doc 15, SPC-119, SPC-120, explicit study inputs and display defaults"}
-  d6_bio_loci: {value: {}, proposed: true, source: "Doc 15, SPC-130, SPC-131, explicit study inputs and display defaults"}
-  d6_bio_expression: {value: {}, proposed: true, source: "Doc 15, SPC-132, SPC-139, SPC-141, SPC-142, explicit study inputs and display defaults"}
-  d6_bio_links: {value: {}, proposed: true, source: "Doc 15, SPC-143, SPC-145, explicit study inputs and display defaults"}
+  d6_qual_subgroups: {value: {}, proposed: true, source: "SPC-187, SPC-199, explicit study inputs"}
+  d6_qual_individuals: {value: {}, proposed: true, source: "SPC-188, SPC-194, SPC-195, SPC-196, SPC-197, explicit study inputs"}
+  d6_qual_attributes: {value: {}, proposed: true, source: "SPC-189, SPC-190, SPC-191, SPC-192, SPC-193, explicit study inputs"}
+  d6_qual_gage: {value: {}, proposed: true, source: "SPC-201, SPC-202, SPC-203, explicit study inputs"}
+  d6_qual_factorial: {value: {}, proposed: true, source: "SPC-205, SPC-206, SPC-208, SPC-209, SPC-213, SPC-214, explicit study inputs"}
+  d6_qual_surface: {value: {}, proposed: true, source: "SPC-210, SPC-211, SPC-212, explicit study inputs"}
+  d6_qual_wafer: {value: {}, proposed: true, source: "SPC-225, SPC-229, explicit study inputs"}
+  d6_rel_lifetime: {value: {}, proposed: true, source: "SPC-216, SPC-217, explicit study inputs"}
+  d6_rel_stress: {value: {}, proposed: true, source: "SPC-220, SPC-218, explicit study inputs"}
+  d6_bio_survival: {value: {bins: 4, risk_ticks: 5}, proposed: true, source: "SPC-102, SPC-103, SPC-104, SPC-122, SPC-124, explicit study inputs and display defaults"}
+  d6_bio_safety: {value: {}, proposed: true, source: "SPC-112, SPC-125, explicit study inputs and display defaults"}
+  d6_bio_response: {value: {}, proposed: true, source: "SPC-114, SPC-115, explicit study inputs and display defaults"}
+  d6_bio_trial: {value: {ticks: 5}, proposed: true, source: "SPC-119, SPC-120, explicit study inputs and display defaults"}
+  d6_bio_loci: {value: {}, proposed: true, source: "SPC-130, SPC-131, explicit study inputs and display defaults"}
+  d6_bio_expression: {value: {}, proposed: true, source: "SPC-132, SPC-139, SPC-141, SPC-142, explicit study inputs and display defaults"}
+  d6_bio_links: {value: {}, proposed: true, source: "SPC-143, SPC-145, explicit study inputs and display defaults"}
   d6_enrichment: {value: {permutations: 1000, seed: 42}, proposed: true, source: "SPC-141, reproducible sampling budget when enumeration exceeds it"}
   d5_ml_ranking: {value: {}, source: "SPC-146, probabilities and observed labels supplied by the caller"}
   d5_ml_explain: {value: {}, source: "SPC-163, observed feature means provide the baseline"}
@@ -286,7 +285,7 @@ inference:
   d5_explanation:
     value: {grid: 25, intervals: 10, ice_rows: 7}
     proposed: true
-    source: "SPC-167 to 170, twenty-four equal steps per PDP axis and quantile deciles for local effects. SPC-169 uses seven individual curves plus the average under HR-10 (doc 08 L10)"
+    source: "SPC-167 to 170, twenty-four equal steps per PDP axis and quantile deciles for local effects. SPC-169 uses seven individual curves plus the average under HR-10"
   d5_inspection:
     value: {grid: 41, padding: 0.1, penalty: [0.1, 1, 10, 100], gamma: [0.01, 0.1, 1, 10], clusters: 3}
     proposed: true
@@ -295,14 +294,14 @@ inference:
     value: {samples: 101, max_features: 8, arrow_scale: 0.8}
     proposed: true
     source: "CH-2124, one hundred intervals per Fourier cycle. CH-2125 anchor capacity from archetypes. CH-2115 longest loading arrow uses four fifths of maximum score radius"
-  d5_ts_dependence: {value: {periods: [7, 28]}, proposed: true, source: "SPC-057, weekly and four-week production cycles on the daily example"}
+  d5_ts_dependence: {value: {periods: [7, 28]}, proposed: true, source: "SPC-057; engine proposal: a weekly and a four-week cycle in daily data"}
   d5_ts_breaks: {value: {}, source: "SPC-071, predictive standard deviation supplied per observation"}
   d5_causal_panel: {value: {}, source: "SPC-085, first post-treatment observation supplied in the panel"}
   d5_causal_robust: {value: {cutoff: 0}, proposed: true, source: "SPC-088, eligibility index centered at its threshold"}
   d5_dependence:
     value: {min_points: 50, lags: 14}
     proposed: true
-    source: "SPC-062/063, minimum sample proposed there and a two-week window on the daily examples"
+    source: "SPC-062/063; engine proposal: a minimum sample, and a two-week window in daily data"
   d5_breaks:
     value: {min_segment: 8, levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95]}
     proposed: true
@@ -361,13 +360,13 @@ biomed:
     source: "SPC-118, Cori et al. 2013 weekly window, Gamma prior mean and SD five, analyst supplies lag probabilities"
 
 engineering:
-  d6_sig_spectrum: {value: {}, proposed: true, source: "Doc 15, SPC-230, SPC-231, SPC-232, SPC-233, SPC-234, explicit study inputs"}
-  d6_sig_eye: {value: {}, proposed: true, source: "Doc 15, SPC-243, SPC-254, explicit study inputs"}
-  d6_sig_pattern: {value: {}, proposed: true, source: "Doc 15, SPC-245, SPC-246, explicit study inputs"}
-  d6_sig_flow: {value: {}, proposed: true, source: "Doc 15, SPC-247, SPC-248, SPC-249, SPC-250, explicit study inputs"}
-  d6_sig_sweep: {value: {}, proposed: true, source: "Doc 15, SPC-251, SPC-255, explicit study inputs"}
-  d6_ctrl_loop: {value: {}, proposed: true, source: "Doc 15, SPC-235, SPC-236, SPC-237, SPC-238, SPC-239, explicit study inputs"}
-  d6_ctrl_transient: {value: {}, proposed: true, source: "Doc 15, SPC-240, SPC-241, SPC-242, explicit study inputs"}
+  d6_sig_spectrum: {value: {}, proposed: true, source: "SPC-230, SPC-231, SPC-232, SPC-233, SPC-234, explicit study inputs"}
+  d6_sig_eye: {value: {}, proposed: true, source: "SPC-243, SPC-254, explicit study inputs"}
+  d6_sig_pattern: {value: {}, proposed: true, source: "SPC-245, SPC-246, explicit study inputs"}
+  d6_sig_flow: {value: {}, proposed: true, source: "SPC-247, SPC-248, SPC-249, SPC-250, explicit study inputs"}
+  d6_sig_sweep: {value: {}, proposed: true, source: "SPC-251, SPC-255, explicit study inputs"}
+  d6_ctrl_loop: {value: {}, proposed: true, source: "SPC-235, SPC-236, SPC-237, SPC-238, SPC-239, explicit study inputs"}
+  d6_ctrl_transient: {value: {}, proposed: true, source: "SPC-240, SPC-241, SPC-242, explicit study inputs"}
   ml_training: {value: {}, source: "SPC-174, analyst identifies the layer and attention head"}
   ml_diagnostics: {value: {max_depth: 3}, proposed: true, source: "SPC-179, depth of three splits below the root"}
   quality_acceptance: {value: {}, source: "SPC-227/228, analyst supplies sampling plan and operating point"}

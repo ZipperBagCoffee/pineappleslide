@@ -1,14 +1,13 @@
 """Lays the pages of a report side by side: whom and what each number counts, over which time and by which rule.
 
-A page can be right for itself and still not go with another one. In one round of reports one page counted the day the pump handle came off as a
-day after it and another as a day before; a rate that decided held records of another kind; and what one had to assume for a number stood
-in the notes alone. Who counts page by page in the raw data does not meet any of this. So somebody who knows the code writes
+A page can be right for itself and still not go with another one: one counts the day of a change as a day after it and another as a day before, a
+rate that decides holds records of another kind, or what one has to assume for a number stands in the notes alone. Who counts page by page in the
+raw data does not meet any of this. So somebody who knows the code writes
 down for every page what is counted there, compares these entries, and counts again on the other basis what does not go together. What they
 find is ruled on like any other objection (review.py): the expert says whether a reader is misled, and the editor answers.
 
-Left to choose what to count again, they saw that one page went by the straight line and the page before it also by the way along the streets, called
-it something the page does not say, and counted nothing. The page said which line it went by, the expert was content, and by the other way its picture
-showed the opposite (cholera). So whatever the report counts in more than one way is listed (`ways`), and every page that goes by one of them alone
+A page that says which way it counts by, such as by the straight line and not along the streets, passes as sound even where the other way shows the
+opposite. So whatever the report counts in more than one way is listed (`ways`), and every page that goes by one of them alone
 is counted by the other.
 """
 

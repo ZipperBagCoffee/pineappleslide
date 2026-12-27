@@ -5,7 +5,7 @@ so everything here uses only what `_base` provides and the module-level names
 below. Those names start with `_hi_` / `HI_` so that they cannot collide with the
 helpers of another drawing module inside one generated script.
 
-Shared rules (dataviz skill): no title inside the picture, a surface gap
+Shared rules: no title inside the picture, a surface gap
 instead of a border between touching marks, colour for the top-level group only,
 labels only where they fit (never clipped, never rotated), text on a fill in
 near-black or the surface colour by the fill's luminance.
@@ -25,11 +25,11 @@ from ._base import (
     series_colors,
 )
 
-HI_GAP_PX = 2               # surface gap between touching cells (dataviz skill)
+HI_GAP_PX = 2               # surface gap between touching cells
 HI_PAD_PX = 4               # between a label and the edge of its cell or box
 HI_HOLE = 0.22              # inner radius of a sunburst, as a share of the outer radius (engine choice)
 HI_TINT = 0.22              # each deeper level is this much lighter than its parent (engine choice)
-HI_MARKER_PX = 8            # dataviz skill: a dot is at least 8 px
+HI_MARKER_PX = 8            # dot diameter (engine default)
 HI_LINK_PX = 18             # least room for a link between two levels of a tree (engine choice)
 HI_SIBLING_PX = 8           # least room between two neighbouring nodes of a tree (engine choice)
 

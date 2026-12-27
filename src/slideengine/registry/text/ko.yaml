@@ -2,7 +2,7 @@
 language: ko
 name: 한국어
 office_language_tag: ko-KR      # pptx 글에 적는 언어 표시
-line_break_unit: word           # 줄을 끊는 단위: word = 어절(띄어쓰기) 단위, 한 어절이 칸보다 길 때만 글자 단위 (조사 문서 09번: keep-all)
+line_break_unit: word           # 줄을 끊는 단위: word = 어절(띄어쓰기) 단위, 한 어절이 칸보다 길 때만 글자 단위 (keep-all)
 
 deck:
   notes: "발표자 메모"

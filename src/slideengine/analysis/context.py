@@ -747,7 +747,7 @@ def _prediction_tasks(context: DataContext, outcome: str) -> None:
 
 
 def _collinear(frame: pd.DataFrame, outcome: str, predictors: list[str]) -> bool:
-    """Doc 18 B09. Diagonal of the inverse correlation matrix gives each VIF."""
+    """Decision row B09. Diagonal of the inverse correlation matrix gives each VIF."""
     if len(predictors) < 2 or not all(pd.api.types.is_numeric_dtype(frame[c]) for c in predictors):
         return False
     x = frame.dropna(subset=[outcome, *predictors])[predictors]

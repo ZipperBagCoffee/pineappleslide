@@ -172,9 +172,9 @@ def expected(frame: pd.DataFrame) -> dict:
         },
         "standard_charts": [
             {"name": "forecast line with prediction interval bands after the history (fan chart)",
-             "catalog_id": "SPC-042", "source": "research doc 05 section 3 row 2"},
+             "catalog_id": "SPC-042", "source": "Forecasting: Principles and Practice; Britton et al. 1998"},
             {"name": "forecast accuracy against the naive forecast on held-out weeks",
-             "catalog_id": "SPC-067", "source": "research doc 05 section 3 rows 6 and 8, section 4.2 (baselines)"},
+             "catalog_id": "SPC-067", "source": "Forecasting: Principles and Practice, chapter 5"},
         ],
         "planted_facts": [
             {"id": "upward_trend", "fact_type": "F08",
@@ -199,12 +199,11 @@ def expected(frame: pd.DataFrame) -> dict:
         },
         "tolerance": {
             "proposed": True,
-            "note": "Proposed by the example author. The future has no realized values, so the forecast is "
+            "note": "The future has no realized values, so the forecast is "
                     "judged against the planted means.",
             "forecast_total_next_12_weeks": {"value": "truth.next_12_weeks.total_units", "rel": 0.03},
             "forecast_total_basis": "3 % passes a fit of trend plus yearly season and fails repeating the values "
-                                    "of 52 weeks earlier, which misses a year of growth and repeats a promotion "
-                                    "(both checked in tests/engine/test_examples_data.py)",
+                                    "of 52 weeks earlier, which misses a year of growth and repeats a promotion",
             "interval_must_contain_truth": ["truth.next_12_weeks.mean_units (each week, 95 % prediction interval)"],
             "holdout_error_must_be_below": ["realized.last_12_weeks.naive_mean_abs_error",
                                             "realized.last_12_weeks.seasonal_naive_mean_abs_error"],

@@ -2,7 +2,7 @@
 (MTH-005), bootstrap interval (MTH-007), paired t (MTH-008), signed-rank (MTH-009),
 several pairs together (MTH-269), chi-square (MTH-016), multiplicity
 correction (MTH-019), assignment ratio (MTH-022), experiment design (MTH-068), monitoring (MTH-071)
-subgroup effects (MTH-040), repeated measures (MTH-013) and mixed models (MTH-033). Research doc 18, sections 3.1, 3.2 and 3.5.
+subgroup effects (MTH-040), repeated measures (MTH-013) and mixed models (MTH-033).
 """
 
 from __future__ import annotations
@@ -79,8 +79,7 @@ def mean_estimate(base: pd.Series, other: pd.Series, level: float) -> dict[str, 
 def games_howell(task: MethodTask) -> MethodOutput:
     """All simultaneous contrasts of group means without assuming equal variances (Games-Howell).
 
-    Like the Welch interval for two groups, it is the only form used: no test of equal variance picks the method
-    (doc 18, section 4.1, rule 2)."""
+    Like the Welch interval for two groups, it is the only form used: no test of equal variance picks the method."""
     group, m = task.data.group, task.measure
     frame = task.complete(group.column, m.field)
     labels = frame[group.column].astype(str)
@@ -136,7 +135,7 @@ def equivalence(task: MethodTask) -> MethodOutput:
         raise NotApplicable("TOST needs replication in both arms and a positive standard error")
     m = task.measure
     margin, alpha = m.targets["equivalence_margin"], task.limit("significance_level")
-    level = 1 - 2*alpha  # doc 18 MTH-020: dual interval of the two one-sided tests
+    level = 1 - 2*alpha  # dual interval of the two one-sided tests
     est = mean_estimate(base, other, level)
     low, high, diff = est["ci_low"], est["ci_high"], est["estimate"]
     p_low = stats.ttest_ind(other + margin, base, equal_var=False, alternative="greater").pvalue
@@ -161,7 +160,7 @@ def power_plan(task: MethodTask) -> MethodOutput:
     """Prospective equal-allocation, two-sided t test. No observed outcomes enter this calculation."""
     m = task.measure
     alpha = task.limit("significance_level")
-    goal = m.targets.get("target_power", 0.8)  # doc 18 MTH-021
+    goal = m.targets.get("target_power", 0.8)  # convention (Kohavi, Deng and Vermeer 2022)
     effect, sd = m.targets["planned_effect"], m.targets["planned_sd"]
     model = TTestIndPower()
 
@@ -186,7 +185,7 @@ def power_plan(task: MethodTask) -> MethodOutput:
         else:
             left = mid
     required = right
-    # Same profile resolution as the gallery (draw/_samples_items.py).
+    # 41 group sizes from a quarter to twice the required one draw a smooth curve (engine default).
     sizes = np.unique(np.r_[np.linspace(max(2, required//4), 2*required, 41, dtype=int), required])
     achieved = power(sizes, standardized)
     mdes = []

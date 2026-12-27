@@ -7,11 +7,9 @@
 #                and which column fills which chart role (chart role: table column).
 #   limitations  limit sentences that always go with the method's facts
 #   variants     other forms of the same method, each with its own function, tables and charts
-# The chart links follow research doc 15 section 3 (method -> standard chart) and doc 18 section 6.2.
-# Chart role names are those of the chart registry items (registry/charts/items) as of 2026-12-19; a test
-# compares them, so a renamed role there shows up as a failing test here.
-# The table names and columns are the engine's contract for the drawing stage; a test checks
-# that every method returns exactly these columns.
+# Chart role names are those of the chart registry items (registry/charts/items).
+# The table names and columns are the engine's contract for the drawing stage: every method returns
+# exactly these columns.
 
 methods:
   - id: MTH-089
@@ -89,7 +87,7 @@ methods:
     charts:
       - {chart: SPC-028, table: samples, roles: {value: value, group: group}, lead_fact: difference}
       - {chart: SPC-017, table: effect, roles: {category: comparison, estimate: difference, lower: ci_low, upper: ci_high}}
-      - {chart: GEN-001, table: group_means, roles: {category: group, value: mean}, fallback: true, note: "both groups, for the same units without a pairing key"}
+      - {chart: GEN-001, table: group_means, roles: {category: group, value: mean}, fallback: true}    # both groups, for the same units without a pairing key
 
   - id: MTH-005
     function: "slideengine.analysis.methods.compare:rank_two_sample"
@@ -152,10 +150,10 @@ methods:
       group_rates: {columns: [group, n, events, rate_pct, ci_low_pct, ci_high_pct, rows, missing], description: "share with outcome 1 per group, baseline first, with its Wilson interval; n is the denominator, rows less those with a missing outcome; without the interval columns when the groups hold the same units and no key pairs them, because two such intervals side by side would be read as a test of the difference; with goal_pct and goal_gap_pp when the question states a goal and singles out one group"}
       effect: {columns: [metric, comparison, baseline, difference_pp, ci_low_pp, ci_high_pp, relative_change_pct, relative_ci_low_pct, relative_ci_high_pct, p_value, n, ci_level], description: "difference in percentage points, other group minus baseline, and the relative change; absent when the groups hold the same units without a pairing key", optional: true}
     charts:
-      - {chart: SPC-077, table: effect, roles: {category: metric, estimate: difference_pp, lower: ci_low_pp, upper: ci_high_pp}, note: "the relative lift is in relative_change_pct with its own interval, the p-value in p_value"}
+      - {chart: SPC-077, table: effect, roles: {category: metric, estimate: difference_pp, lower: ci_low_pp, upper: ci_high_pp}}    # the relative lift is in relative_change_pct with its own interval, the p-value in p_value
       - {chart: SPC-017, table: effect, lead_fact: difference, roles: {category: comparison, estimate: difference_pp, lower: ci_low_pp, upper: ci_high_pp}}
       - {chart: SPC-039, table: group_rates, roles: {category: group, estimate: rate_pct, lower: ci_low_pct, upper: ci_high_pct}}
-      - {chart: GEN-001, table: group_rates, roles: {category: group, value: rate_pct}, fallback: true, note: "both groups with their counts, for the same units without a pairing key"}
+      - {chart: GEN-001, table: group_rates, roles: {category: group, value: rate_pct}, fallback: true}    # both groups with their counts, for the same units without a pairing key
 
   - id: MTH-015
     function: "slideengine.analysis.methods.compare:fisher_exact"
@@ -240,7 +238,7 @@ methods:
       subgroup_effects: {columns: [dimension, subgroup, label, estimate, ci_low, ci_high, n, n_other, n_baseline, events, p_value, interaction_p, is_overall, scale, null_value], description: "the two-group effect in all rows (is_overall) and inside each subgroup; `scale` names the estimate, `null_value` is its no-effect value"}
     charts:
       - {chart: SPC-080, table: subgroup_effects, roles: {category: label, estimate: estimate, lower: ci_low, upper: ci_high, n: n}}
-      - {chart: SPC-108, table: subgroup_effects, lead_fact: clear_direction, roles: {category: label, estimate: estimate, lower: ci_low, upper: ci_high, n: n}, note: "events per subgroup are in `events`"}
+      - {chart: SPC-108, table: subgroup_effects, lead_fact: clear_direction, roles: {category: label, estimate: estimate, lower: ci_low, upper: ci_high, n: n}}    # events per subgroup are in `events`
     limitations:
       - "Subgroup results are exploratory: each subgroup is small, so judge whether the effect differs by the interaction test, not by which subgroups are significant."
 
@@ -373,7 +371,7 @@ methods:
         tables:
           forecast: {columns: [period, kind, actual, forecast, lower_80, upper_80, lower_95, upper_95], description: "history rows (kind history, actual) then forecast rows (kind forecast) with 80 % and 95 % prediction intervals"}
         charts:
-          - {chart: SPC-042, table: forecast, roles: {x: period, y: forecast, lower: lower_95, upper: upper_95}, note: "history is in `actual` (rows of kind history); the 80 % band is in lower_80 and upper_80"}
+          - {chart: SPC-042, table: forecast, roles: {x: period, y: forecast, lower: lower_95, upper: upper_95}}    # history is in `actual` (rows of kind history); the 80 % band is in lower_80 and upper_80
         limitations:
           - "The forecast assumes that the past trend and seasonal pattern continue; it does not know about future events."
 
@@ -425,7 +423,7 @@ methods:
       km_summary: {columns: [group, n, events, censored, censored_pct, median, median_ci_low, median_ci_high], description: "one row per group; an empty median = not reached"}
     charts:
       - {chart: SPC-116, table: follow_up, roles: {row: subject, start: start, end: end, marker_kind: status}, lead_fact: events}
-      - {chart: SPC-101, table: km_curve, roles: {duration: time, event: events, group: group}, note: "the curve is already computed: draw `survival` against `time` as steps; `at_risk` feeds the table under the axis, `censor_marks` the ticks"}
+      - {chart: SPC-101, table: km_curve, roles: {duration: time, event: events, group: group}}    # the curve is already computed: draw `survival` against `time` as steps; `at_risk` feeds the table under the axis, `censor_marks` the ticks
 
   - id: MTH-095
     function: "slideengine.analysis.methods.survival:log_rank"
@@ -482,7 +480,7 @@ methods:
       control_limits: {columns: [chart, centre, ucl, lcl], description: "limits of the Xbar and the range chart"}
       signals: {columns: [chart, subgroup, rule], description: "one row per broken rule"}
     charts:
-      - {chart: SPC-186, table: control_chart, roles: {value: mean, subgroup: subgroup}, note: "the range panel uses `range` with r_cl, r_ucl, r_lcl"}
+      - {chart: SPC-186, table: control_chart, roles: {value: mean, subgroup: subgroup}}    # the range panel uses `range` with r_cl, r_ucl, r_lcl
 
   - id: MTH-099
     function: "slideengine.analysis.methods.quality:capability"

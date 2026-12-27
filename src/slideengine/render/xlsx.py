@@ -27,7 +27,7 @@ from ..specs import (FORMAT_VERSION, ChartSpec, DeckSpec, DiagramScene, FactLedg
 from .picture import line_looks
 from .style import make_style
 
-FONT = "Arial"                      # xlsx skill: one professional font throughout
+FONT = "Arial"                      # one font throughout
 INDEX_SHEET, FACTS_SHEET = "Index", "Facts"
 _SHEET_NAME_MAX = 31                # Excel limit on sheet names
 _SHEET_NAME_FORBIDDEN = set("[]:*?/\\")

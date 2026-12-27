@@ -1,7 +1,7 @@
 # What the report author asks the model. `$name` is a blank the engine fills; `$$` is a dollar sign.
 # The prompts say what a good report does for its reader. They name no subject, no case and no fixed order of pages:
 # those follow from the question. The example pages come from a subject of their own and show how much a page says: told only in
-# words ("concise", "the point"), the writer filled the pages as before.
+# words ("concise", "the point"), a writer fills the pages all the same.
 # Changing a word here makes earlier recorded answers unusable (question/llm.py).
 
 # ---------------------------------------------------------------- 1. what is true
@@ -191,7 +191,7 @@ analysis_again: |
 
 # An expert who only reads finds what contradicts itself in an analysis. That an effect is another one for exactly those the advice is
 # for, that a share changes without doubtful records, or that a cut with more cases shows what the chosen one could not, one finds by
-# calculating: so the outside reviewers found what five reports lacked. The expert therefore tests before objecting.
+# calculating. The expert therefore tests before objecting.
 tests: |
   You are an expert of the field this question belongs to. A colleague has worked out an answer from the data, and soon a report will
   be built on it that others act on. You did not do the work. Put the answer to the test on the raw data, while it can still change.
@@ -399,8 +399,9 @@ story: |
     it should work: where the data cannot tell this, what the field knows, and called that. No chart of the findings stands beside the instructions. The
     picture is the doing itself, in the order in which it happens, with the few words of each step at their place. The reader can set about it with the
     pages alone and one case in hand: what changes and on what (each patient, each shop, each day), with every limit in what they read off or set there, or
-    the step from the one to the other; by what one sees that it does harm and what one does then; what a result means for the next step; and when it is
-    decided or over. All pages tell them the same for the same case. What of this the findings do not give is not made up: a word says that it is open.
+    the step from the one to the other; by what one sees that it does harm and what one does then; what one concludes and does after a result that
+    speaks for the answer and after one that speaks against it, also where that one settles less; and when it is decided or over. All pages tell them
+    the same for the same case. What of this the findings do not give is not made up: a word says that it is open.
     Of several things one could do, the report advises the one that matters most, and the notes hold the others, unless the question asks for each. A trial
     is one trial with one point at which it is decided, unless the question asks for more; what could come after it, or in the place of it, is for the notes.
   - An assumption that would change the answer if it were wrong is told where the result that rests on it stands, in a few words. Only where there are
@@ -532,12 +533,10 @@ story_fix: |
    "goes": [{"what": "a page or a picture that is no longer there", "why": "why it can go, and which page says or shows it now"}],
    and "title", "answer", "look" or "terms" if they change}
 
-# Asked what the reader could do without, the second look took out little: nothing on the pages was wrong, so every sentence had its
-# reason to stay (five reports). Now it does not cut a page down but makes it anew from its title and its picture.
-# Told that what a number counts may also stand in the source line, the model wrote footnotes and left the loose word where it was: 11 to 18 words of
-# source per page, where it had been 5 to 9 (three reports).
-# It asked what the reader misses only of the old page, and then left out of the new picture what it did not miss itself. So the words went that say what a
-# drawing means for the question, and an assumption was left to the source line alone, and the last reader stopped at both (cholera).
+# Asked what the reader could do without, a second look takes out little: nothing on the pages is wrong, so every sentence has its
+# reason to stay. So it does not cut a page down but makes it anew from its title and its picture.
+# What a number counts stands with the number: allowed in the source line, it becomes a footnote and the loose word stays where it was.
+# What the reader misses is asked of the new page too, or the words go that say what a drawing means for the question, or on which assumption it rests.
 shorten: |
   A colleague who is sharp but new to the subject will read the pages below alone. What they say is right. But their author knows the
   subject and no longer sees what this reader can do without, so there is too much on every page and the point has to be searched
@@ -681,10 +680,9 @@ shorten_edited: |
   the cover needs none of them, what to do, and by what one stops, is a few words, and of the assumptions and limits only those stay that would change
   the answer.
 
-# Each edit left a page a little heavier, and whoever made it shorter saw only what had just been changed: from 59 words a page to 72 (hotels). Asked once
-# more by the instructions of the first time, the model left the pages as they were, for most words stood in pictures that it kept. Told that what holds for
-# the whole report is said once, and that every picture is thought of anew, it took them from 73 to 54, and those of the cholera report from 64 to 52. Given
-# all that had been said about the pages, it kept nearly everything for it (60 and 58); given nothing, it took off corrections with it.
+# Each edit leaves a page a little heavier, and whoever makes it shorter sees only what has just been changed. Asked once more by the instructions of the
+# first time, a model leaves the pages as they are, for most words stand in pictures that it keeps. So here what holds for the whole report is said once, and
+# every picture is thought of anew. Given all that was said about the pages, it would keep nearly everything for it; given nothing, it would take off corrections.
 shorten_whole: |
 
   WHAT HAS BECOME OF THEM
@@ -780,7 +778,7 @@ picture: |
    "other_form": null, or where you draw another form than the planned one {"form": "what stands where, its labels in quotation marks", "because": "what one compares in it, and why it shows
     this better", "shows": "what THE PICTURE shows now, a number only as {name of a fact}; empty where that stays the same"}}
 
-# 31 reports were made without a look into the catalog of 425 charts: lines, bars and dots, and of 265 pictures no box plot and no beeswarm, nor had anybody weighed one.
+# Without a look into the catalog of charts a model draws lines, bars and dots, and does not weigh a box plot or a beeswarm where one would show more.
 charts: |
   THE CHARTS, by what one compares in them, the well-known ones first; in brackets how many cases a form needs (cases, and not rows of a table that has counted them
   already) and how much it usually holds. They stand here so that the fitting one is not forgotten: none has to be used, and a picture you compose yourself is as good. Any can stand
@@ -798,8 +796,8 @@ charts: |
   - Things to look up, and what belongs to what: $lookup
   $fields
 
-# Whoever draws a picture knows what it is to say and finds it there: of 54 finished pictures of six reports, 18 gave their point only after some effort to somebody who
-# saw nothing else, and all had passed the look of their maker and three readings of the pages with their titles.
+# Whoever draws a picture knows what it is to say and finds it there, and so does who reads its page with the title. So somebody looks who sees
+# nothing else.
 picture_alone: |
   You are a sharp colleague from another field and sit in a meeting. Above is one picture out of a report. You see neither its title nor the rest of its page.
   The report wants to answer: $question
@@ -860,9 +858,8 @@ picture_choice: |
 
 # ---------------------------------------------------------------- 4. the pages, before they are drawn and after
 
-# An expert who knows the code repeats what the code defines: in four readings of one report nobody named that the attacks to be prevented are
-# those above a usual day, though a test of theirs had printed it. So who counts knows the pages and the data, and no code. Of the fourteen
-# statements an outside review found in seven reports, most were true numbers under words that let one count something else.
+# An expert who knows the code repeats what the code defines, and does not see that the words of a page let one count something else under a true
+# number. So who counts knows the pages and the data, and no code.
 recount: |
   You are an expert of the field this report belongs to. Others will act on it. You did not make it, and you do not know how its numbers
   were worked out. Take its pages at their word: does somebody who counts in the raw data what a page says find the same?
@@ -908,7 +905,7 @@ recount: |
    "code": "the Python code"}
 
 # In a report every page can be right for itself and still count other people, another day or another cost than the page beside it, and who counts
-# page by page does not meet that. What outside reviewers still found in seven of eight reports was of these three kinds.
+# page by page does not meet that.
 bases: |
   You are an expert of the field this report belongs to. Others will act on it. Lay its pages side by side: do they count the same cases, over the
   same time and by the same rule, wherever a reader will take them to?
@@ -1063,8 +1060,8 @@ reader: |
    "does": "what I do by the pages, step by step; empty where they advise nothing",
    "stuck": [{"page": 7, "what": "the step, what I would have guessed, and what goes wrong if the guess is wrong"}]}
 
-# The expert was to look for this too, at the end of a long list, and saw one of three such places in two reports; a page that held the point at which the gain is gone was
-# dropped, and nobody missed it (hotels). Asked for it alone, the model named the same places each time, and those an outside reviewer had found.
+# At the end of the long list an expert has to look for, most of these places are missed, also where a page is dropped that held the point at which a gain is gone.
+# Asked for it alone, a model names the same places each time.
 kept_back: |
   A report goes out. Whoever gets it sees its pages and nothing else, and acts by them. The speaker notes and what its author wrote down on what the
   answer hangs on stay with the author. Find out what in there this reader would have to know.
@@ -1114,9 +1111,8 @@ kept_back: |
      its picture shows", "only": "what the notes or the author say, with the number", "then": "what the reader would do or tell instead", "say": "how this
      page would tell it in the fewest words, and which words or part of its picture they take the place of"}], the gravest first; empty where nothing is}
 
-# Told only to look for what is wrong, the expert found another fault in every reading of the same page: that a "chance to reach 40 MPa"
-# counted single tests here and nearly all tests there came up in the fourth. Asked page by page what is counted and what is said, one
-# reading named nearly all that an outside reviewer found by calculating (concrete and hotels, 2026-12-23).
+# Told only to look for what is wrong, an expert finds another fault in every reading of the same page, such as that a chance counts single tests here
+# and nearly all tests there. Asked page by page what is counted and what is said, they name nearly all in one reading.
 expert: |
   You are an expert of the field this report belongs to. $shown
   Before it goes out under your name you look for what is wrong in it. How it reads is somebody else's task. The workbook and the code that
@@ -1182,7 +1178,8 @@ expert: |
     values outside what can exist, shown without a word;
   - advice that takes in others, or more or fewer, than were counted in the number that says what it brings, on whatever page that number stands;
   - a trial that could not show what it is meant to show, for one of the parts it decides for separately, or because it is split by something that cannot be
-    given the one or the other (single pupils, where a class is taught as one);
+    given the one or the other (single pupils, where a class is taught as one), or of which the pages tell what one concludes from a result that speaks for the
+    answer and not from one that speaks against it;
   - a figure marked as recalled that a page shows as if this data held it, or in the place of what the data can show itself;
   - a picture whose sizes, areas, scale or baseline make the reader conclude something else than the data says, that draws all of one kind and only some of
     another without a word, that shows what only the method made, or whose points and lines are said to come from one source in one place and from another in
@@ -1231,8 +1228,8 @@ expert: |
    "faults": [{"page": 2, "weight": "wrong", "what": "what is wrong and why, and what one would wrongly conclude or do", "instead": "what would be
      right, with the number where one is known, or that it goes"}]}
 
-# Told how each kind of remark is to be met, and what else could be meant by it, an editor added words to the pages for three of four remarks, and most of them were taken off again: 28 of
-# 100 decisions stood on the pages as they had been made (six reports). So one question comes before all kinds, and what the instructions for the pages say is not said again.
+# Told how each kind of remark is to be met, and what else could be meant by it, an editor adds words to the pages for most remarks, and
+# most of them are taken off again. So one question comes before all kinds, and what the instructions for the pages say is not said again.
 editor: |
   $before
 
@@ -1451,7 +1448,8 @@ last_look: |
   - "Too much at once" is settled when what was in the way is gone; you can take words off, and no page can become two any more.
   One about the report as a whole is settled when nobody who reads from the cover to the last page would say it any more.
   Where one is not settled and a few other words can put it right, correct the page yourself. Above all this holds for what would turn the decision around and is known: from which point on another choice is the
-  better one, that what the pages have somebody try would often show nothing although it works, or by which result of it the answer would be wrong. It stands on the page that gives the advice, with its number, in the place of something the answer needs less.
+  better one, that what the pages have somebody try would often show nothing although it works, or what one concludes when it comes out against the answer, also where that settles less than the
+  other result. It stands on the page that gives the advice, with its number, in the place of something the answer needs less.
   No reader of the pages sees `open` or an objection that is not settled: these go to the person who asked. Under `open` stands, the gravest first, only what could turn the decision around and no words on a
   page can put right, because nobody has worked it out or the data do not hold it; `not_on_page` says which of the two it is.
   What a numbered objection says is ruled on there and not said here again.
@@ -1468,8 +1466,8 @@ last_look: |
     each numbered objection, else empty,
    "open": [{"page": 3, "weight": "wrong", "what": "what still misleads, and why", "not_on_page": "why a few words on the page cannot put it right"}]}
 
-# A picture that was found false after the last edit went out with a note to whoever gets the report, whose readers see the slides and not the note: so in four of five
-# reports. Drawn again it can be false in another way, and nobody would see that.
+# A picture that is found false after the last edit must not go out with a note to whoever gets the report, whose readers see the slides and not the note. Drawn again it can be
+# false in another way, and nobody would see that without this look.
 redrawn: |
   You are an expert of the field this report belongs to, and the last to see it. Because of what is named below, pages were corrected: their words, or a picture that was
   drawn again. You see each of them above as it was, [page 5 before], and as it is now, [page 5 now]. Decide which of the two goes out.
@@ -1505,9 +1503,8 @@ redrawn: |
    "earlier": [{"claim": 1, "settled": true, "page": 5, "why": "one sentence; if it is not settled, what is still false or open, with its number, for somebody who reads nothing but this sentence"}], one for
     each numbered objection, else empty}
 
-# The conditions and doubts of the summary were written with the analysis. The pages of a hotel report were counted again and said that the gain is gone
-# between 9 and 15%, after 66 to 159 weeks; its summary still said 15%, and 5 weeks. Asked for whole lines, one model wrote ten of nineteen anew in
-# the words of the pages, and what these do not say was gone: so only the words that are not so any more change places.
+# The conditions and doubts of the summary were written with the analysis, and the pages have been counted again since. Asked for whole lines, a model writes
+# them anew in the words of the pages, and what these do not say is gone: so only the words that are not so any more change places.
 summary: |
   A report is finished, and a summary for the person who asked goes out with it. The two parts of the summary below were written when the analysis was
   done, before there was a page. Since then experts have counted again and the pages were corrected, so a line may say something else than they

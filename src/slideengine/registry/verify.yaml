@@ -8,10 +8,10 @@ parity:
   html_pdf_pixel_share: 0.001     # compare the unrounded fraction of all canvas pixels
   # measured: how "differ" is counted. Pixel by pixel the two can never agree: the browser draws screen text
   # hinted and gamma-corrected, the pdf renderer does not, so glyph edges differ (0.27-0.77 % of pixels were
-  # more than 64 levels apart on the English test deck). Both pictures are therefore blurred (Gaussian, radius
-  # 3 px) and a pixel counts as different above 24 of 255 levels. On the two test decks (12 slides) the same
+  # more than 64 levels apart). Both pictures are therefore blurred (Gaussian, radius
+  # 3 px) and a pixel counts as different above 24 of 255 levels. The same
   # slide then differs in at most 0.075 % of pixels, while a pdf page moved sideways by 2 px differs in
-  # 0.22-1.9 % (English deck, 6 slides; moved by 4 px: 1.0 % or more).
+  # 0.22-1.9 % (moved by 4 px: 1.0 % or more).
   html_pdf_blur_px: 3
   pixel_difference_level: 24
   # measured: supersample html/pdf at 3x (288 DPI) and downsample to canvas px.
@@ -21,7 +21,7 @@ parity:
   capture_scale: 3
   figure_brightness_share: 0.02   # engine default: mean brightness difference of a picture area, as a share of full white
   text_edge_px: 4                 # engine default: edges of the area the letters cover, between formats; also engine vs PowerPoint line width
-  # measured (3,242 lines wider than 300 px in 65 reports): PowerPoint rounds the letters of small text, so a line comes out up to
+  # measured (3,242 lines wider than 300 px): PowerPoint rounds the letters of small text, so a line comes out up to
   # 0.49 % narrower, 5 px on a line across the page. The one line drawn in another font was 2.4 % off.
   text_edge_share: 0.005          # of the width of the text; the larger of the two limits counts
   outside_box_px: 1               # engine default: letters may reach this far beyond their box (edge smoothing)

@@ -1,13 +1,13 @@
-"""Chart registry: one item per chart kind found in the research, as data.
+"""Chart registry: one item per kind of chart, as data.
 
 The items live in `registry/charts/items/*.yaml`. Adding a chart means adding an
 item there (and a drawing archetype only if no existing one fits). Selection code
 never branches on a chart's name.
 
-Unit: one item = one chart row of the research documents. The same
-chart found in two documents is one item that keeps both source ids as aliases.
-Variants such as sort order, orientation or 100 % stacking are options of the
-item's drawing archetype, not separate drawing functions.
+Unit: one item = one kind of chart. A general chart that is also a specialized
+one is one item that keeps both ids as aliases. Variants such as sort order,
+orientation or 100 % stacking are options of the item's drawing archetype, not
+separate drawing functions.
 """
 
 from __future__ import annotations
@@ -21,19 +21,17 @@ from ..config import read_registry_yaml, registry_path
 from ..specs import FieldType, Intent, Spec, SpecError, load_spec
 
 Familiarity = Literal["high", "medium", "low"]
-Tier = Literal["core", "extended", "specialist", "discouraged"]     # research doc 14, section 7.2
+Tier = Literal["core", "extended", "specialist", "discouraged"]
 SelectionPath = Literal["intent", "method", "both"]
 Status = Literal["drawable", "not_yet"]
 Op = Literal["==", "!=", "<=", ">=", "<", ">", "in", "not_in", "between"]
 
-# The data-shape variables a condition may test. Computed for the data a chart
-# would show (research doc 08 section 2.1, doc 16 section 3).
+# The data-shape variables a condition may test. Computed for the data a chart would show.
 SHAPE_VARS = (
     "n_rows", "n_categories", "n_series", "n_measures", "n_time_points", "n_groups",
     "n_levels", "n_units", "obs_per_group", "max_label_len", "range_ratio", "dominant_share",
     "regular_interval", "has_negative", "has_zero", "sums_to_whole", "skewed", "has_outliers",
     "has_interval", "has_target", "has_geo", "has_boundary", "audience", "read_mode", "purpose",
-    # added 2026-12-19 after the registry workers found conditions these could not express
     "n_sets", "n_nodes", "n_axes", "n_entities", "n_cycles", "period_len",
     "category_type",        # field type of the category axis: N, O or T
     "geo_kind",             # point, region or route
@@ -49,8 +47,8 @@ class Condition(Spec):
     var: str
     op: Op
     value: Any
-    proposed: bool = False          # True = a researcher's proposal, not a sourced threshold
-    source: str | None = None       # where a sourced threshold comes from
+    proposed: bool = False          # True = the engine proposes this value
+    source: str | None = None       # the public source of the value, or 'engine rule'
     note: str | None = None
 
     @model_validator(mode="after")
@@ -77,7 +75,7 @@ class RoleRequirement(Spec):
 
 class ChartItem(Spec):
     id: str = Field(pattern=r"^CH-\d{4}$")
-    aliases: list[str] = Field(min_length=1)        # source ids: GEN-###, CMP-##, SPC-###
+    aliases: list[str] = Field(min_length=1)        # GEN-###, CMP-##, SPC-###
     name_en: str
     name_ko: str
     other_names: list[str] = Field(default_factory=list)
@@ -88,10 +86,9 @@ class ChartItem(Spec):
     conditions: list[Condition] = Field(default_factory=list)
     required_elements: list[str] = Field(default_factory=list)   # what the picture must show
     misuse: list[str] = Field(default_factory=list)
-    alternatives: list[str] = Field(default_factory=list)        # chart ids or source ids
+    alternatives: list[str] = Field(default_factory=list)        # chart ids or aliases
     familiarity: Familiarity                                     # for a general (executive) reader
     familiarity_expert: Familiarity | None = None                # for a reader from the chart's own field
-    familiarity_basis: str | None = None
     tier: Tier
     path: SelectionPath
     placement: Literal["main", "appendix", "either"] = "either"  # body evidence or appendix diagnostic
@@ -103,8 +100,6 @@ class ChartItem(Spec):
     draw_function: str | None = None                # drawing archetype name
     draw_options: dict[str, Any] = Field(default_factory=dict)
     status: Status = "not_yet"
-    sources: list[str] = Field(min_length=1)
-    notes: str | None = None
 
     @model_validator(mode="after")
     def _consistent(self) -> "ChartItem":
@@ -127,12 +122,12 @@ class ChartRegistry:
             for alias in item.aliases:
                 if alias in self._by_alias:
                     raise SpecError(
-                        f"chart registry: source id {alias} is claimed by {self._by_alias[alias].id} and {item.id}"
+                        f"chart registry: alias {alias} is claimed by {self._by_alias[alias].id} and {item.id}"
                     )
                 self._by_alias[alias] = item
 
     def get(self, key: str) -> ChartItem:
-        """Look up by registry id or by a source id (alias)."""
+        """Look up by registry id or by an alias."""
         item = self._by_id.get(key) or self._by_alias.get(key)
         if item is None:
             raise SpecError(f"chart registry: no chart {key!r}")
@@ -224,9 +219,8 @@ def _mark_drawable(items: list[ChartItem]) -> None:
     """Set status from `registry/charts/drawable/*.yaml`.
 
     Each of those files is a list of chart ids whose drawing has been built and
-    checked with an example picture. Keeping the lists apart from the item files
-    lets several drawing tickets record their work without editing the same file.
-    An id listed there must exist and its drawing archetype must be registered.
+    checked with an example picture. An id listed there must exist and its
+    drawing archetype must be registered.
     """
     from .. import draw      # imported here: the registry itself stays readable without matplotlib loaded
 

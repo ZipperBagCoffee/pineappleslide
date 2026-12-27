@@ -2,7 +2,7 @@
 added conditions, the hard rules, the priority list, and the rule files
 (`selection.yaml`, `decision_table_extra.yaml`, `complexity.yaml`, `deck_rules.yaml`).
 
-`rules.py` owns the formats of the first three; this module gives the new
+`rules.py` owns the formats of the first three; this module gives the other
 files a checked form and puts all of it behind one object, so that selection code has no numbers
 and no names of its own.
 """
@@ -41,7 +41,6 @@ class ExtraCondition(Spec):
     op: Op
     value: Any
     proposed: bool = True
-    note: str | None = None
     unknown_passes: bool = False    # when the variable is not known the condition counts as met (for "unless" conditions)
 
     @model_validator(mode="after")
@@ -225,7 +224,7 @@ def load_selection_rules() -> SelectionRules:
             base_guards[row["id"]] = set(row["roles"]) | set(row.get("optional_roles", []))
         table.rows.append(DecisionRow(id=row["id"], intent=row["intent"], when=row["when"],
                                       when_text=f"roles {row['roles']}, conditions {row['when']}",
-                                      recommend=[{"chart": item.id}], source=["doc 14, proposed refinement"]))
+                                      recommend=[{"chart": item.id}], source=["proposed refinement"]))
     known_rows = {row.id for row in table.rows}
     unknown = sorted(set(extra_raw) - known_rows)
     if unknown:

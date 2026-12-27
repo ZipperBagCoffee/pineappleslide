@@ -82,10 +82,10 @@ conclusion:
 standard_charts:
   - name: "Xbar-R control chart"
     catalog_id: "SPC-186"
-    source: "research doc 03 section 3.1 (is the process stable)"
+    source: "NIST/SEMATECH e-Handbook, section 6.3.2; Minitab documentation"
   - name: "capability histogram with spec limits and capability indices"
     catalog_id: "SPC-198"
-    source: "research doc 03 section 3.1 (is the process capable)"
+    source: "NIST/SEMATECH e-Handbook, section 6.1.6; Minitab documentation"
 planted_facts:
   - id: "mean_shift"
     fact_type: "F09"
@@ -118,7 +118,7 @@ planted_facts:
       focus: "subgroups 21 to 30 and all data"
 tolerance:
   proposed: true
-  note: "Proposed by the example author. Limits and indices follow textbook formulas, so the engine should reproduce them closely once the duplicate rows are removed."
+  note: "Limits and indices follow textbook formulas, so the engine should reproduce them closely once the duplicate rows are removed."
   match_realized:
     - value: "realized.xbar_chart.*"
       abs: 0.0005

@@ -281,8 +281,7 @@ def _moved(tables: dict[str, pd.DataFrame], by: float) -> dict[str, pd.DataFrame
 def _by_chance(evidence: Evidence, moved: list[Evidence]) -> dict[str, str]:
     """Facts that the last digit of the computer decides. Where many cases lie exactly at a limit, a calculated decimal such as 308.6 − 300.0
     comes out a hair above it for some and a hair below it for others. With all data a hair larger, and then a hair smaller, all of them
-    lie on one side and then on the other, so a number that reads otherwise both times counts some of them by chance. (Milling: 43 jobs
-    at exactly 8.6 K, 7.2% where the data say 6.8% or 8.1%.)"""
+    lie on one side and then on the other, so a number that reads otherwise both times counts some of them by chance."""
     found = {}
     for name, fact in evidence.facts.items() if len(moved) == 2 else ():
         larger, smaller = (run.facts.get(name) for run in moved)
