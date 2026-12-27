@@ -44,7 +44,7 @@ from ..specs import (
     load_spec_file,
     read_data_file,
 )
-from . import html, pdf, picture, pptx, script, textfit, xlsx
+from . import browser, html, pdf, picture, pptx, script, textfit, xlsx
 
 RECORD_DIR = "record"
 BUNDLE_DIR = "bundle"           # inside the record: the deck's bundle, ready for `slideengine export --bundle`
@@ -72,7 +72,7 @@ class Bundle:
 class Attention:
     """One thing the person should look at."""
 
-    kind: str          # text_fit, check, note
+    kind: str          # open (an objection of a reader that still stands), text_fit, check, note
     where: str         # e.g. "S03 / body", or a file name
     message: str
 
@@ -95,6 +95,13 @@ def failed_checks(result: ExportResult) -> list[str]:
     """What makes `--strict` stop: every failure of the number, lint, meaning, format and re-run checks that ran.
     A picture that is redrawn with other pixels is a failure of the re-run."""
     return [f"{name}: {text}" for name, report in result.checks.items() for text in report["failures"]]
+
+
+def check_tools(language: str) -> None:
+    """What the files need of this computer. Looked for before the work, which may take two hours, and not at its end."""
+    browser.find_browser()
+    for bold in (False, True):
+        textfit.faces(tuple(config.fonts_for(language)), bold)
 
 
 # ---------------------------------------------------------------- bundle folder

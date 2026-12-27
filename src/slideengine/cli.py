@@ -22,6 +22,10 @@ STRICT_HELP = ("exit with code 1 when a check fails: numbers on the slides, slid
                "(blockers in record/semantic.json), html/pdf/pptx differences, or a picture that is redrawn differently. "
                "The report is written either way. Without it a failed check does not change the exit code")
 
+RUN_STRICT_HELP = ("exit with code 1 when the expert of the engine still calls a statement on a slide wrong or not shown, or when a check of the files "
+                   "fails: numbers that come out otherwise when they are worked out again, html/pdf/pptx differences, or a picture that is redrawn "
+                   "differently. The report is written either way. Without it nothing of this changes the exit code")
+
 OPEN_HELP = "The exit code is 3 when something you asked stays unanswered; the output says first what that is."
 UNANSWERED = 3      # `quick` and `compose`: the files are there, and something the person asked stays open
 
@@ -64,10 +68,22 @@ def build_parser() -> argparse.ArgumentParser:
     make.add_argument("--audience", default="", metavar="TEXT", help="who reads it and what they know (default: sharp colleagues new to the subject)")
     make.add_argument("--context", default="", metavar="TEXT",
                       help="what the data do not say: what one row is, how it was measured, what has to be decided; words, or a .md or .txt file")
-    make.add_argument("--llm", choices=TOOLS, help=f"command line tool the model is asked through; you must be signed in to it (default: the first of {', '.join(TOOLS)} that is installed)")
-    make.add_argument("--model", metavar="NAME", help="model to ask, as that tool names it (default: what the tool uses)")
-    make.add_argument("--effort", metavar="LEVEL", help="reasoning effort, as that tool names it, such as high (default: what the tool uses)")
-    make.add_argument("--strict", action="store_true", help=STRICT_HELP)
+    make.add_argument("--plan", action="store_true",
+                      help="stop before anything is drawn and show the answer, what it assumes and the titles of the pages; the same command without it goes on from there")
+    make.add_argument("--change", default="", metavar="TEXT",
+                      help="what is to be otherwise in the plan that lies in the folder of --out, such as an assumption that is wrong or a page that is missing; words, or a .md or .txt file. "
+                           "Only what it touches is worked out again. With --plan the changed plan is shown")
+
+    change = commands.add_parser("change", help="change chosen pages of a finished report made with `run`, and nothing else",
+                                 description="Change chosen pages of a finished report. The others stay as they are, and the output says which are the same and which had to change too, and why. It is written into another folder.")
+    change.add_argument("--report", required=True, type=Path, metavar="FOLDER", help="the folder of the finished report")
+    change.add_argument("--page", required=True, nargs=2, action="append", metavar=("NUMBER", "TEXT"), help="the number of a page and what has to change on it, in your own words; repeat it for several pages")
+    change.add_argument("--out", required=True, type=Path, help="another folder to write the changed report into")
+    for command in (make, change):
+        command.add_argument("--llm", choices=TOOLS, help=f"command line tool the model is asked through; you must be signed in to it (default: the first of {', '.join(TOOLS)} that is installed)")
+        command.add_argument("--model", metavar="NAME", help="model to ask, as that tool names it (default: what the tool uses)")
+        command.add_argument("--effort", metavar="LEVEL", help="reasoning effort, as that tool names it, such as high (default: what the tool uses)")
+        command.add_argument("--strict", action="store_true", help=RUN_STRICT_HELP)
 
     run = commands.add_parser(
         "quick",
@@ -76,7 +92,7 @@ def build_parser() -> argparse.ArgumentParser:
                     + OPEN_HELP,
     )
     run.add_argument("--question", required=True, help="the question the report should answer")
-    run.add_argument("--data", required=True, type=Path, help="data file (.csv or .xlsx)")
+    run.add_argument("--data", required=True, type=Path, help="data file (.csv, .tsv, .txt, .dat, .xlsx or .json)")
     run.add_argument("--out", required=True, type=Path, help="folder to write the report into")
     run.add_argument("--inputs", type=Path, metavar="FILE",
                      help="a .yaml file holding any of the optional inputs below (field names of the run "
@@ -163,6 +179,8 @@ def build_parser() -> argparse.ArgumentParser:
     export.add_argument("--no-verify", action="store_true",
                         help="skip the three-format comparison and the script re-run, and write a report made with `run` without "
                              "working out its numbers again")
+    export.add_argument("--strict", action="store_true", help="exit with code 1 when a check fails or, in a report made with `run`, the expert of the engine still calls a "
+                        "statement wrong or not shown. The files are written either way. What --no-verify skips is not judged")
 
     inspect = commands.add_parser(
         "inspect",
@@ -327,8 +345,29 @@ def _make(args: argparse.Namespace) -> int:
             return given
         raise SpecError(f"{option}: there is no file {given}")
     result = make_report(args.question, args.data, args.out, language=args.lang, audience=words(args.audience, "--audience"),
-                         context=words(args.context, "--context"), client=ask.model_client(args.llm, args.model, args.effort), say=lambda line: print(line, file=sys.stderr, flush=True))
+                         context=words(args.context, "--context"), client=ask.model_client(args.llm, args.model, args.effort), say=lambda line: print(line, file=sys.stderr, flush=True),
+                         plan=args.plan, change=words(args.change, "--change"))
+    if isinstance(result, Path):
+        _write_out(f"{result.read_text(encoding='utf-8')}\nPlan ready: {result.as_posix()}\nThe same command without --plan goes on from here and draws the report. If something is not as it should be, "
+                   "add --change \"...\" to it: what it does not touch is kept. Another --question, --context or --data begins anew.\n")
+        return 0
     _print_report(result, [config.phrase(result.language, "cli", "what_it_rests_on"), config.phrase(result.language, "cli", "where_numbers_come_from")])
+    return _strict_code(args.strict, failed_checks(result))
+
+
+def _change(args: argparse.Namespace) -> int:
+    """`change`: the report with chosen pages changed, and which of the others are the same."""
+    from .author import ask
+    from .author.report import change_report
+    from .render.export import failed_checks
+
+    if wrong := [number for number, _wish in args.page if not number.isdigit()]:
+        raise SpecError(f"--page {wrong[0]}: write the number of a page and then what has to change on it")
+    wishes: dict[int, str] = {}
+    for number, wish in args.page:
+        wishes[int(number)] = " ".join(filter(None, [wishes.get(int(number)), wish]))
+    result, lines = change_report(args.report, wishes, args.out, client=ask.model_client(args.llm, args.model, args.effort), say=lambda line: print(line, file=sys.stderr, flush=True))
+    _print_report(result, [*lines, config.phrase(result.language, "cli", "what_it_rests_on")])
     return _strict_code(args.strict, failed_checks(result))
 
 
@@ -345,7 +384,7 @@ def export_from_args(args: argparse.Namespace) -> int:
         result = export.export_bundle(args.bundle, args.out, language=args.lang, purpose=args.purpose,
                                       verify=not args.no_verify)
     _print_report(result)
-    return 0
+    return _strict_code(args.strict, export.failed_checks(result))
 
 
 def _print_report(result, extra_lines: list[str] | None = None, unanswered: list[str] | None = None) -> None:
@@ -549,6 +588,8 @@ def _done(args: argparse.Namespace) -> int:
         return _compose(args)
     if args.command == "run":
         return _make(args)
+    if args.command == "change":
+        return _change(args)
     inputs = inputs_from_args(args)
     from . import pipeline          # imported here so `--help` does not load every stage
     from .render.export import failed_checks

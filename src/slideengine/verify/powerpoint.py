@@ -68,6 +68,23 @@ function Test-InUse($app) {
         return $false
     } catch { return $true }
 }
+# A cell of a table is measured and edited like a text box, under the name table/row/column.
+function Get-Places($slide) {
+    foreach ($shape in $slide.Shapes) {
+        @{ name = $shape.Name; shape = $shape }
+        if ($shape.HasTable) {
+            for ($r = 1; $r -le $shape.Table.Rows.Count; $r++) {
+                for ($c = 1; $c -le $shape.Table.Columns.Count; $c++) {
+                    @{ name = "$($shape.Name)/$r/$c"; shape = $shape.Table.Cell($r, $c).Shape }
+                }
+            }
+        }
+    }
+}
+function Get-Place($slide, $name) {
+    $table, $r, $c = $name -split '/'
+    if ($c) { $slide.Shapes.Item($table).Table.Cell([int]$r, [int]$c).Shape } else { $slide.Shapes.Item($name) }
+}
 $born = @{}                         # id -> start time of what this run started: Windows gives the id of an ended process to another one
 function Get-StartedProcess {
     @(Get-Process -Name POWERPNT -ErrorAction SilentlyContinue | Where-Object {
@@ -116,9 +133,10 @@ try {
         $png = Join-Path $OutDir ('slide_{0:D2}.png' -f $slide.SlideIndex)
         $slide.Export($png, 'PNG', $Width, $Height)
         $shapes = @()
-        foreach ($shape in $slide.Shapes) {
+        foreach ($place in Get-Places $slide) {
+            $shape = $place.shape
             $item = [ordered]@{
-                name = $shape.Name; type = [int]$shape.Type
+                name = $place.name; type = [int]$shape.Type
                 left = [double]$shape.Left; top = [double]$shape.Top
                 width = [double]$shape.Width; height = [double]$shape.Height
                 has_text = $false
@@ -158,9 +176,8 @@ try {
         $slide = $pres.Slides.Item($slides[$s].index)
         foreach ($item in $slides[$s].shapes) {
             if (-not $item.has_text) { continue }
-            $range = $slide.Shapes.Item($item.name).TextFrame2.TextRange
-            $null = $range.InsertAfter($marker)
-            $item.editable = ([string]$slide.Shapes.Item($item.name).TextFrame2.TextRange.Text).EndsWith($marker)
+            $null = (Get-Place $slide $item.name).TextFrame2.TextRange.InsertAfter($marker)
+            $item.editable = ([string](Get-Place $slide $item.name).TextFrame2.TextRange.Text).EndsWith($marker)
         }
     }
     $out.slides = $slides

@@ -621,6 +621,8 @@ def methods_slide(slide_id: str, language: str, *, title: str, page: int, header
     if placed < len(rows) and any("\n" in text for texts in rows for text in texts):
         return methods_slide(slide_id, language, title=title, page=page, header=header,
                              rows=[tuple(text.replace("\n", CONTEXT_SEPARATOR) for text in texts) for texts in rows])
+    for part in elements[1 + len(chrome):]:
+        part.table = "table"
     elements.extend(_footer(layout, language, page))
     return _slide(slide_id, layout, language, elements), placed
 

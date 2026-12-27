@@ -16,7 +16,7 @@ from ..render.style import line_height_px
 from ..render.textfit import text_width_px
 from ..specs import DeckSpec, Fact, FactValue, TextElement
 from ..units import name_and_unit
-from ..verify.numbers import bind_numbers, check_numbers, is_quantity, problems, question_names, span_problems
+from ..verify.numbers import bind_numbers, check_numbers, column_names, is_quantity, problems, question_names, span_problems
 from . import slides
 from .material import (STRETCHES, StoryReport, basis_line, focus_fact_id, layout_for, missing_line, note_fact_ids, only_counts,
                        population_line, sample_fact, slope_line, state_ranks, unit_line)
@@ -84,7 +84,7 @@ def _checks(question, profile, ledger, language, report, answer=None, blanks=())
         detail = f"{check.label}: {check.detail}" if language == "en" else label
         details.append(f"{heading} — {detail}")
         if check.status == "attention":
-            report.issues.append(detail)
+            report.issues.append(f"{label}: {check.detail}" if check.id == "how_it_was_read" else detail)          # which of several ways was taken, the label alone does not say
     # The count flow already shows the input and retained counts.
     flow = any(scene.template == "count_flow" for scene in report.scenes)
     lines = [period if flow and profile.time_field else details[0] if profile.time_field else rows]
@@ -1554,7 +1554,8 @@ def build_deck(inputs, question, profile, analysis, figure_plan, diagrams, llm=N
     _unit_counts(ledger)
     _state_goal(ledger)
     _fit_waterfalls(figure_plan, lang)
-    report.names = [*_declared_names(inputs, ledger), *_open_names(figure_plan, question, lang)]
+    declared = [*_declared_names(inputs, ledger), *_open_names(figure_plan, question, lang)]
+    report.names = [*declared, *column_names(profile)]
     report.prepare(figure_plan, diagrams, inputs, profile)
     report.omitted.extend(f"{x.exhibit_id}: {x.reason}" for x in figure_plan.without_chart if x.placement == "body")
     groups, appendix = defaultdict(list), []
@@ -1865,7 +1866,7 @@ def build_deck(inputs, question, profile, analysis, figure_plan, diagrams, llm=N
         tabulate([*methods, *_basis_rows(question, analysis, figure_plan, ledger, inputs, answer, report.tables)])
     _bind_titles(deck, claims, bound, ledger, profile, lang, report.names)
     _bind_falls(deck, [*actions, *steps], ledger, lang)
-    result = DeckSpec(language=lang, title=cover, slides=deck, names=report.names)
+    result = DeckSpec(language=lang, title=cover, slides=deck, names=declared)
     check_numbers(result, ledger, profile, report.audit)
     for slide in deck:
         slides.settle_header(slide, lang)      # a repaired title can need the subtitle's room

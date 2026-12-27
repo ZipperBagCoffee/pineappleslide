@@ -17,6 +17,7 @@ COUNTED = {"obs_per_group": "cases in each group", "n_rows": "cases", "n_groups"
 NEEDED = {"has_geo": "places", "has_boundary": "borders of the areas"}          # ... and what the data must hold for it
 LEAST = ("obs_per_group", "n_rows", "n_cycles")      # too few of these and a form shows nothing. The other lower limits only tell `quick` which of two forms it takes.
 KNOWN = ("high", "medium", "low")
+PLAIN_TABLE = "CH-0112"
 
 
 @lru_cache(maxsize=None)
@@ -25,7 +26,7 @@ def charts(fields: bool = False) -> str:
     A single number is no chart, and one without a purpose of its own puts several others together."""
     purposes, special = defaultdict(list), defaultdict(list)
     for item in sorted(load_chart_registry().items, key=lambda item: KNOWN.index(item.familiarity)):
-        if item.status != "drawable" or item.tier == "discouraged":
+        if item.status != "drawable" or item.tier == "discouraged" or item.id == PLAIN_TABLE:          # a plain table is a block of the page and no picture
             continue
         if item.tier == "specialist":
             special[item.domain or "general"].append(_name(item))

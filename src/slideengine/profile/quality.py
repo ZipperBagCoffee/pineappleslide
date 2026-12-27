@@ -9,6 +9,7 @@ with a known valid range) is left out rather than reported as passed.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from typing import Any
 
 import pandas as pd
@@ -25,13 +26,14 @@ def run_quality_checks(
     roles: dict[str, str],
     time_field: str | None,
     rules: dict[str, Any],
-    *, keep_replicates: bool = False, counted_repeats: int = 0,
+    *, keep_replicates: bool = False, counted_repeats: int = 0, guessed: Sequence[str] = (),
 ) -> list[QualityCheck]:
     limits, shown = rules["quality"]["checks"], rules["quality"]["examples_shown"]
     key_ratio = rules["types"]["identifier"]["key_min_unique_ratio"]
     key_time = next((c for c, role in roles.items() if role in ("visit", "time")), None) if keep_replicates else time_field
     retained = int(table.duplicated().sum()) if keep_replicates else 0
     found = [
+        _check("how_it_was_read", limits["how_it_was_read"], True, " ".join(guessed)) if guessed else None,
         _missing(table, columns, limits["missing"]),
         _check("duplicate_rows", limits["duplicate_rows"], True,
                f"{retained} identical rows retained. Check that these are separate observations.")

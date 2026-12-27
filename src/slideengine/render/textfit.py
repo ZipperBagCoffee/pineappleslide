@@ -29,8 +29,10 @@ import math
 import re
 from dataclasses import dataclass, field
 from functools import lru_cache
+from pathlib import Path
 from typing import Any
 
+import matplotlib
 from matplotlib import font_manager
 from matplotlib.ft2font import FT2Font
 from PIL import ImageFont
@@ -84,8 +86,8 @@ _LEADS_ON = frozenset(("a an the of to in on at by for from with without into pe
 class Face:
     """One font file: which characters it has and how wide each one is."""
 
-    def __init__(self, path: str) -> None:
-        self.path = path
+    def __init__(self, name: str, path: str) -> None:
+        self.name, self.path = name, path
         info = FT2Font(path)
         self.units_per_em = info.units_per_EM
         self._has = set(info.get_charmap())
@@ -104,16 +106,24 @@ class Face:
 
 @lru_cache(maxsize=None)
 def faces(fonts: tuple[str, ...], bold: bool) -> tuple[Face, ...]:
-    """Font files for the names, in fallback order. An uninstalled font is an error, not a silent swap."""
-    found = []
-    for name in fonts:
-        properties = font_manager.FontProperties(family=name, weight="bold" if bold else "normal")
-        try:
-            path = font_manager.findfont(properties, fallback_to_default=False)
-        except ValueError:
-            raise SpecError(f"font {name!r} is not installed, so text cannot be measured") from None
-        found.append(Face(path))
+    """Font files for the names, in fallback order. The first one has to be installed: another in its place would break the lines
+    elsewhere. One that only helps out is left out where it is missing, and a text that needs it is reported (`missing_characters`)."""
+    found = [Face(name, path) for name in fonts if (path := _font_file(name, bold))]
+    if not found or found[0].name != fonts[0]:
+        for folder in {matplotlib.get_cachedir(), matplotlib.get_configdir()}:      # matplotlib remembers there which fonts it found; the next start looks again
+            for known in Path(folder).glob("fontlist*.json"):
+                known.unlink(missing_ok=True)
+        raise SpecError(f"the font {fonts[0]} is not installed, and the pages are measured and drawn with it. Install it, regular and bold, and "
+                        "start again. \"What it needs\" in README.md says where it comes from")
     return tuple(found)
+
+
+def _font_file(name: str, bold: bool) -> str | None:
+    properties = font_manager.FontProperties(family=name, weight="bold" if bold else "normal")
+    try:
+        return font_manager.findfont(properties, fallback_to_default=False)
+    except ValueError:
+        return None
 
 
 def _face_for(char: str, fallback: tuple[Face, ...]) -> Face | None:

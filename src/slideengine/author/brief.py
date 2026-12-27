@@ -159,15 +159,16 @@ def _settle(model: Model, brief: Brief, source: Source, known: Unsettled) -> Non
     model.say(f"  {source.file}: {told}")
 
 
-def read_file(path: Path) -> list[Source]:
-    """What a file holds, sheet by sheet. A sheet without a table comes with an empty one, and with its words as notes."""
+def read_file(path: Path, encoding: str | None = None) -> list[Source]:
+    """What a file holds, sheet by sheet. A sheet without a table comes with an empty one, and with its words as notes. `encoding`: of a text
+    file, where the person names it."""
     if not path.is_file():
         raise SpecError(f"data file not found: {path}")
     if path.stat().st_size == 0:
         raise SpecError(f"{path.name}: the file is empty")
     kind = path.suffix.lower()
     if kind in (".csv", ".tsv", ".txt", ".dat"):
-        return [_read_text_table(path)]
+        return [_read_text_table(path, encoding)]
     if kind in (".xlsx", ".xlsm"):
         return _read_book(path)
     if kind == ".json":
@@ -219,9 +220,16 @@ def _unlike(titles: list[str]) -> list[str]:
     return names
 
 
-def _decoded(path: Path) -> str:
+def _decoded(path: Path, encoding: str | None = None) -> str:
     """The text of a file whatever wrote it: UTF-8, Excel's "Unicode text", or an older Korean or western encoding."""
     raw = path.read_bytes()
+    if encoding:
+        try:
+            return raw.decode(encoding).removeprefix("\ufeff")
+        except LookupError:
+            raise SpecError(f"{path.name}: unknown encoding {encoding!r}") from None
+        except UnicodeDecodeError as error:
+            raise SpecError(f"{path.name}: this is not {encoding} text (byte {error.start} cannot be decoded)") from None
     if raw.startswith((b"\xff\xfe", b"\xfe\xff")):
         return raw.decode("utf-16")
     # A letter of a Korean file is a pair of high bytes; an accented letter of a western file stands alone.
@@ -238,8 +246,8 @@ def _decoded(path: Path) -> str:
     return text
 
 
-def _read_text_table(path: Path) -> Source:
-    text = _decoded(path)
+def _read_text_table(path: Path, encoding: str | None = None) -> Source:
+    text = _decoded(path, encoding)
     sample = "\n".join([line for line in text.splitlines() if line.strip()][:SNIFFED_LINES])
 
     def fit(mark: str) -> tuple[int, int, int]:
@@ -453,7 +461,9 @@ def _from_rows(rows: list[list], name: str, file: str, sheet: str | None = None,
             guessed.append(f"Words stand over numbers in the second line below the row taken as the header: {told[1]}. If they are units, the records begin below them, and the "
                            f"line above them may hold the titles: {told[0]}.")
     layout = Layout(None, start) if bare else Layout(start, start + 1, first)
-    return Source(name, file, _table(rows, layout), [*lines[:start], *guessed], sheet, guessed=guessed, unsettled=Unsettled(rows, layout, guessed) if guessed else None)
+    titles = [] if bare else [title for cell in header if (title := str(cell).strip())]
+    twice = [f"More than one column is titled {title}; those after the first carry the number of their place behind it." for title in dict.fromkeys(titles) if titles.count(title) > 1]
+    return Source(name, file, _table(rows, layout), [*lines[:start], *guessed, *twice], sheet, guessed=[*guessed, *twice], unsettled=Unsettled(rows, layout, guessed) if guessed else None)
 
 
 def _typed(frame: pd.DataFrame) -> pd.DataFrame:

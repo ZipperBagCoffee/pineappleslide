@@ -23,6 +23,7 @@ from .standalone import number_text, usual_digits, with_unit
 from .story import GRID, BulletsBlock, Column, Entity, NumberBlock, Page, PictureBlock, Story, TableBlock, TextBlock
 
 LEFT, WIDTH, TOP, BOTTOM = 48, 1184, 146, 634           # the body of a page, in slide pixels
+RULE = 130                              # the line under the title
 SOURCE = Box(x=LEFT, y=660, width=1040, height=40)       # two lines of the smallest text
 COLUMN_GAP, BAND_GAP, BLOCK_GAP, HEADING_GAP = 28, 20, 16, 4
 PANEL_PAD = 20
@@ -33,7 +34,7 @@ SIZES = {"plain": 18, "key": 20, "small": 14, "heading": 18, "bullets": 18, "val
          "kicker": 16, "title": 25, "source": 11, "page_number": 11,     # 25 pt: two lines of a title fit their place
          "cover_title": 40, "cover_answer": 24}
 VALUE_LEAST = 26                        # a large number is no larger than its place allows, and no smaller than this
-GROWTH, GROWS = (1.2, 1.1, 1.0), ("plain", "key", "small", "heading", "bullets")      # type of a page without a picture, still below its title
+GROWTH, GROWS = (1.2, 1.1, 1.0), ("plain", "key", "small", "heading", "bullets", "head_cell", "cell")      # type of a page without a picture, still below its title
 KIND_OF_PART = {"answer": "conclusion", "trust": "checks", "limits": "limits", "next": "next_steps", "method": "appendix"}
 
 
@@ -141,32 +142,46 @@ class _Placer:
         return piece
 
     def table(self, block: TableBlock, piece: _Piece, x: float, width: float) -> None:
-        frame = self.evidence.tables[block.table].frame.head(block.rows)
         cells = cells_of(block, self.evidence)
-        right = [pd.api.types.is_numeric_dtype(frame[column.column]) for column in block.columns]
-        needs = [max(text_width_px(text, self.fonts, size, bold) for text, size, bold in
-                     [(column.title, SIZES["head_cell"], True), *((cell, SIZES["cell"], True) for cell in texts)]) + CELL_PAD
-                 for column, texts in zip(block.columns, cells)]
+        written, sizes = block.table is None, self.sizes
+        titles = [f"{column.title} {column.unit}".strip() if written else column.title for column in block.columns]        # a number of the data brings its unit along, a written cell does not
+
+        def said(text: str) -> str:
+            return fill(text, self.evidence).text if written else text
+        right = [block.table is not None and pd.api.types.is_numeric_dtype(self.evidence.tables[block.table].frame[column.column]) for column in block.columns]
+        needs = [1.01 * max(text_width_px(line, self.fonts, size, True) for text, size in               # lines are broken a little short of their place
+                            [(fill(title, self.evidence).text, sizes["head_cell"]), *((said(cell), sizes["cell"]) for cell in texts)] for line in text.split("\n")) + CELL_PAD
+                 for title, texts in zip(titles, cells)]
         at, top = x, piece.height
-        piece.height += ROW_HEIGHT * (len(frame) + 1) + 2
-        if sum(needs) > width:                              # it goes back, and its last columns could lie outside the page
+        self.count += 1
+        name = f"table{self.count}"
+        if block.table is not None and sum(needs) > width:                              # it goes back, and its last columns could lie outside the page
+            piece.height += ROW_HEIGHT * (len(cells[0]) + 1) + 2
             self.wrong.append(f"table {block.table} needs {sum(needs):.0f} px of width but has {width:.0f}: fewer or shorter columns, or a wider place")
             return
-        extra = (width - sum(needs)) / len(needs)
-        for number, (column, texts, need, to_right) in enumerate(zip(block.columns, cells, needs, right)):
-            wide, align = need + extra, "right" if to_right else "left"
-            head, _ = self.text("table_header", column.title, at, max(1, wide - CELL_PAD), SIZES["head_cell"], "text_secondary", bold=True, align=align)
-            piece.texts.append((head, top + 6))
+        placed: list[list[tuple[TextElement, int]]] = [[] for _ in range(len(cells[0]) + 1)]                       # row by row, with the height of each cell
+        for title, texts, wide, to_right in zip(titles, cells, shared(needs, width), right):
+            align = "right" if to_right else "left"
+            head = self.text("table_header", title, at, max(1, wide - CELL_PAD), sizes["head_cell"], "text_secondary", bold=True, align=align)
+            placed[0].append(head)
             for row, text in enumerate(texts):
-                strong = block.strong is not None and cells[0][row] == block.strong
-                cell, _ = self.text("table_cell", text, at, max(1, wide - CELL_PAD), SIZES["cell"], "accent" if strong else "text_primary",
-                                    bold=strong, align=align, literal=True)
-                piece.texts.append((cell, top + ROW_HEIGHT * (row + 1) + 7))
+                strong = block.strong is not None and said(cells[0][row]) == said(block.strong)
+                cell = self.text("table_cell", text, at, max(1, wide - CELL_PAD), sizes["cell"], "accent" if strong else "text_primary",
+                                    bold=strong, align=align, literal=block.table is not None)
+                placed[row + 1].append(cell)
             at += wide
-        for row in range(len(frame) + 1):
+        tops = []
+        for row, texts in enumerate(placed):
+            tops.append(top + (7 if row else 6))
+            top += ROW_HEIGHT + max(high for _, high in texts) - self.tall("table_cell" if row else "table_header", SIZES["cell" if row else "head_cell"])      # the air of a row of one line
             self.count += 1
-            piece.shapes.append((ShapeElement(id=f"row{self.count}", shape="line", line=config.color("axis" if row == 0 else "border"),
-                                              box=Box(x=x, y=0, width=width, height=1)), top + ROW_HEIGHT * (row + 1), 1))
+            piece.shapes.append((ShapeElement(id=f"row{self.count}", table=name, shape="line", line=config.color("axis" if row == 0 else "border"),
+                                              box=Box(x=x, y=0, width=width, height=1)), top, 1))
+        piece.height = top + 2
+        for column in zip(*placed):
+            for (cell, _), at in zip(column, tops):
+                cell.table = name
+                piece.texts.append((cell, at))
 
     # -- bands
 
@@ -253,8 +268,21 @@ class _Placer:
                 at += piece.height + BLOCK_GAP
 
 
+def shared(needs: list[float], width: float) -> list[float]:
+    """The columns of a table: what each needs and an equal part of the rest. Where that is more than there is, the wide ones share what the narrow ones leave."""
+    if sum(needs) <= width:
+        return [need + (width - sum(needs)) / len(needs) for need in needs]
+    wide, left = list(needs), width
+    for place, number in enumerate(sorted(range(len(needs)), key=needs.__getitem__)):
+        wide[number] = min(needs[number], left / (len(needs) - place))
+        left -= wide[number]
+    return wide
+
+
 def cells_of(block: TableBlock, evidence: Evidence, units: bool = True) -> list[list[str]]:
     """The cells of a table as the page writes them, column by column. Without `units` for whoever names them in the titles."""
+    if block.table is None:
+        return [list(texts) for texts in zip(*block.cells)]
     frame, found = evidence.tables[block.table].frame, []
     for column in block.columns:
         held, written = frame[column.column], column if units else column.model_copy(update={"unit": ""})
@@ -297,16 +325,19 @@ def place_page(page: Page, evidence: Evidence, language: str, number: int, look:
 
 def _placed(page: Page, evidence: Evidence, language: str, number: int, look: list[Entity], growth: float) -> PlacedPage:
     placer = _Placer(page, evidence, language, look, growth)
-    title, _ = placer.text("title", placer.in_lines(page.title, WIDTH, SIZES["title"]), LEFT, WIDTH, SIZES["title"], "text_primary", bold=True, height=config.slot("evidence", "title").height, name="title")
+    title, high = placer.text("title", placer.in_lines(page.title, WIDTH, SIZES["title"]), LEFT, WIDTH, SIZES["title"], "text_primary", bold=True, height=config.slot("evidence", "title").height, name="title")
     kicker, _ = placer.text("kicker", page.kicker, LEFT, WIDTH, SIZES["kicker"], "accent", bold=True, height=config.slot("evidence", "kicker").height, name="kicker")
-    title.box, kicker.box = config.slot("evidence", "title"), config.slot("evidence", "kicker")
+    head, section = config.slot("evidence", "title"), config.slot("evidence", "kicker")
+    step = head.y - section.y
+    section.y = max(0, (RULE - 1 - step - high) // 2)       # both in the middle above the line. A title of three lines goes back to its writer
+    title.box, kicker.box = Box(x=head.x, y=section.y + step, width=head.width, height=high), section
     corner, _ = placer.text("page_number", str(number), 1152, 80, SIZES["page_number"], "text_secondary", align="right", height=20, name="page_number")
     corner.box, foot = Box(x=1152, y=660, width=80, height=20), [corner]
     if page.source.strip():
         source, _ = placer.text("source", page.source, LEFT, 1040, SIZES["source"], "text_secondary", height=SOURCE.height, name="source")
         source.box, foot = SOURCE, [source, corner]
     placed = placer.place()
-    placed.elements = [title, kicker, _rule("header_rule", 130), ShapeElement(id="header_accent", box=Box(x=LEFT, y=129, width=48, height=3), fill=config.color("accent")),
+    placed.elements = [title, kicker, _rule("header_rule", RULE), ShapeElement(id="header_accent", box=Box(x=LEFT, y=RULE - 1, width=48, height=3), fill=config.color("accent")),
                        *placed.elements, _rule("footer_rule", 652), *foot]
     return placed
 

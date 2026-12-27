@@ -51,17 +51,36 @@ BUNDLE_FILE = "authored.json"
 ANALYSIS_NAME = "analysis.py"
 ANALYSIS_DIR = "analysis"                   # inside the record: the code that worked out the numbers, with its data
 SUMMARY_NAME = "summary.md"                 # inside the record: the answer, what it rests on and what to check
+FOUND_NAME = "author/summary.json"          # inside the record: what the analysis found and what it rests on, for whoever changes the report later
 ASKED_NAME = "asked.json"                   # inside the record: what was asked, and from which data
+PLAN_NAME = "plan.md"                       # inside the record: the answer, what it rests on and the pages, before anything is drawn
+CHANGES_NAME = "changes.json"               # inside the record: what the person said after they had read the plan, in order
+SPENT_NAME = "spent.json"                   # inside the record: minutes and calls of the runs it took so far
 BESIDE = "unfinished_files"                 # where the files of a report lie until all of them are written and checked
 MOVES, MOVED = "slideengine_moves.txt", "slideengine_moved.txt"     # inside that: what has changed places so far, and the same when all of it has
 OURS = "What slideengine has moved in the folder above this one. It is needed to put things back when a run was stopped."      # their first line: whose folder it is one sees by it
 RECALLED = "Not from this data, recalled and not looked up"
 MORE_DATA = "Records that would settle or show more"
-SUMMARY = ("Answer", "What the answer hangs on", "Data", "Assumed, not measured", RECALLED, "Where a number comes from", "Numbers worked out while drawing", "What could be wrong", MORE_DATA,
+OPEN, CHANGED = "Still open, the gravest first", "What was changed"
+SUMMARY = ("Answer", CHANGED, OPEN, "What the answer hangs on", "Data", "Assumed, not measured", RECALLED, "Where a number comes from", "Numbers worked out while drawing", "What could be wrong", MORE_DATA,
            "To look at", "How it was made")               # the parts of the summary, in their order
 BUNDLE_VERSION = 1
 READ_AS = "how it was read"                 # of a source, where the file itself does not tell which way is right
 _DESCRIPTION = ".//{http://purl.org/dc/elements/1.1/}description"        # of an svg file: the words of the picture
+
+
+COVER_NAME, WHOLE = "cover", "the report as a whole"        # the first page by its name, and what stands for the page of what is said about all of them
+EXPERT, READER = ("wrong", "unsupported", "missing"), ("blocks", "crowded", "slows", "looks")          # what an objection weighs, the gravest first
+FALSE = {"wrong", "unsupported"}
+
+
+@dataclass(frozen=True)
+class Objection:
+    """What somebody who read the last pages objected to and nobody has called settled."""
+
+    page: str                                                       # its name, not its number: a page may be another one by then
+    weight: str
+    says: str
 
 
 @dataclass
@@ -76,7 +95,18 @@ class Report:
     sources: list[dict[str, Any]] = field(default_factory=list)     # file, table, rows, columns, sha256
     analysis: str = ""                                              # the code that worked out the facts and tables
     known: Known = field(default_factory=Known)                     # digits its texts may repeat, because they name something
-    left: list[str] = field(default_factory=list)                   # what the last readers of the pages still objected to
+    left: list[str] = field(default_factory=list)                   # what else the person has to know of how it was made and read
+    open: list[Objection] = field(default_factory=list)             # what the last readers of the pages still objected to
+
+    def names(self) -> list[str]:
+        """The pages in their order, the cover first."""
+        return [COVER_NAME, *(page.id for page in self.story.pages)]
+
+    def still_open(self, false: bool = False) -> list[str]:
+        """What is still objected to, the gravest first, by the number its slide has now. With `false` only by which a slide that is there says what is wrong or not shown."""
+        slides = {WHOLE: WHOLE, **{name: f"slide {number}" for number, name in enumerate(self.names(), start=1)}}
+        said = sorted(self.open, key=lambda one: (*EXPERT, *READER).index(one.weight))
+        return list(dict.fromkeys(f"{slides.get(one.page, 'a slide that is gone')}, {one.weight}: {one.says}" for one in said if not false or one.weight in FALSE and one.page in slides))
 
     def deck(self) -> DeckSpec:
         deck, sizes, wrong = build_deck(self.story, self.evidence, self.language)
@@ -99,7 +129,7 @@ def save_bundle(report: Report, folder: Path) -> Path:
         tables[table.name] = {"means": table.means, "about": table.columns, "columns": list(frame.columns), "kinds": kinds_of(frame), "rows": rows}
     data = {"bundle_version": BUNDLE_VERSION, "question": report.question, "language": report.language, "sources": report.sources,
             "story": report.story.model_dump(exclude_none=True), "facts": [asdict(fact) for fact in report.evidence.facts.values()],
-            "notes": report.evidence.notes, "tables": tables, "known": report.known.as_lists(), "analysis": report.analysis, "left": report.left,
+            "notes": report.evidence.notes, "tables": tables, "known": report.known.as_lists(), "analysis": report.analysis, "left": report.left, "open": [asdict(one) for one in report.open],
             "pictures": [{"name": picture.name, "size": list(picture.size), "idea": picture.idea, "code": picture.code} for picture in report.pictures.values()]}
     path = folder / BUNDLE_FILE
     path.write_text(json.dumps(data, ensure_ascii=False, indent=1, allow_nan=False), encoding="utf-8")
@@ -118,7 +148,7 @@ def load_bundle(folder: Path) -> Report:
             name: {**table, "about": {"means": table["means"], "columns": table["about"]}} for name, table in data["tables"].items()}})
         pictures = {item["name"]: Picture(item["name"], item["code"], tuple(item["size"]), item["idea"]) for item in data["pictures"]}
         report = Report(data["question"], data["language"], read_story(data["story"]), evidence, pictures, data["sources"], data["analysis"],
-                        Known.from_lists(data["known"]), data["left"])
+                        Known.from_lists(data["known"]), *_left_open(data))
     except (OSError, ValueError, KeyError, TypeError, Unusable) as error:
         raise SpecError(f"{path}: not a report this engine wrote ({type(error).__name__}: {error})") from None
     wrong += story_problems(report.story, evidence, report.known, whole=False)
@@ -132,6 +162,19 @@ def load_bundle(folder: Path) -> Report:
     if failed := [f"{picture.name}: {picture.error}" for picture in report.pictures.values() if picture.error]:
         raise SpecError(f"{path}: these pictures cannot be drawn: " + "; ".join(failed))
     return report
+
+
+def _left_open(data: dict[str, Any]) -> tuple[list[str], list[Objection]]:
+    """What the person has to know, and what was still objected to. Up to version 0.2.11 both were lines of one list."""
+    if "open" in data:
+        return data["left"], [Objection(**one) for one in data["open"]]
+    names, left, found = dict(enumerate([COVER_NAME, *(page["id"] for page in data["story"]["pages"])], start=1)), [], []
+    for line in data["left"]:
+        if said := re.match(rf"(?:slide (\d+)|({WHOLE})), ({'|'.join((*EXPERT, *READER))}): (.*)", line, re.DOTALL):
+            found.append(Objection(names.get(int(said[1]), "") if said[1] else WHOLE, said[3], said[4]))
+        else:
+            left.append(line)
+    return left, found
 
 
 def _drawn_again(report: Report) -> dict[str, Picture]:
@@ -276,7 +319,7 @@ def write_workbook(report: Report, path: Path) -> None:
     used: dict[str, list[str]] = {}
     drawn_from: dict[str, list[str]] = {}                   # the picture or the table on the slide takes the number from a table, not from the fact
     noted: dict[str, list[str]] = {}                        # who only sees the slides does not find these
-    shown = {slides[page.id]: [(block.table, {column.column: column.unit for column in block.columns}, block.rows) for block in page.blocks() if isinstance(block, TableBlock)] for page in report.story.pages}
+    shown = {slides[page.id]: [(block.table, {column.column: column.unit for column in block.columns}, block.rows) for block in page.blocks() if isinstance(block, TableBlock) and block.table] for page in report.story.pages}
     for slide in report.deck().slides:
         pictures = [report.pictures[element.figure_id] for element in slide.elements if isinstance(element, FigureElement)]
         here = {name for picture in pictures for name in picture.used["facts"]} | {name for element in slide.elements for name in getattr(element, "fact_ids", [])}
@@ -290,7 +333,7 @@ def write_workbook(report: Report, path: Path) -> None:
         where = {"slide": slides[page.id], "slide title": fill(page.title, evidence).text}
         for block in page.blocks():
             if isinstance(block, TableBlock):
-                drawn.append({"picture": "(a table)", **where, "what it shows": evidence.tables[block.table].means, "tables": block.table})
+                drawn.append({"picture": "(a table)", **where, "what it shows": evidence.tables[block.table].means if block.table else fill(" | ".join(column.title for column in block.columns), evidence).text, "tables": block.table or ""})
             elif isinstance(block, PictureBlock):
                 picture = report.pictures[block.name]
                 drawn.append({"picture": block.name, **where, "what it shows": fill(block.shows, evidence).text, "tables": ", ".join(picture.used["tables"]), "facts": ", ".join(picture.used["facts"]),
@@ -455,8 +498,10 @@ def _write_again(bundle: Path, out_dir: Path, *, verify: bool) -> ExportResult:
             for name in [name for name in files if name not in missing]:
                 (new / ANALYSIS_DIR / "data").mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(data / name, new / ANALYSIS_DIR / "data" / name)
-            if (record / ASKED_NAME).is_file():             # for whom it was made: without that nobody can tell it from the same report for others
-                shutil.copyfile(record / ASKED_NAME, new / ASKED_NAME)
+            for name in (ASKED_NAME, FOUND_NAME, CHANGES_NAME):         # for whom it was made: without that nobody can tell it from the same report for others
+                if (record / name).is_file():
+                    (new / name).parent.mkdir(exist_ok=True)
+                    shutil.copyfile(record / name, new / name)
         if files and not missing:
             write_analysis(report.analysis, new / ANALYSIS_DIR)
         told = _told_by_the_run(record / SUMMARY_NAME)
@@ -596,14 +641,37 @@ def mend(out_dir: Path) -> None:
                 shutil.rmtree(beside, ignore_errors=True)
 
 
+def plan_of(report: Report, told: dict[str, list[str]], changes: list[str]) -> str:
+    """What the report will say and rest on, for whoever wants to put something right before it is drawn. `told` is what the report does not hold, as for `summary_of`, `changes`
+    what the person has said to it so far."""
+    evidence, story = report.evidence, report.story
+    parts = {
+        "Answer": [fill(story.answer, evidence).text],
+        **({"What you wanted otherwise": [f"- {' '.join(said.split())}" for said in changes]} if changes else {}),
+        "Pages": [f"1. {fill(story.title, evidence).text} (the cover, with the answer)",
+                  *(f"{number}. {' '.join(fill(page.title, evidence).text.split())}" for number, page in enumerate(story.pages, start=2))],
+        "Assumed, not measured": _by_basis(evidence, "assumed") or ["Nothing."],                 # few lines, and what the person knows better most often
+        RECALLED: _by_basis(evidence, "recalled") or ["Nothing."],
+        "What the answer hangs on": told["What the answer hangs on"],
+        "How the data were read": [*(f"- {source['file']}: {source['rows']:,} rows, {source['columns']} columns. {source[READ_AS]}".rstrip() for source in report.sources),
+                                   *(f"- {note}" for note in evidence.notes)],
+        "What could be wrong": told["What could be wrong"], MORE_DATA: told[MORE_DATA]}
+    return f"# {report.question}\n\n" + "\n".join(f"## {name}\n\n" + "\n".join(lines) + "\n" for name, lines in parts.items())
+
+
+def _by_basis(evidence: Evidence, basis: str) -> list[str]:
+    return [f"- {fact.text}: {fact.means}" for fact in evidence.facts.values() if fact.basis == basis]
+
+
 def summary_of(report: Report, result: ExportResult, told: dict[str, list[str]], *, script: bool = True) -> str:
     """What the report rests on and how it was made, for whoever wants to check it. `told` is what only the run knows that made it, `script` whether the record
     holds the calculation."""
     evidence = report.evidence
-    assumed, recalled = ([f"- {fact.text}: {fact.means}" for fact in evidence.facts.values() if fact.basis == basis] for basis in ("assumed", "recalled"))
+    assumed, recalled = _by_basis(evidence, "assumed"), _by_basis(evidence, "recalled")
     worked = [f"- {picture.name}: {'; '.join(picture.unbacked)}" for picture in report.pictures.values() if picture.unbacked]
     parts = {
         "Answer": [fill(report.story.answer, evidence).text],
+        **({OPEN: [f"- {line}" for line in report.still_open()]} if report.open else {}),
         "Data": [f"- {source['file']}: {source['rows']:,} rows, sha256 {source.get('sha256', 'not noted')}" for source in report.sources] or ["Not named."],
         "Assumed, not measured": assumed or ["Nothing."],
         **({RECALLED: recalled} if recalled else {}),
@@ -611,7 +679,7 @@ def summary_of(report: Report, result: ExportResult, told: dict[str, list[str]],
                                       "that hold it only in their notes" + f"; {ANALYSIS_DIR}/{ANALYSIS_NAME} works them out again from the data" * script + ".",
                                       "- What a picture or a table on a slide is made from is in the sheets that sheet Index names beside it; make_charts.py holds the code of each picture."],
         "Numbers worked out while drawing": worked or ["None."],
-        "To look at": [f"- {item.line()}" for item in result.needs_attention] or ["Nothing."],
+        "To look at": [f"- {item.line()}" for item in result.needs_attention if item.kind != "open"] or ["Nothing."],
         **told}
     return f"# {report.question}\n\n" + "\n".join(f"## {name}\n\n" + "\n".join(parts[name]) + "\n" for name in SUMMARY if name in parts)
 
@@ -623,7 +691,7 @@ def _told_by_the_run(path: Path) -> dict[str, list[str]]:
     except (OSError, ValueError):
         return {}
     _title, *parts = re.split(rf"(?m)^## ({'|'.join(map(re.escape, SUMMARY))})\n", text)
-    return {name: said.strip("\n").splitlines() for name, said in zip(parts[::2], parts[1::2]) if name in ("What the answer hangs on", "What could be wrong", MORE_DATA, "How it was made")}
+    return {name: said.strip("\n").splitlines() for name, said in zip(parts[::2], parts[1::2]) if name in (CHANGED, "What the answer hangs on", "What could be wrong", MORE_DATA, "How it was made")}
 
 
 def _write_all(report: Report, folder: Path, *, verify: bool, checks: dict[str, Any] | None) -> ExportResult:
@@ -631,7 +699,8 @@ def _write_all(report: Report, folder: Path, *, verify: bool, checks: dict[str, 
     files, record, figures = _files(folder), folder / RECORD_DIR, folder / script.FIGURES_DIR
     record.mkdir(parents=True)
     fitted, fits = textfit.fit_deck(report.deck(), "present", frozenset(report.pictures))
-    attention = [Attention("text_fit", f"{fit.slide_id} / {fit.element_id}", problem) for fit in fits for problem in fit.problems]
+    attention = [Attention("open", "reading", line) for line in report.still_open()]
+    attention += [Attention("text_fit", f"{fit.slide_id} / {fit.element_id}", problem) for fit in fits for problem in fit.problems]
     dump_spec_file(fitted, record / "deck.json")
     save_bundle(report, record / BUNDLE_DIR)
 
@@ -659,6 +728,8 @@ def _write_all(report: Report, folder: Path, *, verify: bool, checks: dict[str, 
     attention += [Attention("note", source["file"], f"check that it was read as it is meant. {source[READ_AS]}") for source in report.sources if source.get(READ_AS)]
     attention += [Attention("note", f"picture {picture.name}", fault) for picture in report.pictures.values() for fault in picture.faults]
     attention += [Attention("note", "reading", line) for line in report.left]
+    if false := report.still_open(false=True):              # `--strict` stops at it; the person reads it among what is open
+        checks["reading"] = {"failures": false}
     (record / "needs_attention.json").write_text(json.dumps([asdict(item) for item in attention], ensure_ascii=False, indent=2), encoding="utf-8")
     return ExportResult(out_dir=folder, language=report.language, files=files, slide_count=len(fitted.slides), chart_count=len(report.pictures),
                         needs_attention=attention, checks=checks)
@@ -666,10 +737,10 @@ def _write_all(report: Report, folder: Path, *, verify: bool, checks: dict[str, 
 
 # ---------------------------------------------------------------- one folder, and a report that stands in it already
 
-def place_for(out_dir: Path, asked: dict[str, Any]) -> Path:
+def place_for(out_dir: Path, asked: dict[str, Any], change: str = "") -> Path:
     """The record in which a report is made. Started again, it goes on where it stopped. Where another report stands in the folder, or this one
     finished, it is made beside that and takes its place when it is finished too: a run can stop at any question, and nobody shall then
-    have lost what they had."""
+    have lost what they had. A `change` needs something that it changes."""
     mend(out_dir)
     record, place = out_dir / RECORD_DIR, out_dir / f"{RECORD_DIR}_unfinished_{hashlib.sha256(json.dumps(asked, sort_keys=True).encode()).hexdigest()[:8]}"
     if not place.exists():
@@ -678,9 +749,25 @@ def place_for(out_dir: Path, asked: dict[str, Any]) -> Path:
             place = record
         elif known and (record / RECORD_SUBDIR[1]).is_dir():        # asked again, it comes out the same; an exported record holds no answers
             shutil.copytree(record / RECORD_SUBDIR[1], place / RECORD_SUBDIR[1], dirs_exist_ok=True)
+            for name in (CHANGES_NAME, SPENT_NAME):
+                if (record / name).is_file():
+                    shutil.copyfile(record / name, place / name)
+    if change and not (place / RECORD_SUBDIR[1]).is_dir():
+        raise SpecError("--change: this folder holds no plan and no report made with the same --question, --data, --context, --audience and --lang, so there is nothing to change. "
+                        "Give them as you did then. For a new report say it with --context")
     place.mkdir(parents=True, exist_ok=True)
     (place / ASKED_NAME).write_text(json.dumps(asked, ensure_ascii=False, indent=1), encoding="utf-8")
     return place
+
+
+def changes_in(place: Path, change: str = "") -> list[str]:
+    """What the person said after they had read the plan, in order. `change` is said now; the same words once more, as when a run that stopped is started again, are no second change."""
+    path = place / CHANGES_NAME
+    said = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else []
+    if change and change not in said:
+        said.append(change)
+        path.write_text(json.dumps(said, ensure_ascii=False, indent=1), encoding="utf-8")
+    return said
 
 
 def move_in(place: Path, out_dir: Path, swap: Swap) -> None:

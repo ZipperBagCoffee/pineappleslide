@@ -72,6 +72,7 @@ class TextElement(Spec):
     fact_ids: list[str] = Field(default_factory=list)   # facts this text states
     # Which number states which fact, for a text about several facts. When given, every number needs its own span.
     spans: list[NumberSpan] = Field(default_factory=list)
+    table: str | None = None                # the table of the slide this is a cell of: PowerPoint gets one table, the others the cells as they stand
 
 
 class FigureElement(Spec):
@@ -89,6 +90,7 @@ class ShapeElement(Spec):
     box: Box
     fill: str | None = Field(default=None, pattern=r"^#[0-9A-Fa-f]{6}$")
     line: str | None = Field(default=None, pattern=r"^#[0-9A-Fa-f]{6}$")
+    table: str | None = None                # the table whose row it ends (line) or fills (rect)
 
 
 Element = Annotated[Union[TextElement, FigureElement, ShapeElement], Field(discriminator="kind")]
@@ -110,11 +112,12 @@ class Slide(Spec):
             raise ValueError(f"slide {self.id}: element ids must be unique")
         return self
 
+    def title(self) -> TextElement | None:
+        return next((e for e in self.elements if isinstance(e, TextElement) and e.role in ("title", "cover_title")), None)
+
     def title_text(self) -> str:
-        for element in self.elements:
-            if isinstance(element, TextElement) and element.role in ("title", "cover_title"):
-                return element.text
-        return ""
+        title = self.title()
+        return title.text if title else ""
 
 
 class DeckSpec(Spec):

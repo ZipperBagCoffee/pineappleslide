@@ -165,7 +165,7 @@ class ClaudeCliClient(CliClient):
             "--no-session-persistence",        # leave no session file behind
             "--system-prompt", f"{self.settings['system_prompt']} {self.settings['no_tools']}",
             *self.chosen("model", "effort"),
-        ], _message(prompt, images) if images else prompt, {}
+        ], _message(prompt, images) if images else prompt, {"DISABLE_PROMPT_CACHING": "1"}       # kept for a next turn a prompt costs twice as much, and here there is none
 
     def answer(self, done: subprocess.CompletedProcess[str], task: str, images: Images, words: str) -> tuple[str, dict[str, Any]]:
         if done.returncode:

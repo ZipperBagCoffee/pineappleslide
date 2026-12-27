@@ -50,6 +50,12 @@ limits it to one sheet of one file and `--json` prints JSON. Do this before you
 write any YAML: column names must match exactly, and a column with many missing
 values changes which questions the data can answer.
 
+`quick` and `compose` read every file that `inspect` shows: `.csv`, `.tsv`, `.txt`,
+`.dat`, `.xlsx` and `.json`. Where the file itself does not tell how to read it (no header
+row, a note above the table, an encoding that had to be guessed), the output says how it
+was read, under `Needs your attention`. Check that with the user. In `compose`,
+`encoding: cp949` and `sheet: NAME` beside `path` settle it.
+
 With several files or sheets it also lists the columns that could join two of
 them. Read each line before you plan a join:
 

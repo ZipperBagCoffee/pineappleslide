@@ -11,7 +11,7 @@ from collections.abc import Iterable, Iterator
 from dataclasses import replace
 from typing import Annotated, Any, Literal, Union
 
-from pydantic import BeforeValidator, Field, StringConstraints, ValidationError
+from pydantic import BeforeValidator, Field, StringConstraints, ValidationError, model_validator
 
 from ..specs import Spec
 from .ask import Unusable, settings
@@ -74,7 +74,7 @@ class NumberBlock(Spec):
 
 
 class TableColumn(Spec):
-    column: str
+    column: str = ""                            # of the table of the data; empty where the cells are written
     title: str
     unit: str = ""
     digits: Annotated[Count | None, Field(ge=0, le=6)] = None
@@ -82,11 +82,20 @@ class TableColumn(Spec):
 
 class TableBlock(Spec):
     kind: Literal["table"]
-    table: str
+    table: str | None = None                    # the cells come from this table of the data
+    cells: list[list[str]] | None = Field(default=None, min_length=1, max_length=12)     # or they are written, row by row, with facts as {name}
     columns: list[TableColumn] = Field(min_length=2, max_length=7)
     rows: Annotated[Count, Field(ge=1, le=12)] = 8
     strong: str | None = None                   # rows whose first shown column holds this value are set bold
     heading: str | None = None
+
+    @model_validator(mode="after")
+    def _one_source(self) -> "TableBlock":
+        if (self.table is None) == (self.cells is None):
+            raise ValueError("a table names either a `table` of the data or its `cells`")
+        if self.cells is not None and any(len(row) != len(self.columns) for row in self.cells):
+            raise ValueError(f"every row of `cells` needs {len(self.columns)} texts, one for each column")
+        return self
 
 
 Block = Annotated[Union[PictureBlock, TextBlock, BulletsBlock, NumberBlock, TableBlock], Field(discriminator="kind")]
@@ -200,6 +209,7 @@ def written_texts(page: Page) -> list[tuple[str, str]]:
             found += [("number", block.value), ("label", block.label)]
         elif isinstance(block, TableBlock):
             found += [("column title", text) for column in block.columns for text in (column.title, column.unit)]
+            found += [("cell", text) for row in block.cells or [] for text in row]
             found += [("heading", block.heading)] if block.heading else []
     return found
 
@@ -312,7 +322,7 @@ def story_problems(story: Story, evidence: Evidence, known: Known | None = None,
                 wrong.append(f"{where}: the column widths of a band add up to {total}; they must add up to {GRID}")
         for block in page.blocks():
             wrong += number_faults(where, block) if isinstance(block, NumberBlock) else []
-            tables = block.tables if isinstance(block, PictureBlock) else [block.table] if isinstance(block, TableBlock) else []
+            tables = block.tables if isinstance(block, PictureBlock) else [block.table] if isinstance(block, TableBlock) and block.table else []
             wrong += [f"{where}: there is no table {name!r} (tables: {', '.join(evidence.tables)})" for name in tables if name not in evidence.tables]
             if isinstance(block, PictureBlock):
                 wrong += [f"{where}, picture {block.name}: there is no fact {name!r}" for name in block.facts if name not in evidence.facts]
@@ -321,6 +331,6 @@ def story_problems(story: Story, evidence: Evidence, known: Known | None = None,
             if isinstance(block, TableBlock) and block.table in evidence.tables:
                 wrong += [f"{where}: table {block.table} has no column {column.column!r}" for column in block.columns
                           if column.column not in evidence.tables[block.table].frame.columns]
-        if not page.pictures() and not set(page.part) & {"trust", "limits", "next", "method"}:
-            wrong.append(f"{where}: it has no picture; only a page about trust, limits, next steps or the method may do without one")
+        if not page.pictures() and not any(isinstance(block, TableBlock) for block in page.blocks()) and not set(page.part) & {"trust", "limits", "next", "method"}:
+            wrong.append(f"{where}: it has no picture and no table; only a page about trust, limits, next steps or the method may do without one")
     return list(dict.fromkeys(wrong))

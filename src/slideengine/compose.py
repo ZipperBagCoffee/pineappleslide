@@ -15,7 +15,6 @@ import hashlib
 import json
 import os
 import re
-import tempfile
 from dataclasses import dataclass, field
 from functools import partial
 from itertools import combinations, product
@@ -39,11 +38,10 @@ from .diagrams.ground import GroundingError, normalise
 from .diagrams.propose import Explanation, propose_explanations
 from .diagrams.registry import load_grounding, wording
 from .profile import profile_data
-from .profile.reader import read_table
 from .question import LlmError, build_question_spec, client_for
 from .question.spec import as_asked
 from .question.inspect import inspect_data, inspection_text       # noqa: F401  (part of this module's interface)
-from .render.export import BUNDLE_DIR, RECORD_DIR, Attention, Bundle, ExportResult, export_deck, save_bundle
+from .render.export import BUNDLE_DIR, RECORD_DIR, Attention, Bundle, ExportResult, check_tools, export_deck, save_bundle
 from .report_plan import (PAIR_LAYOUT, Evidence, Panel, Spot, explanation_places, plan_report, read_evidence,
                           restated_measures, ways_apart)
 from .render.script import figure_entries
@@ -217,25 +215,7 @@ def run_sections(report: ReportSpec, out_dir: Path, llm=None) -> list[SectionRun
 
 
 def _read_dataset(table: DatasetRef, inputs: RunInputs) -> tuple[pd.DataFrame, DataProfile]:
-    """Read and profile a table. `profile_data` opens a UTF-8 csv or the first sheet of a workbook, so another
-    sheet or encoding is first read here and handed over as a temporary copy that holds only that table."""
-    if table.sheet is None and table.encoding is None:
-        return profile_data(table.path, inputs)
-    default = read_registry_yaml("question", "profile_rules.yaml")["reading"]["csv_encoding"]
-    try:
-        raw, source = read_table(table.path, table.encoding or default, table.sheet)
-    except LookupError:
-        raise SpecError(f"{table.path.name}: unknown encoding {table.encoding!r}") from None
-    with tempfile.TemporaryDirectory(prefix="slideengine_table_") as folder:
-        copy = Path(folder) / table.path.name
-        if copy.suffix.lower() == ".csv":
-            raw.to_csv(copy, index=False, encoding=default)
-        else:
-            with pd.ExcelWriter(copy, engine="xlsxwriter",
-                                engine_kwargs={"options": {"strings_to_formulas": False, "strings_to_urls": False}}) as book:
-                raw.to_excel(book, index=False)
-        frame, profile = profile_data(copy, inputs)
-    return frame, profile.model_copy(update={"source": source})
+    return profile_data(table.path, inputs, encoding=table.encoding, sheet=table.sheet)
 
 
 def _labelled(question: QuestionSpec, labels: dict[str, str]) -> QuestionSpec:
@@ -4099,6 +4079,7 @@ def compose_report(report: ReportSpec, out_dir: Path, *, plan_only: bool = False
     them; an error it raises stops the report.
     """
     config.load_text(report.language)                   # unknown language stops here
+    check_tools(report.language)
     out = Path(out_dir).resolve()
     record = out / RECORD_DIR
     origin = provenance(report, out)

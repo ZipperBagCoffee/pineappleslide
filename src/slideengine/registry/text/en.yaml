@@ -5,6 +5,7 @@ office_language_tag: en-US      # language tag written on pptx text runs
 line_break_unit: word           # where a line may break: word (at spaces)
 
 deck:
+  notes: "Speaker notes"
   data_and_checks: "Data and checks"
   passed: "Passed"
   needs_attention: "Needs attention"

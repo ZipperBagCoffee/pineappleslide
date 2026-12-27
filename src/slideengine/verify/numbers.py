@@ -764,6 +764,17 @@ def _lists_actions(slide, element):
             or slide.layout == "next_steps" and element.id == "body")
 
 
+def column_names(profile):
+    """The titles of columns that hold a digit, as they are written and as they are said: "failed_again_14d", "column 2".
+
+    "24h" is not one of them: it could be read as a value. The profile of a merged report writes the section in front
+    ("again:failed_again_14d").
+    """
+    written = [name for column in profile.columns if (name := column.name.rpartition(":")[2]).isidentifier() and re.search(r"\d", name)]
+    said = [text for name in written if not is_quantity(text := name.replace("_", " ").strip())]
+    return list(dict.fromkeys([*written, *said, *(text[:1].upper() + text[1:] for text in said)]))
+
+
 def check_numbers(deck, ledger, profile=None, audit=None, *, judge_dates=True):
     """Repair in place. For multi-line notes the parallel fact ids bind each line.
 
@@ -771,10 +782,7 @@ def check_numbers(deck, ledger, profile=None, audit=None, *, judge_dates=True):
     The dates printed on the cover are the report's own, and `deck.names` are names the author declared.
     """
     audit = audit or Audit()
-    # "failed_again_14d" is the name of a column wherever it is printed. "24h" is not: it could be read as a value.
-    # The profile of a merged report writes the section in front ("again:failed_again_14d").
-    columns = [name for c in profile.columns if (name := c.name.rpartition(":")[2]).isidentifier()
-               and re.search(r"\d", name)] if profile else []
+    columns = column_names(profile) if profile else []
     cover = [e.text for s in deck.slides for e in s.elements
              if isinstance(e, TextElement) and e.role in ("cover_title", "cover_subtitle")]
     dates, names = _dates(profile) | cover_dates(*cover, *deck.names) if judge_dates else _AnyDate(), [*deck.names, *columns]
@@ -897,6 +905,7 @@ def _direction_shares(spec, sources):
 
 def check_figure(spec, table, ledger, profile, language, audit, bindings=None, *, sources=(), group_colors=None, names=()):
     """Keep all failures. Only a drawing exception leaves no figure to show."""
+    names = [*names, *column_names(profile)] if profile else names
     start = len(audit.failures)
     audit.figures.pop(spec.id, None)
     lead = None

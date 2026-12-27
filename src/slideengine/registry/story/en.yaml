@@ -1480,6 +1480,7 @@ checks:
   identifier_duplicates: Duplicate identifiers
   value_range: Values out of range
   time_coverage: Period covered
+  how_it_was_read: How the file was read
   sample_size: Sample size
   band_support: Score band support
   kupiec: VaR coverage

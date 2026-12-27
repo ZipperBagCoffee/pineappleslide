@@ -39,11 +39,16 @@ body { background: #E6E6E6; }
 body:has(.slide:target) { background: none; }
 body:has(.slide:target) .slide { display: none; margin: 0; }
 body:has(.slide:target) .slide:target { display: block; }
+body:has(.slide:target) .notes { display: none; }
+.notes { width: %(width)dpx; margin: -12px auto 24px; font: 16px/1.5 %(fonts)s; color: %(ink)s; }
+.notes summary { cursor: pointer; }
+.notes p { margin: 8px 0 0; max-width: 960px; white-space: pre-line; }
 @page { size: %(width)dpx %(height)dpx; margin: 0; }
 @media print {
   body { background: none; }
   .slide { margin: 0; break-after: page; break-inside: avoid; }
-  .slide:last-child { break-after: auto; }
+  .slide:last-of-type { break-after: auto; }
+  .notes { display: none; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 """
@@ -133,7 +138,10 @@ def write_html(deck: DeckSpec, figures_dir: Path, path: Path) -> Path:
             f'<section class="slide" id="slide-{number}" data-slide="{escape(slide.id)}" '
             f'data-kind="{slide.kind}">\n' + "\n".join(body) + "\n</section>"
         )
-    css = _CSS % {"width": CANVAS_WIDTH, "height": CANVAS_HEIGHT, "surface": config.color("surface", deck.theme)}
+        if slide.notes.strip():         # under the slide, closed; neither printed nor on the slide shown alone
+            slides.append(f'<details class="notes"><summary>{escape(config.phrase(deck.language, "deck", "notes"))}</summary><p>{escape(slide.notes.strip())}</p></details>')
+    css = _CSS % {"width": CANVAS_WIDTH, "height": CANVAS_HEIGHT, "surface": config.color("surface", deck.theme),
+                  "ink": config.color("text_primary", deck.theme), "fonts": _font_family(fonts)}
     document = (
         f'<!DOCTYPE html>\n<html lang="{escape(deck.language)}">\n<head>\n<meta charset="utf-8">\n'
         f'<meta name="viewport" content="width={CANVAS_WIDTH}">\n<title>{escape(deck.title)}</title>\n'

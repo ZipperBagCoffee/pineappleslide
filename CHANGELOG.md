@@ -1,5 +1,45 @@
 # Changelog
 
+## 0.2.12 (2026-12-27)
+
+A report came out after two hours, and whoever got it could take it or leave it: the assumptions were seen at the end, a wish about one page meant a new report, and a table in PowerPoint was a picture or a heap of loose texts. This version lets the reader step in: before the pictures, page by page afterwards, and in PowerPoint itself.
+
+### Added
+
+- `run --plan` stops before anything is drawn. It shows the answer, what it hangs on, what it assumes and the titles of the pages, and keeps them in `record/plan.md`. The same command without `--plan` goes on from there. Without the option nothing stops.
+- `run --change "..."` says what is to be otherwise in that plan. Only what it touches is worked out again. What was said stands in `record/summary.md`. Where it could not be worked in, the command ends with an error and shows no plan with the old numbers.
+- `change --report FOLDER --page 4 "..." --out FOLDER` changes chosen pages of a finished report. Where the data speak against a wish it is not carried out, and whoever reads the pages last says whether that is right. Another page changes only where it would be false beside them, and the output says why. The pages that nobody touched are compared with the old ones, pixel by pixel and shape by shape in the PowerPoint file, and the output says which are the same.
+- What would turn the decision stands on the page that advises, with the number at which it turns. Whoever reads the finished pages last looks for it. The engine could find it before and still leave it off that page.
+- `record/summary.md` names what the engine's own readers still object to right after the answer, the gravest first, with the slide numbers of the finished report. It stood near the end, and some lines named the number that a page had had before.
+- `export --strict`: exit code 1 when a check fails, as for `run`.
+
+### Changed
+
+- Every slide of the PowerPoint file has a real title, and a table is a real table: cells can be corrected, rows added, and a longer text makes its row grow. The slides look the same.
+- What is only words and numbers in rows and columns is written as a table and no longer drawn as a picture. Such a table could be drawn over and over.
+- `run --strict` also ends with exit code 1 when the engine's own expert still calls something on a slide wrong or not shown. Scripts that use it will see that code more often.
+- Every page that the engine's expert corrects at the end is looked at once more, beside what it was, also where only its words changed. It was so for pictures only.
+- `quick` and `compose` read the same files as `run`: `.tsv`, `.txt`, `.dat` and `.json` too, a csv with semicolons or in another encoding, a table below a title row. Where the file does not tell how to read it, the report says how it was read. Repeated and unnamed columns get a number instead of stopping the command.
+- The speaker notes stand in `deck.html`, closed, below each slide. Whoever passes on only the html passes them on too. They are not printed.
+- The browser is found on macOS and Linux as well. A browser or a font that is missing is named within seconds, before anything is asked of the model, and no longer after half an hour. English reports need no Korean font.
+- The `claude` tool no longer writes each prompt into a cache that nobody reads. The same prompt cost $0.30 with it and $0.15 without.
+
+### Fixed
+
+- A number for which the analysis did not say where it comes from was shown as worked out from the data. It goes back now.
+- The title of a page stood on the line below it. It has as much room below as above now.
+- On macOS the limit on memory is left out: the system refuses it, as others report, and every calculation would have stopped there. The limit on time stays.
+
+### Known
+
+- macOS and Linux were not tried. What the engine asks of the system there was simulated on Windows.
+- A report that is made again with `export` gets the new place of the title on its pages. In a report of `quick` or `compose` made with an earlier version tables stay loose texts.
+- The check of the formats can report a title line that begins with "j", whose hook reaches a pixel out of its box. With `--strict` that ends with exit code 1.
+- Where a report advises a trial, the page can name the result that would confirm the answer and leave out the one that would speak against it.
+- When `change` takes a page out or moves it, an objection that was already open can be listed twice, once under the old slide number.
+- Recorded answers and plans of earlier versions have to be made again.
+- What is listed as known under 0.2.11 still holds.
+
 ## 0.2.11 (2026-12-27)
 
 `quick` and `compose` gave numbers that were right and did not answer the question, and called the report ready. Eight teams were timed in October and in November. Asked how many had become faster, and whether any had not, 0.2.10 gave the mean of October as the answer. That team D had become slower stood nowhere. Six questions of this kind were put to 0.2.10, and none of the six was answered. `run` is not changed by this version.

@@ -14,11 +14,9 @@ from typing import Any
 import pandas as pd
 
 from .evidence import Evidence, fill
-from .output import Report
+from .output import COVER_NAME, Report
 from .pages import cells_of
 from .story import BulletsBlock, NumberBlock, PictureBlock, TableBlock, TextBlock, bare, seen_texts
-
-COVER_NAME = "cover"
 
 
 @dataclass(frozen=True)
@@ -52,7 +50,7 @@ def sheets(report: Report) -> dict[str, Sheet]:
         painted = [colors.get(block.of or "", "") for block in page.blocks() if isinstance(block, NumberBlock)]
         drawn = None if None in pictures else (*(picture.code for picture in pictures if picture), *painted)
         labels = tuple(line for picture in pictures if picture for line in picture.words.splitlines())
-        tables = ["\n".join(_rows(block, evidence)) for block in page.blocks() if isinstance(block, TableBlock)]        # a reader sees their cells too, not only the titles
+        tables = ["\n".join(_rows(block, evidence)) for block in page.blocks() if isinstance(block, TableBlock) and block.table]        # a reader sees their cells too, not only the titles
         found[page.id] = Sheet((*filled(seen_texts(page)), *tables), page.seen(), filled([block.form for block in page.pictures()]), drawn, labels)
     return found
 
@@ -148,6 +146,6 @@ def _joined(words: str) -> str:
 
 def _rows(block: TableBlock, evidence: Evidence) -> list[str]:
     """The lines of a table with its values as the page writes them, only the unit stands in the title: who compares the pages must not see 12.49 where a reader sees 12%."""
-    shown = pd.DataFrame(dict(enumerate(cells_of(block, evidence, units=False))))
+    shown = pd.DataFrame(dict(enumerate([[text if block.table else fill(text, evidence).text for text in texts] for texts in cells_of(block, evidence, units=False)])))
     titles = [" ".join(filter(None, [fill(column.title, evidence).text, column.unit])) for column in block.columns]
     return shown.to_csv(index=False, header=titles).splitlines()

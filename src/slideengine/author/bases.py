@@ -81,7 +81,7 @@ def _with_numbers(report: Report) -> list[int]:
     def counts(table: TableBlock) -> bool:
         shown = report.evidence.tables[table.table].frame[[column.column for column in table.columns]].head(table.rows)
         return bool(shown.map(lambda value: re.search(r"\d", str(value)) is not None).to_numpy().any())
-    tables = {number for number, page in enumerate(story.pages, start=2) if any(isinstance(block, TableBlock) and counts(block) for block in page.blocks())}
+    tables = {number for number, page in enumerate(story.pages, start=2) if any(isinstance(block, TableBlock) and block.table and counts(block) for block in page.blocks())}
     return [number for number, text, pictures in pages if number in tables or "{" in text.replace('{"', "") or any(picture.facts or picture.tables for picture in pictures)]
 
 

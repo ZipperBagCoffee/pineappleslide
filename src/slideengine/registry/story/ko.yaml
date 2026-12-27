@@ -1483,6 +1483,7 @@ checks:
   identifier_duplicates: 중복 식별자
   value_range: 값 범위
   time_coverage: 기간
+  how_it_was_read: 파일을 읽은 방식
   sample_size: 표본 크기
   decomposition_sum: 항목별 차이의 합계
   assignment_ratio: 배정 비율

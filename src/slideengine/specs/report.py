@@ -29,23 +29,21 @@ _SECTION_PATHS = ("question_spec_path", "reference_text_path", "boundary_path", 
 
 
 class DatasetRef(Spec):
-    """One table: a csv file, or one sheet of an xlsx file (the first when `sheet` is not given)."""
+    """One table: a text file, or one sheet of an xlsx file or table of a json file (the first that holds a table when `sheet` is not given)."""
 
     path: Path
     sheet: str | int | None = None
-    encoding: str | None = None             # of a csv file; None = the engine's default (UTF-8)
+    encoding: str | None = None             # of a text file; None = the engine finds it out, and says so where it had to guess
     row_meaning: str | None = None
     made_by: Path | None = None             # the script that made this table; its SHA-256 goes into the record
 
     @model_validator(mode="after")
     def _check_file(self) -> "DatasetRef":
-        suffix = self.path.suffix.lower()
-        if suffix not in (".csv", ".xlsx"):
-            raise ValueError(f"path must be a .csv or .xlsx file, got {self.path.name!r}")
-        if suffix == ".csv" and self.sheet is not None:
-            raise ValueError(f"{self.path.name}: a csv file has no sheets")
-        if suffix == ".xlsx" and self.encoding is not None:
-            raise ValueError(f"{self.path.name}: encoding applies to csv files only")
+        in_sheets = self.path.suffix.lower() in (".xlsx", ".xlsm", ".json")
+        if self.sheet is not None and not in_sheets:
+            raise ValueError(f"{self.path.name}: a {self.path.suffix.lower().lstrip('.')} file has no sheets")
+        if self.encoding is not None and in_sheets:
+            raise ValueError(f"{self.path.name}: encoding applies to text files such as csv only")
         return self
 
 

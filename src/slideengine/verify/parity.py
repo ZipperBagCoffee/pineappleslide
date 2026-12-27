@@ -29,6 +29,7 @@ from pptx import Presentation
 from .. import config
 from ..render import textfit
 from ..render.browser import find_browser
+from ..render.pptx import tables_of
 from ..render.style import EMU_PER_PX, PT_PER_PX, tool_settings, verify_settings
 from ..specs import CANVAS_HEIGHT, CANVAS_WIDTH, DeckSpec, FigureElement, ShapeElement, TextElement
 from . import powerpoint, shots
@@ -104,11 +105,22 @@ def _brightness(image: np.ndarray, box) -> float:
 
 
 def _pptx_boxes(pptx_path: Path) -> list[dict[str, list[float]]]:
-    """Shape name -> [x, y, width, height] in px, per slide, read from the file itself."""
+    """Shape name -> [x, y, width, height] in px, per slide, read from the file itself. Of a cell of a table (named as the probe names it)
+    the place of its text: x, y and width."""
     slides = []
     for slide in Presentation(str(pptx_path)).slides:
-        slides.append({s.name: [s.left / EMU_PER_PX, s.top / EMU_PER_PX, s.width / EMU_PER_PX, s.height / EMU_PER_PX]
-                       for s in slide.shapes})
+        boxes = {s.name: [s.left / EMU_PER_PX, s.top / EMU_PER_PX, s.width / EMU_PER_PX, s.height / EMU_PER_PX] for s in slide.shapes}
+        for shape in slide.shapes:
+            if shape.has_table:
+                y = shape.top
+                for r, row in enumerate(shape.table.rows, start=1):
+                    x = shape.left
+                    for c, (cell, column) in enumerate(zip(row.cells, shape.table.columns), start=1):
+                        boxes[f"{shape.name}/{r}/{c}"] = [part / EMU_PER_PX for part in (
+                            x + cell.margin_left, y + cell.margin_top, column.width - cell.margin_left - cell.margin_right)]
+                        x += column.width
+                    y += row.height
+        slides.append(boxes)
     return slides
 
 
@@ -248,15 +260,18 @@ def check_parity(deck: DeckSpec, fits: list[textfit.Fit], out_dir: Path, record:
                 failures.append(f"{where}: html and pdf differ in {report['html_pdf_pixel_share']:.4%} of pixels "
                                 f"(allowed {limits['html_pdf_pixel_share']:.4%})")
 
+        cells = {cell.id: f"{name}/{r}/{c}" for name, rows in tables_of(slide).items() for r, row in enumerate(rows, start=1) for c, cell in enumerate(row, start=1)}
         shapes = {s["name"]: s for s in probe["slides"][number - 1]["shapes"]} if has_powerpoint else {}
         in_file = file_boxes[number - 1] if number <= len(file_boxes) else {}
         for index, element in enumerate(slide.elements):
             item: dict[str, Any] = {"id": element.id, "kind": element.kind}
             spot = f"{where}, {element.id}"
-            box = element.box
-            if element.id in in_file:
+            box, name = element.box, cells.get(element.id, element.id)
+            if isinstance(element, ShapeElement) and element.table:
+                pass                                        # a border or the ground of cells, no shape of its own
+            elif name in in_file:
                 item["position_diff_px"] = round(max(abs(a - b) for a, b in zip(
-                    in_file[element.id], (box.x, box.y, box.width, box.height))), 3)
+                    in_file[name], (box.x, box.y, box.width, box.height))), 3)
                 worst["position_px"] = max(worst["position_px"], item["position_diff_px"])
                 if item["position_diff_px"] > limits["position_px"]:
                     failures.append(f"{spot}: pptx shape is {item['position_diff_px']} px off its box")
@@ -274,8 +289,8 @@ def check_parity(deck: DeckSpec, fits: list[textfit.Fit], out_dir: Path, record:
                                         f"between formats (allowed {limits['figure_brightness_share']:.0%})")
             elif isinstance(element, TextElement):
                 item["role"], item["bold"], item["font_size_pt"] = element.role, element.bold, element.font_size_pt
-                item.update(_text_report(element, shapes.get(element.id), fonts))
-                if has_powerpoint:
+                item.update(_text_report(element, shapes.get(name), fonts))
+                if has_powerpoint and element.text.strip():             # a cell may be empty
                     if item.get("lines_powerpoint") != item["lines_engine"]:
                         failures.append(f"{spot}: engine broke the text into {item['lines_engine']} lines, "
                                         f"PowerPoint shows {item.get('lines_powerpoint')}")

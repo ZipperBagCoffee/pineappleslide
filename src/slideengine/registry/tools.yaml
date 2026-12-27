@@ -1,10 +1,15 @@
 # Programs the engine runs and how long it waits for them. Engine defaults.
 
-browsers:                         # prints the pdf and takes html screenshots; first one found is used
+browsers:                         # prints the pdf and takes html screenshots; the first one found is used: a place, or a name on PATH
   - "C:/Program Files/Google/Chrome/Application/chrome.exe"          # standard install locations
   - "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe"
   - "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
   - "C:/Program Files/Microsoft/Edge/Application/msedge.exe"
+  - "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+  - "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"
+  - google-chrome                                                    # Linux; what comes from a package puts its name on PATH
+  - microsoft-edge
+  - chromium
 browser_timeout_seconds: 120
 
 powerpoint_timeout_seconds: 240   # whole run: open, draw every slide, read every text box

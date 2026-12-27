@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import json
 import re
-from collections.abc import Callable, Collection
+from collections.abc import Callable, Collection, Sequence
 from dataclasses import dataclass, field, replace
 from itertools import islice
 from pathlib import Path
@@ -34,7 +34,7 @@ from .bases import Bases, lay_side_by_side
 from .brief import Brief, describe
 from .evidence import describe_facts, describe_tables, fill, known_numbers
 from .figures import OTHER_FORM, Picture, draw_all, lacking
-from .output import Report, look_at
+from .output import EXPERT, FALSE, READER, WHOLE, Objection, Report, look_at
 from .pages import build_deck
 from .sheets import COVER_NAME, Claim, changed_pages, in_words, new_names, sheets, taken_off
 from .story import Kept, Page, Story, as_said, bare, told_on, without_lost, words_for
@@ -48,14 +48,13 @@ from .writing import as_json, explained, faults_in, merged, settle, shortened_ag
 # three readers in turn said it of the page that told them what to do, two of them were not heard, the first got no answer, and it went out so (milling).
 # And what several readers in turn meet at the same place is no longer the taste of one: why bad air would strike evenly, what type L is, how much 3.9 rooms are.
 # So the editor and the last look see where all readers so far had to stop, and answer what the last one and one before them met.
-READER, EXPERT = ("blocks", "crowded", "slows", "looks"), ("wrong", "unsupported", "missing")
-GRAVE, FALSE = {"blocks", "crowded", *EXPERT}, {"wrong", "unsupported"}
+GRAVE = {"blocks", "crowded", *EXPERT}
 WAYS = ("now", "corrected", "before")   # how a page that was changed last can go out
 NOBODY = "(nobody has read them yet)"
+WANTED = "Whoever asked for the report wants this changed: "      # how a remark begins that is no judgement but a wish
 FIRST = "(this is the first reader, or nobody has read them yet)"
 BASES_AGAIN = 2                         # the reading before which the pages are laid side by side once more: most of what an edit changes has changed by then
 BECAUSE = 220                           # characters of an objection that are noted beside the words that answer it
-WHOLE = "the report as a whole"         # stands for the page of what is said about all of them
 TO_READER = "To its reader: "            # how a decision begins that answers what the newcomer could not follow after the first reading
 UNREAD = "(nobody read them after the last change)"
 UNSEEN = "(no editor has seen it: it was named after the last change)"
@@ -65,6 +64,7 @@ CROWDED = "Too much at once: "          # one that names what is in each other's
 STUCK = "Who does what the pages advise gets stuck: "      # one that names where somebody has to guess who has nothing but the pages
 ASKED_ANEW = (ONLY_NOTES, CROWDED, STUCK)                  # what somebody looks for afresh in the pages as they are
 NEW_PAGE = "The report has a new page, "
+PERSON = "The person who asked for the report read the plan of these pages and says: "
 # How the lines begin that say what left a page, and why.
 TAKEN_OFF = "Taken off the page again, because its reader can do without it there: "
 NOT_NEEDED, FEWER, MAKES_ROOM = "Its reader did not need this on page ", "Fewer pages than ", "To make room for words that answer an objection: "
@@ -159,24 +159,42 @@ class Review:
         self.bases: Bases | None = None                     # what every page counts
         self.unlaid: list[str] = []                         # what nobody could say of that when they were laid side by side last
         self.unkept: list[str] = []                         # that nobody could set the notes beside the pages as they are now
+        self.wanted: set[str] = set()                       # the pages a person wants changed in a finished report; while one is made, none is singled out
+        self.because: dict[str, str] = {}                   # what was answered to that, and why another page had to change with them
+        self.back: dict[str, str] = {}                      # the pages whose last change the expert took back, and why
         self.told = model.told                              # what else the person who gets the report has to know about its pages
 
     # -- the three steps
 
-    def recount(self) -> None:
-        """The pages are counted again in the raw data and corrected while nothing is drawn yet."""
+    def recount(self, asked: Sequence[dict[str, Any]] = ()) -> None:
+        """The pages are counted again in the raw data and corrected while nothing is drawn yet. `asked` has to be answered with it."""
         folder = self.record / "pages_0"
         folder.mkdir(parents=True, exist_ok=True)
         together([lambda: self._count_all(folder), lambda: self._lay(folder)])
         try:
             judged, kept_back, needless = together([lambda: self._judge(None), lambda: self._kept_back(folder), self._needless])
-            reading = self._noted(folder, _with(kept_back, *judged, needless))
         except GaveUp:                                      # they are read three times yet
             self.model.say("  the expert who was to check the pages gave no usable answer")
-            return
+            if not asked:
+                return
+            judged, kept_back, needless = ({"checked": [], "faults": []}, []), [], None
+        reading = self._noted(folder, _with([*asked, *(kept_back or [])], *judged, needless))
         self.model.say(f"  the pages against the raw data: {reading.line()}")
         if not reading.flawless:
             self._answer(folder, reading, None)             # what is not answered now stays noted
+
+    def take_up(self, said: str, findings: Findings, story: Story) -> None:
+        """The pages after the person read their plan and said what is to be otherwise. `findings` answer it and `story` stands on them. An editor answers it like a remark of
+        the expert, who rules on it whenever the pages are read. Where the numbers are others now, all pages are counted anew first."""
+        others, asked = findings.code != self.findings.code, {"page": 1, "weight": "wrong", "what": f"{PERSON}{said}", "instead": "What they ask for, on every page it is about"}
+        self.words, self.report = self.brief.words(), replace(self.report, story=story)
+        self._know(findings)
+        if others:
+            self.counted = NO_TESTS
+            self.recount([asked])
+        else:
+            folder = self.record / "pages_0"
+            self._answer(folder, self._noted(folder, _with([asked], {"checked": [], "faults": []}, [])), None)
 
     def draw(self) -> None:
         self.report = self._drawn(self.report, self.report.story, {})
@@ -203,19 +221,43 @@ class Review:
                 break
             if number == rounds:
                 self._look_back(before, pages)
-        self.report = replace(self.report, left=self._left())
+        self.report = replace(self.report, open=self._open(), left=self._left())
+
+    def change(self, wishes: dict[int, str]) -> None:
+        """A finished report with these pages, by their number, changed as somebody wants them. A wish is a remark that has to be answered and is ruled on by whoever reads the pages
+        last, so it is not lost, and where the data speak against it the person hears that. Any other page changes only where it would be false beside them."""
+        self._know(self.findings)                           # a number of the wish may stand on a page now
+        folder, before, names = self.record / "pages_1", self.report, self._names()
+        self.wanted = {names[number - 1] for number in wishes}
+        pages, stay = look_at(before, folder), [one for one in before.open if one.page not in self.wanted]
+        self.decided = [prompt("only_these", pages=", ".join(map(str, wishes)), stay="\n".join(f"  - {line}" for line in replace(before, open=stay).still_open()) or "  (nothing)").strip()]
+        self.claims = [Claim(one.page, {"page": names.index(one.page) + 1, "weight": one.weight, "what": one.says}) for one in before.open if one.page in self.wanted]    # the wish may be about these
+        wished = [{"page": number, "weight": "wrong", "what": f"{WANTED}{wish}"} for number, wish in wishes.items()]
+        known = [{**claim.problem, "instead": ""} for claim in self.claims]
+        reading = self._noted(folder, Reading({"checked": [], "faults": wished}, wished)).with_earlier(known)
+        self._answer(folder, reading, pages)
+        answers = {names[claim.problem["page"] - 1]: claim.answer for claim in self.claims if claim.problem["what"].startswith(WANTED) and claim.answer}       # the page they named, though it went
+        self._look_back(before, pages)                      # also where nothing changed: whether a wish is rightly refused they say, and not the editor alone
+        self.because.update({page: f"What the editor had changed was taken back by the expert who read it last: {self.back[page]}" if page in self.back
+                             else f"{answer} Corrected after that: {why}" if (why := self.because.get(page)) else answer for page, answer in answers.items()})
+        self.report = replace(self.report, open=[*self._open(), *stay], left=list(dict.fromkeys([*self._left(), *before.left])))
+
+    def _open(self) -> list[Objection]:
+        """What was objected to and nobody has called settled. What a person wants is no judgement on a page until an expert has ruled on it."""
+        def weight(claim: Claim) -> str:
+            return "missing" if claim.problem["what"].startswith((WANTED, PERSON)) and not claim.why else claim.problem["weight"]
+        return [Objection(claim.page, weight(claim), claim.problem["what"]
+                          + (f" The editor's answer: {claim.answer}" if claim.answer else "") + (f" The expert who read it last: {claim.why}" if claim.why else "")
+                          + " An expert had settled it; its page has changed since, and nobody has ruled on it again." * claim.again)
+                for claim in [*self.whole, *self.claims, *self.last] if not claim.settled]
 
     def _left(self) -> list[str]:
-        """What the person has to know: what was objected to and nobody has called settled, by the number its slide has now, and what was not checked."""
-        def told(claim: Claim) -> str:
-            return (f"{self._where(claim, 'slide')}, {claim.problem['weight']}: {claim.problem['what']}"
-                    + (f" The editor's answer: {claim.answer}" if claim.answer else "") + (f" The expert who read it last: {claim.why}" if claim.why else "")
-                    + " An expert had settled it; its page has changed since, and nobody has ruled on it again." * claim.again)
-        return list(dict.fromkeys([*(told(claim) for claim in [*self.whole, *self.claims, *self.last] if not claim.settled), *self.told, *self.uncounted, *self.unlaid, *self.unkept]))
+        """What else the person has to know of how the pages were checked."""
+        return list(dict.fromkeys([*self.told, *self.uncounted, *self.unlaid, *self.unkept]))
 
     def _names(self) -> list[str]:
         """The pages as they are numbered now, the cover first."""
-        return [COVER_NAME, *(page.id for page in self.report.story.pages)]
+        return self.report.names()
 
     def _place(self, claim: Claim) -> int:
         """The number of its page now; 0 when that page is gone."""
@@ -227,10 +269,11 @@ class Review:
 
     def _numbered(self, claims: list[Claim]) -> str:
         """Objections as somebody reads them who has to rule on each."""
-        return "\n".join(f"{number}. [{self._where(claim, 'page')}{', its pages numbered as when it was read' * (claim.page == WHOLE)}, {claim.problem['weight']}] {claim.problem['what']}\n"
-                         f"   The editor: {claim.answer or (UNSEEN if claim.late else '(among the reasons above)' if claim.problem['weight'] in READER else '(did not answer)')}"
-                         + "\n   It was settled; its page has changed since." * claim.again
-                         for number, claim in enumerate(claims, start=1)) or "(nothing)"
+        numbered = "\n".join(f"{number}. [{self._where(claim, 'page')}, {claim.problem['weight']}] {claim.problem['what']}\n"
+                             f"   The editor: {claim.answer or (UNSEEN if claim.late else '(among the reasons above)' if claim.problem['weight'] in READER else '(did not answer)')}"
+                             + "\n   It was settled; its page has changed since." * claim.again + f"\n   Settled by an expert who had the data, the facts and the code: {claim.why}" * claim.settled
+                             for number, claim in enumerate(claims, start=1))
+        return f"(In brackets the page as it is numbered now; inside a text pages are numbered as when it was written.)\n{numbered}" if claims else "(nothing)"
 
     # -- somebody reads or counts
 
@@ -372,6 +415,8 @@ class Review:
             changed = self._edit(folder, reading, pages, whole)
         except GaveUp as error:
             self.report, self.findings, self.decided, self.claims, self.last = before
+            if self.wanted or pages is None and any(fault["what"].startswith(PERSON) for fault in reading.faults):       # pages of before would pass for the answer to what somebody said
+                raise
             self.model.say(f"  what was said about the pages could not be answered, they stay as they were read ({' '.join(error.problem.split())[:300]})")
             return None
         if changed:
@@ -395,9 +440,10 @@ class Review:
             return False
         task, wishes = story_task(self.brief, self.findings), [f"The picture {name} is drawn again: {what}" for name, what in redraw.items()]
         reasons = self._put_right(decisions) if whole else [*self._put_right([]), *decisions, *wishes]
-        after, gone = shortened_again(self.model, before.story, after, self.brief, self.findings.evidence, reasons, whole=whole)
+        after, gone = (after, []) if self.wanted else shortened_again(self.model, before.story, after, self.brief, self.findings.evidence, reasons, whole=whole)
         self.decided = [*self.decided, *decisions, *(f"{TAKEN_OFF}{line}" for line in gone)]
         after = without_lost(settle(self.model, after, self.brief, self.findings, task), self.findings.evidence)
+        after = _back(after, before.story, self._unasked(after))
         if after == before.story and not redraw:
             return False
         self.model.say(f"  the editor changes {sum(page not in before.story.pages for page in after.pages) + (after.cover() != before.story.cover())} pages")
@@ -449,7 +495,16 @@ class Review:
         if unknown := set(redraw) - {picture.name for _, picture in after.pictures()}:
             raise Unusable(f"there is no picture {', '.join(sorted(unknown))} (pictures: {', '.join(sorted(picture.name for _, picture in after.pictures()))})")
         after, nowhere = self._kept(without_lost(after, self.findings.evidence), answer, reading)
+        self.because = {name: why for name, why in {**_comes(answer), **_comes(answer, "also")}.items() if name not in self.wanted}
+        if self.wanted and any(one.color != other.color for one in story.look for other in after.look if one.name == other.name):
+            raise Unusable("A color of `look` is on other pages too: it stays")
+        if self.wanted and (gone := [page.id for page in story.pages if page.id not in self.wanted and page.id not in {one.id for one in after.pages}]):
+            raise Unusable(f"{', '.join(gone)}: nobody asked for this page to go")
+        unasked = self._unasked(after, redraw)
+        if unasked:                                         # asked about once; without a reason they stay as they were
+            after, redraw = _back(after, story, unasked), {name: what for name, what in redraw.items() if name not in {picture.name for page in story.pages if page.id in unasked for picture in page.pictures()}}
         changes, (left, doubts) = (answer, after, redraw), self._left_there(answer, reading, came, redraw)
+        doubts += [f"Nobody asked for a change of {', '.join(unasked)}, and 'also' does not say what is false there now. Say it, or leave the page as it is"] if unasked else []
         doubts += [("These words are to answer an objection, but stand in no text of a page and in no label, in quotes, of a `form`:\n" + "\n".join(nowhere) + "\nPut them where the "
                    "statement or the number stands, or give the words as they stand there. If the page is right without them, leave 'words' empty")] if nowhere else []
         there, comes = {page.id for page in story.pages}, _comes(answer)
@@ -462,6 +517,15 @@ class Review:
         if doubts:
             raise Doubtful("\n".join(doubts), changes)
         return changes
+
+    def _unasked(self, after: Story, redraw: Collection[str] = ()) -> list[str]:
+        """The pages that somebody changed though nobody wanted that, and without a reason."""
+        if not self.wanted:
+            return []
+        old = {COVER_NAME: self.report.story.cover(), **{page.id: page.model_dump(exclude={"keeps"}) for page in self.report.story.pages}}
+        new = {COVER_NAME: after.cover(), **{page.id: page.model_dump(exclude={"keeps"}) for page in after.pages}}
+        drawn = {page.id for page, picture in after.pictures() if picture.name in redraw}
+        return [name for name in old if name not in self.wanted and not self.because.get(name) and (new.get(name, old[name]) != old[name] or name in drawn)]
 
     def _left_there(self, answer: dict[str, Any], reading: Reading, after: Story, redraw: dict[str, str]) -> tuple[list[str], list[str]]:
         """What is still to be answered of all that the newcomer did not need: each goes, or it stays and somebody says what would be lost without it. They may be
@@ -551,7 +615,7 @@ class Review:
             self.told.append("Nobody new to the subject read the pages after the last change: no usable answer came")
         named, seen = self._named_last(folder, names, kept_back, newcomer), {name: number for number, name in enumerate(new, start=1)}
         asked = [*self._to_rule_on(), *self.last, *self.whole]
-        if not (changed or named or others and asked):
+        if not (changed or named or (others or self.wanted) and asked):         # a wish about the notes alone is ruled on too
             if left:
                 self.told.append(f"{', '.join(left)} left the report after its last reading, and no expert read it without")
             return
@@ -570,7 +634,7 @@ class Review:
             return
         (folder / "look.json").write_text(json.dumps(said, ensure_ascii=False, indent=1), encoding="utf-8")
         ways = {_number(item["page"]): item["goes_out"] for item in said["pages"]}
-        ruled = [*_ruled(asked, said, names), *(Claim(names[item["page"] - 1], item, late=True) for item in _problems(said.get("open") or [], EXPERT, len(names)))]
+        ruled = [*_last_words(_ruled(asked, said, names)), *(Claim(names[item["page"] - 1], item, late=True) for item in _problems(said.get("open") or [], EXPERT, len(names)))]
         self.claims, self.last, self.whole = [*(claim for claim in self.claims if claim not in asked), *ruled], [], []
         self.model.say(f"  the last changes are read: {', '.join(f'{[*ways.values()].count(way)} {way}' for way in WAYS if way in ways.values())}, {sum(not claim.settled for claim in self.claims)} still open")
         back = {way: [str(number) for number, chose in ways.items() if (chose == "before") is way and number in changed.values()] for way in (True, False)}
@@ -578,18 +642,17 @@ class Review:
             self.told.append(f"slide {', '.join(back[True])} goes out as it was before the last change, and slide {', '.join(back[False])} as changed: look whether they say the same")
         self.report, lost = self._drawn_last(chosen, after, redraw)
         why, on = {_number(item["page"]): str(item.get("why") or "").strip() for item in said["pages"]}, {picture.name: page.id for page, picture in after.pictures()}
-        self.told += [f"slide {seen[name]} goes out without its last correction, because a picture could not be drawn. What was to be put right: "
-                      + "; ".join(filter(None, [why[seen[name]], *(what for picture, what in redraw.items() if on[picture] == name)])) for name in seen if name in lost]
+        wrong = {name: "; ".join(filter(None, [why[number], *(what for picture, what in redraw.items() if on[picture] == name)])) for name, number in seen.items() if ways[number] == "corrected"}
+        self.told += [f"slide {seen[name]} goes out without its last correction, because a picture could not be drawn. What was to be put right: {what}" for name, what in wrong.items() if name in lost]
         if lost:                                            # what a correction had settled is open again where it does not go out
             was = {id(new): old for old, new in zip(asked, ruled) if new.settled and not {new.page, *new.moved}.isdisjoint(lost)}
             self.claims, ruled = ([was.get(id(claim), claim) for claim in claims] for claims in (self.claims, ruled))
-        lost |= self._compare(came, now, {picture: what for picture, what in redraw.items() if on[picture] not in lost}, ruled)
+        self.back = {name: why[number] for name, number in changed.items() if ways[number] == "before"}
+        lost |= self._compare(came, now, {name: what for name, what in wrong.items() if name not in lost}, ruled)
+        self.because.update({name: why[number] for name, number in seen.items() if ways[number] == "corrected" and name not in lost and name not in self.because})
         with_it = [str(number) for name, number in seen.items() if ways[number] == "corrected" and name not in lost]
         if lost and with_it:
             self.told.append(f"slide {', '.join(str(seen[name]) for name in seen if name in lost)} goes out without its last correction, and slide {', '.join(with_it)} with it: look whether they say the same")
-        for name, picture in self.report.pictures.items():
-            if name not in redraw and ((other := picture.code != chosen.pictures[name].code) or picture.size != chosen.pictures[name].size):
-                self.told.append(f"The picture {name} was drawn {'anew' if other else 'at another size'} after the last look, because its page was corrected")
 
     def _drawn_last(self, chosen: Report, after: Story, redraw: dict[str, str]) -> tuple[Report, frozenset[str]]:
         """The report with what the expert corrected last, and the pages that go out without it because a picture could not be drawn. One that fails costs no other
@@ -605,10 +668,10 @@ class Review:
     def _count_changed(self, folder: Path, listed: str) -> None:
         """What the pages of the last change say is counted, whatever changed on them: a trial that was split another way had the same numbers and the same picture."""
         whole = "" if self.behind or self.counted == NO_TESTS else self._counts(code=False)
-        if listed and not whole:
+        if listed and not whole and not self.wanted:
             self._count_all(folder)
         elif listed and self._count(folder, f"Only these have changed since they were counted last: page {listed}. Count what they say; the others are there so that you know what they rest on.",
-                                    f"slide {listed} says after the last change"):
+                                    f"slide {listed} says after the last change") and whole:
             self.counted = f"All pages, before the last change and by their numbers of then:\n{whole}\n\nPage {listed} after it:\n{self.counted}"
 
     def _named_last(self, folder: Path, names: list[str], kept_back: list[dict[str, Any]] | None, newcomer: tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]]] | None) -> set[str]:
@@ -618,41 +681,41 @@ class Review:
         if newcomer:
             (folder / "reading.json").write_text(json.dumps({"reader": said, "to answer": to_answer}, ensure_ascii=False, indent=1), encoding="utf-8")
             self.slowed.append(_stops(said, names))
-        now = [Claim(names[item["page"] - 1], {key: item[key] for key in ("page", "weight", "what")}, late=True) for item in [*(kept_back or []), *to_answer, *stops] if item["weight"] in GRAVE]
-        whole = [Claim(WHOLE, item, late=True) for item in (said or {}).get("whole", []) if item["weight"] in GRAVE]
+        now = [Claim(names[item["page"] - 1], {key: item[key] for key in ("page", "weight", "what")}, late=True) for item in [*(kept_back or []), *to_answer, *stops]
+               if item["weight"] in GRAVE and (not self.wanted or names[item["page"] - 1] in self.changed)]
+        whole = [Claim(WHOLE, item, late=True) for item in (said or {}).get("whole", []) if item["weight"] in GRAVE and not self.wanted]
         known = {(claim.page, claim.problem["what"]) for claim in [*self.last, *self.whole]}
         self.last, self.whole = ([*before, *(claim for claim in after if (claim.page, claim.problem["what"]) not in known)] for before, after in ((self.last, now), (self.whole, whole)))
         return {claim.page for claim in now}
 
-    def _compare(self, before: Report, shown: list[Path], redraw: dict[str, str], ruled: list[Claim]) -> set[str]:
-        """The pages that go out as they were before their correction, because the picture that was drawn again is no better. Whoever compares the two rules once more on
-        what was objected to there: the first ruling is older than the new picture, and holds for no page that goes back."""
-        if not redraw:
+    def _compare(self, before: Report, shown: list[Path], wrong: dict[str, str], ruled: list[Claim]) -> set[str]:
+        """The pages that go out as they were before their correction, because it made them no better. `wrong`: every page that was corrected, with what was to be put right. Whoever compares the two rules once more on
+        what was objected to there: the first ruling is older than the page as it is now, and holds for none that goes back."""
+        if not wrong:
             return set()
         folder, now = self.record / "pages_redrawn", look_at(self.report, self.record / "pages_redrawn")
-        names, pages = self._names(), {page.id: [name for name in redraw if name in {picture.name for picture in page.pictures()}] for page in self.report.story.pages}
-        seen = {names.index(name) + 1: name for name, pictures in pages.items() if pictures}
+        names = self._names()
+        seen = {names.index(name) + 1: name for name in wrong}
         images = [(f"page {number} {when}", paths[number - 1]) for number in seen for when, paths in (("before", shown), ("now", now))]
-        wrong = "\n".join(f"- page {number}, {picture}: {redraw[picture]}" for number, name in seen.items() for picture in pages[name])
         asked = [claim for claim in ruled if claim.page == WHOLE or not {claim.page, *claim.moved}.isdisjoint(seen.values())]
-        words = prompt("redrawn", question=self.brief.question, wrong=wrong, counted=self._counts(), pages=in_words(self.report), earlier=self._numbered(asked))
+        words = prompt("redrawn", question=self.brief.question, wrong="\n".join(f"- page {number}: {wrong[name]}" for number, name in seen.items()), counted=self._counts(), pages=in_words(self.report), earlier=self._numbered(asked))
         answer = _heard(lambda: self.model.ask("redrawn", words, lambda answer: _read_compared(answer, seen, len(asked), len(names)), images))
         if answer is None:
-            self.told.append(f"Nobody looked at what was drawn again after the last look, on slide {', '.join(map(str, seen))}: no usable answer came")
+            self.told.append(f"Nobody looked at what was corrected last, on slide {', '.join(map(str, seen))}: no usable answer came")
             return set()
         (folder / "look.json").write_text(json.dumps(answer, ensure_ascii=False, indent=1), encoding="utf-8")
         said = {_number(item["page"]): item for item in answer["pages"]}
         back = {seen[number] for number, item in said.items() if item["goes_out"] == "before"}
-        self.claims = [*(claim for claim in self.claims if claim not in asked), *_ruled(asked, answer, names)]
-        self.model.say(f"  {len(redraw)} pictures were drawn again after the last look, {len(back)} of their pages go out as they were")
+        self.claims = [*(claim for claim in self.claims if claim not in asked), *_last_words(_ruled(asked, answer, names))]
+        self.model.say(f"  the {len(seen)} pages corrected last are read once more, {len(back)} of them go out as they were")
         if back:
             pictures = {picture.name: before.pictures[picture.name] for page, picture in before.story.pictures() if page.id in back}
             self.report = replace(self.report, story=_back(self.report.story, before.story, back), pictures={**self.report.pictures, **pictures})
         for number, item in said.items():
             if seen[number] in back:
-                self.told.append(f"slide {number}: drawn again it was no better, so it goes out as it was. What was wrong: {'; '.join(redraw[picture] for picture in pages[seen[number]])}")
+                self.told.append(f"slide {number}: its last correction made it no better, so it goes out as it was. What was wrong: {wrong[seen[number]]}")
             if still := str(item.get("open") or "").strip():
-                self.told.append(f"slide {number}: {still}")
+                self.claims.append(Claim(seen[number], {"page": number, "weight": "wrong", "what": still}, late=True))
         return back
 
     def _chosen(self, answer: dict[str, Any], before: Report, seen: dict[str, int], changed: dict[str, int], asked: int) -> tuple[Report, Story, dict[str, str], dict[str, Any]]:
@@ -740,9 +803,9 @@ def _spared(answer: dict[str, Any], reading: Reading, names: list[str]) -> dict[
     return found
 
 
-def _comes(answer: dict[str, Any]) -> dict[str, str]:
-    """The pages that are said to be new, each with what the answer needs it for."""
-    return {str(item.get("page")): str(item.get("why") or "").strip() for item in need(answer, "comes", list, optional=True) or [] if isinstance(item, dict)}
+def _comes(answer: dict[str, Any], key: str = "comes") -> dict[str, str]:
+    """The pages that are said to be new, each with what the answer needs it for. Under `also`: those that had to change with others, each with why."""
+    return {str(item.get("page")): str(item.get("why") or "").strip() for item in need(answer, key, list, optional=True) or [] if isinstance(item, dict)}
 
 
 def _decisions(answer: dict[str, Any], reading: Reading, names: list[str], begins: str = "") -> list[str]:
@@ -902,6 +965,12 @@ def _ruled(claims: list[Claim], answer: dict[str, Any], names: list[str]) -> lis
     def now(claim: Claim, item: dict[str, Any]) -> Claim:
         return claim.ruled(item["settled"], str(item.get("why") or ""), names[_number(item["page"]) - 1] if _is_page(item.get("page"), len(names)) else claim.page)
     return [now(claim, said[number]) if number in said else claim for number, claim in enumerate(claims, start=1)]
+
+
+def _last_words(ruled: list[Claim]) -> list[Claim]:
+    """What is still not settled goes on in the words of whoever ruled on it last. They saw the pages that go out; the objection may speak of pages that are gone, by numbers that others have
+    now. The whole way there stays in the record."""
+    return [replace(claim, problem={**claim.problem, "what": claim.why}, answer="", why="", late=True) if claim.why and not claim.settled else claim for claim in ruled]
 
 
 def _is_page(value: Any, count: int) -> bool:

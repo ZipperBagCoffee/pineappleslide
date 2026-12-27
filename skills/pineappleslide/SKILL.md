@@ -6,8 +6,9 @@ description: >-
   made for the content, and say how far the answer can be trusted, plus the
   data behind every picture (XLSX) and Python scripts that calculate and draw
   everything again. For technical explanations and business questions in any
-  field. `run` makes such a report from one or several tables; `inspect` shows
-  what the files hold; `quick` and `compose` answer by fixed rules in minutes.
+  field. `run` makes such a report from one or several tables; `change` changes
+  chosen pages of a finished one; `inspect` shows what the files hold; `quick`
+  and `compose` answer by fixed rules in minutes.
   Use when the user asks to turn data and a question into slides, a report or
   a presentation with PineappleSlide.
 ---
@@ -25,10 +26,10 @@ few words; details are in the speaker notes, the workbook and the record.
 
 | It writes | What it is for |
 | --- | --- |
-| `deck.html`, `deck.pdf`, `deck.pptx` | The same pages in three formats |
+| `deck.html`, `deck.pdf`, `deck.pptx` | The same pages in three formats. In PowerPoint titles, texts and tables can be edited; in the html the speaker notes open below each slide |
 | `deck_data.xlsx` | The table behind every picture, and the sheet `Facts` with every number, what it means, which slides use it by name, which show the same number from a table, and whether it was read from the data, worked out from it, assumed, or recalled by the model from elsewhere |
 | `make_charts.py` | Draws every picture again from `deck_data.xlsx` |
-| `record/summary.md` | What the report rests on: the answer and what it hangs on, assumptions, doubts, checks, time and cost. Read this first |
+| `record/summary.md` | What the report rests on: the answer, what the engine's own readers still object to, what the answer hangs on, assumptions, doubts, checks, time and cost. Read this first |
 | `record/author/tests.py`, `tests.txt` | How an expert tested the answer on the raw data, and what came out |
 | `record/analysis/analysis.py` | Works out every number again from the data kept beside it |
 
@@ -111,7 +112,9 @@ pineappleslide run \
 | `--lang` | `en` (default) or `ko` |
 | `--llm` | `claude`, `codex` or `agy`: the tool that calls the model. Default: the first of them that is installed. Take the one the user works with |
 | `--model`, `--effort` | Another model of that tool, and how hard it thinks, both in the words of the tool |
-| `--strict` | Exit code 1 when a check of the finished files fails |
+| `--plan` | Stop before anything is drawn and show the answer, what it assumes and the titles of the pages |
+| `--change` | What is to be otherwise in that plan, in words or as a text file |
+| `--strict` | Exit code 1 when a check of the finished files fails, or when the engine's own expert still calls something on a slide wrong or not shown |
 
 A report took 137 to 176 minutes and 109 to 142 calls to the model, as
 measured with drafts of 0.2.8 on four questions, two or three at a time ($46 to
@@ -122,19 +125,40 @@ settle or show more`. If you can get them, or the user has them, stop and start
 again with them in a new folder; else let it go on. If it stops (a usage limit, the network, sleep), start the
 same command again: it goes on where it stopped.
 
+#### Look at the plan first
+
+Where the user can be asked, stop before the pictures. They are the longest part, and a wrong
+assumption found now costs little:
+
+```bash
+pineappleslide run --question "..." --data turbine_a.csv --data turbine_b.csv --out reports/turbines --plan
+```
+
+It prints the answer, what it hangs on, what it assumes, and the titles of the pages, and
+keeps them in `record/plan.md`. Show the user the answer, the assumptions and the titles.
+
+- All is well: the same command without `--plan` goes on from there. Nothing is asked twice.
+- Something is not: add `--change "Our wind class is III, not II"` to the command with `--plan`.
+  What the change does not touch is kept, and the new plan is shown. It holds from then on
+  and need not be said again.
+- Another question, context or data file begins anew.
+
+The plan is not a promise: the pages are still read and corrected after it, so a title may
+change and a page may come or go. Leave `--plan` out when nobody can be asked or the user
+wants the report at once.
+
 Do not write slides, numbers or pictures yourself, and do not repair the files
-by hand: a corrected question or context and a new run give a report whose
-numbers can still be traced.
+by hand: let the engine change them (step 4), and the numbers can still be traced.
 
 ### 3. Look at it before you hand it over
 
-1. Read `record/summary.md`: the answer and what it hangs on, what was assumed
-   or recalled from elsewhere without being looked up, what could be wrong, which
-   records would settle or show more, and `To look at`, which holds everything
-   the engine could not settle. A line such as "slide 4, wrong: ..." there is what the
-   engine's own expert still objects to on that slide, with the editor's answer
-   where there is one; "nobody ..." names a check that did not take place. Look
-   at these yourself.
+1. Read `record/summary.md`. `Still open` stands right after the answer where there is
+   something: a line such as "slide 4, wrong: ..." is what the engine's own expert still
+   objects to on that slide, with the editor's answer where there is one. Then what the
+   answer hangs on, what was assumed or recalled from elsewhere without being looked up,
+   what could be wrong, and which records would settle or show more. `To look at` holds what
+   else the engine could not settle; "nobody ..." names a check that did not take place.
+   Look at all of these yourself.
 2. Look at every page of `deck.pdf` as someone who does not know the subject.
    Do the titles alone lead from the question to the answer? Does each picture
    show what its title says?
@@ -143,13 +167,26 @@ numbers can still be traced.
 
 Then tell the user in a few sentences: the answer, the assumptions that carry
 it, what stays open, which records would settle more, and where the files are.
-Name every point under `To look at`.
+Name every point under `Still open` and `To look at`.
 
 ### 4. Change it
 
-Put what was missing or wrong into `--question` or `--context` ("one row is a
-visit, not a patient"; "the board has to choose between A and B") and run again
-into a new folder. The first folder stays as it is. In the same folder the new
+The user likes the report and wants something else on some pages:
+
+```bash
+pineappleslide change --report reports/turbines --out reports/turbines_2 \
+  --page 4 "Show the losses in euros too" --page 6 "Say in the title what to do"
+```
+
+Write the wish in the user's words. Only these pages are changed; another one changes only
+where it would be false beside them. The output says which pages changed, which had to change
+too and why, and which are the same as before to the pixel and in the PowerPoint file. Where the
+data speak against a wish, it says that. The first folder stays as it is. What somebody edited
+by hand in the old PowerPoint file is not taken over; the output names these slides.
+
+The whole report starts from something wrong or missing: put that into `--question` or
+`--context` ("one row is a visit, not a patient"; "the board has to choose between A and B")
+and run again into a new folder. The first folder stays as it is. In the same folder the new
 report takes the place of the old one as soon as it is finished; the record of
 the old one is kept as `record_before_1`.
 
@@ -161,7 +198,11 @@ pineappleslide export --bundle reports/turbines/record/bundle --out reports/turb
 
 It works the numbers out once more from the data in the record. If they come out
 otherwise, or a data file is missing there, it writes nothing, says what differs
-and ends with an error. `--no-verify` writes the files without that check.
+and ends with an error. `--no-verify` writes the files without that check. `--strict` ends
+with exit code 1 as it does for `run`.
+
+Small corrections of a title, a text or a table the user makes in PowerPoint: titles are real
+titles and tables are real tables there.
 
 ## What the engine makes sure of
 

@@ -149,15 +149,15 @@ def _fact(name: str, entry: dict[str, Any]) -> tuple[Fact | None, list[str]]:
         return None, [*faults, f"{value} has more digits than a number holds; if it names something, give it as 'text'"]
     if not means:
         faults.append("say in 'means' what the number is, in words a newcomer understands")
-    if (basis or "computed") not in BASES:
+    if basis and basis not in BASES:
         faults.append(f"basis must be one of {', '.join(BASES)}")
     if value is None:
-        return Fact(name, None, unit, 0, means, basis or "computed", text), faults
+        return Fact(name, None, unit, 0, means, basis, text), faults
     value = float(value)
     if text and not _says(text, value, unit):
         faults.append(f"'text' says {text!r} but the value is {value}{f' {unit}' if unit else ''}: leave 'text' out, or leave 'value' out if it is a date, a time or a name")
     digits = chosen_digits(value, entry.get("digits"))
-    return Fact(name, value, unit, digits, means, basis or "computed", written(value, unit, digits, text)), faults
+    return Fact(name, value, unit, digits, means, basis, written(value, unit, digits, text)), faults
 
 
 def _says(text: str, value: float, unit: str) -> bool:

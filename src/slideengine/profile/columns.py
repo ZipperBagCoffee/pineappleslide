@@ -53,7 +53,8 @@ def parse_cells(raw: pd.Series, name: str, reading: dict[str, Any]) -> Cells:
     if present and all(isinstance(v, Real) and not isinstance(v, (bool, np.bool_)) for v in present):
         return Cells(_tidy_numbers([np.nan if v is None else float(v) for v in cells]), "number")
     if present and all(isinstance(v, (datetime, date)) for v in present):
-        return Cells(pd.Series(pd.to_datetime([pd.NaT if v is None else v for v in cells])), "datetime")
+        # The clock time as it is written: Excel holds no time zones.
+        return Cells(pd.Series(pd.to_datetime([pd.NaT if v is None else v.replace(tzinfo=None) if isinstance(v, datetime) else v for v in cells])), "datetime")
 
     texts = [None if v is None else _cell_text(v) for v in cells]
     soft = set(reading["soft_missing_tokens"])

@@ -16,7 +16,7 @@ from .reader import read_table
 from .timeaxis import describe_time
 
 
-def profile_data(path: Path, inputs: RunInputs) -> tuple[pd.DataFrame, DataProfile]:
+def profile_data(path: Path, inputs: RunInputs, *, encoding: str | None = None, sheet: str | int | None = None) -> tuple[pd.DataFrame, DataProfile]:
     """Return the data with typed columns and its profile. Stops with the reason on a file it cannot trust.
 
     An exact copy of a row is a mistake only where a column tells the rows apart: then the returned table and every number
@@ -25,7 +25,7 @@ def profile_data(path: Path, inputs: RunInputs) -> tuple[pd.DataFrame, DataProfi
     The duplicate-rows check says how many were removed, or how many were counted all the same.
     """
     rules = read_registry_yaml("question", "profile_rules.yaml")
-    in_file, source = read_table(Path(path), rules["reading"]["csv_encoding"])
+    in_file, source, guessed = read_table(path, encoding, sheet)
     roles = dict(inputs.column_roles)
     paired = [name for pair in inputs.pairs for name in (pair.before, pair.after)]
     for what, names in (("column role(s)", roles), ("lower_is_better", inputs.lower_is_better), ("pairs", paired)):
@@ -56,7 +56,7 @@ def profile_data(path: Path, inputs: RunInputs) -> tuple[pd.DataFrame, DataProfi
         time_field=time_field,
         quality_checks=run_quality_checks(table, len(in_file), columns, roles, time_field, rules,
                                           keep_replicates=inputs.keep_replicates,
-                                          counted_repeats=repeats if len(raw) == len(in_file) else 0),
+                                          counted_repeats=repeats if len(raw) == len(in_file) else 0, guessed=guessed),
     )
     return table, profile
 

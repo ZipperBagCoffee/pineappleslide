@@ -4,7 +4,6 @@
 # Proposed values are meant to be tuned on the example cases.
 
 reading:
-  csv_encoding: utf-8-sig          # engine default: UTF-8 with or without a byte order mark; anything else stops
   # Cell texts read as "missing" in every column.
   # Source: research doc 06, section 3.A row A1 (empty string, "N/A"); the other spellings are proposed.
   missing_tokens: ["", "N/A", "n/a", "#N/A", "NaN", "nan", "NULL", "null", "None"]
@@ -126,6 +125,8 @@ stats:
 quality:
   examples_shown: 3                # examples named in a check's detail. proposed
   checks:
+    how_it_was_read:
+      label: "How the file was read"   # only when the file itself does not tell, such as which line holds the titles
     missing:
       label: "Missing values"
       # doc 06 A1 asks for the rate to be stated and fixes no limit. proposed

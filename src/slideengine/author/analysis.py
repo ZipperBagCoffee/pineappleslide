@@ -24,7 +24,7 @@ import pandas as pd
 from . import sandbox
 from .ask import GaveUp, Model, Unusable, lines, need, prompt, settings
 from .brief import Brief, describe
-from .evidence import FACTS_MAX, ROWS_MAX, TABLES_MAX, Evidence, Known, crowded, describe_facts, describe_tables, differences, fill, known_numbers, read_evidence
+from .evidence import BASES, FACTS_MAX, ROWS_MAX, TABLES_MAX, Evidence, Known, crowded, describe_facts, describe_tables, differences, fill, known_numbers, read_evidence
 
 UNDERSTANDING = ("wants", "ideas", "whiteboard", "tests", "doubts", "turning_points", "lacks")
 NO_TESTS = "(none of the tests ran)"
@@ -70,21 +70,28 @@ class _Run:
         return not self.faults
 
 
-def analyse(model: Model, brief: Brief, record: Path) -> Findings:
-    """Findings that the model itself judged right and sufficient after seeing them."""
+def analyse(model: Model, brief: Brief, record: Path, told: tuple[Findings, str] | None = None) -> Findings:
+    """Findings that the model itself judged right and sufficient after seeing them. `told`: those of a plan, and what the person who read it says of it. They are
+    answered like an objection: with better code, or as they are."""
     with model.step():
-        return _analysed(model, brief, record)
+        return _analysed(model, brief, record, told)
 
 
-def _analysed(model: Model, brief: Brief, record: Path) -> Findings:
+def _analysed(model: Model, brief: Brief, record: Path, told: tuple[Findings, str] | None) -> Findings:
     rounds = settings()["rounds"]
     words, data = brief.words(), describe(brief.sources)
     size = {"facts_most": FACTS_MAX, "tables_most": TABLES_MAX, "rows_most": f"{ROWS_MAX:,}"}
-    understanding, code = model.ask("analysis", prompt("analysis", data=data, **size, **words), _read_code)
-    if lacks := lines(understanding, "lacks"):              # said now, and not after hours: whoever has these records can begin again with them
-        model.say("\n    - ".join([f"  {LACKS}", *lacks]))
-    del words["audience"]
     number, runs, held, objected, expert = 0, rounds["analysis"], None, "", _Expert(model, brief, data, record)
+    if told:
+        held, said = told
+        understanding, code, number, runs = held.understanding, held.code, held.runs, held.runs + 1 + rounds["objections"]
+        size["facts_most"] = max(FACTS_MAX, len(held.evidence.facts))       # the pages use what was added for them too
+        objected, expert.looks, expert.open, expert.tested = prompt("corrected", said=said), 1, [f"- The person who asked, after reading the plan: {said}"], held.tested
+    else:
+        understanding, code = model.ask("analysis", prompt("analysis", data=data, **size, **words), _read_code)
+        if lacks := lines(understanding, "lacks"):          # said now, and not after hours: whoever has these records can begin again with them
+            model.say("\n    - ".join([f"  {LACKS}", *lacks]))
+    del words["audience"]
 
     def judged(run: _Run, last: bool) -> dict[str, Any] | tuple[dict[str, Any], str]:
         end = "This was the last run. Answer with done: true and name what stays open among the conditions." if last else ""
@@ -95,7 +102,7 @@ def _analysed(model: Model, brief: Brief, record: Path) -> Findings:
 
     while number < runs + rounds["repair"]:
         number += 1
-        run = _run(code, brief, record / f"analysis_{number}")
+        run = _run(code, brief, record / f"analysis_{number}", adds=bool(told))
         model.say(f"  run {number} of the analysis: " + (f"{len(run.evidence.facts)} facts, {len(run.evidence.tables)} tables" if run.sound else "has errors"))
         if not run.sound and number >= runs + rounds["repair"]:
             break                                           # another correction would not run any more
@@ -104,16 +111,18 @@ def _analysed(model: Model, brief: Brief, record: Path) -> Findings:
             while isinstance(said, dict):                   # to its author it is right and sufficient
                 understanding = {**understanding, **said["lacks"]}
                 held = Findings(understanding, said["findings"], said["answer"], run.evidence, code, number, said["conditions"])
+                if told and (held.code, held.answer, held.conditions) == (told[0].code, told[0].answer, told[0].conditions):
+                    return _doubted(held, expert)           # what was said is about the pages, and there is nothing here for the expert to look at
                 if not expert.objects(run, held):
                     return _doubted(held, expert)
                 objected, runs = prompt("objected", objections="\n".join(expert.open), tested=expert.tested), max(runs, number + rounds["objections"])
                 said = judged(run, False)
         except GaveUp:
-            if held is None:
+            if held is None or told and held is told[0]:    # nothing answers what the person said, and numbers of before would pass for the answer
                 raise
             break
         understanding, code = {**understanding, **said[0]}, said[1]          # what is not said again still holds
-    if held is None:
+    if held is None or told and held is told[0]:
         raise GaveUp(f"the analysis code still fails after {number} runs:\n{run.outcome}")
     model.say("  no sound results after the objections; the ones before them stay")
     expert.left += [f"An expert objected, and it was not settled: {point.removeprefix('- ')}" for point in expert.open]
@@ -253,7 +262,8 @@ def _run(code: str, brief: Brief, path: Path, *, adds: bool = False) -> _Run:
     else:
         evidence, wrong = read_evidence(done["result"])
         notes = "\n".join(f"- {note}" for note in evidence.notes) or "(none)"
-        faults = "\n".join(f"- {line}" for line in [*wrong, *([] if adds else crowded(evidence))])
+        unsaid = [f"fact {name}: say in 'basis' where it comes from: {', '.join(BASES)}" for name, fact in evidence.facts.items() if not fact.basis]
+        faults = "\n".join(f"- {line}" for line in [*wrong, *unsaid, *([] if adds else crowded(evidence))])
         told = "\n\n".join([f"FACTS\n{describe_facts(evidence)}", f"TABLES\n{describe_tables(evidence, rows=5)}", f"NOTES\n{notes}"])
         chance = _by_chance(evidence, [read_evidence(other["result"])[0] for other in moved if other["ok"]])
         run = _Run(faults, told + printed + _warned(chance) + (f"\n\nMUST BE CORRECTED\n{faults}" if faults else ""), evidence, chance)

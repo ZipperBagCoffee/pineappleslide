@@ -844,8 +844,6 @@ class RunInputs(Spec):
 
     @model_validator(mode="after")
     def _check_paths(self) -> "RunInputs":
-        if self.data_path.suffix.lower() not in (".csv", ".xlsx"):
-            raise ValueError(f"data_path must be a .csv or .xlsx file, got {self.data_path.name!r}")
         if self.llm == "replay" and self.replay_dir is None:
             raise ValueError("llm='replay' needs replay_dir")
         if self.llm == "none" and self.question_spec_path is None:

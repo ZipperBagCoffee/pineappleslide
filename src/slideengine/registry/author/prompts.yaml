@@ -292,6 +292,15 @@ objected: |
   place of the old one, and what the explanation no longer needs goes: it becomes more right by this, not longer or more timid. The
   answer stays one short plain sentence, as strong as the data allow; what it hangs on stands in the conditions.
 
+corrected: |
+  THE PERSON WHO ASKED HAS READ THE ANSWER, WHAT IT ASSUMES AND THE TITLES OF THE PAGES THAT WERE WRITTEN FROM THESE RESULTS, AND SAYS
+  $said
+
+  What they know of their own work takes the place of what was assumed: how the records were made, what a row is, a cost, a limit, what can be done. Where a
+  number, a choice of records or the answer hangs on it, compute it anew (done: false) and give a fact that still means the same its old name: the pages
+  use the names. What they say the data show is a claim: test it, and say in a finding what came out. Where it is only about how something is said or shown,
+  leave everything as it is (done: true): the pages are changed after you.
+
 settled: |
   You are an expert of the field this question belongs to. You objected to a colleague's answer, and your colleague has answered. Soon a
   report will be built on it that others act on.
@@ -446,8 +455,10 @@ story: |
     are compared; a picture with a narrow column of words; key numbers in a row above; a drawing of the thing beside its chart.
     Do not use one arrangement by habit.
   - Blocks: picture, text (tone "key" for the one sentence, "plain" on pages without a picture), bullets, number (one fact set large
-    with a label; `of` names the thing of `look` it belongs to, whose color it takes), table (few rows and columns that are looked up,
-    not compared by eye).
+    with a label; `of` names the thing of `look` it belongs to, whose color it takes), table (what is looked up or read cell by cell: a few
+    columns of one of the TABLES, or `cells` you write yourself, short and with facts as {name}, such as a verdict in every case).
+  - What is only words and numbers in rows and columns is a table block and never a picture: it is exact at once, and whoever gets the slides can correct it.
+    A picture is right where the eye compares: colors or bars in the cells, a mark at every value.
 
   THE PICTURES
   - Choose the form of a picture by what has to be seen and by what its table holds:
@@ -502,6 +513,7 @@ story: |
     {"kind": "number", "value": "{name}", "label": "...", "of": "optional: a thing named in look"}
     {"kind": "bullets", "items": ["...", "..."], "heading": "optional"}
     {"kind": "table", "table": "...", "columns": [{"column": "...", "title": "...", "unit": "", "digits": 1}], "rows": 6, "strong": null}
+    {"kind": "table", "columns": [{"title": "..."}, {"title": "..."}], "cells": [["...", "{name} ..."], ["...", "..."]], "strong": "the first cell of the row that matters, or null"}
   All of these parts must be held by some page: evidence, trust, limits. Between $least and $most pages.
 
 story_fix: |
@@ -542,7 +554,7 @@ shorten: |
   WHAT THE PERSON ADDED
   $context
 
-  FACTS. A name in braces stands for its value.
+  FACTS. A name in braces stands for its value. Never type a number yourself, except inside a name, beside the same word as in the question or the data ("line 7").
   $facts
 
   TABLES a picture can draw from
@@ -983,6 +995,14 @@ pages_in_words: |
 editor_sees: |
   They are finished and were drawn: you see them above as [page 1], [page 2] and so on; page 1 is the cover, the first page of the
   story is page 2.
+# Added for whoever changes chosen pages of a finished report, and for whoever reads them last.
+only_these: |
+  THIS REPORT WAS FINISHED, AND ITS READER WANTS ONLY THESE PAGES CHANGED: page $pages. What they want stands among the remarks and begins with "Whoever asked for the report
+  wants this changed". It is done, also where the page did well without it. Only where the facts and the data speak against it does the page say what does hold, and the answer to the
+  remark tells why. Every other page they want to keep as it is, word for word. One of them changes only where it would now be false or say something else than the
+  changed page, and there only these words or this number; an editor then names it in the answer: "also": [{"page": "its id, or cover", "why": "what it says that is no longer so"}].
+  What else could be better on it is not touched. This is open on them, and the person is told it as it stands here: nobody names it again.
+  $stay
 editor_reads: |
   Nothing is drawn yet: a picture is what its `form` says. Page 1 is the cover, the first page of the story is page 2.
 
@@ -1359,7 +1379,8 @@ last_look: |
   THE DATA
   $data
 
-  FACTS (every number on the pages comes from here)
+  FACTS (every number on the pages comes from here). A name in braces stands for its value.
+  Never type a number yourself, except inside a name, beside the same word as in the question or the data ("line 7").
   $facts
 
   THE CODE THAT WORKED THEM OUT
@@ -1429,9 +1450,13 @@ last_look: |
   - "Who does what the pages advise gets stuck" is settled when the pages tell it, when they say that this is open, or when what one would guess does no harm.
   - "Too much at once" is settled when what was in the way is gone; you can take words off, and no page can become two any more.
   One about the report as a whole is settled when nobody who reads from the cover to the last page would say it any more.
-  Where one is not settled and a few other words can put it right, correct the page yourself. No reader of the pages sees `open`: it goes to the person who asked. There stands what still misleads and no words
-  on a page can put right, such as a number that nobody has worked out.
-  Weight: "wrong" = false or misleading; "unsupported" = may be true, but nothing here shows it; "missing" = needed to judge the answer.
+  Where one is not settled and a few other words can put it right, correct the page yourself. Above all this holds for what would turn the decision around and is known: from which point on another choice is the
+  better one, that what the pages have somebody try would often show nothing although it works, or by which result of it the answer would be wrong. It stands on the page that gives the advice, with its number, in the place of something the answer needs less.
+  No reader of the pages sees `open` or an objection that is not settled: these go to the person who asked. Under `open` stands, the gravest first, only what could turn the decision around and no words on a
+  page can put right, because nobody has worked it out or the data do not hold it; `not_on_page` says which of the two it is.
+  What a numbered objection says is ruled on there and not said here again.
+  Weight: "wrong" = false or misleading; "unsupported" = a page tells it as if it were known, and nothing here shows it; "missing" = needed to judge the answer, also where a page
+  says itself that it is open or only probable.
 
   Answer with one JSON object:
   {"pages": [{"page": 3, "goes_out": "now", "why": "one sentence", "gives_way": "what left the page for words that came; empty when none came"}], one for
@@ -1439,15 +1464,15 @@ last_look: |
    "corrected": [every page you correct, complete under its id; of a picture only its "kind" and "name", and of one that is drawn again also its new "form",
     "because" (what one compares in it, also where that stays the same) and "shows"], "title", "answer": the cover, if you correct it,
    "redraw": {"picture_name": "what is wrong with it and what it has to show instead"}, only for pages that go out "corrected"; empty when no picture is,
-   "earlier": [{"claim": 1, "settled": true, "page": 3, "why": "one sentence; if it is not settled, what is still false"}], one for each numbered
-    objection, else empty,
-   "open": [{"page": 3, "weight": "wrong", "what": "what still misleads, and why"}]}
+   "earlier": [{"claim": 1, "settled": true, "page": 3, "why": "one sentence; if it is not settled, what is still false or open, with its number, for somebody who reads nothing but this sentence"}], one for
+    each numbered objection, else empty,
+   "open": [{"page": 3, "weight": "wrong", "what": "what still misleads, and why", "not_on_page": "why a few words on the page cannot put it right"}]}
 
 # A picture that was found false after the last edit went out with a note to whoever gets the report, whose readers see the slides and not the note: so in four of five
 # reports. Drawn again it can be false in another way, and nobody would see that.
 redrawn: |
-  You are an expert of the field this report belongs to, and the last to see it. Because of what is named below, pictures were drawn again. You see each of
-  their pages above as it was, [page 5 before], and as it is now, [page 5 now]. Decide which of the two goes out.
+  You are an expert of the field this report belongs to, and the last to see it. Because of what is named below, pages were corrected: their words, or a picture that was
+  drawn again. You see each of them above as it was, [page 5 before], and as it is now, [page 5 now]. Decide which of the two goes out.
 
   IT WANTS TO ANSWER
   $question
@@ -1467,15 +1492,18 @@ redrawn: |
   - "now": what was wrong is gone, the picture shows what the title and the words beside it say, its sizes, lines and labels agree with the count, and it
     can be read. It need not be perfect.
   - "before": the new one still shows what was wrong, shows something else that is false, or no longer lets the reader see that the title is true.
+  The words were corrected, and objections settled, by an expert who had the data, the facts and the code, which you do not have. So a page goes back because of its words
+  only where these contradict the count, its picture or another page.
   Then rule on each numbered objection by what goes out by your choice: it is settled when what the pages say is right, when the statement is gone, or when it was
-  right all along. A page that goes out as it was has its old words again too, so look there whether what was objected to is on it.
+  right all along. What that expert settled stays settled, unless a picture shows it or a page that goes out as it was has its old words again: look there whether
+  what was objected to is on it.
   Under `open` stands what else misleads on the page that goes out and no objection names, also where it does not say the same as another page; it is empty where
   nothing does. Whoever gets the report is told what is not settled and what is open.
 
   Answer with one JSON object:
   {"pages": [{"page": 5, "goes_out": "now", "why": "one sentence", "open": "what else misleads, and why; else empty"}], one for every page you see above,
-   "earlier": [{"claim": 1, "settled": true, "page": 5, "why": "one sentence; if it is not settled, what is still false"}], one for each numbered
-    objection, else empty}
+   "earlier": [{"claim": 1, "settled": true, "page": 5, "why": "one sentence; if it is not settled, what is still false or open, with its number, for somebody who reads nothing but this sentence"}], one for
+    each numbered objection, else empty}
 
 # The conditions and doubts of the summary were written with the analysis. The pages of a hotel report were counted again and said that the gain is gone
 # between 9 and 15%, after 66 to 159 weeks; its summary still said 15%, and 5 weeks. Asked for whole lines, one model wrote ten of nineteen anew in

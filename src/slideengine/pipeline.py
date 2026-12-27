@@ -15,7 +15,7 @@ from .plan_io import record_run
 from .profile import profile_data
 from .question import LlmError, build_question_spec, client_for
 from .question.spec import as_asked
-from .render.export import BUNDLE_DIR, RECORD_DIR, Attention, Bundle, ExportResult, export_deck, save_bundle
+from .render.export import BUNDLE_DIR, RECORD_DIR, Attention, Bundle, ExportResult, check_tools, export_deck, save_bundle
 from .specs import RunInputs, dump_spec_file
 from .story.deck import build_deck
 from .story.material import StoryReport, size
@@ -34,6 +34,7 @@ class RunResult:
 def run(inputs: RunInputs) -> RunResult:
     out = Path(inputs.out_dir).resolve()
     record = out / RECORD_DIR
+    check_tools(inputs.language)
     record_run(inputs)
     client = client_for(inputs)
     frame, profile = profile_data(inputs.data_path, inputs)

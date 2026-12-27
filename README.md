@@ -4,10 +4,10 @@ Give PineappleSlide a question and data files. It writes a report that a colleag
 
 | File | What it is |
 | --- | --- |
-| `deck.html`, `deck.pdf`, `deck.pptx` | The same pages in three formats |
+| `deck.html`, `deck.pdf`, `deck.pptx` | The same pages in three formats. In PowerPoint titles, texts and tables can be edited |
 | `deck_data.xlsx` | The table behind every picture, and the sheet `Facts` with every number: what it means, which slides use it by name, which show the same number from a table, and whether it was read from the data, worked out from it, assumed, or recalled by the model from elsewhere |
 | `make_charts.py` | Draws every picture again from `deck_data.xlsx` |
-| `record/summary.md` | What the report rests on: the answer and what it hangs on, assumptions, doubts, checks, time and cost |
+| `record/summary.md` | What the report rests on: the answer, what the engine's own readers still object to, what the answer hangs on, assumptions, doubts, checks, time and cost |
 | `record/author/tests.py`, `tests.txt` | How an expert tested the answer on the raw data, and what came out |
 | `record/author/pages_0/bases.txt` | What the numbers that carry the answer are made of, and what comes out where two pages counted differently |
 | `record/analysis/analysis.py` | Works out every number again from the data kept beside it |
@@ -21,7 +21,7 @@ Give PineappleSlide a question and data files. It writes a report that a colleag
 5. **The reading.** The finished pages are read by a newcomer, who gets nothing else, and by an expert of the field, who also gets the calculation. Up to three times they read and an editor changes what did not work, but only where somebody who trusts the pages would answer wrongly, could not say why, or would do the wrong thing: after the first reading everything, then what is false, missing or cannot be followed, what is too much at once on a page, and what the newcomer did not need or could not answer. What one newcomer after the other stumbles over at the same place is answered too. Where the report advises something, the newcomer also goes through it with nothing but the pages and one made-up case, and says where they would have to guess. A separate question asks whether the speaker notes hold anything by which a reader of the pages would do something else, or without which nobody can do what the pages advise, such as when to stop. Before the third reading the pages are counted in the raw data once more, so that a picture can still be drawn anew. After the second round all pages are made anew once, so that what each correction left on them does not add up, and the third reading still sees them. After the last change somebody new reads all pages again, and the expert decides page by page whether it goes out as it is now, corrected once more, or as it was before. A picture that still shows something false is drawn once more, and the better one of the two goes out. What stays open stands in `record/summary.md`; its lines on what the answer hangs on and what could be wrong are compared with the finished pages.
 6. **The files.** Three formats that are compared page by page, and scripts that are run again in an empty folder and must give the same numbers and pictures.
 
-A report took 137 to 176 minutes and 109 to 142 calls to the model, as measured with drafts of 0.2.8 on four questions, two or three at a time. With Codex a question on two small tables took 53 minutes and 124 calls with a draft of 0.2.10. With Claude that was $46 to $71 at list prices; Codex and agy do not tell a cost. A run that meets the usage limit of your account stops and goes on with the same command.
+A report took 137 to 176 minutes and 109 to 142 calls to the model, as measured with drafts of 0.2.8 on four questions, two or three at a time. With Codex a question on two small tables took 53 minutes and 124 calls with a draft of 0.2.10. With Claude that was $46 to $71 at list prices; Codex and agy do not tell a cost. The same question took Claude 122 minutes, 133 calls and $37 with a draft of 0.2.12: 43 minutes to the plan, 20 to put one of its assumptions right, 59 for the rest. Two pages of that report were changed in 8 minutes for $2.73. A run that meets the usage limit of your account stops and goes on with the same command.
 
 ## Plugin & Skill Installation (Zero Manual `pip install`)
 
@@ -47,7 +47,8 @@ PineappleSlide ships with cross-host plugin and skill manifests (`plugin.json`, 
 | Command | Use it to |
 | --- | --- |
 | `inspect` | See the sheets, columns, missing values and possible keys of one or several files, and which columns could join them. Start here |
-| `run` | Make a report that answers a question from one or several data files |
+| `run` | Make a report that answers a question from one or several data files. `--plan` stops before the pictures and shows the answer, its assumptions and the titles; `--change "..."` puts something right there |
+| `change` | Change chosen pages of a finished report, and nothing else |
 | `export` | Write the files of a report again from its record, without the model |
 | `quick`, `compose` | Answer by fixed rules in a few minutes: one question on one table, or several questions and tables described in a YAML file |
 
@@ -71,6 +72,26 @@ python skills/pineappleslide/scripts/run_pineappleslide.py run \
   --data orders.csv \
   --out report
 ```
+
+Look at the plan before the longest part begins, and change single pages of the finished report:
+
+```bash
+# Stop before the pictures: the answer, what it assumes and the titles of the pages
+pineappleslide run --question "..." --data orders.csv --out report --plan
+# Something is not as it should be: say it, and see the plan again
+pineappleslide run --question "..." --data orders.csv --out report --plan --change "The promise is three working days"
+# All is well: the same command without --plan makes the report, and nothing is asked twice
+pineappleslide run --question "..." --data orders.csv --out report
+# Change page 4 of the finished report, into another folder. It says which other pages are the same as before
+pineappleslide change --report report --page 4 "Show the losses in euros too" --out report_2
+# Write the files of a report again from its record, without the model
+pineappleslide export --bundle report/record/bundle --out again
+```
+
+- Give the same question, data, `--context`, `--audience` and `--lang` every time. With another one a new report begins, so put an assumption right with `--change` and not in `--context`. The plan lies in `record/plan.md`.
+- Repeat `--page` for several pages. Where the data speak against a wish it is not carried out, and the output says why.
+- `change` starts from the record of the report, so what somebody edited by hand in PowerPoint is not in the new one. The output names these slides. Edit in PowerPoint last.
+- `--strict` ends `run`, `change` and `export` with exit code 1 when a check fails or the engine's own expert still calls something on a slide wrong or not shown.
 
 The engine calls the model through a command line tool, whichever agent or shell starts it: `claude`, `codex` or `agy`. One of them has to be on `PATH`, signed in. `--llm` chooses one; without it the engine takes the first it finds, in this order. `--model` and `--effort` choose the model and how hard it thinks, in the words of that tool. Hand over the records as they were recorded, one row for each case, and not averages, percentiles or counts by group: the engine cannot take those apart again. What is missing in the data for a better answer or a better picture it says in the first minutes, and again in `record/summary.md`. `--lang ko` writes in Korean, `--audience` says who reads, `--context` tells what the data do not say. What you have set up for the tool, such as rules and plugins, stays out of the report; only `agy` may take it along, and the run says so then. If a run stops, start it again with the same question, data and folder: it goes on where it stopped. One command at a time works in a folder. A finished report in that folder stays as it is until the new one is finished. [SKILL.md](skills/pineappleslide/SKILL.md) holds the whole way from the question to the handover.
 
@@ -105,7 +126,18 @@ Between the plan and the deck, add a `summary` that says what the sections mean 
 
 ## What it needs
 
-Python 3.11 or newer, one of the command line tools `claude`, `codex` or `agy` for `run`, and Chrome or Edge, which prints the PDF. The engine looks for the browser where Windows installs it; anywhere else, name its path under `browsers` in `src/slideengine/registry/tools.yaml` before you start a long run. The fonts are Arial and, for Korean, Malgun Gothic. So far it has been run on Windows only.
+- Python 3.11 or newer.
+- One of the command line tools `claude`, `codex` or `agy`, signed in, for `run` and `change`.
+- Chrome, Edge or Chromium, which prints the PDF.
+- The font Arial, regular and bold: the pages are measured and drawn with it. For Korean also Malgun Gothic.
+
+| System | Browser | Fonts |
+| --- | --- | --- |
+| Windows | Edge is there already | Both are there already |
+| macOS | Install Chrome or Edge into Applications | Arial is there already |
+| Linux | Install Chrome, Edge or Chromium, so that `google-chrome`, `microsoft-edge` or `chromium` is on `PATH` | Arial is in the package `ttf-mscorefonts-installer` of Debian and Ubuntu |
+
+Malgun Gothic comes with Windows only. Elsewhere a report in Korean needs its files `malgun.ttf` and `malgunbd.ttf`, where its licence lets you use them; reports in English are made without it. What is missing is said within seconds, before anything is asked of the model. So far it has been run on Windows only.
 
 ## Local Development Setup
 

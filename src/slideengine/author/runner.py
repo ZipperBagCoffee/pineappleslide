@@ -18,6 +18,7 @@ import sys
 import traceback
 import types
 import warnings
+import zoneinfo
 
 CODE_NAME = "written_code.py"
 PRINTED_MAX = 24000                     # characters of printed output handed back. Counts are asked for 16,000 and print 8,000 to 15,000; of seven that went beyond 16,000 six had less than 24,000
@@ -63,7 +64,8 @@ def limit_memory(megabytes):
     limit = int(megabytes) * 1024 * 1024
     if os.name != "nt":
         import resource
-        resource.setrlimit(resource.RLIMIT_AS, (limit, limit))
+        if sys.platform != "darwin":                    # macOS refuses a limit below the hundreds of GB it sets aside for every process
+            resource.setrlimit(resource.RLIMIT_AS, (limit, limit))
         return
     import ctypes
     from ctypes import wintypes
@@ -104,6 +106,7 @@ def close_off(folder):
     own = real(folder)
     readable = {own, real(sys.prefix), real(sys.base_prefix), real(matplotlib.get_configdir()), real(matplotlib.get_cachedir())}
     readable |= {real(os.path.dirname(font.fname)) for font in font_manager.fontManager.ttflist}
+    readable |= {real(path) for path in (*zoneinfo.TZPATH, "/sys/fs/cgroup")}       # Linux and macOS: the time zones, and how many processors there are
     readable = tuple(readable)
     writing_flags = os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC | os.O_APPEND
 

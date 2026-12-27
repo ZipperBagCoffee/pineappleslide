@@ -6,6 +6,7 @@ its own --user-data-dir, which is removed afterwards.
 
 from __future__ import annotations
 
+import shutil
 import subprocess
 import tempfile
 from pathlib import Path
@@ -17,12 +18,10 @@ from .style import tool_settings
 def find_browser() -> Path:
     candidates = tool_settings()["browsers"]
     for candidate in candidates:
-        if Path(candidate).is_file():
-            return Path(candidate)
-    raise SpecError(
-        "no Chrome or Edge found for printing the pdf; looked in: " + ", ".join(candidates)
-        + " (add the path to browsers in registry/tools.yaml)"
-    )
+        if found := shutil.which(candidate):
+            return Path(found)
+    raise SpecError("no Chrome, Edge or Chromium found, which prints the pdf. Install one of them, or put the one you have on PATH "
+                    "under one of these names: " + ", ".join(name for name in candidates if "/" not in name))
 
 
 def run_headless(arguments: list[str], expect: Path) -> None:
