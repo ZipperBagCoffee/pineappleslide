@@ -195,7 +195,8 @@ rules:
     exempt_requires: allow_dual_axis_bar_line
     source: [UK Government Analysis Function, Financial Times Visual Vocabulary]
 
-  # Contrast and font size are known only once a picture is drawn, so no rule here tests them: rendering checks do.
+  # Contrast and font size are known only once a picture is drawn, so no rule here tests them: the drawing code
+  # picks a text colour that stands out from its fill, and the size of text is checked when the slides are made.
   - id: HR-19
     name: intrinsic_depth
     description: A depth axis is intrinsic even if the three_d option is absent.

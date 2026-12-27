@@ -1,5 +1,4 @@
 # Charts of change over time, waterfalls and composite forms. One chart id per line; the archetype is noted beside it.
-# Not listed although their archetype is built: CH-1114 (the arrow for an ongoing case is not drawn); CH-1115 (colour by best response and a symbol for new lesions are not drawn).
 - CH-0025   # line, core: Line chart
 - CH-0026   # line, core: Multi-series line (with highlighted line)
 - CH-0033   # line, core: Indexed line (base = 100)

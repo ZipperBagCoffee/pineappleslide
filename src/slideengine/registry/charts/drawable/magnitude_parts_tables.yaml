@@ -1,8 +1,5 @@
 # Charts of magnitude, ranking, deviation and part-to-whole, tables and numbers.
-# Not listed although they use these archetypes:
-#   CH-1035  slope summary difference_with_ci is not built
-#   CH-1139  small_multiples panel violin is not built
-#   CH-2131  the trend of the score over time is not drawn
+# One chart id per line.
 
 # bar
 - CH-0001    # Column chart (core)

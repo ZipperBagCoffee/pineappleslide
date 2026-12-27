@@ -95,7 +95,7 @@ def _filter_cutoff(task):
     if not num[-1] or np.any(np.roots(den).real >= 0):
         raise SpecError("Use a stable analog low-pass filter with nonzero DC gain")
     # SciPy chooses an analog frequency span from the given poles and zeros.
-    # Use the response display resolution of the loop example for this model.
+    # 601 points on it are an engine default for how finely the curve is drawn; the cutoff is solved between two of them.
     trace = _frequency_response(num, den, signal.findfreqs(num, den, 601))
     dc = abs(num[-1] / den[-1])
     half_power = dc**2 / 2

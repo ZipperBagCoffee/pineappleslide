@@ -1,6 +1,5 @@
 # Charts of distribution and relation, maps and hierarchies.
-# One registry id per line. Not listed although they use these archetypes: CH-1054 (confidence ellipse)
-# and CH-1132 (cluster trees): those options are not built.
+# One chart id per line.
 # scatter
 - CH-0042
 - CH-0076

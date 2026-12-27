@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.14 (2026-12-27)
+
+### Changed
+
+- Five comments that did not fit the engine as it is are corrected or gone. Three said that seven charts cannot be drawn, which all can be; one named an example that is not explained anywhere; one said that contrast is checked after drawing, while it is taken care of when a picture is drawn. Reports come out as with 0.2.13.
+
 ## 0.2.13 (2026-12-27)
 
 ### Fixed
