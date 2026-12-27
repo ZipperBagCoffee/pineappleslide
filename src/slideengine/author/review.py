@@ -33,7 +33,7 @@ from .ask import Doubtful, GaveUp, Model, Unusable, lines, need, prompt, setting
 from .bases import Bases, lay_side_by_side
 from .brief import Brief, describe
 from .evidence import describe_facts, describe_tables, fill, known_numbers
-from .figures import OTHER_FORM, draw_all, lacking
+from .figures import OTHER_FORM, Picture, draw_all, lacking
 from .output import Report, look_at
 from .pages import build_deck
 from .sheets import COVER_NAME, Claim, changed_pages, in_words, new_names, sheets, taken_off
@@ -529,7 +529,9 @@ class Review:
         if before.pictures and wanted:
             self.model.say(f"  {len(wanted)} pictures are drawn again")
         drawn = draw_all(self.model, self.brief, after, evidence, sizes, self.record / "pictures", wanted, before.pictures)
-        return replace(before, story=after, pictures={name: drawn.get(name) or before.pictures[name] for name in sizes})
+        self.model.told += [f"The picture {name} was to be another one, but none could be drawn: the old one stays" for name, picture in drawn.items()
+                            if picture.old and _drawing(blocks[name]) != next(_drawing(block) for _, block in after.pictures() if block.name == name)]
+        return replace(before, story=_as_drawn(after, drawn, blocks), pictures={name: drawn.get(name) or before.pictures[name] for name in sizes})
 
     # -- the last change is read too
 
@@ -756,6 +758,19 @@ def _decisions(answer: dict[str, Any], reading: Reading, names: list[str], begin
         return TO_READER if item.get("not_again") is True else "" if item.get("not_again") is False else begins
     return numbered + [f"{begin(item)}{item.get('problem') or '(not said)'} -> {item['change']}" for item in answer["decisions"]
                        if not 0 < _number(item.get("remark")) <= len(reading.faults)] + spare
+
+
+def _as_drawn(story: Story, drawn: dict[str, Picture], before: dict[str, Any]) -> Story:
+    """The story with the forms that whoever drew the pictures took in the place of the planned ones, and why. With the old ones there an editor would judge, and the workbook name, a chart that is not on the page.
+    `before`: the pictures as the pages had them until now, for one that is still the old one."""
+    story = story.model_copy(deep=True)
+    for _page, block in story.pictures():
+        picture = drawn.get(block.name)
+        if picture and picture.old:
+            block.form, block.because, block.shows, block.tables = (getattr(before[block.name], name) for name in ("form", "because", "shows", "tables"))
+        if picture and picture.form:
+            block.form, block.because, block.shows, block.tables = picture.form, picture.because, picture.shows, picture.used.get("tables") or block.tables
+    return story
 
 
 def _drawing(block: Any) -> tuple:

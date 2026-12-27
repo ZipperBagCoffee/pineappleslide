@@ -91,6 +91,12 @@ class ExportResult:
     checks: dict[str, Any] = field(default_factory=dict)
 
 
+def failed_checks(result: ExportResult) -> list[str]:
+    """What makes `--strict` stop: every failure of the number, lint, meaning, format and re-run checks that ran.
+    A picture that is redrawn with other pixels is a failure of the re-run."""
+    return [f"{name}: {text}" for name, report in result.checks.items() for text in report["failures"]]
+
+
 # ---------------------------------------------------------------- bundle folder
 
 def _csv_dtypes(frame: pd.DataFrame) -> dict[str, str]:

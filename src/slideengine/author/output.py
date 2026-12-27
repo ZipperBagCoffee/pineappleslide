@@ -56,8 +56,9 @@ BESIDE = "unfinished_files"                 # where the files of a report lie un
 MOVES, MOVED = "slideengine_moves.txt", "slideengine_moved.txt"     # inside that: what has changed places so far, and the same when all of it has
 OURS = "What slideengine has moved in the folder above this one. It is needed to put things back when a run was stopped."      # their first line: whose folder it is one sees by it
 RECALLED = "Not from this data, recalled and not looked up"
-SUMMARY = ("Answer", "What the answer hangs on", "Data", "Assumed, not measured", RECALLED, "Where a number comes from", "Numbers worked out while drawing", "What could be wrong", "To look at",
-           "How it was made")               # the parts of the summary, in their order
+MORE_DATA = "Records that would settle or show more"
+SUMMARY = ("Answer", "What the answer hangs on", "Data", "Assumed, not measured", RECALLED, "Where a number comes from", "Numbers worked out while drawing", "What could be wrong", MORE_DATA,
+           "To look at", "How it was made")               # the parts of the summary, in their order
 BUNDLE_VERSION = 1
 READ_AS = "how it was read"                 # of a source, where the file itself does not tell which way is right
 _DESCRIPTION = ".//{http://purl.org/dc/elements/1.1/}description"        # of an svg file: the words of the picture
@@ -293,9 +294,10 @@ def write_workbook(report: Report, path: Path) -> None:
             elif isinstance(block, PictureBlock):
                 picture = report.pictures[block.name]
                 drawn.append({"picture": block.name, **where, "what it shows": fill(block.shows, evidence).text, "tables": ", ".join(picture.used["tables"]), "facts": ", ".join(picture.used["facts"]),
-                              "forms that were weighed": "\n".join(f"{fill(option.form, evidence).text}: {fill(option.why, evidence).text}" for option in block.options),
+                              "forms that were weighed at first": "\n".join(f"{fill(option.form, evidence).text}: {fill(option.why, evidence).text}" for option in block.options),
+                              "drawn in the end": fill(block.form, evidence).text, "because": fill(block.because, evidence).text,
                               "numbers worked out while drawing": "; ".join(picture.unbacked)})
-    pictures = pd.DataFrame(drawn, columns=["picture", "slide", "slide title", "what it shows", "tables", "facts", "forms that were weighed", "numbers worked out while drawing"])
+    pictures = pd.DataFrame(drawn, columns=["picture", "slide", "slide title", "what it shows", "tables", "facts", "forms that were weighed at first", "drawn in the end", "because", "numbers worked out while drawing"])
     meanings = pd.DataFrame([{"sheet": table.name, "column": column, "holds": table.columns.get(column, ""), "sheet means": table.means if first == 0 else ""}
                              for table in evidence.tables.values() for first, column in enumerate(table.frame.columns)], columns=["sheet", "column", "holds", "sheet means"])
     facts = pd.DataFrame([{"name": fact.name, "value": fact.value, "unit": fact.unit, "written": fact.text, "number": fact.number, "means": fact.means,
@@ -621,7 +623,7 @@ def _told_by_the_run(path: Path) -> dict[str, list[str]]:
     except (OSError, ValueError):
         return {}
     _title, *parts = re.split(rf"(?m)^## ({'|'.join(map(re.escape, SUMMARY))})\n", text)
-    return {name: said.strip("\n").splitlines() for name, said in zip(parts[::2], parts[1::2]) if name in ("What the answer hangs on", "What could be wrong", "How it was made")}
+    return {name: said.strip("\n").splitlines() for name, said in zip(parts[::2], parts[1::2]) if name in ("What the answer hangs on", "What could be wrong", MORE_DATA, "How it was made")}
 
 
 def _write_all(report: Report, folder: Path, *, verify: bool, checks: dict[str, Any] | None) -> ExportResult:

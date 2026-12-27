@@ -181,8 +181,9 @@ class Watched(dict):
         return super().__iter__()
 
     def __getitem__(self, name):
+        value = super().__getitem__(name)                   # one that does not exist was not used
         self.used.add(name)
-        return super().__getitem__(name)
+        return value
 
     def get(self, name, default=None):
         return self[name] if name in self else default

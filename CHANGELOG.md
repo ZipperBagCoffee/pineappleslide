@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.2.10 (2026-12-26)
+
+A report made with 0.2.9 drew a distribution as two dots, although the data held many percentiles. The forms that had been weighed were alike, the comparison for which one was chosen was not in the finished picture, and a picture that was hard to read passed. An investigation of 54 finished pictures of six reports found the same: the reason for the form was not, or not whole, true of 20, a spread that the data held was lost in 13, 14 had been weighed against a form that stood there only to be turned down, and 18 gave their point only after some effort to somebody who saw nothing else.
+
+The case that was reported, a question on two tables of percentiles, was made again from the beginning. All eight percentiles stand in the finished chart. A reader outside the engine, who saw only the six pictures, took the right point from each of them, from four at once and from two tables about the uncertainty of the numbers with some effort.
+
+### Changed
+
+- The form of a picture is chosen by what the eye has to compare and by what one row of the data is. The forms that are weighed show this comparison in different ways, and each is one an expert would draw. A spread is drawn whole: every case, how many fall into each step, or a curve through all percentiles.
+- Whoever chooses sees the charts of the catalog, by what one compares in them and with how much data each is for: a beeswarm for 20 to 300 cases in each group, for example. Until now only `quick` and `compose` read them. None of 265 pictures in 31 reports made with `run` was a box plot or a beeswarm, and nobody had weighed one. The list reminds and does not bind: a picture may still be composed freely, and a chart that mostly one field uses can stand in a report of any other.
+- The analysis keeps for the pictures what they need: not the mean of a group alone, but its cases, narrow steps or all percentiles.
+- Making a page shorter takes off words, and not the data in which one sees the point. The same holds for corrections: in a trial a chart of eight percentiles went down to five, three and two in three rounds, because a reader could have done without some rows, though everybody who saw the chart alone had understood it at once.
+- A chart says how much of the whole it shows: "95 of 339 failures", "71% of 4,120 bookings, one in nine of all". It stands once, beside the name of what the chart singles out. Of 22 charts of data in four recent reports 12 did not say it. The numbers had been worked out, and shortening had moved them to the notes.
+- Every picture has a reason: what one compares in it. Whoever draws it knows the reason and the other forms. A picture that becomes another one gets another reason. The sheet `Index` of the workbook holds what was drawn in the end, and why.
+- Somebody who sees nothing but the finished picture, neither its title nor its plan, says what they compared and what it tells them. Where they missed the point, it has to be drawn anew, in another form if the form is the reason. A picture that is still not understood in the end is named in `record/summary.md`.
+- In the first minutes the engine names the records that are not in the data and would settle or show more, such as single requests where it was given percentiles. They stand in `record/summary.md` too.
+- The guidance for whoever calls the engine says which data to hand over: the records as they were recorded, one row for each case, and not averages, percentiles or counts by group; what to do where they are in a database or are very many; and that numbers one has worked out oneself do not go into the question or the context. Three agents were given a database of 9 million requests. With the old guidance two handed over nothing but counts by group; with the new one all three handed over single requests.
+
+### Fixed
+
+- `run` no longer loads the statistics library of the older commands, which it does not use. Where Windows blocked a file of that library, no report could start.
+- `run` starts on Python 3.11 again. Since 0.2.1 a line of the engine could only be read by Python 3.12 and later. It was found by reading; there was no Python 3.11 at hand to try it.
+- A picture that should become another one, and could not be drawn as such, keeps the description and the reason it had. An empty picture no longer takes the place of a drawn one.
+- The cover says first what the data show and then what they leave open. Round by round of careful corrections had turned a right answer into "We can't tell".
+- An analysis with a few numbers too many is no longer lost. Its own code used to stop over the limit and left nothing of its results, three times in one trial.
+
+### Known
+
+- The last changes, how much of the whole a chart shows and the last words on keeping its data and on the cover, came after that report. They were tried on single steps of three reports and on four charts drawn anew, and not yet on a whole report.
+- A drawing that explains how something works, and shows no data, can leave somebody who sees nothing else unsure which question it answers.
+- When a report made with an older version is exported again, the sheet `Index` calls the form that was planned the one that was drawn.
+- Of what is listed as known under 0.2.8 and 0.2.9 the rest still holds.
+
 ## 0.2.9 (2026-12-26)
 
 ### Fixed

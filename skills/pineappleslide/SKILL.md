@@ -73,6 +73,25 @@ files nor the conversation answers:
   direction is good, what was changed and when, whether groups were assigned at
   random, what has been tried or decided already?
 
+Hand over the records themselves, as they were recorded: one row for each case
+(a request, a patient, an order), with all its columns. The engine does the
+analysis. What you have averaged, counted by group or reduced to percentiles
+before cannot be taken apart again: it cannot show how cases are spread, test
+another explanation, or find a mistake in the records.
+
+- They are in a database, a log or a format that is not listed below: write
+  the rows to a `.csv` file, not a query that groups them.
+- They are many: 9 million rows with 7 columns (390 MB) were read in little
+  more than 2 minutes, and calculated with. Where there are far more, draw whole machines, patients or days at
+  random and take every row of those that were drawn: rows picked one by one lose
+  what came before and after. Say in `--context` how they were drawn and how many
+  of how many, and give the counts of all by kind and day as a second file.
+- Only a summary exists: hand it over and say so in `--context`. Ask the user
+  first whether the records behind it can be had.
+- Numbers that you have worked out yourself do not belong in `--question` or
+  `--context`: the engine works them out again. What the user states stays in
+  their words, as a claim that the records can bear out or not.
+
 ### 2. Run it
 
 ```bash
@@ -96,9 +115,11 @@ pineappleslide run \
 
 A report took 137 to 176 minutes and 109 to 142 calls to the model, as
 measured with drafts of 0.2.8 on four questions, two or three at a time ($46 to
-$71 at list prices with Claude; Codex and agy do not tell a cost). Say so before
-you start, run it in the background, and pass on its progress: it prints one
-line per step. If it stops (a usage limit, the network, sleep), start the
+$71 at list prices with Claude; Codex and agy do not tell a cost). With Codex a
+question on two small tables took 53 minutes and 124 calls. Say so before you start, run it in the background, and pass on its progress: it prints one
+line per step. In the first minutes it may name `records that are not in the data and would
+settle or show more`. If you can get them, or the user has them, stop and start
+again with them in a new folder; else let it go on. If it stops (a usage limit, the network, sleep), start the
 same command again: it goes on where it stopped.
 
 Do not write slides, numbers or pictures yourself, and do not repair the files
@@ -108,8 +129,9 @@ numbers can still be traced.
 ### 3. Look at it before you hand it over
 
 1. Read `record/summary.md`: the answer and what it hangs on, what was assumed
-   or recalled from elsewhere without being looked up, what could be wrong, and `To look at`, which holds everything the engine
-   could not settle. A line such as "slide 4, wrong: ..." there is what the
+   or recalled from elsewhere without being looked up, what could be wrong, which
+   records would settle or show more, and `To look at`, which holds everything
+   the engine could not settle. A line such as "slide 4, wrong: ..." there is what the
    engine's own expert still objects to on that slide, with the editor's answer
    where there is one; "nobody ..." names a check that did not take place. Look
    at these yourself.
@@ -120,8 +142,8 @@ numbers can still be traced.
    common reason for a wrong answer.
 
 Then tell the user in a few sentences: the answer, the assumptions that carry
-it, what stays open, and where the files are. Name every point under
-`To look at`.
+it, what stays open, which records would settle more, and where the files are.
+Name every point under `To look at`.
 
 ### 4. Change it
 

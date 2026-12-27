@@ -18,7 +18,8 @@ from .analysis import Findings, analyse, check_again
 from .ask import GaveUp, Model, Unusable, model_client, need, prompt
 from .brief import Brief, read_sources, settle_titles
 from .evidence import Evidence, Known, describe_facts, fill, known_numbers
-from .output import ANALYSIS_DIR, READ_AS, SUMMARY_NAME, Report, keep_given, move_in, place_for, summary_of, write_analysis, write_report
+from .figures import NOT_SEEN
+from .output import ANALYSIS_DIR, MORE_DATA, READ_AS, SUMMARY_NAME, Report, keep_given, move_in, place_for, summary_of, write_analysis, write_report
 from .review import Review
 from .sheets import page_words
 from .story import says
@@ -95,7 +96,9 @@ def _made(model: Model, brief: Brief, place: Path, tell: Callable[[str], None]) 
     review.improve()
     findings, left = agreeing(model, brief, review.findings, review.report)
     (place / "author" / "summary.json").write_text(json.dumps({"hangs on": findings.conditions, "could be wrong": findings.thought("doubts")}, ensure_ascii=False, indent=1), encoding="utf-8")
-    return findings, replace(review.report, left=[*review.report.left, *left])
+    hard = [f"Somebody who saw only the picture {name} did not come to what it says, and it goes out so: look whether its page tells it" for name, picture in review.report.pictures.items()
+            if picture.missed or picture.alone.startswith(NOT_SEEN)]
+    return findings, replace(review.report, left=[*review.report.left, *left, *hard])
 
 
 def agreeing(model: Model, brief: Brief, findings: Findings, report: Report) -> tuple[Findings, list[str]]:
@@ -181,6 +184,7 @@ def _told(findings: Findings, report: Report, model: Model, calls: list[dict[str
     return {
         "What the answer hangs on": [f"- {fill(line, report.evidence).text}" for line in findings.conditions] or ["Not named."],
         "What could be wrong": [f"- {fill(line, report.evidence).text}" for line in findings.thought("doubts")] or ["Not named."],
+        MORE_DATA: [f"- {fill(line, report.evidence).text}" for line in findings.thought("lacks")] or ["Nothing named."],
         "How it was made": [f"- slideengine {__version__}, {minutes:.0f} minutes, the numbers are from run {findings.runs} of the analysis, "
                             f"{sum(picture.drawings for picture in report.pictures.values())} drawings of {len(report.pictures)} pictures",
                             *([f"- {len(calls)} calls to {', '.join(sorted({call['model'] for call in calls if call['model']}))}{_spent(calls)}"] if calls else []),

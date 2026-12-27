@@ -12,6 +12,7 @@ from .analysis import Findings
 from .ask import Doubtful, GaveUp, Model, Unusable, need, prompt, settings
 from .brief import Brief, describe
 from .evidence import Evidence, Known, describe_facts, describe_tables, fill, known_numbers
+from .forms import charts
 from .pages import build_deck
 from .story import COVER, Kept, Page, Story, alike, as_said, bare, kept_on, lost_words, read_story, says, seen_texts, story_problems, told_on
 
@@ -283,7 +284,7 @@ def story_task(brief: Brief, findings: Findings) -> str:
     """Everything the writer of the pages has to know. The editor of the finished pages gets the same."""
     limits, evidence = settings()["pages"], findings.evidence
     return prompt("story", sources=describe(brief.sources), findings=findings.in_words(), facts=describe_facts(evidence),
-                  tables=describe_tables(evidence), least=limits["least"], most=limits["most"],
+                  tables=describe_tables(evidence), charts=charts(fields=True), least=limits["least"], most=limits["most"],
                   title_length=TITLE_LENGTH.get(brief.language, TITLE_LENGTH_DEFAULT), **brief.words())
 
 
@@ -384,5 +385,8 @@ def _with_pictures(part: Any, known: dict[str, dict[str, Any]]) -> Any:
     if not isinstance(part, dict):
         return part
     if part.get("kind") == "picture":
-        return {**known.get(str(part.get("name")), {}), **part}
+        old = known.get(str(part.get("name")), {})
+        # The reason for the old form is none for another one: of 54 pictures 20 did not show, or not whole, what their reason named, mostly because they had become other ones (D035).
+        reason = {"because": ""} if old and part.get("form", old["form"]) != old["form"] else {}
+        return {**old, **reason, **part}
     return {key: _with_pictures(value, known) for key, value in part.items()}

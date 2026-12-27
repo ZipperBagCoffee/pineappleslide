@@ -45,8 +45,9 @@ class PictureBlock(Spec):
     kind: Literal["picture"]
     name: str = Field(pattern=NAME)
     shows: str = Field(min_length=20)           # what the reader sees and concludes, one or two sentences
-    options: list[Form] = Field(min_length=2, max_length=4)     # forms that were weighed
+    options: list[Form] = Field(min_length=1, max_length=4)     # forms that were weighed. With two asked of everything, 14 of 54 pictures had one that stood there to be turned down (D035)
     form: str = Field(min_length=10)            # the one that was chosen, described so that it can be drawn
+    because: str = ""                           # what the reader compares in it, and why this form shows it best. Whoever gives another form gives another reason
     tables: list[str] = Field(default_factory=list)
     facts: list[str] = Field(default_factory=list)
     share: Share = 1                            # its part of the height left in the column
@@ -114,7 +115,7 @@ class Kept(Spec):
 
 
 UNSEEN = {"id": True, "asks": True, "part": True, "notes": True, "keeps": True,                # of a page: what no reader finds on it
-          "bands": {"__all__": {"columns": {"__all__": {"blocks": {"__all__": {"shows", "options", "form", "tables", "facts"}}}}}}}
+          "bands": {"__all__": {"columns": {"__all__": {"blocks": {"__all__": {"shows", "options", "form", "because", "tables", "facts"}}}}}}}
 
 
 class Page(Spec):
@@ -210,7 +211,7 @@ def seen_texts(page: Page) -> list[str]:
 
 def bare(text: str) -> str:
     """The words and digits of a text without the signs, breaks and capitals between them, to look for one text in another."""
-    return f" {' '.join(re.findall(r'[^\W\d_]+|\d+|[%°]', text.casefold()))} "
+    return " " + " ".join(re.findall(r"[^\W\d_]+|\d+|[%°]", text.casefold())) + " "
 
 
 def labels(form: str) -> list[str]:

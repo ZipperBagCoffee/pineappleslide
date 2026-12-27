@@ -75,12 +75,6 @@ def deck_checks(lint: list[str], semantic: SemanticReport) -> dict[str, dict]:
             "semantic": {"failures": [issue_line(i) for i in semantic.issues if i.severity == "blocker"]}}
 
 
-def failed_checks(result: ExportResult) -> list[str]:
-    """What makes `--strict` stop: every failure of the number, lint, meaning, format and re-run checks that ran.
-    A picture that is redrawn with other pixels is a failure of the re-run."""
-    return [f"{name}: {text}" for name, report in result.checks.items() for text in report["failures"]]
-
-
 def _bind_evidence(plan: FigurePlan, language: str) -> None:
     """Label prediction bands. Handover already registers the levels and sheet formulas."""
     levels = load_method_registry().limits.get("time_series.prediction_levels")

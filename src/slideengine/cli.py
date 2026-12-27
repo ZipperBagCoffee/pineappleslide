@@ -54,7 +54,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
     make.add_argument("--question", required=True, help="what the report has to answer, in your own words; it may have several parts")
     make.add_argument("--data", required=True, type=Path, action="append", metavar="FILE",
-                      help="data file (.csv, .tsv, .txt, .dat, .xlsx or .json); repeat it for several files")
+                      help="data file (.csv, .tsv, .txt, .dat, .xlsx or .json) with the records as they were recorded, one row for each case, and not averages or percentiles of them; "
+                           "repeat it for several files")
     make.add_argument("--out", required=True, type=Path, help="folder to write the report into")
     make.add_argument("--lang", default="en", help=f"report language (default: en; available: {', '.join(config.available_languages())})")
     make.add_argument("--audience", default="", metavar="TEXT", help="who reads it and what they know (default: sharp colleagues new to the subject)")
@@ -310,7 +311,7 @@ def _make(args: argparse.Namespace) -> int:
     """`run`: the report, its answer and where to read what it rests on. The steps are told on stderr."""
     from .author import ask
     from .author.report import make_report
-    from .pipeline import failed_checks
+    from .render.export import failed_checks
 
     def words(given: str, option: str) -> str:
         """The words of an option, or of the text file it names. A file name may hold spaces, and a sentence may end in one."""
@@ -390,7 +391,7 @@ def _inspect(args: argparse.Namespace) -> int:
 def _compose(args: argparse.Namespace) -> int:
     from . import plan_io
     from .compose import compose_report
-    from .pipeline import failed_checks
+    from .render.export import failed_checks
 
     report, plan = load_report(args.report), plan_io.Plan(args.from_plan) if args.from_plan else None
     inputs = plan_io.report_inputs(report, args.out)
@@ -538,12 +539,13 @@ def _done(args: argparse.Namespace) -> int:
         return _make(args)
     inputs = inputs_from_args(args)
     from . import pipeline          # imported here so `--help` does not load every stage
+    from .render.export import failed_checks
     outcome = pipeline.run(inputs)
     _print_report(outcome.export, [
         config.phrase(inputs.language, "cli", "why_each_chart", path="record/decisions.md"),
         config.phrase(inputs.language, "cli", "where_numbers_come_from"),
     ])
-    return _strict_code(args.strict, pipeline.failed_checks(outcome.export))
+    return _strict_code(args.strict, failed_checks(outcome.export))
 
 
 if __name__ == "__main__":

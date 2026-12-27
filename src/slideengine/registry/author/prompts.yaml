@@ -58,6 +58,9 @@ analysis: |
   6. What could be wrong with the data, the units or the method, and how would you notice?
   7. What would have to be different for the answer to change? Find that point, not only that it exists, and find it for each part that
      is decided for separately.
+  8. Is this what was recorded, or did somebody work it out before? A table of means, percentiles or totals shows neither how many cases are alike
+     nor what goes together with what. Which records would settle or show what this data cannot? A result that the question or the person states is
+     no data either: where the records can show it, count it there, and say so when something else comes out.
 
   Then write Python that computes what the explanation needs and nothing else:
 
@@ -65,7 +68,8 @@ analysis: |
       ...
       return {"facts": {...}, "tables": {...}, "notes": [...]}
 
-  facts: every single number the report may state, at most $facts_most. A series, or the same number for many groups, is a table.
+  facts: every single number the report may state, at most $facts_most (the engine counts them and says if there are too many; code that stops there itself leaves nothing of
+    its results). A series, or the same number for many groups, is a table.
     "name_in_small_letters": {"value": 12.3, "unit": "%", "digits": 1, "means": "what it is, for which cases, and from what if you
     worked it out, in words a newcomer understands, in $language",
     "basis": "measured" (read from the data), "computed" (worked out from the data), "assumed" (your assumption or a constant) or "recalled" (a
@@ -92,11 +96,15 @@ analysis: |
     - What the data hold directly is counted there, not taken from a model. A difference or a sum of decimals is rounded to the digits of
       the data before it is compared with a limit: calculated, 0.3 may lie on either side of 0.3.
   tables: what the pictures will draw, tidy and ready, at most $tables_most.
-    "name": {"data": DataFrame, "means": "what one row is and what the table shows", "columns": {"column": "what it holds, unit"}}
+    "short_name": {"data": DataFrame, "means": "what one row is and what the table shows", "columns": {"column": "what it holds, unit"}}, the name at most 31 letters
     - Enough points for a smooth curve, the intermediate steps of the mechanism, the case it is compared with, the range of the
       uncertainty, what the answer becomes where an assumption is wrong. What you calculate stays within what can exist, or the table
       says where it leaves it; a curve you calculate shows nothing that only the method made. At most $rows_most rows;
-      thin out long series. Labels in the language of the report ($language).
+      thin out long series, and of more cases than that draw as many at random from every group, by a fixed seed, and say so in `means`. Labels in the language of the report ($language).
+    - A picture can show no more than its table holds. Where it matters how cases are spread, that a few are unlike the rest, or how one thing changes
+      with another, the table holds that whole, for each group that is compared: every case, or how many fall into each of many narrow steps, or all
+      percentiles, or every value of what is varied. A mean, a median or two ends of it are facts and no table. For every group that is compared a table
+      or a fact says how many cases it really has, before any are drawn at random, and how much of all cases that is.
   notes: what you noticed: checks passed or failed, surprises, limits.
 
   The code may import numpy, pandas, scipy, statsmodels, sklearn, math, statistics, datetime, collections, itertools,
@@ -107,7 +115,9 @@ analysis: |
   {"understanding": {"wants": "what the person wants to understand or decide", "ideas": ["what a newcomer must grasp, in order"],
    "whiteboard": ["how an expert would explain it: the law or principle, the drawing, the rule of the trade that follows"],
    "tests": ["which result shows what, and which other explanation it rules out"], "doubts": ["what could be wrong"],
-   "turning_points": ["what would change the answer"]},
+   "turning_points": ["what would change the answer"],
+   "lacks": ["records that are not here, in $language: what one row would be, with which columns, and what they would settle or show that this data cannot. The person reads it and may
+     have them. Only what would change the answer, how sure it is or the picture that shows it, the most useful first; else empty"]},
    "code": "the Python code"}
 
 analysis_again: |
@@ -153,7 +163,8 @@ analysis_again: |
     effort, and by what should it work? Where this data cannot tell the last, a finding says what the field knows, and calls it that. What something has
     brought is the difference between what really came and what would have come without it: a model with it less the same model without it never comes out as nothing.
   - Do the tables hold what pictures will need: the steps of the mechanism, the comparison, the uncertainty, what the answer becomes
-    where an assumption is wrong, enough points?
+    where an assumption is wrong, enough points? Take each finding: what would a newcomer have to see to believe it, and does a table hold this whole, every
+    case or every step of it, or only the number that came out?
   - Do two facts or tables speak of the same thing, or stand on two sides of one comparison, and count other cases, another time, the other side of a
     limit, or a cost or an assumption on one side only? Bring them to one basis: the one the person decides by. But what only one of two choices needs, such
     as the weeks until a new roster runs, counts for that one alone: each is worked out as it would really be done, from its own start and at its own cost.
@@ -167,12 +178,14 @@ analysis_again: |
     are, with a number only where the question asks how much or nobody could act without it; facts by {name}. How you know it stands in the findings",
    "conditions": ["what the answer hangs on: for whom and when it holds, how sure it is, what would change it, and where it advises something, by what one sees
     that it does harm, when it is decided or over, and which of these the data cannot give; one sentence each, the weightiest first. The person reads them as they
-    are: every number in them is a fact, by {name}"]}
+    are: every number in them is a fact, by {name}"],
+   "lacks": [as in the understanding, only if that list is another one now]}
   Otherwise improve the code (the whole code, under the same rules) and answer
   {"done": false, "issues": ["what was wrong or missing"], "understanding": {the same fields as before}, "code": "..."}
   Rules for the code: define analyse(tables) returning {"facts", "tables", "notes"}. facts: {"value", "unit", "digits", "means",
   "basis": measured|computed|assumed|recalled, optional "text"}, at most $facts_most. tables: {"data": DataFrame, "means", "columns": {column:
-  meaning and unit}}, at most $tables_most, each of at most $rows_most rows.
+  meaning and unit}}, at most $tables_most, each of at most $rows_most rows. The engine counts them and says if there are too many; code that stops there itself
+  leaves nothing of its results.
   Imports: numpy, pandas, scipy, statsmodels, sklearn, math, statistics, datetime, collections, itertools, functools, re.
   No files, network, private names, eval or query. Table labels in the language of the report ($language).
 
@@ -411,7 +424,7 @@ story: |
                 It leaves the depot late because its crew is still out on the afternoon run; changing crews earlier would help.
       page      The evening bus is late from the first stop on
                 picture over the full width: every run of one day as a line from stop to stop; the evening runs, in orange, are
-                behind from the start; two labels, "evening" and "leaves 9 min late"
+                behind from the start; two labels, "evening, 24 of 212 runs" and "leaves 9 min late"
                 source: Position log of line 7
                 Nothing else: the reader sees that the road is not to blame.
       page      Its crew is still out on the afternoon run
@@ -437,15 +450,28 @@ story: |
     not compared by eye).
 
   THE PICTURES
-  - For every page ask what the reader must see to believe the title. Weigh at least two different forms, then choose.
+  - Choose the form of a picture by what has to be seen and by what its table holds:
+    1. What does the eye have to set beside what, so that the title is believed? One size beside another, a part beside its whole, a course before a day
+       and after it, how cases are spread here and there, how one thing changes with another, where something lies, what acts on what.
+    2. What is one row of the table, and how many are there? Take the table that holds most of this comparison and draw it whole: a spread as every case, as
+       how many fall into each step or as a curve through all percentiles, and not as its middle or two dots of it; a change with something as the line over
+       all its values, and not as two of them. Two numbers are enough where nobody would be surprised by what lies between them.
+    3. `options` are two or three forms, out of THE CHARTS below or composed by you, in which the eye makes this comparison in different ways: by other marks, with something else on the axes, in another
+       arrangement. An expert would draw each of them in earnest, and these tables can. The same form turned on its side, with fewer labels or with a part
+       left out is no second one, nor is one that stands there to be turned down. `why` says what one sees in it at one look, and what it hides. A drawing of a
+       thing or of what one does step by step may have no other in earnest: then `options` holds this one.
+    4. Take the one in which a newcomer makes the comparison without being told how to read it. `because` says which comparison this is, what beside what,
+       and what the others would have hidden. It is held against the finished picture and names nothing that `form` does not draw.
+    5. Where these tables hold only a mean or a few percentiles of what one would have to see, draw what there is, all of it, and make nothing up in its place.
   - Explain how something works by drawing the thing itself and what acts on what: the machine, the body, the network, the ground,
     the steps an algorithm takes on a real example from the data, with sizes to scale where they are data. A row of boxes with
     words in them is text, not a picture.
-  - Use the chart that fits the relation to be seen, and the way experts of this field draw it. Join a chart and a drawing when the
-    eye should go from the cause to the effect. Show raw data where it convinces.
+  - Draw as experts of this field draw it, as far as these readers can read it. Join a chart and a drawing when the eye should go from the cause to the effect.
   - A picture makes one point, with the few labels this point needs. If one has to be told how to read it, choose a simpler form.
   - A picture has no heading: the title of the page says what it shows. What is counted stands once, as the name of an axis or at the first
     number. Things that are compared have names of one to three words; how a group was put together or made comparable is for the notes.
+  - What a picture singles out, and what a share is taken of, has its size beside its name, once, not at every bar, and in a few words: "96 of 339 failures", "71% of 4,120 bookings, one in nine of all". Else
+    nobody knows whether they see the bulk or a corner of it. The whole is the one the question asks about. Only a drawing of how something works or of what to do needs none.
   - Two pictures of one report look alike only if the reader has to compare them.
   - `form` says what stands where, which columns of which table are drawn how, what is highlighted and which few things are labelled,
     so that someone else can draw it. `shows` says what the reader sees in it and concludes.
@@ -454,6 +480,8 @@ story: |
     where it first appears, in half a line. A term of the field keeps the meaning the field gives it.
   - `look` fixes the color of each thing that appears more than once (blue, orange, green, purple, gold, red, muted) and how it is
     drawn, for all pictures.
+
+  $charts
 
   Answer with one JSON object:
   {"title": "the question in a few words", "answer": "the answer in one sentence, for someone who reads nothing else",
@@ -469,7 +497,7 @@ story: |
      "notes": "what a speaker would say here, with the details that are not on the page"}]}
   The blocks:
     {"kind": "picture", "name": "short_name", "shows": "...", "options": [{"form": "...", "why": "..."}, {"form": "...", "why": "..."}],
-     "form": "...", "tables": ["..."], "facts": ["..."], "share": 1}
+     "form": "...", "because": "...", "tables": ["..."], "facts": ["..."], "share": 1}
     {"kind": "text", "text": "...", "tone": "key", "heading": "optional"}
     {"kind": "number", "value": "{name}", "label": "...", "of": "optional: a thing named in look"}
     {"kind": "bullets", "items": ["...", "..."], "heading": "optional"}
@@ -487,7 +515,7 @@ story_fix: |
 
   Correct this without weakening the explanation and without adding to the pages. Answer with one JSON object that holds only what
   changes:
-  {"pages": [the complete corrected pages, under the same ids; a picture that stays as it is needs only its "kind" and "name"],
+  {"pages": [the complete corrected pages, under the same ids; a picture that stays as it is needs only its "kind" and "name", and with a new "form" comes its "because"],
    "order": [ids of all pages to keep, in order; only if a page goes],
    "goes": [{"what": "a page or a picture that is no longer there", "why": "why it can go, and which page says or shows it now"}],
    and "title", "answer", "look" or "terms" if they change}
@@ -547,7 +575,7 @@ shorten: |
               afternoon run; on the road it loses only 1 min more, so another route or timetable would gain little, and the crews should change earlier.
     page      The evening bus leaves the depot 9 min late on average and loses only 1 min more on its way through the town
               picture: every run of one day as a line from stop to stop, the evening runs in orange; labels "morning runs", "evening
-              runs", "printed timetable", "leaves 9 min late", "arrives 10 min late", "range of all runs", "two runs without data"
+              runs, 24 of 212", "printed timetable", "leaves 9 min late", "arrives 10 min late", "range of all runs", "two runs without data"
               key: The delay arises at the depot and not on the road: 9 min at the first stop, 10 min at the last.
               text: Delay is the time behind the printed timetable. The picture shows one day; the others look the same.
               source: Position log of line 7, 14 May, 212 runs, delay calculated as departure minus timetable
@@ -559,7 +587,7 @@ shorten: |
     cover     Why is the evening bus late, and what would help?
               It leaves the depot late because its crew is still out on the afternoon run; changing crews earlier would help.
     page      The evening bus is late from the first stop on
-              picture: the same lines; labels "evening" and "leaves 9 min late"
+              picture: the same lines; labels "evening, 24 of 212 runs" and "leaves 9 min late"
               source: Position log of line 7
     closing   Change the crews of line 7 at 16:00 and leave the timetable alone
               picture: the depot's day as a line, the crew change moves from 17:30 to 16:00; labels "late now? change back" at the afternoon run
@@ -570,7 +598,7 @@ shorten: |
   So it is with every page, each in its own way: one that explains a mechanism may need its sentence, a chart that speaks for itself
   does not.
   - The cover is the question and one sentence that answers what was asked, so plain that whoever hears it once can say it again. If the
-    data cannot decide a part of what was asked, that is the answer to it. Of several answers it gives the one that counts most, or what they
+    data cannot decide a part of what was asked, that is the answer to that part, and it comes after what they do show. Of several answers it gives the one that counts most, or what they
     have in common. The others have their pages, and so have reasons nobody asked for, numbers that need a clause of their own to be right,
     how sure it is, on which terms it holds and what else is open. A group that was set aside and that one would count in stays named.
   - A title says one thing, as one would say it aloud, and its page shows this and no second thing beside it. A number the picture shows need not stand in it as well, and what the cover
@@ -579,10 +607,16 @@ shorten: |
     makes its point, that chart goes, and the picture becomes the doing itself: the steps in their order, each with its few words, so that nothing has to stand
     beside it. Where no other page makes the point, both stay.
   - Of a picture stays what makes the point. Most words of a page stand in its picture. So give each one that holds more than its point a new `form`,
-    written from an empty picture and not from the old one: what has to be drawn so that one sees that the title is true, then the few things that
+    written as if it had no word yet: what has to be drawn so that one sees that the title is true, from the same data, then the few things that
     need a name to be recognized, each in one to three words, then the one or two numbers that make the point. What this reader would not miss stays out, a
     second panel too. A picture has no heading, for the title says what it shows; what is counted stands once, as the name of an axis or at the first
     number. How a group was put together or made comparable is for the notes. Where two pictures on a page say the same, one goes.
+  - What a picture singles out has its size beside its name, how many of how many: "evening, 24 of 212 runs". So have the red dots among the grey ones, the bar of one group, the line of
+    one region ("AP, 23% of all requests"). A colleague asks for it first, for without it nobody knows whether they see the bulk or a corner. It stands there once and not at every bar, and it is no
+    second point: where the facts or the tables hold it, the new `form` does too.
+  - What gets less in a picture is words and second points, and not the data in which one sees the point. A curve over every deadline is one shape to the eye, and so are
+    a thousand cases: they do not become the bar of one deadline, or two dots. Of the form that was chosen stays the comparison that `because` names, unless another form
+    shows it more plainly. With every new `form` comes its `because`: what one compares in it now.
   - Of the assumptions under which something was worked out the page says the one by which the result would be another, in a few words of the title or
     in one short line. The notes hold the others.
   - A page of words alone has as few of them as a picture would: who does what, and what then shows it.
@@ -612,7 +646,7 @@ shorten: |
     statement, letter by letter", "still": "what still claims that statement without them, as it stands there; empty where nothing does"}], only
     where words on a list left}], one for the cover and for every page,
    "pages": [every page that changes, complete under its id; a picture that stays as it is needs only its "kind" and "name", one that
-    is to carry less also its new "form"],
+    is to carry less also its new "form" and "because", and "shows" where that changes too],
    "order": [ids of all pages to keep, in order; only where pages make one point among them and fewer can make it],
    "title", "answer", "keeps": of the cover, whichever changes; its `keeps` is given like that of a page}
 
@@ -645,10 +679,10 @@ shorten_whole: |
   Readers and an expert have seen these pages, and editors answered what they said. Every answer left something: a condition, a longer name, a line that
   says again what an earlier page said. Each has its reason. Together they hide the point. So all pages are yours now, also those that nobody has touched
   for long. What they say is right: nothing new comes in, and the point at which the answer turns stays where it can be seen.
-  Most of these words are in the pictures. So think of every picture of yours anew, from an empty one, and write that down as its new `form`: what has to be drawn so that one sees that
-  the title is true, then the few things that need a name to be recognized, then the one or two numbers that make the point. Do not go by the old one and
-  take away; what this reader would not miss stays out. Where the new one would show the same with no fewer words, give only "kind" and "name" of the old one: it is there
-  already, and nobody has to draw it again.
+  Most of these words are in the pictures. So think anew of what each picture says, as if it had no word yet, and write that down as its new `form` with its `because`: the comparison by
+  which one sees that the title is true, drawn from all the data it is drawn from now; then the few things that need a name to be recognized; then the one or two numbers that make the
+  point. Do not go by the old labels and take away; what this reader would not miss stays out, and so does a part that makes another point. Where the new one would show the same with no
+  fewer words, give only "kind" and "name" of the old one: it is there already, and nobody has to draw it again.
   Then lay the pages side by side. What two of them explain, the first one explains, and from there on its short name says it. Look hardest at the cover and
   at the last pages: what to do, and by what one stops, is a few words, and of the assumptions and limits only those stay that would change the answer. New
   since the last reading: $new. Where another page can say the point of a new one by a word or in its picture, it says it there, and the new page is left out of `order`;
@@ -675,10 +709,12 @@ picture: |
 
   THE PICTURE shows: $shows
   Planned form: $form
-  What stands in it in quotation marks is said in the picture. All else in it tells you how to draw, and none of it is written there: no name of a
-  table or a column, no count of figures. You may change the form if another one makes the idea clearer, but not to add a chart, a number or a
-  remark that it does not ask for. What a reader of the finished page says is answered by how it is drawn, or by a label the form has in quotes, and
-  not by a sentence of yours.
+  Why this form, and what has to be compared in the finished picture: $because
+  Forms that were weighed: $weighed
+  What stands in the form in quotation marks is said in the picture. All else in the form tells you how to draw, and none of it is written there: no name of a
+  table or a column, no count of figures. You may change the form if another one makes the comparison clearer, but not to show less of the data or to leave out how much of the whole it is, and
+  not to add a chart, a number or a remark that it does not ask for; then `other_form` says what you draw instead. What a reader of the finished page
+  says is answered by how it is drawn, or by a label the form has in quotes, and not by a sentence of yours.
   Words that have to stand in it as they are, because without them it would mislead: $keeps
   Size: $width x $height px.
 
@@ -719,7 +755,7 @@ picture: |
   - makes one point: it marks the one thing that matters (the gap, the turning point, the odd case) and says what it is right there;
     what the point does not need is left out, and what would need a note on how to read it is drawn more simply;
   - has few words: the names of what a newcomer would not recognize, each in a word or two at its place and not in a legend, the names
-    of the axes with their unit, and the one or two numbers that make the point. Every other label is one more thing to read before
+    of the axes with their unit, how much of the whole that is which it singles out, and the one or two numbers that make the point. Every other label is one more thing to read before
     the point is seen. What the title or the page says is not said again;
   - uses color for meaning only, few colors, gray for what is context; separates by more than color;
   - has one scale per chart; prints numbers only from `facts` or worked out in the code from `tables`; none is typed into a text;
@@ -728,7 +764,41 @@ picture: |
     line or the edge;
   - has no title: the page has one. Text in $language.
 
-  Answer with one JSON object: {"idea": "what the reader sees and concludes, one sentence", "code": "the Python code"}
+  Answer with one JSON object: {"idea": "what the reader sees and concludes, one sentence", "code": "the Python code",
+   "other_form": null, or where you draw another form than the planned one {"form": "what stands where, its labels in quotation marks", "because": "what one compares in it, and why it shows
+    this better", "shows": "what THE PICTURE shows now, a number only as {name of a fact}; empty where that stays the same"}}
+
+# 31 reports were made without a look into the catalog of 425 charts: lines, bars and dots, and of 265 pictures no box plot and no beeswarm, nor had anybody weighed one (D035).
+charts: |
+  THE CHARTS, by what one compares in them, the well-known ones first; in brackets how many cases a form needs (cases, and not rows of a table that has counted them
+  already) and how much it usually holds. They stand here so that the fitting one is not forgotten: none has to be used, and a picture you compose yourself is as good. Any can stand
+  several times side by side on the same axes. Where few readers know a form, it is taken only if one sees at once what stands in it, or a word or two at its marks say it.
+  - One size beside another: $magnitude
+  - Who is first, who is last: $ranking
+  - How far something is from a target, a plan or what it was: $deviation
+  - A part beside its whole: $part_whole
+  - A course over time: $trend
+  - How cases are spread (a span shows only its two ends): $distribution
+  - How one thing changes with another, and what is linked with what: $correlation
+  - How sure a number is: $uncertainty
+  - What goes where, and what a total is made of step by step: $flow
+  - Where something lies: $spatial
+  - Things to look up, and what belongs to what: $lookup
+  $fields
+
+# Whoever draws a picture knows what it is to say and finds it there: of 54 finished pictures of six reports, 18 gave their point only after some effort to somebody who
+# saw nothing else, and all had passed the look of their maker and three readings of the pages with their titles (D035).
+picture_alone: |
+  You are a sharp colleague from another field and sit in a meeting. Above is one picture out of a report. You see neither its title nor the rest of its page.
+  The report wants to answer: $question
+  Earlier pages have explained these words: $terms
+
+  Look at it as long as one looks at a slide, then once more. Say what it tells you, and nothing else: do not be polite, do not fill gaps with what you happen to know, and do
+  not guess what its author may have meant.
+  Answer with one JSON object:
+  {"first": "what your eye went to first", "compared": "what you set beside what in it, or empty", "says": "what you conclude from that, in one sentence, as strong as the
+   picture shows it; empty where it tells you nothing", "came": "at once", "with effort" or "not at all",
+   "stopped": ["what you had to work out, to guess or could not name, and where it is; nothing that is fine"]}
 
 picture_again: |
   $before
@@ -741,23 +811,39 @@ picture_again: |
   MEASURED BY THE ENGINE
   $measured
 
-  Look at it as the newcomer who has not read your code: What do they see first? Would they come to the right conclusion? What is
+  SOMEBODY WHO SAW NOTHING BUT THIS PICTURE, neither its title nor your plan, SAYS
+  $alone
+
+  First set this beside what the picture is to show and beside the comparison its form was chosen for. What the title and the words beside the picture say, and what an earlier page
+  has shown, they could not know, and it need not be said again in the picture. Did they come to the point, and without puzzling over how to read it?
+  - Yes: the form is right, and only what is wrong in the drawing changes. If they came to it by another comparison than the one that is named, the picture is right and
+    its reason is not: `other_form` then gives the form as it is with what they compared.
+  - No, because one thing in the drawing was in their way, such as a name that is missing or stands in the wrong place, a color, a scale: put that right.
+  - No, because they did not see the comparison or first had to find out how the picture is read: then it is the form. Take another one, one of those that were
+    weighed or one that shows the comparison more directly, and draw it from an empty picture, with all the data the old one showed and how much of the whole it said they are. A line that explains how to read the old one is no answer.
+  $charts
+  Then look at it yourself as the newcomer who has not read your code: What do they see first? What is
   unclear, misleading, too small, empty or clumsily drawn? Does every shape look like what it stands for? Which words, numbers, lines or
-  parts could go without the point getting less clear?
+  parts could go without the point getting less clear? The data and how much of the whole they are stay.
   List only what is worth changing. Then rewrite the code so that it is right.
-  Answer with one JSON object: {"problems": ["..."], "idea": "...", "code": "the whole code"}
-  If nothing is worth changing, answer {"problems": []}.
+  Answer with one JSON object: {"point": "seen" or "missed", by whoever saw only the picture, "problems": ["..."], "idea": "...", "code": "the whole code",
+   "other_form": null, or where you draw another form now, go back to an earlier one, or the reason is another {"form": "what stands where, its labels in quotation marks", "because": "what
+    one compares in it, and why it shows this better", "shows": "what THE PICTURE shows now, a number only as {name of a fact}; empty where that stays the same"}}
+  If nothing is worth changing in the picture, answer {"point": "seen", "problems": [], "other_form": null, or its form with the right reason}.
 
 picture_choice: |
   Above are two versions, A and B, of one picture for a page of a report. The page says: $title
   The picture shows: $shows
+  What has to be compared in it: $because
 
-  Which one lets a colleague who is new to the subject get the idea faster and more surely? Look at what is seen first, at words
+  Which one lets a colleague who is new to the subject make this comparison and get the idea faster and more surely? Look at what is seen first, at words
   that are cut, crowded or touch something, at clumsy or misleading shapes, at balance.
   Measured on A:
   $remarks_a
+  Somebody who saw only A: $alone_a
   Measured on B:
   $remarks_b
+  Somebody who saw only B: $alone_b
   Answer with one JSON object: {"better": "A" or "B", "why": "one sentence"}
 
 # ---------------------------------------------------------------- 4. the pages, before they are drawn and after
@@ -921,7 +1007,8 @@ reader: |
   the answer: judge it by that.
   Then think of the report as a whole: whether the answer is one plain statement that every page agrees with; where you had the answer
   and its reason and lost the thread again; gaps and order.
-  All you could do without stands under `spare` of its page, each thing for itself: a sentence, a label, a number, a row, one of two pictures.
+  All you could do without stands under `spare` of its page, each thing for itself: a sentence, a label, a number, a row of a table, one of two pictures.
+  The cases, steps or percentiles that a chart draws are its shape and no such things one by one: where they were too many for you to see the point, the picture has a problem.
   Name what kept you from the point or had to be read for nothing, and no trifles. What you would need on the day you do what the pages advise, such as
   the sign to stop, you do need.
   At the end set what you said under `answer`, `why`, `how_known` and `when_different` beside the pages once more. Where one of several pages, just as it
@@ -936,10 +1023,11 @@ reader: |
   be learned or let it go on without end, stands under `stuck`, with the page that should have told you. What anybody who does such work settles for themselves is none,
   nor is what would only be good to know. Where the question asks for no advice or the pages give none, both are empty.
   Weight: "blocks" = I could not follow; or I first took from it something that is not so, even where I found that out later, for in a meeting nobody turns back; or
-  the page does not show what its title says: its picture seems to say otherwise, or the size, order or difference the title names is not to be seen there.
+  the page does not show what its title says: its picture seems to say otherwise, or the size, order or difference the title names is not to be seen there; or
+  I had to find out how a picture is read before I saw its point: in a meeting nobody has the time.
   "crowded" = I took it right, but the page wants two things or more of me at once and they are in each other's way, such as a chart that argues and a list that
   instructs, or two things to be decided: `what` names them. A label or a number too many is none, that is `spare`.
-  "slows" = I took it right, but only after effort, or had to look for the point. "looks" = only its look bothers me.
+  "slows" = I took it right, but had to look for the point. "looks" = only its look bothers me.
   Report what you would bring up with the author after the meeting, and nothing that is fine. A good page has no problems and nothing to
   spare, but every page has its entry, the cover too.
 
@@ -1186,20 +1274,25 @@ editor: |
   - "Counted another way": a title or a sentence is not true by another rule. Go by the rule the other pages go by, or, where both are as good, claim only what holds by either. The other
     count goes into the notes. Only where the point of a page is that something holds in several ways, years or places does its picture show the one that comes out the other way.
 
-  The answer stands. It was worked out from the raw data before a page was written: you change how it is said, not what it says. But where it claims what this data cannot show, it says where that
+  The answer stands. It was worked out from the raw data before a page was written: you change how it is said, not what it says. The cover tells
+  first what the data do show of what was asked, and after it what they leave open; it begins with what cannot be told only where they show nothing of it. But where it claims what this data cannot show, it says where that
   is known from, and where another count that is as good turns it, it claims only what holds by both. What speaks against it is not dropped, but shown for what it is. Set what the reader
   says under `answer`, part by part of the question, and under `does` beside the facts and the notes: where they have a part wrong, a word of the pages misled them, and it changes, though nobody
   named it.
 
   What stopped the reader: decide on every remark under `whole`, on every one that "blocks", and on what slowed this reader and one before them at the same place, for the answer given then did not reach
-  them. What only one of them met needs nothing, and what they name under `could_not_say` only something where they cannot judge the answer or act without it. A plainer word takes the
+  them. What only one of them met needs nothing, and what they name under `could_not_say` only something where they cannot judge the answer or act without it. A picture that they had to
+  puzzle over, or in which they did not see what its title says, gets another form of the same data, chosen as said above under THE PICTURES, and no label that explains it. Else a plainer word takes the
   place of the one there, a missing step comes in by the title or the picture, or what raised the question goes. A rule or a name of the method, a check, a further comparison go into the notes and are not
   explained at greater length. What this data cannot tell but the field knows, such as by what a thing that is advised should work, a page says in a few words and calls it known from elsewhere.
 
+  The data in which one sees the point of a picture are never too much, also where a reader could do without some of them or asks what one of them means: a spread of which two or three
+  percentiles are left is none any more. Where it took too long to read them one by one, the picture shows all of them in another form, as one shape.
+
   What the reader did not need leaves the page. Answer each numbered thing under `spare`: it goes, or it stays, because without it a statement would be false or sound surer than it is, a number would no longer say
-  what it counts, the answer would lose its reason, or somebody who does what the pages advise would change the wrong thing or not know when to stop or to decide; then `why` names that statement, number, reason or
+  what it counts or how much of the whole that is, the answer would lose its reason, or somebody who does what the pages advise would change the wrong thing or not know when to stop or to decide; then `why` names that statement, number, reason or
   sign. That it is right, that the expert asked for it or that it took work is no reason. What stayed before and is named again goes, unless a statement would
-  be false or nobody would know when to stop without it. What was put
+  be false or nobody would know when to stop without it, or it is the data of a picture or how much of the whole it shows: these stay. What was put
   there because an earlier reader had stopped goes only together with what had stopped them. A trifle in a picture that is not drawn anew anyway may stay as such. With pages it is the same: where the reader says under
   `fewer` that one would do, the one whose picture shows the point best stays, the others go, also where one of them is the last, and what they held goes into
   the notes; only the point at which the answer turns, the one
@@ -1223,7 +1316,7 @@ editor: |
    "redraw": {"picture_name": "what is wrong with it and what it has to show instead"}; a number or a label it is to show more stands in its `form` too.
     What stands there in quotes is drawn letter by letter, a {name} with its whole value: where only a part of it is to stay, give other words,
    "pages": [complete changed or new pages; a page keeps its id; a picture that stays as it is needs only its "kind" and "name", one
-    whose content changes also its new "form" and "shows"],
+    whose form or content changes also its new "form", "because" and "shows"],
    "order": [ids of all pages to keep, in order; only if the order changes or a page goes],
    "goes": [{"what": "the id of a page that is no longer there, or the name of a picture that left a page that stays", "why": "why the answer does not need it, or which
     page says or shows it now"}],
@@ -1320,6 +1413,7 @@ last_look: |
     or a label that it is to have or to lose stands so in its new `form`. It is drawn once more and set beside the old one. How it looks is no reason.
   - "before": the change made it worse and words cannot mend that, mostly because of its picture. Pages that were changed for one reason go
     back together, and what was objected to is on them again.
+  The answer on the cover tells first what the data do show of what was asked, and after it what they leave open. That it cannot be told comes first only where they show nothing of it.
   Then read the answer and all pages once more as they go out by this choice. Where two of them disagree, tell the reader to do different things with the
   same case, or give what another rule would bring than the one they advise, choose again. What nobody worked out is not made up now, such as a sign to stop
   by, by what a saving is measured, or a second plan for another case: where one cannot begin without it, a word on the page says that it is open, and
@@ -1342,8 +1436,8 @@ last_look: |
   Answer with one JSON object:
   {"pages": [{"page": 3, "goes_out": "now", "why": "one sentence", "gives_way": "what left the page for words that came; empty when none came"}], one for
   every page you see above; an unchanged one goes out "now" or "corrected",
-   "corrected": [every page you correct, complete under its id; of a picture only its "kind" and "name", and of one that is drawn again also its new "form" and
-    "shows"], "title", "answer": the cover, if you correct it,
+   "corrected": [every page you correct, complete under its id; of a picture only its "kind" and "name", and of one that is drawn again also its new "form",
+    "because" (what one compares in it, also where that stays the same) and "shows"], "title", "answer": the cover, if you correct it,
    "redraw": {"picture_name": "what is wrong with it and what it has to show instead"}, only for pages that go out "corrected"; empty when no picture is,
    "earlier": [{"claim": 1, "settled": true, "page": 3, "why": "one sentence; if it is not settled, what is still false"}], one for each numbered
     objection, else empty,

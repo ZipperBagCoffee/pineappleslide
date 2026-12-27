@@ -26,8 +26,9 @@ from .ask import GaveUp, Model, Unusable, lines, need, prompt, settings
 from .brief import Brief, describe
 from .evidence import FACTS_MAX, ROWS_MAX, TABLES_MAX, Evidence, Known, crowded, describe_facts, describe_tables, differences, fill, known_numbers, read_evidence
 
-UNDERSTANDING = ("wants", "ideas", "whiteboard", "tests", "doubts", "turning_points")
+UNDERSTANDING = ("wants", "ideas", "whiteboard", "tests", "doubts", "turning_points", "lacks")
 NO_TESTS = "(none of the tests ran)"
+LACKS = "records that are not in the data and would settle or show more:"
 PRINTED = "\n\nPRINTED\n"               # stands between a code and what it printed
 SHIFT = 1e-9                            # share of a value: far more than a calculation with decimals loses, far less than anybody measures
 
@@ -51,6 +52,7 @@ class Findings:
         parts = [("What the person wants", self.thought("wants")), ("What a newcomer must grasp", self.thought("ideas")),
                  ("How an expert would explain it", self.thought("whiteboard")), ("Which result shows what", self.thought("tests")),
                  ("What could be wrong", self.thought("doubts")), ("What would change the answer", self.thought("turning_points")),
+                 ("Records that are not in this data and would settle or show more", self.thought("lacks")),
                  ("Found, step by step", self.steps), ("Answer", [self.answer]), ("What the answer hangs on", self.conditions),
                  ("Notes of the analysis", self.evidence.notes)]
         return "\n".join(f"{name}:\n" + "\n".join(f"- {line}" for line in said) for name, said in parts if said)
@@ -79,6 +81,8 @@ def _analysed(model: Model, brief: Brief, record: Path) -> Findings:
     words, data = brief.words(), describe(brief.sources)
     size = {"facts_most": FACTS_MAX, "tables_most": TABLES_MAX, "rows_most": f"{ROWS_MAX:,}"}
     understanding, code = model.ask("analysis", prompt("analysis", data=data, **size, **words), _read_code)
+    if lacks := lines(understanding, "lacks"):              # said now, and not after hours: whoever has these records can begin again with them
+        model.say("\n    - ".join([f"  {LACKS}", *lacks]))
     del words["audience"]
     number, runs, held, objected, expert = 0, rounds["analysis"], None, "", _Expert(model, brief, data, record)
 
@@ -98,6 +102,7 @@ def _analysed(model: Model, brief: Brief, record: Path) -> Findings:
         try:
             said = judged(run, number >= runs and run.sound)
             while isinstance(said, dict):                   # to its author it is right and sufficient
+                understanding = {**understanding, **said["lacks"]}
                 held = Findings(understanding, said["findings"], said["answer"], run.evidence, code, number, said["conditions"])
                 if not expert.objects(run, held):
                     return _doubted(held, expert)
@@ -213,7 +218,7 @@ def _allowed(code: str, entry: str) -> str:
 
 def _read_code(answer: dict[str, Any]) -> tuple[dict[str, Any], str]:
     understanding, code = need(answer, "understanding", dict, optional=True) or {}, _allowed(need(answer, "code", str), "analyse")
-    return {key: understanding[key] for key in UNDERSTANDING if lines(understanding, key)}, code
+    return {key: understanding[key] for key in UNDERSTANDING if lines(understanding, key) or key == "lacks" and key in understanding}, code       # what was missed at first may have been found
 
 
 def _read_verdict(answer: dict[str, Any], run: _Run, last: bool, known: Known | None = None, before: Sequence[str] = ()) -> dict[str, Any] | tuple[dict[str, Any], str]:
@@ -232,7 +237,7 @@ def _read_verdict(answer: dict[str, Any], run: _Run, last: bool, known: Known | 
     unknown += [problem for text in conditions for problem in fill(text, run.evidence, known).wrong]        # they reach the person as they are, the others only the writer
     if unknown:
         raise Unusable("\n".join(dict.fromkeys(unknown)))
-    return {"findings": [str(line) for line in findings], "answer": said, "conditions": conditions}
+    return {"findings": [str(line) for line in findings], "answer": said, "conditions": conditions, "lacks": {"lacks": lines(answer, "lacks")} if "lacks" in answer else {}}
 
 
 def _run(code: str, brief: Brief, path: Path, *, adds: bool = False) -> _Run:
