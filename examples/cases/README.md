@@ -1,6 +1,6 @@
 # Example cases
 
-Six made-up data sets with a known answer planted in each. With them you can check that an analysis finds the planted value, that the deck states the planted conclusion, and that each field gets its standard chart. No real company, person or public data set is used.
+The six cases below are made-up data sets with a known answer planted in each. With them you can check that an analysis finds the planted value, that the deck states the planted conclusion, and that each field gets its standard chart. No real company, person or public data set is used.
 
 ## Run from the project root
 

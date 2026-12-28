@@ -36,7 +36,7 @@ SUPPORTING_KINDS = ("single_observation", "test_statistic", "diagnostic", "sampl
 CONCLUDING_KINDS = ("effect", "model_summary", "aggregate")          # best first
 _EFFECT_TYPES = ("F02", "F03", "F08", "F09", "F15", "F16", "F17")    # differences, trends, associations
 MAX_FACTS = 3                                                        # a message groups one to three facts
-# With the summary and the checks, two pictures make half of the slides pictures (limits.yaml, the least figure share).
+# With the checks and the closing slide, two pictures make half of the slides that count (limits.yaml, the least figure share).
 MIN_BODY = 2
 
 
@@ -642,20 +642,19 @@ def decision_rule(fact: Fact, language: str, *, randomized: bool, threshold: flo
     v = fact.value
     if v.ci_low is None or v.ci_kind not in ("confidence", "credible") or null_value(fact) != 0:
         return None
+    if v.ci_low <= 0 <= v.ci_high:
+        return phrase(language, "decide_uncertain", value=number(fact, language))
     if not randomized:
         unfavorable = fact.params.get("favorable") is False and separated(fact)
         if unfavorable and fact.params.get("switched"):         # nobody is left to extend the change to
             return config.phrase(language, "decision_and_limits", "switched_unfavorable", value=number(fact, language))
         return phrase(language, "decide_observed_unfavorable" if unfavorable else "decide_observed", value=number(fact, language))
     decimals, unit = display(fact, language)
-    low, high = v.ci_low, v.ci_high
-    if low <= 0 <= high:
-        return phrase(language, "decide_uncertain", value=number(fact, language))
     if fact.params.get("favorable") is False:
         return phrase(language, "decide_unfavorable", value=number(fact, language))
     if fact.params.get("favorable") is None:
         return None
-    near, far = sorted((abs(low), abs(high)))              # the size of the gain, whichever direction is good
+    near, far = sorted((abs(v.ci_low), abs(v.ci_high)))              # the size of the gain, whichever direction is good
     words = dict(low=format_number(near, decimals, unit), high=format_number(far, decimals, unit))
     if threshold is None:
         return phrase(language, "decide_conditional", **words)

@@ -12,5 +12,8 @@
     review      has the finished pages held against the raw data, and what is wrong on them corrected
     output      writes the five files and the record
     standalone  reading and writing of numbers that the engine shares with the scripts it hands out
+    forms       the charts of the catalog in words, for whoever chooses the form of a picture
+    sheets      what a reader sees of every page, and which pages are others now
+    turns       one process at a time in a folder
     report      runs all of it in order
 """

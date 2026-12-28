@@ -391,7 +391,7 @@ Checks that pass do not answer these questions. Then read `<out>/record/`:
 | `provenance.json` | SHA-256 of every input file, the options of each analysis, and the engine and package versions. For a report made with `--from-plan` also the plan |
 
 `quick` and `compose` both write all of these files, `verification.md` and
-`decisions.md` included. `--no-compare` leaves out `compare.json` and
+`decisions.md` included. `compose --no-compare` leaves out `compare.json` and
 `rerun.json`.
 
 `semantic.json` checks the final deck as the reader gets it. For `compose` that
@@ -406,6 +406,8 @@ that contradict each other. It checks these rules:
 5. A headline names the largest contributor, not a smaller one.
 6. A lasting shift on one slide and "nothing unusual" on another are explained.
 7. A period named on the cover or in the summary is the period of the data.
+8. The sample size in a source line counts all rows behind the chart, not one
+   part of them.
 
 Tell the user about every finding that remains. Do not hand over a deck you
 have not looked at.
@@ -489,8 +491,8 @@ engine reports who moved, but not up or down.
     --bundle <out>/record/bundle \
     --out path/to/new_out
   ```
-- Inspect full chart coverage across example cases (425/425 non-discouraged
-  catalog charts):
+- Count which catalog charts the engine can choose, and which ones the example
+  cases show:
   ```bash
   python <skill_dir>/scripts/run_pineappleslide.py reachability
   ```

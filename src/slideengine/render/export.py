@@ -1,4 +1,4 @@
-"""The one function later stages call to write a deck's outputs into a folder.
+"""The one function `quick` and `compose` call to write a deck's outputs into a folder.
 
     deck.html, deck.pdf, deck.pptx   the same slides in three formats
     deck_data.xlsx                   the data behind every picture
@@ -15,7 +15,7 @@ A deck bundle is the same input stored as a folder, for `slideengine export`:
     ledger.json          FactLedger (optional): with it the numbers in the slide text are checked
     profile.json         DataProfile (optional): the dates the slide text may state
 
-`slideengine run` keeps the bundle of its deck in record/bundle/.
+`slideengine quick` and `compose` keep the bundle of their deck in record/bundle/.
 """
 
 from __future__ import annotations
@@ -98,7 +98,7 @@ def failed_checks(result: ExportResult) -> list[str]:
 
 
 def check_tools(language: str) -> None:
-    """What the files need of this computer. Looked for before the work, which may take two hours, and not at its end."""
+    """What the files need of this computer. Looked for before the work, and not at its end."""
     browser.find_browser()
     for bold in (False, True):
         textfit.faces(tuple(config.fonts_for(language)), bold)
@@ -320,7 +320,7 @@ def export_deck(deck: DeckSpec, charts: list[ChartSpec], scenes: list[DiagramSce
 
 
 def recorded_purpose(bundle_dir: Path) -> Purpose | None:
-    """The purpose the report was made for: `purpose` in record/provenance.json, beside the bundle that `run` and
+    """The purpose the report was made for: `purpose` in record/provenance.json, beside the bundle that `quick` and
     `compose` keep in record/bundle/. None for a bundle without that record."""
     path = Path(bundle_dir).resolve().parent / "provenance.json"
     if not path.is_file():

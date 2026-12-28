@@ -8,8 +8,7 @@
 #   limitations  limit sentences that always go with the method's facts
 #   variants     other forms of the same method, each with its own function, tables and charts
 # Chart role names are those of the chart registry items (registry/charts/items).
-# The table names and columns are the engine's contract for the drawing stage: every method returns
-# exactly these columns.
+# The table names and columns are the engine's contract for the drawing stage.
 
 methods:
   - id: MTH-089

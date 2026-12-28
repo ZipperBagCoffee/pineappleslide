@@ -1,4 +1,4 @@
-# Limits the engine enforces on slides. Each has its source; "engine default"
+# Limits `quick` and `compose` keep on slides. Each has its source; "engine default"
 # marks a value no source fixes.
 
 title:

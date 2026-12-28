@@ -97,7 +97,7 @@ rows:
       - {var: fact_types, op: any_in, value: [F01]}
       - {var: forecast_horizon, op: "==", value: 0}
     proposed: true
-    source: "engine addition: MTH-001 is the floor when no other method can run, and part of every quick run"
+    source: "engine addition"
 
   - id: S03
     table: S
@@ -190,7 +190,7 @@ rows:
     when:
       - {var: transition, op: "==", value: true}
       - {var: fact_types, op: any_in, value: [F01, F02, F04, F16]}
-    source: "rows A14 to A16 name Bowker and McNemar type tests for paired categories"
+    source: "rows A14 and A15 name McNemar type tests for paired categories"
   - id: A24b
     table: A
     auto: true
@@ -669,7 +669,6 @@ rows:
     methods: [MTH-068]
     checks: [MTH-022]
     cross_checks: [{id: MTH-069, when: [{var: n_covariates, op: ">=", value: 1}]}]
-    # MTH-068 holds the design checks; the estimate comes from the table A row that fires for the same sub-question.
     when:
       - {var: causal_design, op: "==", value: null}
       - {var: randomized, op: "==", value: true}

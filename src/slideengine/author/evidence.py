@@ -24,7 +24,7 @@ from .standalone import chosen_digits, fact_text, number_text, printed, said_of,
 # no page sets a recalled figure beside one of the data as if both came from it.
 BASES = {"measured": "read from the data", "computed": "worked out from the data", "assumed": "assumed", "recalled": "not in the data: recalled from elsewhere and not looked up"}
 ROWS_MAX = 20_000                       # of one table: a picture draws no more
-SLACK = 4 / 3                           # it goes back only beyond this: writing it anew for a few facts too many helps no reader
+SLACK = 4 / 3                           # it goes back only beyond this: writing it anew for a few rows too many helps no reader
 SHEET_NAME_MAX = 31                     # Excel's limit; every table becomes a sheet
 EXACT_MAX = 2 ** 53                     # up to here a decimal number holds every whole number
 RESERVED = ("index", "tables", "facts", "sources", "history")        # sheets of the workbook that are not evidence tables
@@ -312,8 +312,8 @@ class Known:
         return cls(**{name: frozenset(held) for name, held in lists.items()})
 
 
-# The digits of a formula: "(diameter / 2)²", "0.5 × density", "ratio^(1/3)", "a × 1,000". They are small or a power of ten and stand beside a sign that has something on
-# its other side too: "+5 days" and "fell by −100" are numbers.
+# The digits of a formula: "(diameter / 2)²", "0.5 × density", "ratio^(1/3)", "a × 1,000". They are small or a power of ten, and a sign joins them to what
+# stands before them or follows them: "+5 days" and "fell by −100" are numbers.
 _OPERATOR, _OPERAND = r"[×*/^+−·÷√]", r"(?:0\.5|\d|10|100|1,?000(?:,?000)?)"
 _IN_FORMULA = re.compile(rf"(?:(?<=√)|(?<=[\w)}}²³]{_OPERATOR})|(?<=[\w)}}²³]\s{_OPERATOR}\s)){_OPERAND}(?![.,]?\d|\s?%)|(?<![\d.,]){_OPERAND}(?=\s?{_OPERATOR})")
 

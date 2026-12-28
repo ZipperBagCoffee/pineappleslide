@@ -11,6 +11,7 @@ import ast
 import json
 import os
 import pickle
+import re
 import shutil
 import subprocess
 import sys
@@ -36,6 +37,7 @@ CLOSED_ATTRIBUTES = CLOSED_MODULES | {
     "load", "save", "savez", "savez_compressed", "savetxt", "loadtxt", "genfromtxt", "fromfile", "tofile", "memmap",
     "DataSource", "savefig", "imread", "imsave", "show", "eval", "print_figure", "print_png", "register_cmap",
     "gi_frame", "f_globals", "f_locals", "f_builtins", "tb_frame", "cr_frame", "func_globals"}
+SPECIAL_NAME = re.compile(r"(?<![A-Za-z0-9])__\w+?__(?![A-Za-z0-9])")        # of Python itself, such as __class__; a column "temp__c" is none
 OPEN_TO = {"to_numpy", "to_dict", "to_list", "to_frame", "to_datetime", "to_timedelta", "to_numeric", "to_period",
            "to_timestamp", "to_series", "to_flat_index", "to_records", "to_string", "to_rgb", "to_rgba", "to_rgba_array",
            "to_hex", "to_offset", "to_pydatetime"}
@@ -69,8 +71,8 @@ def problems_in(source: str, entry: str) -> list[str]:
                 found.append(f"{line}: .{name} is not allowed")
         elif isinstance(node, (ast.FunctionDef, ast.ClassDef)) and node.name.startswith("__") and node.name != "__init__":
             found.append(f"{line}: {node.name} is not allowed")
-        elif isinstance(node, ast.Constant) and isinstance(node.value, str) and "__" in node.value:
-            found.append(f"{line}: a text with two underscores in a row is not allowed")
+        elif isinstance(node, ast.Constant) and isinstance(node.value, str) and (special := SPECIAL_NAME.search(node.value)):
+            found.append(f"{line}: {special.group()} is not allowed, not even in a text")
     return list(dict.fromkeys(found))
 
 

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from typing import Any
+from typing import Any, Callable
 
 from .analysis import Findings
 from .ask import GaveUp, Model, Unusable, prompt, settings
@@ -27,9 +27,14 @@ def _first_draft(answer: dict[str, Any]) -> Story:
     return read_story(answer)
 
 
-def faults_in(story: Story, brief: Brief, evidence: Evidence, known: Known) -> list[str]:
-    """What stops the engine in these pages: a wrong name or number, and what does not fit. Only pages without a wrong name can be laid out."""
-    return story_problems(story, evidence, known) or [f"page {page}: {line}" for page, lines in build_deck(story, evidence, brief.language)[2].items() for line in lines]
+def faults_in(story: Story, brief: Brief, evidence: Evidence, known: Known, before: Story | None = None) -> list[str]:
+    """What stops the engine in these pages: a wrong name or number, and what does not fit. Only pages without a wrong name can be laid out. What was so `before` somebody changed
+    the pages is no fault of theirs."""
+    def new(faults: Callable[[Story], list[str]]) -> list[str]:
+        held = faults(before) if before else []
+        return [line for line in faults(story) if line not in held]
+    return new(lambda pages: story_problems(pages, evidence, known)) or new(
+        lambda pages: [f"page {page}: {line}" for page, lines in build_deck(pages, evidence, brief.language)[2].items() for line in lines])
 
 
 def story_task(brief: Brief, findings: Findings) -> str:
@@ -38,12 +43,12 @@ def story_task(brief: Brief, findings: Findings) -> str:
     return prompt("story", sources=describe(brief.sources), findings=findings.in_words(), facts=describe_facts(evidence), tables=describe_tables(evidence), charts=charts(), **brief.words())
 
 
-def settle(model: Model, story: Story, brief: Brief, findings: Findings, task: str) -> Story:
+def settle(model: Model, story: Story, brief: Brief, findings: Findings, task: str, before: Story | None = None) -> Story:
     """The story once nothing in it stops the engine. Only pages with a fault are written again."""
     known = known_numbers(brief.question, brief.context, brief.sources, findings.evidence)
     with model.step():
         for left in range(settings()["rounds"]["story"], -1, -1):
-            if not (problems := faults_in(story, brief, findings.evidence, known)):
+            if not (problems := faults_in(story, brief, findings.evidence, known, before)):
                 return story
             if left:
                 model.say(f"  {len(problems)} faults in the pages go back to the writer")

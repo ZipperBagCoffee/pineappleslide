@@ -5,7 +5,7 @@
     ReplayClient      answers from recorded files, no model involved
     RecordingClient   wraps any of them and writes every call to <out>/record/llm/
 
-Every stage that needs the model (question spec, wording, diagram structure) goes
+Every stage that needs the model goes
 through `complete_json(task, prompt) -> dict`. The model's answer is outside input:
 it is checked here to be one JSON object, and each stage validates the content.
 A stage that has the model look at pictures passes them as `images`. The record of such a
@@ -348,7 +348,7 @@ def _there() -> list[str]:
 
 def _instead(tool: str, install: str) -> str:
     others = " or ".join(f"--llm {name}" for name in _there() if name != tool)
-    return f"Install {install}" + (f", or use a tool that is there: {others}." if others else ". `run`, `quick` and `compose` can also use another tool: see --llm in --help.")
+    return f"Install {install}" + (f", or use a tool that is there: {others}." if others else ". `run`, `change` and `quick` can also use another tool: see --llm in --help.")
 
 
 def run_tool(command: list[str], words: str, folder: Path, environment: dict[str, str], timeout: float) -> subprocess.CompletedProcess[str]:

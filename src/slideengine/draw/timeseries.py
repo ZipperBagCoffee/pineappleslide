@@ -1,4 +1,4 @@
-"""Change over time: step_line, area, stacked_area, line_band, combo_bar_line.
+"""Change over time.
 
 The generated script carries a copy of this source without the package around
 it, next to the copies of the other drawing modules, all in one namespace. So

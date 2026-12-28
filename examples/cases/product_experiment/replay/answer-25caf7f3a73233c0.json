@@ -1,0 +1,15 @@
+{
+  "task": "answer",
+  "prompt_sha256": "25caf7f3a73233c0e4730e4d6956cc358f3b09ff53b07f35d3c62bbbe75ec7ca",
+  "response": {
+    "Q": {
+      "answer": [
+        "MTH-014.converted.difference",
+        "MTH-014.converted.rate.control",
+        "MTH-014.converted.rate.treatment"
+      ],
+      "missing": []
+    }
+  },
+  "origin": "Recorded from a live model (claude), 2026-12-28, on the synthetic data of this example."
+}

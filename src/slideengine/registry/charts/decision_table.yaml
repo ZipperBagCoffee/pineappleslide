@@ -245,7 +245,7 @@ rows:
     intent: TREND
     when_text: Missing values or a break in the series.
     recommend:
-      - {chart: CH-0025, options: {break_at_gaps: true, annotate_gaps: true}}
+      - {chart: CH-0025, options: {annotate_gaps: true}}
     alternative:
       - {chart: CH-0025, options: {markers: true, connect: false}}
     forbid:
@@ -524,7 +524,7 @@ rows:
     when:
       - {var: n_groups, op: between, value: [2, 4], proposed: true}    # Wilke separates few from many distributions, without a number
     recommend:
-      - {chart: CH-0064, options: {overlay_groups: true}}
+      - {chart: CH-0064}
       - {chart: CH-0063, options: {mark: polygon, overlay_groups: true}}
       - {chart: CH-0122, panel: CH-0063}
     alternative:
@@ -611,7 +611,7 @@ rows:
       - {var: n_measures, op: ==, value: 2, source: Kim and Heer 2018}
       - {var: n_categories, op: <=, value: 5, proposed: true}
     recommend:
-      - {chart: CH-0076, options: {color_by: category}}    # to compare individual values
+      - {chart: CH-0076}    # to compare individual values
     alternative:
       - {chart: CH-0122, panel: CH-0076}    # for many categories, or to compare aggregates
     forbid:

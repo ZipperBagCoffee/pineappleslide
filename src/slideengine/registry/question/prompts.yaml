@@ -1,5 +1,5 @@
-# Prompt frames for the question spec call.
-# Blanks are written $name and filled by question/spec.py. A recorded answer is found by the
+# Prompt frames of the question stage.
+# Blanks are written $name and filled by question/spec.py and question/answer.py. A recorded answer is found by the
 # hash of the filled prompt, so any change to this wording makes earlier recordings unusable
 # (replay then says which recording is missing).
 #

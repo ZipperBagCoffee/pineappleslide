@@ -160,8 +160,6 @@ def _bar_refuse(options):
         raise ValueError("bar: log_scale is not drawn on bars (hard rule: bars need a linear axis from zero)")
     if options.get("zero_baseline", True) is False:
         raise ValueError("bar: zero_baseline false is not drawn (hard rule: bars start at zero)")
-    if options.get("stack", "none") not in (None, "none"):
-        raise ValueError("bar: stack %r is drawn by the stacked_bar archetype" % options["stack"])
 
 
 def _bar_levels(data, options, printer):
@@ -296,8 +294,7 @@ def draw_bar(data, fields, options, style):
              reference_lines              labelled lines at levels of the value axis
              value_axis_range             [low, high] in the drawn units, shared with the chart this one is compared with
              category_order               with a sort: the order of the categories in that other chart
-    Not drawn (a hard rule removes them): log_scale, zero_baseline false, three_d, dual_axis. A stack
-    other than "none" belongs to the stacked_bar archetype.
+    Not drawn (a hard rule removes them): log_scale, zero_baseline false, three_d, dual_axis.
     """
     _bar_refuse(options)
     value = fields["value"]
@@ -951,8 +948,6 @@ def draw_line(data, fields, options, style):
     Text x values are kept in the sheet's order; numbers and dates are placed by value.
     End labels that would overlap are moved apart; if two lines end on the same spot, a legend
     above the plot names the series instead.
-    Not drawn: index_base (the sheet already holds the index), forecast_style (no field says
-    which rows are a forecast; use line_band).
     """
     x_name, series_name = fields["x"], fields.get("series")
     y_names = _line_columns(fields, "y")
@@ -1586,7 +1581,7 @@ def draw_scatter(data, fields, options, style):
                         emphasised rows with a label get that label beside the dot
              label_points  "all" names every row (names that would collide are left out);
                            "selected" / "outliers" name the emphasised rows (also the default)
-             color_by   "third_measure" requires the color field; "category" the group field
+             color_by   "third_measure" requires the color field
              fit, smoother   draw the fit / smooth column as a line (any fit other than "none")
              band       "confidence" or "prediction": shade lower..upper; needs band_label (option or column)
              funnel_limits, limit_levels   draw lower/upper as limit lines, named by their percent levels
@@ -1598,7 +1593,7 @@ def draw_scatter(data, fields, options, style):
              jitter (an even spread without a random draw), opacity "reduced", rasterize_points
              marginals  "histogram" or "density": thin distributions above and to the right
              facet_by_group   one panel per group, same axes (at most 6 groups)
-             x_label, y_label   axis texts (default: the column names; axis_label_suffix is part of them)
+             x_label, y_label   axis texts (default: the column names)
              value_decimals, value_unit   how y values are printed (see format_number); words
     Groups without emphasis get the categorical colours and a legend above the plot.
     ellipse uses precomputed center_x, center_y, width, height, angle (degrees), interval_level per group.

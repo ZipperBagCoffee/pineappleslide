@@ -823,7 +823,7 @@
   method_ids: [MTH-016]
   needs: []
   draw_function: mekko
-  draw_options: {value_axis: percent, shading: residual, transform: crosstab_count}
+  draw_options: {shading: residual, transform: crosstab_count}
   status: not_yet
 
 - id: CH-1033
@@ -1373,7 +1373,7 @@
   method_ids: []
   needs: []
   draw_function: density
-  draw_options: {overlay_groups: true}
+  draw_options: {}
   status: not_yet
 
 - id: CH-1053
@@ -1404,7 +1404,7 @@
   method_ids: []
   needs: []
   draw_function: density
-  draw_options: {overlay_groups: true, bundle: predictive_draws}
+  draw_options: {bundle: predictive_draws}
   status: not_yet
 
 - id: CH-1054
@@ -3936,7 +3936,7 @@
   method_ids: [MTH-084, MTH-089]
   needs: []
   draw_function: scatter
-  draw_options: {axis_label_suffix: explained_variance}
+  draw_options: {}
   status: not_yet
 
 - id: CH-1134
@@ -4753,7 +4753,7 @@
   method_ids: [MTH-106, MTH-038]
   needs: [holdout_data]
   draw_function: box
-  draw_options: {orientation: h, sort: desc, sort_by: median}
+  draw_options: {orientation: h, sort: desc}
   status: not_yet
 
 - id: CH-1159

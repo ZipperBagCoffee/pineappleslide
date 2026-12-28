@@ -286,6 +286,8 @@ def _dates(profile, table=None, sources=()):
         for date in (c.time_start, c.time_end):
             if date:
                 dates.update((date, date[:10], date[:7], date[:4]))
+    for date in (profile.dates_analysed or ()) if profile else ():
+        dates.update((date, date[:7], date[:4]))
     for source in sources:
         for col in source.select_dtypes(include=["datetime", "datetimetz"]).columns.intersection(table.columns):
             # A series label can show just the date of an audited quote timestamp.
@@ -826,7 +828,8 @@ def check_numbers(deck, ledger, profile=None, audit=None, *, judge_dates=True):
             if e.role == "action":
                 # A thing to do makes no claim about direction, so only its numbers are held against its own fact.
                 stated = FactLedger(facts=[ledger.get(fid) for fid in e.fact_ids]) if e.fact_ids else ledger
-                errors = problems(without_schedule(e.text), stated, profile, language=deck.language, dates=dates, names=names)
+                values = [(x, unit) for value, unit in _values(stated.facts, None) for x in (value, abs(value))]
+                errors = problems(without_schedule(e.text), stated, profile, language=deck.language, dates=dates, values=values, names=names)
                 if errors:
                     audit.failures.append(f"{slide.id}/{e.id}: {e.text!r} ({', '.join(errors)})")
                 continue

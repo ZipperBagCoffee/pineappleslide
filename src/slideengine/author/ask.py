@@ -106,7 +106,7 @@ class Model:
         raise GaveUp(f"the model gave no usable answer to {task!r} in {tries} tries. Last problem:\n{problem}")
 
     def _answer(self, task: str, words: str, images: Images) -> dict[str, Any]:
-        """The answer, waited for when a call fails for a reason that may pass: a report asks dozens of questions."""
+        """The answer, waited for when a call fails for a reason that may pass."""
         for seconds in (*settings()["pauses"], None):
             try:
                 return self.client.complete_json(task, words, images) if images else self.client.complete_json(task, words)

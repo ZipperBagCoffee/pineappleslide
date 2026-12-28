@@ -13,8 +13,7 @@ falls to the intent path. After the choice, a chart the audience does not know i
 alternative or gets a how-to-read note, and the five decision points (transform, chart, arrangement,
 emphasis, title and annotations) are settled, each with its reason and rule ids.
 
-Every rule is data (`registry/charts/`); this module evaluates it and has no branch on a chart, method,
-field or domain name. Same inputs give the same decision: every choice among equals ends on the registry id.
+Same inputs give the same decision: every choice among equals ends on the registry id.
 """
 
 from __future__ import annotations

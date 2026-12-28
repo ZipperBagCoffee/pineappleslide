@@ -21,7 +21,7 @@ import warnings
 import zoneinfo
 
 CODE_NAME = "written_code.py"
-PRINTED_MAX = 24000                     # characters of printed output handed back. Counts are asked for 16,000, and one that goes beyond seldom reaches this
+PRINTED_MAX = 24000                     # characters of printed output handed back
 LOOK_DPI = 192                          # the picture that is looked at: two pixels per slide pixel
 SMALL_TEXT_PT = 11.9                    # a hair under the 12 pt the picture rules ask for
 INKED = 60                              # opacity (of 255) from which a pixel belongs to a letter

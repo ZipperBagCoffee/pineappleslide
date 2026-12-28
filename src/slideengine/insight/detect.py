@@ -568,7 +568,7 @@ class _Run:
             unit = column_unit(column, ctx.inputs.labels.get(column, ""))
             fact = self._fact(
                 f"difference.{column}.{ctx.group.column}", "F02",
-                f"Difference in mean {column} over all rows that have a value (a value of 0 counts as a value), "
+                f"Difference in mean {column} over all rows{' that have a value' if numbers.isna().any() else ''}, zeros included, "
                 f"{other_name} vs {base_name}",
                 column, diff, unit=unit, decimals=decimals + 1, n=len(base) + len(other),
                 ci=(float(interval.low), float(interval.high)),

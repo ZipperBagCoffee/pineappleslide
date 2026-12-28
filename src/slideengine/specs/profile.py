@@ -51,12 +51,22 @@ class QualityCheck(Spec):
 
 class DataProfile(Spec):
     source: str
-    n_rows: int = Field(ge=0)               # rows analysed (exact duplicate rows already removed)
+    n_rows: int = Field(ge=0)               # rows of the table (exact duplicate rows already removed)
     n_rows_in_file: int | None = Field(default=None, ge=0)   # rows as read from the file
+    # Set when the question leaves out a part of the table (analysis/engine.py): the rows analysed, their first and last date.
+    n_rows_analysed: int | None = None
+    dates_analysed: tuple[str, str] | None = None
     n_cols: int = Field(ge=0)
     columns: list[ColumnProfile]
     time_field: str | None = None
     quality_checks: list[QualityCheck] = Field(default_factory=list)
+
+    def period(self) -> tuple[str, str] | None:
+        """The first and the last date of the rows analysed, None when the table has no time axis."""
+        time = self.column(self.time_field) if self.time_field else None
+        if time is None or not (time.time_start and time.time_end):
+            return None
+        return self.dates_analysed or (time.time_start[:10], time.time_end[:10])
 
     def column(self, name: str) -> ColumnProfile:
         for col in self.columns:

@@ -31,7 +31,7 @@ ROW_GAP, TAG_WIDTH = 8, 200
 PANEL_PAD = 24
 NOTE_TOP, NOTE_HEIGHT = 140, 496            # the note card starts where every other card does
 PANEL_MIN_HEIGHT = 200
-TABLE_COLUMNS = (3, 4)                      # method, purpose, role and assumption; or method, purpose, section, role
+TABLE_COLUMNS = (3, 4)
 TABLE_HEADER_HEIGHT, CELL_PAD_X, CELL_PAD_Y = 36, 16, 5       # ten rows fit when half of them take two lines
 
 
@@ -579,11 +579,10 @@ def _column_widths(rows, total, language):
 
 def methods_slide(slide_id: str, language: str, *, title: str, page: int, header: tuple[str, ...],
                   rows: list[tuple[str, ...]]) -> tuple[Slide, int]:
-    """One table row per method. Also returns how many rows found room.
+    """The table of the methods, or of the checks of several sections. Also returns how many rows found room.
 
-    The columns are method, purpose, role and assumption. A report of several sections adds a column that names the
-    sections of each method: method, purpose, section, role. A cell with one statement per line runs them on, set apart by
-    CONTEXT_SEPARATOR, when the lines would leave a row without room."""
+    A cell with one statement per line runs them on, set apart by CONTEXT_SEPARATOR, when the lines would leave a row
+    without room."""
     if len(header) not in TABLE_COLUMNS or any(len(texts) != len(header) for texts in rows):
         raise SpecError(f"slide {slide_id}: a methods table has 3 or 4 columns, and every row fills them all")
     layout = "methods_table"

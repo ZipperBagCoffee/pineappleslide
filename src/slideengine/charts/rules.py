@@ -2,7 +2,7 @@
 
 The intent path collects candidates from the decision table, removes
 those a hard rule forbids, then picks one by intent grade and the priority list.
-This module only defines the formats, reads the three data files in
+This module only defines the formats, reads the data files in
 `registry/charts/` and evaluates one condition; the selection itself lives elsewhere.
 
 Every chart is named by its registry id (CH-####). Reading a file fails when it
@@ -152,7 +152,7 @@ class HardRule(Spec):
     applies_to: RuleTarget
     when: list[Condition] = Field(default_factory=list)          # all must hold; empty = whenever the target matches
     when_unexpressed: list[str] = Field(default_factory=list)    # parts no data-shape variable can test yet
-    params: dict[str, Any] = Field(default_factory=dict)         # thresholds of a spec-stage check
+    params: dict[str, Any] = Field(default_factory=dict)
     effect: Literal["remove"]
     exempt: RuleTarget | None = None                             # candidates the rule lets through
     exempt_requires: str | None = None                           # the exemption counts only when this setting is on

@@ -184,8 +184,6 @@ def _pan_refuse(options):
         raise ValueError("small_multiples: three_d is not drawn (hard rule: no 3-D)")
     if options.get("dual_axis"):
         raise ValueError("small_multiples: dual_axis is not drawn (hard rule: one value scale per panel)")
-    if options.get("diagonal", "none") == "density":
-        raise ValueError("small_multiples: diagonal density is not built; use diagonal histogram")
     if options.get("value_axes", "shared") == "independent" and options.get("panel_measure", "same") == "same":
         raise ValueError("small_multiples: independent value scales for one measure are not drawn "
                          "(hard rule: panels of the same measure share one scale)")

@@ -3,7 +3,7 @@
 Procedure (OPF, Open Presentation Format: do not shrink to fit, place again):
 
     1. element limits of the template (registry/diagrams/layout.yaml) - above a limit nothing is drawn
-    2. for each text size from body (flows and trees) or chart_text down to chart_text_min, and each variant of
+    2. for each text size from body (a 2x2 and a timeline: chart_text) down to chart_text_min, and each variant of
        the template (rows of a process, columns of a 2x2): place, then measure the result
     3. a placement counts only when the measurements find no overlap, no overflowing text, nothing
        outside the picture, no line across a box and no more bends or crossings than allowed

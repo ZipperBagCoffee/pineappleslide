@@ -14,7 +14,7 @@ parallel: 8                     # pictures worked on at once; each is one proces
 rounds:                         # how often the model may look at its own work and change it
   answer: 3                     # one answer sent back because the engine cannot use it
   analysis: 4                   # runs of the analysis code
-  story: 6                      # corrections of the pages before anything is drawn; each costs a minute, giving up costs the report
+  story: 6                      # corrections of the pages; each costs a minute, giving up costs the report
   picture: 2                    # drawings of one picture: whoever drew it looks at it once
   repair: 2                     # more runs or drawings when the last one failed or still has a fault the engine measured
 

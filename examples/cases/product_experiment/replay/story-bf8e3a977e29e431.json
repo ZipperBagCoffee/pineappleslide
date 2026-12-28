@@ -1,0 +1,22 @@
+{
+  "task": "story",
+  "prompt_sha256": "bf8e3a977e29e43117f4f8b086683db7af92ea83a12480932ad0905e77bbf8ea",
+  "response": {
+    "conclusion": "The new checkout raised user conversion by {fact:MTH-014.converted.difference}, from the old page's {fact:MTH-014.converted.rate.control} to {fact:MTH-014.converted.rate.treatment}.",
+    "note/A01/MTH-068.converted.units.control": "The comparison group assigned to the old checkout page has {fact:MTH-068.converted.units.control} users.",
+    "note/A02/MTH-040.converted.effect.device.desktop": "Among desktop users, conversion was {fact:MTH-040.converted.effect.device.desktop} higher with the new checkout than the old.",
+    "note/A02/MTH-040.converted.effect.device.mobile": "Among mobile users, conversion was {fact:MTH-040.converted.effect.device.mobile} higher with the new checkout than the old.",
+    "note/A02/MTH-040.converted.effect.device.tablet": "Among tablet users, conversion was {fact:MTH-040.converted.effect.device.tablet} higher with the new checkout than the old.",
+    "note/C05/MTH-019@subgroup_effects.converted.remaining": "Significant tests for device differences in the conversion gap numbered {fact:MTH-019@subgroup_effects.converted.remaining} after Holm correction.",
+    "title/A01": "The new checkout page was assigned to {fact:MTH-022.converted.share} of users, against a planned even split",
+    "title/A02": "In {fact:MTH-068.converted.clear_direction} of the device groups, the new checkout clearly out-converted the old page",
+    "title/A03": "Across simulated comparisons of identical pages, the conversion test's p-value averaged {fact:MTH-068.converted.aa}",
+    "title/C01": "The new checkout page raised conversion among users by {fact:MTH-014.converted.difference} over the old page",
+    "title/C02": "More users converted with the new checkout: {fact:MTH-014.converted.rate.treatment} versus {fact:MTH-014.converted.rate.control} on the old, up {fact:MTH-014.converted.difference}",
+    "title/C03": "Users assigned the new checkout and users assigned the old differed in conversion by {fact:MTH-068.converted.effect}",
+    "title/C04": "Average order value, non-buyers included, was {fact:STAT.difference.order_value.variant} higher with the new checkout than the old",
+    "title/C05": "Conversion clearly favored the new checkout over the old in {fact:MTH-040.converted.clear_direction} of the device groups",
+    "title/C06": "On the old checkout page, {fact:MTH-014.converted.rate.control} of users converted"
+  },
+  "origin": "Recorded from a live model (claude), 2026-12-28, on the synthetic data of this example."
+}

@@ -61,10 +61,8 @@ def _check_label(check, language):
 
 
 def _period(profile, fixed):
-    time = profile.column(profile.time_field) if profile.time_field else None
-    if time and time.time_start and time.time_end:
-        return fixed("period", start=time.time_start[:10], end=time.time_end[:10])
-    return ""
+    period = profile.period()
+    return fixed("period", start=period[0], end=period[1]) if period else ""
 
 
 def _checks(question, profile, ledger, language, report, answer=None, blanks=()):
@@ -962,7 +960,7 @@ def _actions(answer, question, profile, ledger, inputs, plan=None):
         elif kind == "overall_index" and "process_stability" in flagged:
             key = "quality"
         elif kind in ("F02", "F02_share_change") and fact.params.get("baseline"):
-            key = "difference"
+            key = "equivalent" if fact.params.get("equivalent") else "difference"
         if key == "correlation":
             label = name_and_unit(fact.measure, label)[0]
         if key == "result" and inputs.model_design and fact.focus and fact.focus[0].field == "metric":
@@ -983,11 +981,14 @@ def _actions(answer, question, profile, ledger, inputs, plan=None):
         context = fact_context(shift or fact, language)
         share = _share_of_gap(fact, ledger) if parts and fact is not parts[0] else None        # the largest one has it on its card
         amount = number(fact, language) + (f" ({tr('share_of_net', value=number(share, language))})" if share and not share.params["offsets"] else "")
-        actions.append((rule or tr(form_for("action_" + key, label, language), subject=subject, possessive=possessive(subject), label=label,
+        text = (rule or tr(form_for("action_" + key, label, language), subject=subject, possessive=possessive(subject), label=label,
                                    value=amount, plan=plan_name(fact, language), at=context.get("at", ""),
                                    x_name=context.get("x_name", ""), stretch=context.get("stretch", ""), every=pack(language).get("every", {}).get(per, tr("default_every") if language == "ko" else ""),
                                    measure="" if fact.value.unit else fact.measure, per=per,
-                                   **{name: context[name] for name in ("base", "pair", "whole") if name in context}), fact.id, *([share.id] if share else []), *([shift.id] if shift else [])))
+                                   **{name: context[name] for name in ("base", "pair", "whole") if name in context}))
+        if "segment" in context:            # the difference inside one group is no result for the others
+            text = tr("action_inside", segment=context["segment"], action=text[:1].lower() + text[1:])
+        actions.append((text, fact.id, *([share.id] if share else []), *([shift.id] if shift else [])))
     if offsets:
         share = _share_of_gap(offsets[0], ledger)
         actions.append((tr("action_offset_share" if share else "action_offset", subject=local_label(offsets[0].focus[0].value, language),
@@ -1099,7 +1100,11 @@ def _grounded_actions(answer, ledger, profile, language, question):
                 actions.append((tr(f"action_{key}", segment=fact_context(fact, language)["segment"], value=number(fact, language)), fact.id))
                 break
         if not clear and counts[0] is answer and (unclear := fact_context(answer, language).get("unclear")):
-            actions.append((tr("action_unclear", unclear=unclear), answer.id))
+            tests = next((f for f in same if claim_kind(f) == "adjusted_tests" and not f.value.number), None)
+            if tests and not opposite:      # unclear by itself, and not clearly another result than in the others
+                actions.append((tr("action_alike", alike=fact_context(tests, language)["alike"]), tests.id))
+            else:
+                actions.append((tr("action_unclear", unclear=unclear), answer.id))
     if claim_kind(answer) == "adjusted_tests" and not answer.value.number and not opposite:
         actions.insert(0, (tr("action_alike", alike=fact_context(answer, language)["alike"]), answer.id))
     if missing := _missing_outcomes(answer, ledger, profile):
@@ -1806,9 +1811,11 @@ def build_deck(inputs, question, profile, analysis, figure_plan, diagrams, llm=N
         if spreads:
             beside.append(tr("unequal_spread", other=number(spreads[0], lang).removesuffix(spreads[0].value.unit).strip(), baseline=number(spreads[1], lang)))
         careful = [text for text in careful if not any(text in line for line in lines)]
-        sample = sample_fact(fact, ledger)
+        # A picture of the subgroups shows all of them, also when its title is about one.
+        subgroups = next((f for f in ledger.facts if fact.subspace and f.method_id == fact.method_id and f.measure == fact.measure and claim_kind(f) == "subgroup_count"), fact)
+        sample = sample_fact(subgroups, ledger)
         counted = _sample_words(sample, ledger, lang) if sample and not sides else ""
-        based = basis_line(fact, ledger, lang) if claim_kind(fact) == "subgroup_count" else None
+        based = basis_line(subgroups, ledger, lang) if claim_kind(subgroups) == "subgroup_count" else None
         based = None if based and foreign(based[0], lang) else based
         if based:               # how many of all rows are compared, and why not all: that holds the n as well
             counted = based[0]

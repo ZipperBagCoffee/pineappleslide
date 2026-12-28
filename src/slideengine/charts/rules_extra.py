@@ -2,9 +2,9 @@
 added conditions, the hard rules, the priority list, and the rule files
 (`selection.yaml`, `decision_table_extra.yaml`, `complexity.yaml`, `deck_rules.yaml`).
 
-`rules.py` owns the formats of the first three; this module gives the other
-files a checked form and puts all of it behind one object, so that selection code has no numbers
-and no names of its own.
+This module gives the rule
+files a checked form and puts all of it
+behind one object.
 """
 
 from __future__ import annotations

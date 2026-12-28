@@ -1,0 +1,12 @@
+{
+  "task": "story",
+  "prompt_sha256": "535db8ff493ce1f38448ed1dac0ccb412c3bd12ecfd2e285ee5ac2298c6a8282",
+  "response": {
+    "conclusion": "New checkout page raised the share of users converting by {fact:MTH-014.converted.difference} versus old",
+    "title/A02": "New and old checkout conversion clearly differed in {fact:MTH-068.converted.clear_direction} subgroups, matching the overall direction",
+    "title/C02": "Users converted more often on the new checkout than the old, by {fact:MTH-014.converted.difference}",
+    "title/C03": "Conversion differed by {fact:MTH-068.converted.effect} between users assigned the new and old checkout pages",
+    "title/C06": "On the old checkout page, {fact:MTH-014.converted.rate.control} of users converted"
+  },
+  "origin": "Recorded from a live model (claude), 2026-12-28, on the synthetic data of this example."
+}

@@ -149,7 +149,7 @@ story: |
     "source": "where the numbers come from", "notes": "..."}]}
   The blocks:
     {"kind": "picture", "name": "short_name", "shows": "what one sees in it", "form": "what is drawn and how", "tables": ["..."], "facts": ["..."], "share": 1}
-    {"kind": "text", "text": "...", "tone": "key" or "plain", "heading": "optional"}
+    {"kind": "text", "text": "...", "tone": "key" or "plain"}
     {"kind": "number", "value": "{name}", "label": "...", "of": "optional: a thing of `look`"}
     {"kind": "bullets", "items": ["...", "..."], "heading": "optional"}
     {"kind": "table", "table": "...", "columns": [{"column": "...", "title": "...", "unit": "", "digits": 1}], "rows": 6, "strong": null}

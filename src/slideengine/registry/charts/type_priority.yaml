@@ -1,7 +1,7 @@
 # Chart-kind priority per intent: the last, deterministic tie-break of the intent path. No weights.
 #
 # No ready-made list was found, so this order is a proposal derived from
-# attributes of the registry items. Within an intent the charts are ordered by
+# attributes of the registry items. Within an intent the charts are ordered, with a few exceptions, by
 #   1. tier: core, then extended, then discouraged
 #   2. the intent is the chart's primary intent, then secondary
 #   3. familiarity: high, medium, low (the familiar chart wins a tie)

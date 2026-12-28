@@ -6,8 +6,8 @@ Each `place_*` function places the whole diagram at the canvas's text size, or r
 with the reason. It never shrinks text or drops an element: `layout.layout_diagram` tries
 the next text size or variant, and reports when none fits.
 
-Shared rules: boxes of one role have one size, all nodes share one text size, labels are broken
-into lines by measured width and never cut, lines start and end on box borders, a hypothesis line
+Shared rules: boxes of one role have one size, labels are broken
+into lines by measured width and never cut, a hypothesis line
 is dashed.
 Coordinates are pixels of the picture, origin top left.
 """

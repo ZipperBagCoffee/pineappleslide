@@ -1,8 +1,7 @@
 """Chart registry: one item per kind of chart, as data.
 
 The items live in `registry/charts/items/*.yaml`. Adding a chart means adding an
-item there (and a drawing archetype only if no existing one fits). Selection code
-never branches on a chart's name.
+item there (and a drawing archetype only if no existing one fits).
 
 Unit: one item = one kind of chart. A general chart that is also a specialized
 one is one item that keeps both ids as aliases. Variants such as sort order,

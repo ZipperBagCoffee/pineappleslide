@@ -108,6 +108,11 @@ class Report:
         said = sorted(self.open, key=lambda one: (*EXPERT, *READER).index(one.weight))
         return list(dict.fromkeys(f"{slides.get(one.page, 'a slide that is gone')}, {one.weight}: {one.says}" for one in said if not false or one.weight in FALSE and one.page in slides))
 
+    def typed(self) -> list[str]:
+        """The numbers typed into its texts that stand for no fact. An earlier version let some of them pass, and somebody may have edited the report."""
+        said = [line.partition("; name a fact")[0] for line in story_problems(self.story, self.evidence, self.known)]
+        return [next((f"slide {number}{line.removeprefix(page)}" for number, name in enumerate(self.names(), start=1) if line.startswith(page := f"page {name}") and line[len(page)] in ",:"), line) for line in said]
+
     def deck(self) -> DeckSpec:
         deck, sizes, wrong = build_deck(self.story, self.evidence, self.language)
         if wrong:
@@ -138,7 +143,8 @@ def save_bundle(report: Report, folder: Path) -> Path:
 
 def load_bundle(folder: Path) -> Report:
     """A bundle may have been edited or come from somebody else, so its numbers, its texts and its code are checked again, and its
-    pictures are drawn and measured again: whoever changed one may have used other numbers or placed its words badly."""
+    pictures are drawn and measured again: whoever changed one may have used other numbers or placed its words badly. A number typed
+    into a text stops nothing here: `_write_all` tells of it."""
     path = Path(folder) / BUNDLE_FILE
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -151,7 +157,7 @@ def load_bundle(folder: Path) -> Report:
                         Known.from_lists(data["known"]), *_left_open(data))
     except (OSError, ValueError, KeyError, TypeError, Unusable) as error:
         raise SpecError(f"{path}: not a report this engine wrote ({type(error).__name__}: {error})") from None
-    wrong += story_problems(report.story, evidence, report.known)
+    wrong += story_problems(report.story, evidence)
     wrong += [f"there is no drawing of picture {picture.name}" for _, picture in report.story.pictures() if picture.name not in pictures]
     if wrong:
         raise SpecError(f"{path}: " + "; ".join(wrong))
@@ -727,6 +733,7 @@ def _write_all(report: Report, folder: Path, *, verify: bool, checks: dict[str, 
     attention += [Attention("note", source["file"], f"check that it was read as it is meant. {source[READ_AS]}") for source in report.sources if source.get(READ_AS)]
     attention += [Attention("note", f"picture {picture.name}", fault) for picture in report.pictures.values() for fault in picture.faults]
     attention += [Attention("note", "reading", line) for line in report.left]
+    attention += [Attention("note", "typed number", f"{line}, and nobody has checked where it comes from") for line in report.typed()]
     if false := report.still_open(false=True):              # `--strict` stops at it; the person reads it among what is open
         checks["reading"] = {"failures": false}
     (record / "needs_attention.json").write_text(json.dumps([asdict(item) for item in attention], ensure_ascii=False, indent=2), encoding="utf-8")
@@ -767,6 +774,12 @@ def changes_in(place: Path, change: str = "") -> list[str]:
         said.append(change)
         path.write_text(json.dumps(said, ensure_ascii=False, indent=1), encoding="utf-8")
     return said
+
+
+def take_back(place: Path, change: str) -> None:
+    """What the person said could not be done: a run without it goes on from the plan of before."""
+    said = [one for one in changes_in(place) if one != change]
+    (place / CHANGES_NAME).write_text(json.dumps(said, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
 def move_in(place: Path, out_dir: Path, swap: Swap) -> None:

@@ -1,8 +1,8 @@
 # Diagram selection table: what is to be conveyed x the shape of the input -> diagram kind.
-# 30 rows, the order of judgement and the 6 reject and demote rules.
+# The rows and the reject and demote rules.
 # Read by slideengine/diagrams/registry.py.
 #
-# The whole table is proposed. Rows are applied from the top; the first one that fits is used.
+# The whole table is proposed.
 #
 # conveys      the closed key of a row. The language model names one of these keys for a reference
 #              text; the engine, not the model, turns the key into a diagram kind through this table.
@@ -131,7 +131,7 @@ reject_rules:
   - id: J2
     condition: "2 elements or fewer"
     action: "Write a sentence instead"
-    enforced_by: "diagrams/structure.py: a structure with fewer than limits.min_nodes nodes is rejected"
+    enforced_by: "diagrams/structure.py: a structure with fewer nodes than min_nodes in layout.yaml is rejected"
   - id: J3
     condition: "Above the limit and nothing to group by"
     action: "Turn it into a table in the appendix"
@@ -139,7 +139,7 @@ reject_rules:
   - id: J4
     condition: "The numbers are the point but a diagram came up as candidate"
     action: "Send it back to a chart (the 'otherwise' column of the table)"
-    enforced_by: null
+    enforced_by: "diagrams/decide.py: a row that leads to a chart gives no diagram, and the reason names the chart"
   - id: J5
     condition: "The relation that arrows, a cycle or a pyramid shape imply is not in the input"
     action: "Forbid that shape; use an unrelated list (card grid)"

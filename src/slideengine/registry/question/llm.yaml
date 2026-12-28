@@ -1,5 +1,5 @@
 # Settings of the language model connection. Used by every stage that
-# calls the model: question spec, wording, diagram structure, and the report author.
+# calls the model.
 
 timeout_seconds: 300          # one call is stopped after this long. proposed (engine default)
 model: null                   # null = the model the tool uses by default

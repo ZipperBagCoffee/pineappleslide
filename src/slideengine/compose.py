@@ -1,6 +1,6 @@
-"""Several questions on several tables in one deck: `slideengine inspect` and `slideengine compose report.yaml`.
+"""Several questions on several tables in one deck: `slideengine compose report.yaml`.
 
-Each section runs through the same stages as `slideengine run`, on its own table and with its own ledger. The
+Each section runs through the same stages as `slideengine quick`, on its own table and with its own ledger. The
 numbers of a section's slides are checked against that ledger only, BEFORE the sections are merged: a merged
 ledger holds so many numbers that a wrong one is likely to match some other section's fact by chance.
 Merging then renames ids per section ("s1:<fact>", "s1_C01", "@rows_in_file.s1") and never changes a number.
@@ -835,11 +835,9 @@ class _Assembly:
     def cover(self) -> None:
         subtitle = self.report.subtitle
         if subtitle is None:
-            times = [part.run.profile.column(part.run.profile.time_field) for part in self.parts
-                     if part.run.profile.time_field]
-            starts, ends = [c.time_start for c in times if c.time_start], [c.time_end for c in times if c.time_end]
-            period = config.phrase(self.language, "deck", "period", start=min(starts)[:10],
-                                   end=max(ends)[:10]) if starts and ends else None
+            periods = [found for part in self.parts if (found := part.run.profile.period())]
+            period = config.phrase(self.language, "deck", "period", start=min(start for start, _ in periods),
+                                   end=max(end for _, end in periods)) if periods else None
             subtitle = " · ".join(filter(None, (period, self.sources(self.parts))))
         self.add(slides.cover_slide("S00", ascii_minus(self.report.title), subtitle=ascii_minus(subtitle)))
 
@@ -3934,7 +3932,7 @@ def section_plan(part: Part, failures: list[str]) -> dict[str, Any]:
                              if c.passed_hard_rules and c.registry_id != record.chosen]})
     return {
         "id": run.id, "title": part.title, "kind": run.spec.kind, "table": run.spec.table,
-        "source": run.profile.source, "rows": run.profile.n_rows, "question": run.spec.question,
+        "source": run.profile.source, "rows": run.profile.n_rows_analysed or run.profile.n_rows, "question": run.spec.question,
         "answer": {"text": answer.text, "facts": [_reference(fid, run.id) for fid in answer.fact_ids]},
         "findings": [{"title": _title(part, figure), "facts": [_reference(scoped_id(figure.title_fact_id, run.id), run.id)],
                       "chart": f"{run.id}_{figure.spec.id}", "sub_questions": list(figure.sub_question_ids)}

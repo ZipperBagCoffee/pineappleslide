@@ -619,7 +619,7 @@
   needs: []
   guideline_flags: [default_excluded, quantitative_reading_not_possible]
   draw_function: word_cloud
-  draw_options: {fixed_seed: true}
+  draw_options: {}
   status: not_yet
 
 - id: CH-0020
@@ -650,7 +650,7 @@
   needs: []
   guideline_flags: []
   draw_function: mekko
-  draw_options: {value_axis: units}
+  draw_options: {}
   status: not_yet
 
 - id: CH-0021
@@ -680,7 +680,7 @@
   needs: []
   guideline_flags: []
   draw_function: mekko
-  draw_options: {value_axis: units, sort: asc, cumulative_width_axis: true, allow_negative: true}
+  draw_options: {sort: asc, cumulative_width_axis: true, allow_negative: true}
   status: not_yet
 
 - id: CH-0022
@@ -1517,7 +1517,7 @@
   needs: []
   guideline_flags: [ibcs_discouraged]
   draw_function: pie
-  draw_options: {start: twelve_oclock, sort: desc, direct_labels: true}
+  draw_options: {sort: desc, direct_labels: true}
   status: not_yet
 
 - id: CH-0048
@@ -1744,7 +1744,7 @@
   needs: []
   guideline_flags: []
   draw_function: mekko
-  draw_options: {value_axis: percent}
+  draw_options: {}
   status: not_yet
 
 - id: CH-0055
@@ -4391,7 +4391,7 @@
   needs: []
   guideline_flags: []
   draw_function: composite_layout
-  draw_options: {slots: [chart, chart], relation: stated}
+  draw_options: {slots: [chart, chart]}
   status: not_yet
 
 - id: CH-0136

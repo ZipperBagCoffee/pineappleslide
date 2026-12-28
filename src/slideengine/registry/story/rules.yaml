@@ -42,7 +42,7 @@ asks_count: '\bhow many\b|몇|개수|건수'      # a question whose answer is a
 additive_views:     # with no spread between the curves, the individual view repeats the average view of the same feature
   average: CH-1167      # SPC-167 partial dependence
   individual: CH-1169   # SPC-169 individual conditional expectation
-  max_spread: 1.0e-6    # An additive model leaves only rounding error (about 4e-14 measured)
+  max_spread: 1.0e-6    # An additive model leaves only rounding error
 semantic:           # verify/semantic.py. Both shares are engine defaults (SEM-2, SEM-3)
   zero_share: 0.5       # a mean over at least this share of zeros must say which rows it covers
   missing_share: 0.05   # a missing or excluded part that moves this much of the change must be named
@@ -51,7 +51,7 @@ semantic:           # verify/semantic.py. Both shares are engine defaults (SEM-2
   subgroups_doubt: '\b(uncertain|inconclusive|except|not (all )?(clear|significant)|unclear|(cross(es)?|includes?) (zero|0|1|no difference))\b|불확실|예외|제외하면|0을 포함|1을 포함|유의하지'
   nothing_unusual: '\bno (anomal|unusual|abnormal)|\b0 periods\b|\bwithin (its|the) (normal|expected|usual)|이상 (기간|징후)(이|가|은|는)? 없|정상 범위'
   shift_explained: 'level shift|single periods?|individual periods?|steady trend|수준 변화|개별 기간'
-  zeros_explained: '\b(all|per) (rows?|visitors?|users?|customers?|sessions?)\b|\b(per|among) (buyers?|purchasers?|orders?)\b|\b(including|most of them|mostly) zeros?\b|전체 (행|방문자|사용자|고객)|방문자당|사용자당|구매자|0인|0을 포함'
+  zeros_explained: '\b(all|per) (rows?|visitors?|users?|customers?|sessions?)\b|\bper orders?\b|\b(including|most of them|mostly) zeros?\b|전체 (행|방문자|사용자|고객)|방문자당|사용자당|0인|0을 포함'
   missing_explained: '\b(missing|unassigned|unrecorded|not recorded|no category|excluded|excludes|left out|do(es)? not add up)\b|누락|결측|미분류|미기재|제외'
 effects:            # definitions of effects by their no-effect value: 1 for a ratio, 0 for a difference
   ratio: '^(?:(?:Hazard|Odds|Risk|Rate) ratio|Mean ratio per unit) '

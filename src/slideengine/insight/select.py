@@ -4,8 +4,7 @@
 
 Stats-only detection, gates (trivial, repeated, many tests, reversal), then
 priority = relevance x (strength, impact) x novelty, at least one exhibit per deciding sub-question.
-Weights, limits and rule ids are data in `registry/insight/`. Nothing here knows a method, a chart or
-a field by name.
+Weights, limits and rule ids are data in `registry/insight/`.
 """
 
 from __future__ import annotations

@@ -116,7 +116,6 @@ archetypes:
       - {name: log_scale, type: bool, default: false, meaning: logarithmic value axis; a hard rule removes it on bar and area archetypes}
       - {name: value_axis, values: [units, percent], default: units, meaning: value axis in the data's units or as a share of the whole}
       - {name: level, values: [all, top_only], default: all, meaning: which level of a hierarchy the bars show}
-      - {name: stack, values: [none, stacked, percent, diverging, centered], default: none, meaning: 'how series share a bar or band: stacked = summed, percent = each bar or time point scaled to 100 %, diverging = centred on a neutral point, centered = stream around a middle line'}
       - {name: indent_levels, type: bool, default: false, meaning: 'indent the category labels by hierarchy level, parents before children'}
 
   - name: grouped_bar
@@ -135,7 +134,7 @@ archetypes:
       - {name: zero_baseline, type: bool, default: true, meaning: the value axis starts at zero}
       - {name: log_scale, type: bool, default: false, meaning: logarithmic value axis; a hard rule removes it on bar and area archetypes}
       - {name: arrangement, values: [side_by_side, overlapped], default: side_by_side, meaning: 'bars of one category next to each other, or the reference bar behind the actual bar'}
-      - {name: scenario_styles, type: bool, default: false, meaning: 'fill style tells the scenario (actual solid, plan outlined, forecast hatched) instead of colour'}
+      - {name: scenario_styles, type: bool, default: false, meaning: 'with overlapped bars, the reference is an outline and the actual a solid bar'}
 
   - name: small_multiples
     description: The same chart repeated in a grid, in tiers or as a matrix, one panel per group or measure.
@@ -160,7 +159,7 @@ archetypes:
       - {name: value_axes, values: [shared, independent], default: shared, meaning: panels share one value scale or each has its own; a hard rule removes independent scales for the same measure}
       - {name: max_panels, type: number, default: 25, meaning: most panels on one slide}
       - {name: mean_line, type: bool, default: false, meaning: mean line in each panel}
-      - {name: diagonal, values: [none, histogram, density], default: none, meaning: what the diagonal panels of a matrix show}
+      - {name: diagonal, values: [none, histogram], default: none, meaning: what the diagonal panels of a matrix show}
 
   - name: lollipop
     description: A stem with a dot at the value for each category.
@@ -239,7 +238,7 @@ archetypes:
       - {name: category, types: [N], required: true, multiple: true, max_count: 3}
       - {name: value, types: [Q], required: true, multiple: false, max_count: 1}
     options:
-      - {name: sort, values: [none, asc, desc, auto], default: none, meaning: 'order of the categories by sort_by: none keeps the given order (time, ordinal or document order); auto = desc unless the category field is time or ordinal'}
+      - {name: sort, values: [none, asc, desc], default: none, meaning: 'order of the categories by sort_by: none keeps the given order (time, ordinal or document order)'}
       - {name: layout, values: [row, packed], default: packed, meaning: arrangement of the marks or panels}
       - {name: nested, type: bool, default: false, meaning: circles of a lower level sit inside their parent}
 
@@ -284,8 +283,7 @@ archetypes:
     fields:
       - {name: word, types: [N], required: true, multiple: false, max_count: 1}
       - {name: frequency, types: [Q], required: true, multiple: false, max_count: 1}
-    options:
-      - {name: fixed_seed, type: bool, default: true, meaning: fixed random seed so the layout is the same on every run}
+    options: []
 
   - name: mekko
     description: Bars whose width is a second quantity; with series, each column is a 100 % stack (Marimekko, mosaic).
@@ -297,11 +295,10 @@ archetypes:
       - {name: width, types: [Q], required: false, multiple: false, max_count: 1}
       - {name: series, types: [N], required: false, multiple: false, max_count: 1}
     options:
-      - {name: sort, values: [none, asc, desc, auto], default: none, meaning: 'order of the categories by sort_by: none keeps the given order (time, ordinal or document order); auto = desc unless the category field is time or ordinal'}
+      - {name: sort, values: [none, asc, desc], default: none, meaning: 'order of the categories by sort_by: none keeps the given order (time, ordinal or document order)'}
       - {name: sort_by, values: [value, width], default: value, meaning: 'what sort orders by when it is not the value field: a field name or a derived key the archetype names (range, median, estimate, share_positive, first_segment, value_a, difference)'}
       - {name: zero_baseline, type: bool, default: true, meaning: the value axis starts at zero}
       - {name: log_scale, type: bool, default: false, meaning: logarithmic value axis; a hard rule removes it on bar and area archetypes}
-      - {name: value_axis, values: [units, percent], default: units, meaning: value axis in the data's units or as a share of the whole}
       - {name: cumulative_width_axis, type: bool, default: false, meaning: the width axis shows cumulative width (cost curve)}
       - {name: allow_negative, type: bool, default: false, meaning: bars may go below zero}
       - {name: shading, values: [series, residual], default: series, meaning: 'tile colour: the series, or the residual from an independence model (mosaic plot)'}
@@ -349,7 +346,6 @@ archetypes:
       - {name: connect, type: bool, default: true, meaning: join the points with a line}
       - {name: markers, type: bool, default: false, meaning: draw a marker at each data point}
       - {name: connect_gaps, type: bool, default: false, meaning: join the line across missing points; a hard rule removes it}
-      - {name: break_at_gaps, type: bool, default: true, meaning: break the line where points are missing}
       - {name: annotate_gaps, type: bool, default: false, meaning: write a note at each gap}
       - {name: end_values, type: bool, default: false, meaning: print the last value at the end of each line}
       - {name: y_from_zero, type: bool, default: false, meaning: the y axis starts at zero}
@@ -357,13 +353,11 @@ archetypes:
       - {name: y_scale, values: [linear, log], default: linear, meaning: scale of the y axis}
       - {name: fill_between, values: [none, by_sign], default: none, meaning: 'fill the gap between two lines, coloured by which one is on top'}
       - {name: style, values: [lines, spaghetti], default: lines, meaning: 'spaghetti = many thin muted lines, one per unit'}
-      - {name: center_line, type: bool, default: false, meaning: draw the mean or median line over the individual lines}
+      - {name: center_line, type: bool, default: false, meaning: draw the mean line over the individual lines}
       - {name: context_style, values: [faint, dashed], default: faint, meaning: how the context column is drawn behind the main line}
       - {name: reference_series, type: list, default: [], meaning: 'names of series drawn as dashed reference lines (benchmark, naive forecast, perfect and random model)'}
-      - {name: index_base, type: number, default: 100, meaning: value of the index at its base point}
       - {name: count_panel, type: bool, default: false, meaning: small panel below with the count behind each point}
       - {name: highlight_count, type: number, default: 1, meaning: 'how many series highlight: top accents'}
-      - {name: forecast_style, values: [solid, dashed], default: dashed, meaning: line style of the forecast part}
 
   - name: step_line
     description: A line that holds its value until the next change.
@@ -383,7 +377,6 @@ archetypes:
       - {name: gap_label, type: string, default: No data, meaning: caption at gaps}
       - {name: markers, type: bool, default: null, meaning: mark step changes by default for one line without bands}
       - {name: connect_gaps, type: bool, default: false, meaning: join the line across missing points; a hard rule removes it}
-      - {name: break_at_gaps, type: bool, default: true, meaning: break the line where points are missing}
       - {name: annotate_gaps, type: bool, default: false, meaning: write a note at each gap}
       - {name: y_from_zero, type: bool, default: false, meaning: the y axis starts at zero}
       - {name: x_scale, values: [linear, log], default: linear, meaning: scale of the x axis}
@@ -405,7 +398,6 @@ archetypes:
       - {name: zero_baseline, type: bool, default: true, meaning: the value axis starts at zero}
       - {name: log_scale, type: bool, default: false, meaning: logarithmic value axis; a hard rule removes it on bar and area archetypes}
       - {name: connect_gaps, type: bool, default: false, meaning: join the line across missing points; a hard rule removes it}
-      - {name: break_at_gaps, type: bool, default: true, meaning: break the line where points are missing}
       - {name: annotate_gaps, type: bool, default: false, meaning: write a note at each gap}
 
   - name: stacked_area
@@ -516,7 +508,7 @@ archetypes:
     options:
       - {name: band_label, type: string, default: null, meaning: description of the fitted interval}
       - {name: funnel_axis, type: string, default: x, meaning: y for inverted standard errors with horizontal limits}
-      - {name: color_by, values: [none, category, third_measure], default: none, meaning: 'what colour tells: the sign of the value, good against bad, the series or category, a third quantity, statistical significance, the cluster, or the speed of a field'}
+      - {name: color_by, values: [none, third_measure], default: none, meaning: 'what colour tells: the sign of the value, good against bad, the series or category, a third quantity, statistical significance, the cluster, or the speed of a field'}
       - {name: connect, type: bool, default: false, meaning: join the points with a line}
       - {name: x_scale, values: [linear, log], default: linear, meaning: scale of the x axis}
       - {name: y_scale, values: [linear, log], default: linear, meaning: scale of the y axis}
@@ -530,11 +522,10 @@ archetypes:
       - {name: label_points, values: [none, all, selected, outliers], default: none, meaning: which points get a text label}
       - {name: marginals, values: [none, histogram, density], default: none, meaning: distribution of each variable drawn on the top and right margins}
       - {name: ellipse, type: bool, default: false, meaning: confidence ellipse per group}
-      - {name: jitter, type: bool, default: false, meaning: small random shift against overplotting}
+      - {name: jitter, type: bool, default: false, meaning: small even shift against overplotting}
       - {name: zero_line, type: bool, default: false, meaning: 'a line at y = 0, the level residuals are read against'}
       - {name: equal_axes, type: bool, default: false, meaning: same scale and range on both axes}
       - {name: axis_ticks, type: bool, default: true, meaning: false hides tick values when the axes carry no meaning}
-      - {name: axis_label_suffix, values: [none, explained_variance], default: none, meaning: text added to the axis titles}
       - {name: rasterize_points, type: bool, default: false, meaning: draw the point layer as a raster image so large point counts do not bloat the file}
       - {name: median_lines, type: bool, default: false, meaning: median line on each axis}
       - {name: group_means, type: bool, default: false, meaning: mark the mean of each group}
@@ -613,11 +604,10 @@ archetypes:
       - {name: category, types: [N], required: true, multiple: false, max_count: 1}
       - {name: value, types: [Q], required: true, multiple: false, max_count: 1}
     options:
-      - {name: sort, values: [none, asc, desc, auto], default: none, meaning: 'order of the categories by sort_by: none keeps the given order (time, ordinal or document order); auto = desc unless the category field is time or ordinal'}
+      - {name: sort, values: [none, asc, desc], default: none, meaning: 'order of the categories by sort_by: none keeps the given order (time, ordinal or document order)'}
       - {name: hole, type: bool, default: false, meaning: ring instead of a full disc (donut)}
       - {name: half, type: bool, default: false, meaning: half circle}
       - {name: center_value, type: bool, default: false, meaning: print the total or the key figure in the hole}
-      - {name: start, values: [twelve_oclock], default: twelve_oclock, meaning: where the first mark starts}
 
   - name: stacked_bar
     description: 'Bars split into series segments: summed, scaled to 100 % or centred on a neutral point.'
@@ -632,7 +622,7 @@ archetypes:
       - {name: category, types: [N, O, T], required: false, multiple: false, max_count: 1}
     options:
       - {name: orientation, values: [h, v], default: v, meaning: 'h = categories down the side with horizontal marks, v = categories along the bottom with vertical marks'}
-      - {name: sort, values: [none, asc, desc, auto], default: none, meaning: 'order of the categories by sort_by: none keeps the given order (time, ordinal or document order); auto = desc unless the category field is time or ordinal'}
+      - {name: sort, values: [none, asc, desc], default: none, meaning: 'order of the categories by sort_by: none keeps the given order (time, ordinal or document order)'}
       - {name: sort_by, values: [value, first_segment, share_positive], default: value, meaning: 'what sort orders by when it is not the value field: a field name or a derived key the archetype names (range, median, estimate, share_positive, first_segment, value_a, difference)'}
       - {name: zero_baseline, type: bool, default: true, meaning: the value axis starts at zero}
       - {name: log_scale, type: bool, default: false, meaning: logarithmic value axis; a hard rule removes it on bar and area archetypes}
@@ -701,7 +691,7 @@ archetypes:
       - {name: orientation, values: [h, v], default: h, meaning: 'h = categories down the side with horizontal marks, v = categories along the bottom with vertical marks'}
       - {name: sort, values: [none, asc, desc, auto], default: none, meaning: 'order of the categories by sort_by: none keeps the given order (time, ordinal or document order); auto = desc unless the category field is time or ordinal'}
       - {name: sort_by, values: [estimate, category], default: estimate, meaning: 'what sort orders by when it is not the value field: a field name or a derived key the archetype names (range, median, estimate, share_positive, first_segment, value_a, difference)'}
-      - {name: color_by, values: [none, significance, series], default: none, meaning: 'what colour tells: the sign of the value, good against bad, the series or category, a third quantity, statistical significance, the cluster, or the speed of a field'}
+      - {name: color_by, values: [none, significance], default: none, meaning: 'what colour tells: the sign of the value, good against bad, the series or category, a third quantity, statistical significance, the cluster, or the speed of a field'}
       - {name: connect, type: bool, default: false, meaning: join the points with a line}
       - {name: mark, values: [point, bar], default: point, meaning: shape of the mark}
       - {name: graded, type: bool, default: false, meaning: 'several nested intervals per row, thicker for the narrower level'}
@@ -730,7 +720,7 @@ archetypes:
       - {name: mirrored, type: bool, default: false, meaning: two groups back to back on a shared axis}
       - {name: density, type: bool, default: false, meaning: 'bar height is density, not count'}
       - {name: bin_width, type: number, default: null, meaning: width of a bin; empty lets the engine choose}
-      - {name: overlay_curve, values: [none, normal, fitted], default: none, meaning: distribution curve drawn over the bars}
+      - {name: overlay_curve, values: [none, normal], default: none, meaning: distribution curve drawn over the bars}
       - {name: stats_box, type: bool, default: false, meaning: text box with the statistics that go with the picture (capability indices)}
       - {name: density_fit, values: [none, each_side], default: none, meaning: density estimate fitted separately on each side of the reference line}
 
@@ -745,7 +735,6 @@ archetypes:
     options:
       - {name: rug, type: bool, default: false, meaning: show sample locations}
       - {name: bandwidth, type: number, default: null, meaning: kernel bandwidth}
-      - {name: overlay_groups, type: bool, default: false, meaning: draw the groups over each other on one axis}
       - {name: bundle, values: [none, predictive_draws], default: none, meaning: one faint curve per draw behind the main curve}
       - {name: shade_overlap, type: bool, default: false, meaning: shade the region where two curves overlap}
 
@@ -760,7 +749,6 @@ archetypes:
     options:
       - {name: orientation, values: [h, v], default: v, meaning: 'h = categories down the side with horizontal marks, v = categories along the bottom with vertical marks'}
       - {name: sort, values: [none, asc, desc, auto], default: none, meaning: 'order of the categories by sort_by: none keeps the given order (time, ordinal or document order); auto = desc unless the category field is time or ordinal'}
-      - {name: sort_by, values: [median], default: median, meaning: 'what sort orders by when it is not the value field: a field name or a derived key the archetype names (range, median, estimate, share_positive, first_segment, value_a, difference)'}
       - {name: kind, values: [box, letter_value], default: box, meaning: which member of the family to draw}
       - {name: overlay_points, type: bool, default: false, meaning: draw the individual points over the summary}
 
@@ -826,7 +814,7 @@ archetypes:
       - {name: sort, values: [none, asc, desc, auto], default: desc, meaning: 'order of the categories by sort_by: none keeps the given order (time, ordinal or document order); auto = desc unless the category field is time or ordinal'}
       - {name: zero_baseline, type: bool, default: true, meaning: the value axis starts at zero}
       - {name: log_scale, type: bool, default: false, meaning: logarithmic value axis; a hard rule removes it on bar and area archetypes}
-      - {name: cumulative_line, type: bool, default: true, meaning: cumulative-share line on a second 0 to 100 % axis}
+      - {name: cumulative_line, type: bool, default: true, meaning: running total as a line on the scale of the bars}
       - {name: other_last, type: bool, default: false, meaning: an 'Other' category goes last whatever its size}
 
   - name: ridgeline
@@ -863,7 +851,7 @@ archetypes:
       - {name: triangle, values: [full, lower, upper], default: full, meaning: which half of a symmetric matrix to show}
       - {name: square, type: bool, default: false, meaning: square cells}
       - {name: same_order, type: bool, default: false, meaning: rows and columns in the same order}
-      - {name: order, values: [given, cluster, geographic], default: given, meaning: order of rows and columns}
+      - {name: order, values: [given, cluster], default: given, meaning: order of rows and columns}
       - {name: dendrograms, type: bool, default: false, meaning: cluster trees along the top and side}
       - {name: color_bins, values: [none, significance_levels], default: none, meaning: colour by class instead of a continuous scale}
       - {name: top_line, type: bool, default: false, meaning: line above the matrix with one value per column}
@@ -1112,7 +1100,6 @@ archetypes:
       - {name: direction, type: string, default: null, meaning: row or column arrangement}
       - {name: slots, type: list, default: [], meaning: the parts of the layout in order; each is filled by a chart of the deck}
       - {name: share_value_axis, type: bool, default: false, meaning: the parts share one value axis}
-      - {name: relation, values: [none, stated], default: none, meaning: how the charts relate is written on the slide}
 
   - name: annotation_overlay
     description: A layer of shaded periods, summary or threshold lines, or difference arrows on top of a base chart.
@@ -1133,7 +1120,7 @@ archetypes:
       - {name: note_y, types: [Q], required: false, multiple: false, max_count: 1}
     options:
       - {name: value_axis, type: string, default: null, meaning: value axis of the base chart}
-      - {name: beyond, type: string, default: above, meaning: side of the limit to shade}
+      - {name: beyond, type: string, default: above, meaning: side of the limit whose marks take the accent colour}
       - {name: base, type: mapping, default: null, meaning: base chart specification}
       - {name: kind, values: [period_shading_and_event_labels, summary_or_threshold_line, difference_or_growth_arrow], default: summary_or_threshold_line, meaning: which member of the family to draw}
 
@@ -1150,7 +1137,7 @@ archetypes:
       - {name: mode, values: [one_sample, two_sample], default: one_sample, meaning: which variant of the form to draw}
       - {name: x_scale, values: [linear, log], default: linear, meaning: scale of the x axis}
       - {name: band, values: [none, confidence], default: none, meaning: 'what the shaded band is: confidence or prediction interval, forecast quantiles, spread across folds or runs, or an envelope around a moving average; several lower/upper pairs are drawn as graded bands'}
-      - {name: label_points, values: [none, all, selected, outliers], default: none, meaning: which points get a text label}
+      - {name: label_points, values: [none, outliers], default: none, meaning: which points get a text label}
       - {name: distribution, values: [normal, half_normal, uniform, lognormal, exponential, weibull, extreme_value, chosen], default: normal, meaning: theoretical distribution; chosen = the one the analysis selected}
       - {name: scale, values: [quantile, probability, neg_log10, cumulative_hazard], default: quantile, meaning: 'what both axes show: quantiles (Q-Q), probabilities (P-P), -log10 p, or cumulative hazard'}
       - {name: probability_axis, type: bool, default: false, meaning: probability-scaled axis with percent labels}
@@ -1510,7 +1497,7 @@ archetypes:
       - {name: size, types: [Q], required: false, multiple: false, max_count: 1}
       - {name: count, types: [Q], required: false, multiple: false, max_count: 1}
     options:
-      - {name: kind, values: [xbar_r, xbar_s, i_mr, p, np, c, u, laney, ewma, cusum, hotelling_t2, run], default: i_mr, meaning: which member of the family to draw}
+      - {name: kind, values: [xbar_r, xbar_s, i_mr, p, np, c, u, laney, ewma, cusum, hotelling_t2, run], default: xbar_r, meaning: which member of the family to draw}
       - {name: center, values: [mean, median], default: mean, meaning: 'centre line of the chart: mean or median'}
       - {name: panels, type: list, default: [], meaning: the panels in order}
       - {name: stepped_limits, type: bool, default: false, meaning: control limits change with the subgroup size}

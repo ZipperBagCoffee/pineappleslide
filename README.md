@@ -20,7 +20,7 @@ Give PineappleSlide a question and data files. It writes a report that a colleag
 5. **The check.** Somebody who does not know the calculation takes the finished pages at their word and counts in the raw data. An expert names what is wrong on them, and it is corrected or taken off. What is still open is told in `record/summary.md`.
 6. **The files.** Three formats that are compared page by page, and scripts that are run again in an empty folder and must give the same numbers and pictures.
 
-A report on two small tables took Claude 16 minutes and 18 calls to the model, about $5 at list prices, as measured with a draft of this version on one question. Two pages of a finished report were changed in 5 minutes for $0.74. Other questions, larger data and other models take more or less; Codex and agy do not tell a cost. A run that meets the usage limit of your account stops and goes on with the same command.
+A report on two small tables took Claude 16 minutes and 18 calls to the model, about $5 at list prices, as measured on one question. Two pages of a finished report were changed in 5 minutes for $0.74. Other questions, larger data and other models take more or less; Codex and agy do not tell a cost. A run that meets the usage limit of your account stops and goes on with the same command.
 
 ## Plugin & Skill Installation (Zero Manual `pip install`)
 

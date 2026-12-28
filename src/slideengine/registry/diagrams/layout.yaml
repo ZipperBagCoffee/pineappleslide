@@ -3,7 +3,7 @@
 #
 # Every value names its source. proposed: true = no outside source fixes it.
 # Lengths are in pixels of the slide canvas (1280 x 720); the picture is drawn at that size.
-# Text sizes are not here: nodes use the theme's chart_text and shrink no further than
+# Text sizes are not here: nodes use the theme's body size (a 2x2 and a timeline: chart_text) and shrink no further than
 # chart_text_min (registry/theme); line labels and notes use chart_text_min.
 # What a node style looks like (fill, border, padding) is in draw/diagram.py (NODE_STYLES),
 # because the drawing code travels inside the generated script.
@@ -18,7 +18,7 @@ slots:                     # slide slot (registry/layouts.yaml: layout, slot) ea
   driver_tree: [evidence_wide, figure]
 
 common:
-  icon_px: {value: 34, source: "engine default: side of a pictogram, about two lines of node text", proposed: true}
+  icon_px: {value: 34, source: "engine default: side of a pictogram", proposed: true}
   min_nodes: {value: 3, source: "J2: 2 elements or fewer are written as a sentence", proposed: true}
   max_emphasis: {value: 2, source: "accent on 1 or 2 elements (Kosslyn et al. 2012)", proposed: false}
   max_label_lines: {value: 2, source: "a node name has at most 2 lines", proposed: true}

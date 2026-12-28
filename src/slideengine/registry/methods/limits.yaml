@@ -61,7 +61,7 @@ decomposition:
   rows_per_period_min: {value: 10, proposed: true, source: "TRV-4 in registry/insight/filters.yaml (min_n): a mean of fewer rows is fragile"}
   categories_told: {value: 3, proposed: true, source: "engine default: the largest categories get facts of their own, the table holds all of them"}
   steps_max: {value: 8, source: "chart GEN-087: 3 to 10 bars, two of which are the first and the last period"}
-  concentration_shares: {value: [0.5, 0.8], source: "Tableau Pulse documentation: a few members hold 50 % or more; the Pareto chart marks the 50 % and 80 % points"}
+  concentration_shares: {value: [0.5, 0.8], source: "Tableau Pulse documentation: a few members hold 50 % or more; the Pareto chart marks 80 %"}
 
 time_series:
   holdout_span_factor: {value: 2, proposed: true, source: "hold-out policy: training history longer than evaluation window"}

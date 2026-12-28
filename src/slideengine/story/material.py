@@ -34,7 +34,7 @@ def record_counts(ledger, profile, sources=(), *, section=None):
     raw = profile.n_rows_in_file if profile.n_rows_in_file is not None else profile.n_rows
     values = {
         "@rows_in_file": (raw, "Input rows"),
-        "@rows_analysed": (profile.n_rows, "Analyzed rows"),
+        "@rows_analysed": (profile.n_rows_analysed or profile.n_rows, "Analyzed rows"),
         "@rows_removed": (raw - profile.n_rows, "Exact duplicate rows removed"),
     }
     for fact in ledger.facts:
@@ -162,6 +162,8 @@ class StoryReport:
             f.record.profile_snapshot["rendered"] = shown
             f.record.profile_snapshot["drawing_errors"] = self.audit.failures[start:]
         for entry in diagrams.diagrams:
+            if entry.decision.case == "count_flow" and profile.n_rows_analysed:
+                continue                        # it ends on the rows of the whole table
             if not entry.drawn:
                 if entry.decision.include or (entry.decision.case == "reference_text" and inputs.reference_text_path):
                     self.omitted.append(f"{entry.decision.case}: {entry.rejected}")
@@ -241,7 +243,7 @@ def state_declared(ledger, inputs, profile):
         if shared and shared & {str(name) for name in fact.params.get("categories") or [part.value for part in fact.focus]}:
             fact.params["role_label"] = label
         if dated and amount and fact.aggregation == "sum" and not fact.subspace and time.name not in (fact.breakdown, column):
-            fact.params.update(span_field=time.name, span_from=time.time_start[:cut], span_to=time.time_end[:cut])
+            fact.params.update(span_field=time.name, span_from=profile.period()[0][:cut], span_to=profile.period()[1][:cut])
 
 
 def sample_fact(fact, ledger):

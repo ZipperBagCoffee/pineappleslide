@@ -858,7 +858,7 @@ def sample_ratio(task: MethodTask) -> MethodOutput:
     frame = task.complete(group.column)
     labels = frame[group.column].astype(str)
     counts = labels.value_counts().reindex(group.levels)
-    expected = np.full(len(counts), counts.sum() / len(counts))        # limits: experiment.designed_share = equal
+    expected = np.full(len(counts), counts.sum() / len(counts))
     chi2, p_value = stats.chisquare(counts.values, expected)
     threshold = task.limit("experiment.srm_p_threshold")
     other = group.others[0]
@@ -921,7 +921,7 @@ def experiment_design(task: MethodTask) -> MethodOutput:
             _exposure_curve(task, output)
         return output
     # Reuse the comparison and segment estimators. Identical pictures from
-    # A02/A11, B13 or the SRM check are folded by the deck's same-picture rule.
+    # A02/A12, B13 or the SRM check are folded by the deck's same-picture rule.
     binary = task.measure.outcome_type == "binary"
     metric = task.measure.field
     observed = frame.dropna(subset=[metric])

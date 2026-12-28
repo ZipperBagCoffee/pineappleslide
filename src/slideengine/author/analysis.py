@@ -98,7 +98,9 @@ def _counted(model: Model, words: str, brief: Brief, path: Path) -> tuple[str, l
 
 
 def tested(model: Model, task: str, words: str, brief: Brief, path: Path) -> str:
-    """The code of the tests an expert wrote on the raw data, and what it printed. Both stay in the record."""
+    """The code of the tests an expert wrote on the raw data, and what it printed. Both stay in the record, and those of an earlier answer go."""
+    for name in (".py", ".txt"):
+        path.with_suffix(name).unlink(missing_ok=True)
     code, printed = model.ask(task, words, lambda answer: run_tests(answer, brief))
     keep_tests(path, code, printed)
     return f"{code}{PRINTED}{printed}"

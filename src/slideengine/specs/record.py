@@ -59,7 +59,6 @@ class ChartDecisionRecord(Spec):
     decisive_rules: list[str] = Field(default_factory=list)
     points: list[DecisionPoint]
     complexity_adjustments: list[ComplexityAdjustment] = Field(default_factory=list)
-    llm_second_opinion: str | None = None   # recorded only; never changes the choice
     # Chart id that already makes this chart's point: this one was selected but not published on a slide of its own.
     merged_into: str | None = None
 

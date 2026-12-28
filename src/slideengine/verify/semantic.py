@@ -104,7 +104,7 @@ def _data_months(scope: Scope) -> tuple[list[tuple[int, int]], str, str] | None:
     column = next((c for c in columns if c.name == field), columns[0] if columns else None)
     if column is None:
         return None
-    start, end = column.time_start[:10], column.time_end[:10]
+    start, end = column.name == field and getattr(scope.profile, "dates_analysed", None) or (column.time_start[:10], column.time_end[:10])
     if asked is not None:                            # the question can limit the analysis to a part of the data
         start = max(start, (asked.start or start)[:10])
         end = min(end, asked.end[:10]) if asked.end else end

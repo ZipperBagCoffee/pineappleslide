@@ -230,7 +230,6 @@ def draw_composite_layout(data, fields, options, style):
              shares     share of the picture per slot (default: see CP_SHARES)
              share_value_axis  False (default); True gives every part the same y range and keeps the
                         tick labels on the first part only
-             relation   "none" or "stated": how the charts relate is written on the slide, not in the picture
     With a zoom_panel slot the x range of that panel is shaded on the first chart.
     With a choropleth slot the bars of the other parts take the map's colour for their value (one
     colour scale for both), and a bar emphasised in its part gets the dark outline the map gives

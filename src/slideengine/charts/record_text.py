@@ -76,7 +76,7 @@ def decisions_markdown(log: DecisionLog, title: str = "Chart decisions") -> str:
     rules = load_selection_rules()
     lines = [f"# {title}", "",
              "One paragraph per chart, in deck order. Rule ids refer to the files in `slideengine/registry/charts/` "
-             "(decision rows A1 to K2, hard rules HR, deck rules DK, selection rules).", ""]
+             "(decision rows, hard rules HR, deck rules DK, selection rules).", ""]
     for record in log.records:
         lines += [_paragraph(record, rules), ""]
     return "\n".join(lines)

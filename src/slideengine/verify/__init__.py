@@ -1,1 +1,1 @@
-"""Checks on the written outputs: three-format comparison and script re-run."""
+"""Checks on the deck and on the written outputs."""

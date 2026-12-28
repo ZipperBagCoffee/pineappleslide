@@ -152,7 +152,7 @@ class Review:
         before, task = self.report, story_task(self.brief, self.findings)
         words = prompt("editor", before=task, ids=", ".join(page.id for page in before.story.pages), story=as_json(before.story), faults=_listed(faults), only=self._only_these())
         answers, after, redraw = self.model.ask("editor", words, lambda answer: self._changes(answer, len(faults), drawn=pages is not None), _named(pages or []))
-        after = settle(self.model, after, self.brief, self.findings, task)
+        after = settle(self.model, after, self.brief, self.findings, task, before.story)
         after = _back(after, before.story, self._unasked(after))        # who made it fit may have changed another page
         if after != before.story or redraw:
             self.model.say(f"  the editor changes {sum(page not in before.story.pages for page in after.pages) + (after.cover() != before.story.cover())} pages")

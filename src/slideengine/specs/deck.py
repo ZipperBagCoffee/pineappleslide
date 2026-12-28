@@ -99,7 +99,7 @@ Element = Annotated[Union[TextElement, FigureElement, ShapeElement], Field(discr
 class Slide(Spec):
     id: str                                 # "S01", "S02", ...
     kind: SlideKind
-    layout: str                             # name in registry/layouts.yaml
+    layout: str                             # name in registry/layouts.yaml; "authored" for a page of `run`
     elements: list[Element]
     sub_question_id: str | None = None
     fact_ids: list[str] = Field(default_factory=list)

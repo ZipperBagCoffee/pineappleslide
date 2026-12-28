@@ -5,7 +5,7 @@
 
 A diagram is drawn only when its structure fits its template, every element has found
 evidence, its numbers add up and it fits its picture. Otherwise it is not drawn and the
-plan says why; nothing is drawn in a weaker form instead. The plan keeps, for every case,
+plan says why. The plan keeps, for every case,
 the decision (with the selection table row), the structure, the scene, and the evidence
 record (element -> evidence -> claim status).
 """
@@ -123,7 +123,7 @@ def plan_diagrams(inputs: RunInputs, profile: DataProfile, ledger: FactLedger, c
     `stages`: later filtering steps of the analysis for the count flow. `decompositions`: metrics that are
     sums or products of other facts, beyond those the ledger states itself. `sizes`: picture size per case
     ("count_flow", "reference_text", "driver_tree"); default is the slide slot named in registry/diagrams/layout.yaml.
-    A model call that fails (LlmError) stops the run; an unusable or ungrounded proposal only stops that diagram.
+    A model call that fails raises LlmError; an unusable or ungrounded proposal only stops that diagram.
     """
     sizes = sizes or {}
 

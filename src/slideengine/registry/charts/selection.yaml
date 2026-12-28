@@ -1,5 +1,5 @@
 # Rules of chart selection that are not rows of the decision table, hard rules or the priority list.
-# Selection code evaluates these; it has no branch on a chart, method or field name.
+# Selection code evaluates these.
 # `proposed: true` marks what no outside source fixes.
 
 settings:
@@ -234,7 +234,7 @@ item_transforms:
   source: "registry/charts/archetypes.yaml (transforms) mapped to specs/figure.py Transform by the engine"
 
 # Ids the selection engine itself cites in a decision record, with the sentence the readable record prints.
-# Decision rows (A1 to K2), hard rules (HR-..), deck rules (DK-..) and the rules above carry their own text.
+# Decision rows, hard rules (HR-..), deck rules (DK-..) and the rules above carry their own text.
 engine_rules:
   PATH-REQUESTED: "the chart was asked for by name"
   PATH-METHOD: "the analysis method has standard output charts; one of them is used"
@@ -728,7 +728,6 @@ handover:
     "showing markers": {options: {markers: true}}
     "stacked histogram": {archetypes: [histogram], options: {stack: stacked}}
     "vertical bars with rotated labels": {options: {orientation: v}, shape: {labels_fit: false}}
-    "forecast drawn with the same solid line as the actual": {options: {forecast_style: solid}}
     "unequal bin widths": {shape: {unequal_bins: true}}
     "bars at uneven intervals": {shape: {regular_interval: false}}
     "leaving slices out": {archetypes: [pie], shape: {missing_slices: true}}

@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.2.18 (2026-12-28)
+
+### Fixed
+
+- A finished report that holds a typed number opens again and can be changed and exported. The summary names each such number, since nobody has checked where it comes from. When a page is changed, a fault that was on another page before does not go back to the writer.
+- When a plan cannot be changed as `--change` says, the plan stays as it was, and the next run goes on from it. The change stayed on record, and every later run failed at it again.
+- When the second count of the answer fails, the count of an earlier answer no longer lies beside it.
+- Tables and columns whose names hold two underscores in a row, such as "temp__c", can be used in the calculation and in the pictures.
+- `quick` and `compose`: when the question asks for a part of the data, the first page and the cover give the number and the dates of the rows that were used. They gave those of the whole file.
+- `quick` and `compose`: a next step about the difference inside one group names the group. When one group is unclear by itself but the groups do not clearly differ from each other, the step says to take one decision for all of them.
+- `quick` and `compose`: the source line of a picture of several groups counts the rows of all of them, also when the title is about one.
+- `quick` and `compose`: where a difference could still be zero, the next step says to hold and no longer asks for more data. Often there was enough data, and the difference was small. When the interval lies within the margin given with the question, the step says to treat the groups as equal.
+- `quick` and `compose`: the title of a mean over all rows no longer speaks of a part of them, such as buyers, when the zeros of the others are in the mean.
+- Descriptions, comments and help texts that said something the engine does not do are corrected.
+
+### Changed
+
+- A text beside a picture has no heading of its own any more. In a trial with two questions the headings mostly said once more what the text or the title said.
+
+### Removed
+
+- Options and option values of charts that no picture ever showed: each was either refused or read by nothing. The pictures stay as they were.
+- The settings and packages for tests in `pyproject.toml`. The tests are not part of what is published.
+
 ## 0.2.17 (2026-12-28)
 
 Every check of `run` had left a rule behind, and every reading of the pages added words to them: in a trial the words in one picture grew from 24 to 61 between its first drawing and the finished report. This version takes the rules and the rounds away. The pictures explain, and words are only for what matters. The question of that trial took 96 minutes and 106 calls to the model before, and 16 minutes and 18 calls now.

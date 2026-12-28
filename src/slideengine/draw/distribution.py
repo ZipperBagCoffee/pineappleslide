@@ -741,8 +741,6 @@ def draw_histogram(data, fields, options, style):
         optional.append(ax.annotate(words["normal_curve"], (grid[shoulder], curve[shoulder]),
                                     xytext=(_ds_pt(DS_GAP_PX), _ds_pt(DS_GAP_PX)), textcoords="offset points",
                                     ha="left", va="bottom", fontsize=style["font_size_min_pt"]))
-    elif options.get("overlay_curve", "none") != "none":
-        raise ValueError("histogram: overlay_curve %r is not built (only 'normal')" % options["overlay_curve"])
 
     # Amounts of money along the axis, at its lines and in the bin width are shortened alike; the axis title names the currency.
     unit, x_lines = options.get("value_unit", ""), options.get("x_reference_lines")
@@ -834,7 +832,6 @@ def draw_density(data, fields, options, style):
     options  bandwidth      kernel width in data units; empty uses Scott's rule per curve
              bundle         "predictive_draws": a group with several draws is drawn as faint curves
              shade_overlap  shade the area under both of two curves
-             overlay_groups accepted; the groups always share one axis
              rug            True adds a tick per value under the curve
              emphasis       groups drawn in the accent colour (the rest turn gray)
              x_label, y_label, words

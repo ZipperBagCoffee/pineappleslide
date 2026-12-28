@@ -284,7 +284,7 @@ def draw_stacked_bar(data, fields, options, style):
     """
     validate_options(options, flags=("single_bar", "zero_baseline", "log_scale"),
                      stack=("stacked", "percent", "diverging"), orientation=("h", "v"),
-                     sort=("none", "auto", "asc", "desc"), sort_by=("value", "first_segment", "share_positive"),
+                     sort=("none", "asc", "desc"), sort_by=("value", "first_segment", "share_positive"),
                      summary_label=("none", "net_positive", "nps"), value_axis=("units", "percent"))
     _part_refuse("stacked_bar", options)
     single, groups, names, matrix, first_rows = _part_stack_table(data, fields, options, "stacked_bar")

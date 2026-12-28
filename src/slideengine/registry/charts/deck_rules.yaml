@@ -25,7 +25,7 @@ rules:
     source: "Qu and Hullman 2018, Keeping Multiple Views Consistent"
   - id: DK-8
     name: one_change_at_a_time
-    description: Between two consecutive body charts the measure, the breakdown, the time scope and the chart kind are compared; when two or more change, the later chart is marked as needing a bridging sentence or slide.
+    description: Between two consecutive body charts the measure, the breakdown, the transform and the chart kind are compared; when two or more change, the later chart is marked as needing a bridging sentence or slide.
     counted: [measure, breakdown, transform, chart]
     max_changes: {value: 1, proposed: true, source: "engine default: two or more changes ask for a transition"}
     proposed: true

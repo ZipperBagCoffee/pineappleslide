@@ -207,8 +207,8 @@ titles and tables are real tables there.
 - Every number on a page is a result of the stored calculation or a stated
   assumption. A typed number is sent back.
 - The code the model writes for calculations and pictures runs in a separate
-  process without files, network or other programs, with limits on time and
-  memory.
+  process without files, network or other programs, with a limit on time and,
+  except on macOS, on memory.
 - Words are measured, so nothing overlaps or runs out of its place, and the
   three formats are compared page by page.
 - The scripts are run again in an empty folder and must give the same numbers
@@ -218,8 +218,8 @@ titles and tables are real tables there.
 
 `quick` answers one question on one table in about two minutes, and `compose`
 builds a report from sections that you describe in a YAML file. Both pick
-statistics and one of 425 chart kinds by fixed rules. They explain no
-mechanism, draw nothing but charts, and follow one order of slides. Use them
+statistics and one of 425 chart kinds by fixed rules. They work out
+no explanation of their own and follow one order of slides. Use them
 for a fast look at a table, for a recurring report that must look the same
 every time, or offline with a ready question spec. When the data cannot answer
 what was asked, their first line says so and the exit code is 3; the files hold

@@ -84,7 +84,23 @@ def run_analysis(
     if not question_spec.sub_questions:
         raise SpecError("the question spec has no sub-questions; the analysis stage selects methods per sub-question")
     context = build_context(frame, profile, question_spec, inputs, registry.limits)
+    if len(context.frame) < profile.n_rows:
+        _state_part(profile, context.frame)
     return _Run(context, registry).run()
+
+
+def _state_part(profile: DataProfile, frame: pd.DataFrame) -> None:
+    """The question leaves out a part of the table: what a slide says of the rows, their dates, blanks and zeros is about the
+    rows analysed. The dates of the whole table stay with its columns, where compose compares the questions of two sections."""
+    profile.n_rows_analysed = len(frame)
+    if profile.period():
+        dates = frame[profile.time_field].dropna()
+        profile.dates_analysed = (str(dates.min())[:10], str(dates.max())[:10]) if len(dates) else None
+    for column in (c for c in profile.columns if c.type != "T"):
+        values = frame[column.name]
+        column.missing_count = int(values.isna().sum())
+        if column.zero_rate is not None:
+            column.zero_rate = float((values.dropna() == 0).mean()) if column.missing_count < len(values) else 0.0
 
 
 class _Run:

@@ -20,7 +20,7 @@ from .ask import GaveUp, Model, model_client
 from .brief import Brief, Source, read_sources, settle_titles
 from .evidence import fill, known_numbers
 from .output import (ANALYSIS_DIR, ASKED_NAME, CHANGED, CHANGES_NAME, FOUND_NAME, MORE_DATA, PLAN_NAME, READ_AS, SPENT_NAME, SUMMARY_NAME, Report, changes_in, keep_given, load_bundle,
-                     mend, move_in, place_for, plan_of, summary_of, write_analysis, write_report)
+                     mend, move_in, place_for, plan_of, summary_of, take_back, write_analysis, write_report)
 from .review import Review
 from .standalone import read_given
 from .turns import alone
@@ -170,8 +170,13 @@ def _made(model: Model, brief: Brief, place: Path, tell: Callable[[str], None], 
     for said in changes:
         tell(f"  changing it for what was said to the plan: {' '.join(said.split())[:100]}")
         brief.context = f"{brief.context}\n\n{LATER}{said}".strip()
-        findings = analyse(model, brief, place / "author", (review.findings, said))
-        review.take_up(said, findings, settle(model, review.report.story, brief, findings, story_task(brief, findings)))
+        try:
+            findings = analyse(model, brief, place / "author", (review.findings, said))
+            review.take_up(said, findings, settle(model, review.report.story, brief, findings, story_task(brief, findings)))
+        except GaveUp as error:
+            take_back(place, said)
+            error.args = (f"{error}\nWithout --change the report is made from the plan as it was before you said: {said}",)
+            raise
     (place / PLAN_NAME).write_text(plan_of(review.report, _thoughts(review.findings, review.report), changes), encoding="utf-8")
     if plan:
         return None

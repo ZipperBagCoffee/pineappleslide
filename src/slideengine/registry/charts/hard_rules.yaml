@@ -7,7 +7,7 @@
 #                Empty lists mean any chart.
 #   when         data-shape conditions that must all hold; empty = whenever the target matches.
 #   when_unexpressed  parts no data-shape variable can test yet.
-#   params       thresholds of a spec-stage check, or the `capability` that picks the archetypes (capabilities.yaml).
+#   params       the `capability` that picks the archetypes (capabilities.yaml), and `method_exempt`, those a method may still use.
 #   exempt       candidates the rule lets through; with `exempt_requires` only when that
 #                setting is switched on.
 #   proposed     true when a threshold or the mapping to a variable is not from a source.

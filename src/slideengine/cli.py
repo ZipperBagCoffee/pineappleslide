@@ -54,7 +54,7 @@ def build_parser() -> argparse.ArgumentParser:
         description=(
             "Make a report that answers a question from one or several data files. A language model works out the answer, tests it on "
             "the raw data, writes the pages and draws the pictures; the engine runs the calculations, puts in every number, checks "
-            "the pages and has them read and corrected. It takes about one and a half to two and a half hours. Started again with the same question, data and folder, it goes on where "
+            "the pages and has them read and corrected. Started again with the same question, data and folder, it goes on where "
             "it stopped."
         ),
         epilog="Options such as --role, --target or --chart belong to `quick`, which answers one question on one table by fixed rules.",
@@ -199,7 +199,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="make one report from several questions and tables named in a report file",
         description=(
             "Analyse every section of a report file on its own table, check its numbers against that table's "
-            "results, and write one deck with a divider per section. Paths in the file are relative to it. " + OPEN_HELP
+            "results, and write one deck. Paths in the file are relative to it. " + OPEN_HELP
         ),
     )
     compose.add_argument("report", type=Path, metavar="REPORT_YAML", help="report file (.yaml or .json)")
@@ -510,7 +510,7 @@ def _example_inputs(folder: Path):
 
 
 def example_evidence(folder: Path):
-    """Build each deck offline from the same case files used by run --question-spec."""
+    """Build each deck offline from the same case files used by quick --question-spec."""
     from . import pipeline
     from .question import build_question_spec
     from .story.material import StoryReport, size

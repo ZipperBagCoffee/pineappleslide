@@ -1128,7 +1128,7 @@
   method_ids: []
   needs: []
   draw_function: density
-  draw_options: {overlay_groups: true, shade_overlap: true}
+  draw_options: {shade_overlap: true}
   status: not_yet
 
 - id: CH-2039
@@ -2172,7 +2172,7 @@
   method_ids: []
   needs: []
   draw_function: line
-  draw_options: {transform: cumulative_return, index_base: 1, reference_series: [benchmark]}
+  draw_options: {transform: cumulative_return, reference_series: [benchmark]}
   status: not_yet
 
 - id: CH-2074
