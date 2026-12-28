@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.2.17 (2026-12-28)
+
+Every check of `run` had left a rule behind, and every reading of the pages added words to them: in a trial the words in one picture grew from 24 to 61 between its first drawing and the finished report. This version takes the rules and the rounds away. The pictures explain, and words are only for what matters. The question of that trial took 96 minutes and 106 calls to the model before, and 16 minutes and 18 calls now.
+
+### Changed
+
+- The instructions to the model are a tenth as long. They say what is wanted and how the engine is used. How to explain, draw and count is left to the model.
+- The finished pages are checked once: what they say is counted again in the raw data, an expert names only what is wrong, and it is corrected or taken off. What changed is counted and looked at once more, and what is wrong still stands in `record/summary.md`.
+- The numbers of the answer are counted once more in the raw data by somebody who did not work them out, and whoever did sees both before the pages are written.
+- Whoever draws a picture looks at it once and may take another form. What the picture shows decides, not how plain it is.
+- `--audience` reaches whoever draws the pictures and the expert who checks the pages.
+- A table for a picture holds up to 20,000 rows, so that some thousand cases can be drawn one by one. The limit was 6,000.
+- A plan made with an earlier version is worked out anew when the report is finished with this one, because the instructions have changed. Finish it with the version that made it, or read the new plan. Finished reports of earlier versions can still be changed and exported, unless a slide holds a typed number with a sign, such as "+5 days": that is refused now.
+
+### Fixed
+
+- With Python 3.11 every `run`, `change` and `export` of such a report ended with an error when the files were written. It needed 3.12.
+- A number typed with a sign, such as "+5 days", passed for a part of a formula and stood on a page unchecked.
+- What was said to a plan with `--change` was calculated, but the second count of the answer before stayed beside it.
+
+### Removed
+
+- The expert who was asked what is wrong with an answer. There was always something, and a plain answer came back with conditions, a yardstick of its own and pages about them.
+- The three rounds in which a newcomer and an expert read the pages and an editor answered them, the shortening after each round, and the lists of words that had to stay.
+- The reader who saw only the picture, and the vote between two versions of a picture or a page.
+- The comparison of how every page counts, the search of the speaker notes for what the pages leave out, and the last alignment of the summary.
+- The repeat of the analysis with minutely shifted numbers, which showed a count that hangs on rounding, and the search for other rules by which the same thing could be counted.
+- Limits on the number of pages, facts and columns, on the length of a title and on how pages are arranged, the labels a page had to carry, and the line above each title.
+- In the workbook: the forms that were weighed for a picture and the reason for the one that was taken.
+
 ## 0.2.16 (2026-12-27)
 
 ### Fixed

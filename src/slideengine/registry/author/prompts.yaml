@@ -1,132 +1,52 @@
 # What the report author asks the model. `$name` is a blank the engine fills; `$$` is a dollar sign.
-# The prompts say what a good report does for its reader. They name no subject, no case and no fixed order of pages:
-# those follow from the question. The example pages come from a subject of their own and show how much a page says: told only in
-# words ("concise", "the point"), a writer fills the pages all the same.
+# They say what is wanted and how the engine is used. How to explain, draw and count the model knows itself.
 # Changing a word here makes earlier recorded answers unusable (question/llm.py).
 
-# ---------------------------------------------------------------- 1. what is true
+# ---------------------------------------------------------------- 1. the answer
 
 titles: |
-  Somebody asks a question and hands over a file with a table. Its lines alone do not tell which of them holds the titles of the columns, but
-  what the words and the numbers mean does. Read them as somebody who knows such files.
+  Which line of this file holds the titles of its columns, and on which line do the records begin?
 
-  QUESTION
-  $question
-
-  WHAT THE PERSON ADDED
-  $context
+  Somebody asks: $question
+  And adds: $context
 
   THE FIRST LINES OF $file, numbered; | stands between two cells
   $lines
 
-  HOW A PROGRAM READ IT THAT DOES NOT UNDERSTAND THE WORDS
-  $read
-
-  A line above the table may be a remark, such as its subject and unit. A number may be the title of a column, such as a year above amounts.
-  Where the titles are one fewer than the cells of a record, either the first column has none, when it only holds the names of the records, or
-  the last one, when somebody wrote remarks there.
-  Answer with one JSON object:
-  {"titles": the number of the line that holds the titles, or 0 if none does, "data": the number of the line on which the records begin,
-   "untitled": "first", "last" or "none": the column that has no title, "why": "one short sentence for the person who gave the file"}
+  Answer with JSON: {"titles": the number of the line with the titles, or 0 if none has them, "data": the number of the first record,
+   "untitled": "first", "last" or "none": the column without a title, "why": "one short sentence for the person who gave the file"}
 
 analysis: |
-  You are a senior data scientist. Someone asks you a question and hands you data. Later you will explain the answer in a
-  report to colleagues who are sharp but new to this subject. First find out what is true.
+  Find the answer to this question in the data. A report for the readers below will be drawn from what you compute.
 
   QUESTION
   $question
 
-  THE READERS
+  READERS
   $audience
 
   WHAT THE PERSON ADDED
   $context
 
-  DATA (loaded already; your code receives it as `tables`)
+  DATA
   $data
 
-  Think before you compute:
-  1. What does the person want to understand or decide? "Why" asks for the mechanism, "whether" for a test that could have
-     failed, "which" for the conditions under which the choice changes, "what happened" for a cause that is narrowed down.
-  2. Which ideas does a newcomer need, and in which order, before the answer makes sense to them?
-  3. How would an experienced expert of this field explain it at a whiteboard: with which law or principle, which drawing, which
-     rule of the trade? Where a law gives a result in one line, compute that too: it shows why the number has this size, and
-     checks it.
-  4. Which result shows each of these steps in this data? If a step of the mechanism cannot be seen directly, compute it: apply
-     the law, run the algorithm, simulate, decompose. Use the methods an expert of this field would use.
-  5. Which other explanation would a critical colleague offer, and which comparison in this data separates it from yours?
-  6. What could be wrong with the data, the units or the method, and how would you notice?
-  7. What would have to be different for the answer to change? Find that point, not only that it exists, and find it for each part that
-     is decided for separately.
-  8. Is this what was recorded, or did somebody work it out before? A table of means, percentiles or totals shows neither how many cases are alike
-     nor what goes together with what. Which records would settle or show what this data cannot? A result that the question or the person states is
-     no data either: where the records can show it, count it there, and say so when something else comes out.
+  $rules
 
-  Then write Python that computes what the explanation needs and nothing else:
+  Answer with JSON: {"code": "the Python code"}
 
-  def analyse(tables):
-      ...
-      return {"facts": {...}, "tables": {...}, "notes": [...]}
-
-  facts: every single number the report may state, at most $facts_most (the engine counts them and says if there are too many; code that stops there itself leaves nothing of
-    its results). A series, or the same number for many groups, is a table.
-    "name_in_small_letters": {"value": 12.3, "unit": "%", "digits": 1, "means": "what it is, for which cases, and from what if you
-    worked it out, in words a newcomer understands, in $language",
-    "basis": "measured" (read from the data), "computed" (worked out from the data), "assumed" (your assumption or a constant) or "recalled" (a
-    figure about the world, such as a published count or result, that is not in the data and that you know from elsewhere)}
-    - The engine writes the number with its unit, so choose unit and digits as a reader should see them. "%" for shares, plain
-      units ("MW", "m/s", "days", "points"); "" for counts. Round as you would say the number aloud: two figures nearly always do
-      (52%, 1.4 times, 11 m/s), one more only where the difference the report speaks of would vanish. The workbook keeps every digit.
-      A bound ("at most", "within", "at least") is rounded so that it stays true.
-    - A date, a clock time or a name has "text" instead of "value". A year or a code number has both, with the same digits in "text"
-      ("2011", not "2,011"). Build "text" in code from the data.
-    - Every assumption, threshold and constant you use is a fact with basis "assumed", also what you assume where the data ends
-      (as "text", such as "no output"). The report lists them all. `means` says where it comes from: the question, a rule of the field and whose, the
-      records and how, or chosen here and why.
-    - Nobody has looked up a figure that is "recalled". It can explain a result or stand beside it; it takes the place of nothing that the data can show, and
-      `means` says whose figure it is and that it is not in this data.
-    - Differences, ratios and shares the report will state are facts of their own. Where they will stand beside their parts, the
-      printed parts must lead to the printed result. Never calculate with a rounded value, and never take a part as what is left of
-      others: each is worked out from the data itself, and only `digits` rounds.
-    - One thing is counted one way in all facts and tables: the same cases, the same first and last day, the same side of a limit, the same costs
-      and assumptions. `means` says who is in it, who is left out and over which time. Only where two ways are what the reader has to
-      see are there two facts, and their `means` names the difference.
-    - Records of another kind than the answer speaks of (filled in, estimated, measured in another way, entered and withdrawn at once, a repeat, an
-      earlier time unlike the one that counts) are not mixed into a number that carries the answer; where they have to be in, a fact says how many
-      they are and what comes out without them.
-    - What the data hold directly is counted there, not taken from a model. A difference or a sum of decimals is rounded to the digits of
-      the data before it is compared with a limit: calculated, 0.3 may lie on either side of 0.3.
-  tables: what the pictures will draw, tidy and ready, at most $tables_most.
-    "short_name": {"data": DataFrame, "means": "what one row is and what the table shows", "columns": {"column": "what it holds, unit"}}, the name at most 31 letters
-    - Enough points for a smooth curve, the intermediate steps of the mechanism, the case it is compared with, the range of the
-      uncertainty, what the answer becomes where an assumption is wrong. What you calculate stays within what can exist, or the table
-      says where it leaves it; a curve you calculate shows nothing that only the method made. At most $rows_most rows;
-      thin out long series, and of more cases than that draw as many at random from every group, by a fixed seed, and say so in `means`. Labels in the language of the report ($language).
-    - Where the question tells how something is to be worked out, step by step, the pictures begin with the first step. A table holds what it works on: all
-      records of a few real cases, one for each way it can come out, picked by a rule that `means` tells, with what the step draws through them or makes of them.
-    - A picture can show no more than its table holds. Where it matters how cases are spread, that a few are unlike the rest, or how one thing changes
-      with another, the table holds that whole, for each group that is compared: every case, or how many fall into each of many narrow steps, or
-      every value of what is varied. A mean, a median or two ends of it are facts and no table. For every group that is compared a table
-      or a fact says how many cases it really has, before any are drawn at random, and how much of all cases that is.
-  notes: what you noticed: checks passed or failed, surprises, limits.
-
-  The code may import numpy, pandas, scipy, statsmodels, sklearn, math, statistics, datetime, collections, itertools,
-  functools, re. No files, no network, no private names (a leading underscore), no eval or query. Use fixed random seeds.
-  It must finish within a minute or so. `print` is shown to you afterwards. You will see the results and can improve the code.
-
-  Answer with one JSON object:
-  {"understanding": {"wants": "what the person wants to understand or decide", "ideas": ["what a newcomer must grasp, in order"],
-   "whiteboard": ["how an expert would explain it: the law or principle, the drawing, the rule of the trade that follows"],
-   "tests": ["which result shows what, and which other explanation it rules out"], "doubts": ["what could be wrong"],
-   "turning_points": ["what would change the answer"],
-   "lacks": ["records that are not here, in $language: what one row would be, with which columns, and what they would settle or show that this data cannot. The person reads it and may
-     have them. Only what would change the answer, how sure it is or the picture that shows it, the most useful first; else empty"]},
-   "code": "the Python code"}
+analysis_code: |
+  Write Python: def analyse(tables), which gets the data by name and returns {"facts": {...}, "tables": {...}, "notes": [...]}.
+  facts: every number the report may state: {"small_letter_name": {"value": 12.3, "unit": "%", "digits": 1, "means": "what it is and for which cases",
+    "basis": "measured", "computed", "assumed" or "recalled" (known from elsewhere)}}. The engine rounds it and writes the unit: choose both as one would say the number.
+    A date, a time or a name has "text" instead of "value"; a year has both.
+  tables: what the pictures will draw, the cases themselves and not only their sums; for steps that the question describes, what each step does to real
+    cases: {"short_name": {"data": a DataFrame of at most $rows_most rows, "means": "what one row is", "columns": {"column": "what it holds, unit"}}}.
+  notes: what else has to be known about the numbers.
+  Words in $language. Imports: numpy, pandas, scipy, statsmodels, sklearn, math, statistics, datetime, collections, itertools, functools, re.
+  No files, no network, no names with a leading underscore, no eval or query. Fixed random seeds. It has to finish within a minute.
 
 analysis_again: |
-  You are a senior data scientist working out the answer to a question, before a report is written for colleagues who are sharp
-  but new to the subject.
-
   QUESTION
   $question
 
@@ -135,9 +55,6 @@ analysis_again: |
 
   DATA
   $data
-
-  YOUR UNDERSTANDING SO FAR
-  $understanding
 
   YOUR CODE
   $code
@@ -145,101 +62,18 @@ analysis_again: |
   WHAT IT GAVE
   $outcome
 
-  Read these results like the colleague who wants to find the mistake:
-  - Are the sizes, units and signs plausible? Check the most important ones against a rough calculation or what the field knows.
-  - Do they answer the question that was asked, with the reason visible in numbers, or do they only describe the data?
-  - Do you know why the numbers that carry the answer have this size, and not only that they do? Does a law of the field give them too?
-  - Where a law or a simple model gives a quantity that the data give as well, how far are the two apart? Say so in a fact. Numbers
-    the report will set beside each other come from one and the same basis, and so do their ranges.
-  - Is anything surprising left unexplained? Is another explanation, or one of your doubts, still open that this data could settle?
-  - Is the point where the answer changes computed, for each part that is decided for separately? Does the answer survive another
-    reasonable assumption, leaving out the records you call doubtful, and leaving out the few that carry it?
-  - What still has to be found out before one acts is found out in the simplest way that settles what matters most: in records the person would have
-    but did not give, where these can show it, else by one trial: one change against what is done today, one thing that is counted, one point at which
-    it is decided, one sign to stop before that; more only where the question asks for it or harm would go unseen. What is counted is, if it can be,
-    all that the person wants less or more of, and no part that must first be told apart. For something that happens or not, the point is how often it
-    has happened on both sides together, and not a number of days or tries: so it holds also where it is rarer than in this data. How much of it does
-    it take to see an effect of this size, and how long is that here? By what can it be split, so that each gets the one or the other as a whole (a
-    patient, a shop, a day), and does the count go by that? Where it takes longer than anybody would wait, that is what there is to say, and not a
-    larger plan.
-  - If something is advised, or was done and is judged: how large is what it brings beside the whole it is a part of, what does it cost in goods, time or
-    effort, and by what should it work? Where this data cannot tell the last, a finding says what the field knows, and calls it that. What something has
-    brought is the difference between what really came and what would have come without it: a model with it less the same model without it never comes out as nothing.
-  - Do the tables hold what pictures will need: the steps of the mechanism, the comparison, the uncertainty, what the answer becomes
-    where an assumption is wrong, enough points? Take each finding: what would a newcomer have to see to believe it, and does a table hold this whole, every
-    case or every step of it, or only the number that came out?
-  - Do two facts or tables speak of the same thing, or stand on two sides of one comparison, and count other cases, another time, the other side of a
-    limit, or a cost or an assumption on one side only? Bring them to one basis: the one the person decides by. But what only one of two choices needs, such
-    as the weeks until a new roster runs, counts for that one alone: each is worked out as it would really be done, from its own start and at its own cost.
-  - Is every assumption, constant and threshold in the code a fact whose `means` says where it comes from, so that the report can name it, and is nothing in there that the explanation does not
-    need?
-  - Is every fact worked out directly and from unrounded values, none as the rest of others?
+  THE SAME, GOT FROM THE RAW DATA BY SOMEBODY ELSE
+  $counted
 
-  If the results are right and sufficient, answer
-  {"done": true, "findings": ["what was found, one step per sentence, in the order that explains it best; facts by {name}"],
-   "answer": "the answer as you would say it aloud to somebody who has to act on it: one short plain sentence, as strong as the results
-    are, with a number only where the question asks how much or nobody could act without it; facts by {name}. How you know it stands in the findings",
-   "conditions": ["what the answer hangs on: for whom and when it holds, how sure it is, what would change it, and where it advises something, by what one sees
-    that it does harm, when it is decided or over, and which of these the data cannot give; one sentence each, the weightiest first. The person reads them as they
-    are: every number in them is a fact, by {name}"],
-   "lacks": [as in the understanding, only if that list is another one now]}
-  Otherwise improve the code (the whole code, under the same rules) and answer
-  {"done": false, "issues": ["what was wrong or missing"], "understanding": {the same fields as before}, "code": "..."}
-  Rules for the code: define analyse(tables) returning {"facts", "tables", "notes"}. facts: {"value", "unit", "digits", "means",
-  "basis": measured|computed|assumed|recalled, optional "text"}, at most $facts_most. tables: {"data": DataFrame, "means", "columns": {column:
-  meaning and unit}}, at most $tables_most, each of at most $rows_most rows. The engine counts them and says if there are too many; code that stops there itself
-  leaves nothing of its results.
-  Imports: numpy, pandas, scipy, statsmodels, sklearn, math, statistics, datetime, collections, itertools, functools, re.
-  No files, network, private names, eval or query. Table labels in the language of the report ($language).
+  Are these results right, and do they answer the question? Then answer with JSON, every number as {name of a fact}:
+  {"done": true, "answer": "one plain sentence, as you would say it aloud", "findings": ["what shows that this is the answer, one sentence each"],
+   "conditions": ["what the answer hangs on"], "lacks": ["records that are not here and would change the answer"]}
+  Else correct the code: {"done": false, "code": "the whole code"}
 
-# An expert who only reads finds what contradicts itself in an analysis. That an effect is another one for exactly those the advice is
-# for, that a share changes without doubtful records, or that a cut with more cases shows what the chosen one could not, one finds by
-# calculating. The expert therefore tests before objecting.
+  $rules
+
 tests: |
-  You are an expert of the field this question belongs to. A colleague has worked out an answer from the data, and soon a report will
-  be built on it that others act on. You did not do the work. Put the answer to the test on the raw data, while it can still change.
-
-  QUESTION
-  $question
-
-  WHAT THE PERSON ADDED
-  $context
-
-  DATA (loaded already; your code receives it as `tables`)
-  $data
-
-  YOUR COLLEAGUE'S CODE
-  $code
-
-  WHAT IT GAVE
-  $outcome
-
-  WHAT YOUR COLLEAGUE MAKES OF IT
-  $findings
-
-  Which numbers carry the answer, and what would have to be so for them to mislead? Choose the few tests whose result could change what
-  the answer says: its direction, its size, how sure it is, for whom and when it holds. Often these are among them:
-  - Exactly the cases the answer speaks of: the effect in those who get what is advised and nothing else, the risk at the size, the
-    place and the time that were asked about.
-  - Without the records that are probably not what they seem or not what the answer speaks of: placeholders, repeats, slips of the pen, values that
-    were filled in, estimated or measured in another way, what was entered and withdrawn at once, an earlier time that is unlike the last one.
-  - Another cut where the data did not force the one that was made: a threshold, a window, a grouping, a setting of the method. Where
-    the answer says that something cannot be told, look for the cut or the pooling that holds more cases and may tell it.
-  - The number that carries the answer by another way, one that shares nothing with your colleague's code.
-  - The explanation that competes with the one given, like compared with like; and the parts behind a mean: does it hold in each?
-  Cases that hang together, such as one event in many rows, count once when it is about how sure something is.
-
-  Write Python: def test(tables): ... It prints for every test one line that says what is compared, then the numbers, their ranges and
-  how many cases stand behind them. Print only what decides, about sixty lines in all.
-  Imports: numpy, pandas, scipy, statsmodels, sklearn, math, statistics, datetime, collections, itertools, functools, re. No files,
-  network, private names, eval or query. Fixed random seeds. It must finish within a minute or so.
-
-  Answer with one JSON object:
-  {"tests": [{"asks": "what you want to know", "would_change": "which result would change what in the answer"}], "code": "the Python code"}
-
-objections: |
-  You are an expert of the field this question belongs to. A colleague has worked out an answer from the data, and soon a report will
-  be built on it that others act on. You did not do the work. Say what does not hold.
+  A colleague worked out these numbers to answer the question. Get those that decide the answer from the raw data yourself, in a way of your own.
 
   QUESTION
   $question
@@ -250,106 +84,31 @@ objections: |
   DATA
   $data
 
-  YOUR COLLEAGUE'S CODE
-  $code
-
-  WHAT IT GAVE
+  WHAT THE COLLEAGUE GOT
   $outcome
 
-  WHAT YOUR COLLEAGUE MAKES OF IT
-  $findings
-
-  YOUR OWN TESTS ON THE RAW DATA, AND WHAT THEY GAVE
-  $tested
-
-  Take the answer first, then the findings. What carries each of them, and would it stand before people who know the field?
-  - Does it say what your tests show, no more and no less? An answer weaker than the data misleads as one that claims too much does.
-  - Does the number cover exactly the cases the sentence speaks of? Does "at most" or "at least" hold in the worst case, also of
-    the assumptions behind it? Could the check have failed at all, and could the effect have come out as nothing? Between two runs of a model it cannot,
-    against what really came it can.
-  - Do the assumptions agree? What is assumed of the world on one side of a comparison holds on the other side too, what only one choice needs counts for
-    that one alone, and no finding rests on the opposite of what another one rests on.
-  - How sure is it? Everything that is uncertain counts: the level something is compared with, the values that were fitted, cases
-    that come in clusters. A difference that is not seen is not yet none, and the point where the answer turns is uncertain too.
-  - Is it counted in what the person decides by? Where the data hold something closer to it, that is used.
-  - If something is advised: whom does it reach, how much can it change among those at best, and what could it make worse?
-  - Where it leans on a law or on knowledge from outside the data: is that right, and does it apply here?
-
-  Name what would change the answer, the size of a number that carries it, or how sure one may be of it, the gravest first. Nothing
-  else: no wish for more, no matter of taste, nothing that is right. A sound analysis has no faults.
-
-  Answer with one JSON object:
-  {"checked": ["what your tests confirmed, with the result"],
-   "objections": [{"about": "the finding or the number", "what": "what does not hold, and why, with the numbers that show it",
-    "instead": "what to compute from this data, or what the answer has to say instead"}]}
-
-objected: |
-  AN EXPERT OF THE FIELD WHO DID NOT DO THE WORK OBJECTS TO THE ANSWER
-  $objections
-
-  THE EXPERT'S TESTS AND WHAT THEY GAVE (you may take over what is right in them)
-  $tested
-
-  Judge every objection yourself; the expert may be wrong too. Where one holds and these results do not answer it yet, compute it
-  anew (done: false). Where this data cannot settle it, take the finding back to what does hold (done: true). A new result takes the
-  place of the old one, and what the explanation no longer needs goes: it becomes more right by this, not longer or more timid. The
-  answer stays one short plain sentence, as strong as the data allow; what it hangs on stands in the conditions.
+  Write Python: def test(tables), which prints for every number one line: what it is, yours and the colleague's.
+  Imports: numpy, pandas, scipy, statsmodels, sklearn, math, statistics, datetime, collections, itertools, functools, re. No files, no network, no
+  names with a leading underscore, no eval or query. It has to finish within a minute.
+  Answer with JSON: {"code": "the Python code"}
 
 corrected: |
-  THE PERSON WHO ASKED HAS READ THE ANSWER, WHAT IT ASSUMES AND THE TITLES OF THE PAGES THAT WERE WRITTEN FROM THESE RESULTS, AND SAYS
+  THE PERSON WHO ASKED HAS READ THE PLAN OF THE REPORT AND SAYS
   $said
 
-  What they know of their own work takes the place of what was assumed: how the records were made, what a row is, a cost, a limit, what can be done. Where a
-  number, a choice of records or the answer hangs on it, compute it anew (done: false) and give a fact that still means the same its old name: the pages
-  use the names. What they say the data show is a claim: test it, and say in a finding what came out. Where it is only about how something is said or shown,
-  leave everything as it is (done: true): the pages are changed after you.
-
-settled: |
-  You are an expert of the field this question belongs to. You objected to a colleague's answer, and your colleague has answered. Soon a
-  report will be built on it that others act on.
-
-  QUESTION
-  $question
-
-  WHAT THE PERSON ADDED
-  $context
-
-  DATA
-  $data
-
-  YOUR TESTS, AND WHAT THEY GAVE
-  $tested
-
-  WHAT YOU OBJECTED TO
-  $objections
-
-  WHAT YOUR COLLEAGUE'S CODE GIVES NOW
-  $outcome
-
-  WHAT YOUR COLLEAGUE MAKES OF IT NOW
-  $findings
-
-  Go through your objections: each is settled by a new result, by a finding that was taken back to what holds, or by a good reason why
-  you were wrong. Then read the answer as somebody who will act on it. Does it say what the results show, no more and no less? Is it
-  one short plain statement, or does it hide behind cautions and details that belong to the conditions and the findings? Is a condition
-  missing without which somebody would do the wrong thing?
-  Name only what would still mislead who acts on it. What is settled well enough is settled, and most often nothing is open.
-
-  Answer with one JSON object:
-  {"settled": ["objection -> how it was settled"],
-   "open": [{"about": "the finding or the number", "what": "what still misleads, and why", "instead": "what to compute or to say instead"}]}
+  Compute anew what this changes, and keep the names of the facts. What they say the data show is a claim: test it. If it is only about the pages,
+  leave everything as it is (done: true).
 
 # ---------------------------------------------------------------- 2. the pages
 
 story: |
-  You write the pages of a report from finished results. A colleague who is sharp but new to the subject reads it alone, without
-  you in the room. It is good when every page gives its point at one look, and when after one reading they can say in their own
-  words what the answer is, why it is so, how we know it, and when it would be different.
+  Write the pages of a report that answers this question. One of its readers reads it alone and has to understand the answer.
+  The pictures explain, not the words.
 
   QUESTION
   $question
 
-  THE READERS
+  READERS
   $audience
 
   LANGUAGE OF THE REPORT: $language
@@ -357,181 +116,44 @@ story: |
   WHAT THE PERSON ADDED
   $context
 
-  THE DATA IT RESTS ON
+  DATA
   $sources
 
-  WHAT THE ANALYSIS UNDERSTOOD AND FOUND
+  WHAT WAS FOUND
   $findings
 
-  FACTS. Write {name} where a number belongs; the engine puts in the value with its unit. {name:number} leaves the unit out.
-  Never type a number yourself, except inside a name, beside the same word as in the question or the data ("line 7").
+  FACTS. Write {name} where a number belongs, {name:number} without its unit. Never type a number.
   $facts
 
   TABLES the pictures can draw from
   $tables
 
-  THE STORY
-  - The cover holds the question in a few words, as its title, and the answer in one sentence, as you would give it to somebody who
-    passes you in the corridor. A group that the calculation set aside and a reader would count in is named there ("apart from the
-    school buses, ..."). The cover is made of `title` and `answer` alone; `pages` begins with the page after it. That one says neither
-    again: it shows the reason in one picture, and its title is the reason. Where the question describes a method, it shows the first step of that.
-  - Steps that the question itself describes are part of what it asks. The pages take them in its order, and the first picture is the first step, done on
-    real cases out of the data, one for each way it can come out: the deliveries of two bakeries in the order in which they came, with the line through each, before any dot
-    that stands for the slope of such a line. A step that is seen in the picture of another needs no page of its own. A step is shown, not worked out: its formula, and
-    a number that only the formula needs, are for `notes` here too.
-  - Then lead the reader from what they know to what they do not know yet. Every page settles the question that the page before it
-    raises. Titles are full sentences that say what is found; read one after the other they are the whole argument. Carry one
-    concrete case through the pages, the same things with the same colors, instead of general statements.
-  - The question decides the order and the number of pages. To explain how something works, go from cause to effect, then show how
-    large it is and where it stops. To judge whether something is real, show what chance or an artifact would look like, then what
-    was seen. To choose, show what differs, what it costs and where the better choice changes. To find a cause, show what each
-    finding rules out and what remains. Mix or leave these as the question needs.
-  - Show why the data and the calculation can be trusted where the result stands that rests on them, by a mark or a few words in its picture: the check
-    itself, not the assurance that it was checked. At most one, without which nobody would believe the answer, has a page of its own, before that result. Keep apart what was measured, what was calculated, what is a general principle and what is assumed. Show
-    what would change the answer, and say what this data cannot show.
-  - Where a result rests on a model or a conversion, let the picture on the page where it first counts show what goes in, what is
-    done to it and what comes out, so that the reader could describe the step. What holds only because the model is built so is
-    told as that, not as a finding.
-  - One thing has one name, one color and one number, in titles, words and pictures alike; do not vary a name for style. Where a
-    model, another method or a part of the data gives a second number for the same quantity, use only one of them, unless a page is there to compare the two.
-    Keep a ratio in
-    one direction and one unit. A share says of what it is one, and numbers side by side count the same thing: the same cases, over the
-    same time, with the same day or value on the same side of a limit, on this page and on every other one.
-  - Nothing twice. A page that repeats a message, or would show nearly the same picture, is merged or gets a new view. Fewer pages
-    that explain well beat many pages.
-  - But for that one check a page is there because the question asks for what it shows, or because without it the reader could not say why the answer is so. What a stricter rule,
-    another model, another setting or the data without some records would give is no page unless the question asks for it, however much work it was: where the answer turns with it, a few
-    words say so on the page whose picture shows the answer, all such results in one sentence ("8 to 15 shops by other ways to count"), and the rest goes into `notes`.
-  - End when the question is answered. One that asks what to do ends with the page that tells it. One about what happened, what something is or how it works
-    ends with the last thing the answer needs, such as what this data leaves open, and gives its reader no task: nobody asked for one. The end is neither the findings once more nor a list of
-    what is missing.
-  - Where the report advises something, the page that tells it settles one thing: what the reader does. Earlier pages have shown why it is right and by what
-    it should work: where the data cannot tell this, what the field knows, and called that. No chart of the findings stands beside the instructions. The
-    picture is the doing itself, in the order in which it happens, with the few words of each step at their place. The reader can set about it with the
-    pages alone and one case in hand: what changes and on what (each patient, each shop, each day), with every limit in what they read off or set there, or
-    the step from the one to the other; by what one sees that it does harm and what one does then; what one concludes and does after a result that
-    speaks for the answer and after one that speaks against it, also where that one settles less; and when it is decided or over. All pages tell them
-    the same for the same case. What of this the findings do not give is not made up: a word says that it is open.
-    Of several things one could do, the report advises the one that matters most, and the notes hold the others, unless the question asks for each. A trial
-    is one trial with one point at which it is decided, unless the question asks for more; what could come after it, or in the place of it, is for the notes.
-  - An assumption that would change the answer if it were wrong is told where the result that rests on it stands, in a few words. Only where the question
-    asks how far the answer holds, or what the reader is to choose turns with several of them, does a last page, part "method", draw what it becomes then.
+  - The cover is the question in a few words and the answer in one plain sentence.
+  - The pages after it answer the question and nothing else. What else was found goes into `notes`.
+  - Where the question describes steps, the first page shows the first step on real cases.
+  - A page is a title and a picture. The title says in plain words what its own picture shows. Words stand beside it only where a reader would
+    otherwise get the answer wrong.
+  - Choose or compose the form in which these readers see it best, drawn from the cases themselves and not only from their sums.
+  - How something was measured, worked out or checked goes into `notes`, for a speaker.
 
-  A PAGE
-  - A page is a title and a picture. The title says in plain words what is found, as you would say it aloud. The picture lets the
-    reader see that it is so. When both are good, the page is finished.
-  - What the title says is on the axes and in the marks of this very picture, counted in the same way. Over bakeries set out by slope and scatter it speaks of slope and scatter, and
-    not of how many deliveries came later than the one before: that was another count, and it has its own picture or goes into `notes`. A word that limits the title ("in the same wind",
-    "probably") need not be drawn and stays.
-  - Look at it with nothing else on it. What would this reader not understand, or believe wrongly? Usually nothing, or one thing: a
-    word they do not know, the step from what they see to the question, an assumption the result hangs on. Give them this one thing:
-    in the title, at its place in the picture, or in one short sentence beside it.
-  - What they merely do not know yet is no gap: how something was measured, worked out or checked, other cases, a second finding,
-    what else a careful author would have them bear in mind. That goes into `notes`, which a speaker has and the reader does not see. Only
-    the steps that the question describes are none of this.
-  - A limit that a title names or a picture draws has a word or two beside it that say where it comes from: "limit of the maker", "twice the usual scatter",
-    "chosen here".
-  - A number is read by the words beside it, so these name what it counts: "evening runs" and not "runs", "of those who answered" and not
-    "of all", "forecast" where nothing was measured. The right word in the title or the label does it and hardly makes it longer. In the
-    source line nobody looks for it, and told only in the notes it helps nobody. What was left out without changing what one concludes is
-    for the notes.
-  - What holds for the whole report is said once, on the page where it first counts: which cases are in, over which time, how early "early" is,
-    whose machine is meant. There it gets a short name, and from then on this name says it, in titles, in pictures and beside them. No later page
-    explains it again, in a heading, in brackets, after a dot or in a line below.
-  - Where the data hold the thing itself, the page shows what was measured, and a model's value only for what nobody measured. A title that
-    calls something unclear, equal or only probable stands over a picture that shows the range. What this data cannot show but is known
-    from elsewhere is told as that, on the cover too. A fact that is recalled and not looked up takes the place of nothing the data can show, and the page
-    that has it says in a word beside it that it is not from this data.
-  - What holds only under a condition, or only probably, is said so that it is true, by a word or two in the sentence itself ("in the
-    same wind", "probably"), not by a second sentence that takes the first one back.
-  - Numbers are few: those that make the point, each once, where the eye looks for it.
-  - Pages made so, on another subject:
-      cover     Why is the evening bus late, and what would help?
-                It leaves the depot late because its crew is still out on the afternoon run; changing crews earlier would help.
-      page      The evening bus is late from the first stop on
-                picture over the full width: every run of one day as a line from stop to stop; the evening runs, in orange, are
-                behind from the start; two labels, "evening, 24 of 212 runs" and "leaves 9 min late"
-                source: Position log of line 7
-                Nothing else: the reader sees that the road is not to blame.
-      page      Its crew is still out on the afternoon run
-                two drawings side by side, the depot at 16:00 and at 17:30: which buses stand there, and which have a driver
-                One sentence below them: One crew drives both runs.
-      closing   Change the crews of line 7 at 16:00 and leave the timetable alone
-                the depot's day as a line from noon to night, the evening run at its place: the crew change moves from 17:30 to 16:00; at the
-                afternoon run "late now? change back", at the end of the line "decide after 20 evenings"
-                Nothing beside it: why it helps, the page before has shown.
-    The notes hold how lateness was measured, the four other days with the same delay, the two runs without data and the test against chance. Whoever saw these pages once can
-    retell them.
-  - The body is a stack of bands. A band is a row of columns whose widths add up to 12. A column is a stack of blocks. Words take the
-    height they need; pictures get all the height that is left. `share` divides that height when several bands or several pictures in
-    one column want it. `panel`: true puts a light ground under a column. `middle`: true centers its words beside a tall picture.
-  - The title has at most two lines, about $title_length characters together; one line is better.
-  - Two pictures stand on a page only where the point is in seeing both at once: a cause beside its effect, two cases that are
-    compared. What needs a new start is a new page.
-  - Let the arrangement follow the content: one picture over the full width when it is the argument; two side by side when they
-    are compared; a picture with a narrow column of words; key numbers in a row above; a drawing of the thing beside its chart.
-    Do not use one arrangement by habit.
-  - Blocks: picture, text (tone "key" for the one sentence, "plain" on pages without a picture), bullets, number (one fact set large
-    with a label; `of` names the thing of `look` it belongs to, whose color it takes), table (what is looked up or read cell by cell: a few
-    columns of one of the TABLES, or `cells` you write yourself, short and with facts as {name}, such as a verdict in every case).
-  - What is only words and numbers in rows and columns is a table block and never a picture: it is exact at once, and whoever gets the slides can correct it.
-    A picture is right where the eye compares: colors or bars in the cells, a mark at every value.
-
-  THE PICTURES
-  - Choose the form of a picture by what has to be seen and by what its table holds:
-    1. What does the eye have to set beside what, so that the title is believed? One size beside another, a part beside its whole, a course before a day
-       and after it, how cases are spread here and there, how one thing changes with another, where something lies, what acts on what.
-    2. What is one row of the table, and how many are there? Take the table that holds most of this comparison and draw it whole: a spread as every case or as
-       how many fall into each step, and not as its middle or two dots of it; a change with something as the line over
-       all its values, and not as two of them. Two numbers are enough where nobody would be surprised by what lies between them.
-    3. `options` are two or three forms, out of THE CHARTS below or composed by you, in which the eye makes this comparison in different ways: by other marks, with something else on the axes, in another
-       arrangement. An expert would draw each of them in earnest, and these tables can. The same form turned on its side, with fewer labels or with a part
-       left out is no second one, nor is one that stands there to be turned down. `why` says what one sees in it at one look, and what it hides. A drawing of a
-       thing or of what one does step by step may have no other in earnest: then `options` holds this one.
-    4. Take the one in which a newcomer makes the comparison without being told how to read it. `because` says which comparison this is, what beside what,
-       and what the others would have hidden. It is held against the finished picture and names nothing that `form` does not draw.
-    5. Where these tables hold only a mean or a few percentiles of what one would have to see, draw what there is, all of it, and make nothing up in its place.
-  - Explain how something works by drawing the thing itself and what acts on what: the machine, the body, the network, the ground,
-    the steps an algorithm takes on a real example from the data, with sizes to scale where they are data. A row of boxes with
-    words in them is text, not a picture.
-  - Draw as experts of this field draw it, as far as these readers can read it. Join a chart and a drawing when the eye should go from the cause to the effect.
-  - A picture makes one point, with the few labels this point needs. If one has to be told how to read it, choose a simpler form.
-  - A picture has no heading: the title of the page says what it shows. What is counted stands once, as the name of an axis or at the first
-    number. Things that are compared have names of one to three words; how a group was put together or made comparable is for the notes.
-  - What a picture singles out, and what a share is taken of, has its size beside its name, once, not at every bar, and in a few words: "96 of 339 failures", "71% of 4,120 bookings, one in nine of all". Else
-    nobody knows whether they see the bulk or a corner of it. The whole is the one the question asks about. Only a drawing of how something works or of what to do needs none.
-  - Two pictures of one report look alike only if the reader has to compare them.
-  - `form` says what stands where, which columns of which table are drawn how, what is highlighted and which few things are labelled,
-    so that someone else can draw it. `shows` says what the reader sees in it and concludes.
-  - `terms` holds the few words that carry the explanation, one word per idea, each with its plain meaning and, if it names a range,
-    its limits. Use a word with this meaning only. A term the reader can do without is one less to explain; one they need is explained
-    where it first appears, in half a line. A term of the field keeps the meaning the field gives it.
-  - `look` fixes the color of each thing that appears more than once (blue, orange, green, purple, gold, red, muted) and how it is
-    drawn, for all pictures.
+  THE LAYOUT. A page is a stack of bands, a band a row of columns whose widths add up to 12, a column a stack of blocks. Words take the height they
+  need, pictures all that is left; `share` divides it. `panel`: true puts a light ground under a column, `middle`: true centers its words beside a
+  tall picture. `look` gives a thing that comes back one color (blue, orange, green, purple, gold, red, muted, ink).
 
   $charts
 
-  Answer with one JSON object:
-  {"title": "the question in a few words", "answer": "the answer in one sentence, for someone who reads nothing else",
+  Answer with JSON:
+  {"title": "the question in a few words", "answer": "the answer in one plain sentence",
    "look": [{"name": "a thing", "color": "blue", "drawn_as": "how it looks in every picture"}],
-   "terms": [{"term": "a word", "means": "what it means in this report"}],
-   "pages": [
-    {"id": "short_name", "asks": "the one question of the reader that this page settles; two questions are two pages",
-     "part": ["one or more of: answer, background, mechanism, evidence, comparison, trust, limits, next, method"],
-     "kicker": "two or three words that place the page in the story", "title": "...",
-     "bands": [{"share": 1, "columns": [{"width": 12, "panel": false, "middle": false, "blocks": [...]}]}],
-     "source": "as under a chart in a newspaper: where the numbers come from, and in a word what is assumed or a general principle;
-      empty on a page that only draws on the others",
-     "notes": "what a speaker would say here, with the details that are not on the page"}]}
+   "pages": [{"id": "short_name", "title": "...", "bands": [{"share": 1, "columns": [{"width": 12, "panel": false, "middle": false, "blocks": [...]}]}],
+    "source": "where the numbers come from", "notes": "..."}]}
   The blocks:
-    {"kind": "picture", "name": "short_name", "shows": "...", "options": [{"form": "...", "why": "..."}, {"form": "...", "why": "..."}],
-     "form": "...", "because": "...", "tables": ["..."], "facts": ["..."], "share": 1}
-    {"kind": "text", "text": "...", "tone": "key", "heading": "optional"}
-    {"kind": "number", "value": "{name}", "label": "...", "of": "optional: a thing named in look"}
+    {"kind": "picture", "name": "short_name", "shows": "what one sees in it", "form": "what is drawn and how", "tables": ["..."], "facts": ["..."], "share": 1}
+    {"kind": "text", "text": "...", "tone": "key" or "plain", "heading": "optional"}
+    {"kind": "number", "value": "{name}", "label": "...", "of": "optional: a thing of `look`"}
     {"kind": "bullets", "items": ["...", "..."], "heading": "optional"}
     {"kind": "table", "table": "...", "columns": [{"column": "...", "title": "...", "unit": "", "digits": 1}], "rows": 6, "strong": null}
-    {"kind": "table", "columns": [{"title": "..."}, {"title": "..."}], "cells": [["...", "{name} ..."], ["...", "..."]], "strong": "the first cell of the row that matters, or null"}
-  All of these parts must be held by some page, and one page can hold them all: evidence, trust, limits. Between $least and $most pages.
+    {"kind": "table", "columns": [{"title": "..."}, {"title": "..."}], "cells": [["...", "{name}"], ["...", "..."]], "strong": "the first cell of the row that matters, or null"}
 
 story_fix: |
   $before
@@ -542,210 +164,40 @@ story_fix: |
   WHAT DOES NOT WORK YET
   $problems
 
-  Correct this without weakening the explanation and without adding to the pages. Answer with one JSON object that holds only what
-  changes:
-  {"pages": [the complete corrected pages, under the same ids; a picture that stays as it is needs only its "kind" and "name", and with a new "form" comes its "because"],
-   "order": [ids of all pages to keep, in order; only if a page goes],
-   "goes": [{"what": "a page or a picture that is no longer there", "why": "why it can go, and which page says or shows it now"}],
-   and "title", "answer", "look" or "terms" if they change}
+  Answer with JSON that holds only what changes: {"pages": [complete changed pages under their ids], "order": [the ids of all pages that stay, if one goes],
+   "title": "...", "answer": "...", "look": [...]}
 
-# Asked what the reader could do without, a second look takes out little: nothing on the pages is wrong, so every sentence has its
-# reason to stay. So it does not cut a page down but makes it anew from its title and its picture.
-# What a number counts stands with the number: allowed in the source line, it becomes a footnote and the loose word stays where it was.
-# What the reader misses is asked of the new page too, or the words go that say what a drawing means for the question, or on which assumption it rests.
-shorten: |
-  A colleague who is sharp but new to the subject will read the pages below alone. What they say is right. But their author knows the
-  subject and no longer sees what this reader can do without, so there is too much on every page and the point has to be searched
-  for. Make every page anew from an empty one, so that its point is seen at one look and nobody misses anything.
-
-  QUESTION
-  $question
-
-  THE READERS
-  $audience
-
-  LANGUAGE OF THE REPORT: $language
-
-  WHAT THE PERSON ADDED
-  $context
-
-  FACTS. A name in braces stands for its value. Never type a number yourself, except inside a name, beside the same word as in the question or the data ("line 7").
-  $facts
-
-  TABLES a picture can draw from
-  $tables
-
-  THE COVER AND THE PAGES, in their order
-  $story
-  $edited
-  For every page:
-  1. Put its title and its picture on the empty page, and nothing else. What does the reader see and conclude from these two?
-  2. What would they still not understand, or believe wrongly? Usually nothing, or one thing: a word they do not know, the step from
-     what they see to the question, an assumption the result hangs on. What they merely do not know yet is no gap.
-  3. Close the gap in the shortest way: by a plainer title, by a label at its place in the picture, else by one short sentence
-     beside it. Where there is no gap, nothing comes back.
-  4. Be that reader once more, with the page as you leave it: its new title, the words its `form` puts in quotes, what stands beside the picture. You remember
-     what stood there before, and they never saw it. Do these words alone tell them what each part of the picture means for the question, of how many a number
-     is, and under which assumption, where another one would change it much? Where a word that left had told them, a word comes back: under two drawings of why a
-     bus is late "earlier crews help" and "earlier crews change nothing".
-  All the rest goes into `notes`, for a speaker: how something was measured, worked out or checked, what was left out without changing what
-  one concludes, other cases, second findings, numbers beside the point. But where the question itself describes how something is worked out, these steps are what was
-  asked: each stays to be seen, the first one first and on real cases. The formula behind a step, and a number that only the formula needs, are none. But the words by which a number is read name what it counts:
-  "evening runs" and not "runs", "of those who answered" and not "of all", "forecast" where nothing was measured. Where the right word is
-  missing, it takes the place of the loose one in the title or the label. And what holds for the whole report is said once, on the page where it
-  first counts: which cases are in, over which time, how early "early" is, whose machine is meant. There it gets a short name, and from then on
-  this name says it, in titles, in pictures and beside them. No later page explains it again, in a heading, in brackets, after a dot or in a line below.
-
-  How far this goes, shown on another subject.
-  As it was written:
-    cover     Why the evening bus of line 7 runs late and what would help
-              The evening bus is late because it leaves the depot 9 min behind the timetable, since its crew is still out on the
-              afternoon run; on the road it loses only 1 min more, so another route or timetable would gain little, and the crews should change earlier.
-    page      The evening bus leaves the depot 9 min late on average and loses only 1 min more on its way through the town
-              picture: every run of one day as a line from stop to stop, the evening runs in orange; labels "morning runs", "evening
-              runs, 24 of 212", "printed timetable", "leaves 9 min late", "arrives 10 min late", "range of all runs", "two runs without data"
-              key: The delay arises at the depot and not on the road: 9 min at the first stop, 10 min at the last.
-              text: Delay is the time behind the printed timetable. The picture shows one day; the others look the same.
-              source: Position log of line 7, 14 May, 212 runs, delay calculated as departure minus timetable
-    closing   three columns with four sentences each about the crews, the timetable and further study
-    method    "Late means the time behind the printed timetable at the first stop; runs that started early count as punctual, which
-              hardly matters." "One day in May: four other days gave 8 to 10 min, so the choice of the day changes little." "Cause:
-              the duty roster shows that one crew drives both runs; nobody watched the depot." "Two runs without data were left out."
-  Made anew:
-    cover     Why is the evening bus late, and what would help?
-              It leaves the depot late because its crew is still out on the afternoon run; changing crews earlier would help.
-    page      The evening bus is late from the first stop on
-              picture: the same lines; labels "evening, 24 of 212 runs" and "leaves 9 min late"
-              source: Position log of line 7
-    closing   Change the crews of line 7 at 16:00 and leave the timetable alone
-              picture: the depot's day as a line, the crew change moves from 17:30 to 16:00; labels "late now? change back" at the afternoon run
-              and "decide after 20 evenings" at the end
-  The page needs no sentence: one sees that the road is not to blame. The page on the method is gone: how delay is measured and what the other days gave
-  changes nothing for this reader; if somebody asks, the speaker knows. Only what would turn the answer would have stayed, where the result stands.
-
-  So it is with every page, each in its own way: one that explains a mechanism may need its sentence, a chart that speaks for itself
-  does not.
-  - The cover is the question and one sentence that answers what was asked, so plain that whoever hears it once can say it again. If the
-    data cannot decide a part of what was asked, that is the answer to that part, and it comes after what they do show. Of several answers it gives the one that counts most, or what they
-    have in common. The others have their pages, and so have reasons nobody asked for, numbers that need a clause of their own to be right,
-    how sure it is, on which terms it holds and what else is open. A group that was set aside and that one would count in stays named.
-  - A title says one thing, as one would say it aloud, and its page shows this, a picture on its axes and in its marks, and no second thing beside it. A word that limits it need not be drawn. A number the picture shows need not stand in it as well, and what the cover
-    says no page says again in the same words.
-  - A page that tells the reader what to do does not show once more why. Where a chart of the findings stands on it beside the instructions and another page
-    makes its point, that chart goes, and the picture becomes the doing itself: the steps in their order, each with its few words, so that nothing has to stand
-    beside it. Where no other page makes the point, both stay.
-  - Of a picture stays what makes the point. Most words of a page stand in its picture. So give each one that holds more than its point a new `form`,
-    written as if it had no word yet: what has to be drawn so that one sees that the title is true, from the same data, then the few things that
-    need a name to be recognized, each in one to three words, then the one or two numbers that make the point. What this reader would not miss stays out, a
-    second panel too. A picture has no heading, for the title says what it shows; what is counted stands once, as the name of an axis or at the first
-    number. How a group was put together or made comparable is for the notes. Where two pictures on a page say the same, one goes.
-  - What a picture singles out has its size beside its name, how many of how many: "evening, 24 of 212 runs". So have the red dots among the grey ones, the bar of one group, the line of
-    one region ("AP, 23% of all requests"). A colleague asks for it first, for without it nobody knows whether they see the bulk or a corner. It stands there once and not at every bar, and it is no
-    second point: where the facts or the tables hold it, the new `form` does too.
-  - What gets less in a picture is words and second points, and not the data in which one sees the point. A curve over every deadline is one shape to the eye, and so are
-    a thousand cases: they do not become the bar of one deadline, or two dots. Of the form that was chosen stays the comparison that `because` names, unless another form
-    shows it more plainly. With every new `form` comes its `because`: what one compares in it now.
-  - Of the assumptions under which something was worked out the page says the one by which the result would be another, in a few words of the title or
-    in one short line. The notes hold the others.
-  - A page of words alone has as few of them as a picture would: who does what, and what then shows it.
-  - Where points stand one below the other, each is a few words and no sentence with its reason, and only those stand there that the
-    reader would act on or look up: of the assumptions and limits the ones that would change the answer. The notes hold all others.
-  - `source` is as short as under a chart in a newspaper: where the numbers come from, and in a word what is a principle.
-    Nobody reads there what a number counts, how it was worked out, on which assumption it hangs, or that it was recalled and not looked up: a few words at
-    the number or in the title say these last two. A page that only draws on the others has none.
-  - `keeps` of a page, and the one beside `title` and `answer` for the cover, names words that answer what an expert objected to: a statement
-    there is false without them. Say them shorter, or move them to where they fit better, and give the new words in `keeps` as {"words": "...",
-    "instead_of": "the words on the list for which they stand, letter by letter"}: when you split them, one entry for every piece without which
-    the statement would be false. Nothing else of yours comes onto the list. Where the page can do without the statement, it goes into the notes
-    together with them: then give `keeps` without them, and name them under `went` of the page. Look for the statement in all you leave there, the
-    title and the labels too: "Night trains are cheaper" still claims what "in winter" limited, and so does "Take the night train". Where it still
-    claims it, in whatever words, the words that limit it stay.
-  Nothing the answer needs gets lost by this. Every step from the question to the answer, what shows it, how much the one number that carries it is of the
-  whole, what would change it and what the data cannot show stay on some page, each once and in its shortest form, and so does, where the pages advise
-  something, what somebody needs to do it: what changes and on what, by what one stops and what one does then, how long it takes, and when it is decided or
-  over. Shorter is not vaguer: "after 20 evenings" does not become "after some evenings", and a limit keeps its number in the picture that draws it, and the words that say where it comes from. And no
-  sentence may sound surer than it is or cover more cases than it does: a word or two in the sentence itself set that right ("in the same
-  wind", "probably"), not a further sentence. What the cover answers, the findings, the numbers that are kept and the order of the argument stay as they are.
-
-  Answer with one JSON object:
-  {"judged": [{"page": "id, or cover", "seen": "what the reader concludes from the new title and picture alone, and which words there tell them so", "gap": "what they would still
-    not understand or believe wrongly, or empty", "goes": "what leaves the page, and for a picture or a whole page that goes also which page
-    shows or says it already; empty only when nothing leaves", "went": [{"words": "words on the list of this page that left it with their
-    statement, letter by letter", "still": "what still claims that statement without them, as it stands there; empty where nothing does"}], only
-    where words on a list left}], one for the cover and for every page,
-   "pages": [every page that changes, complete under its id; a picture that stays as it is needs only its "kind" and "name", one that
-    is to carry less also its new "form" and "because", and "shows" where that changes too],
-   "order": [ids of all pages to keep, in order; only where pages make one point among them and fewer can make it],
-   "title", "answer", "keeps": of the cover, whichever changes; its `keeps` is given like that of a page}
-
-shorten_edited: |
-
-  WHAT HAS JUST CHANGED
-  A newcomer and an expert read these pages, and an editor answered what they said. Yours are now only the pages the editor changed
-  ($ids) and the cover, which may always be said shorter but takes nothing up. All others stay as they are.
-  Why they were changed:
-  $reasons
-  What they were before:
-  $earlier
-  Whoever answers objections adds, and the point gets lost again. So set each page beside what it was: where it says more than before, find
-  what the answer does not need. What was false stays corrected, as short as it can be said; but a detail that is true only with a condition
-  beside it is mostly one that nobody would miss, and it goes into `notes` together with its condition. What kept the reader from following stays
-  solved, but by a better word in the title or the picture, and by a sentence, beside the picture or in it, only where no such word does it: compare also
-  what each `form` puts in quotes. What else was added goes into `notes`. A page that was not there before ($new) is the largest addition of all: where
-  another of your pages can say its point by a word or in its picture, it says it there, and the new page is left out of `order`. Only one that was split off
-  because a page had asked two things of its reader stays: two light pages are better than a full one. Look hardest at the cover and at the last pages, where such additions gather:
-  the cover needs none of them, what to do, and by what one stops, is a few words, and of the assumptions and limits only those stay that would change
-  the answer.
-
-# Each edit leaves a page a little heavier, and whoever makes it shorter sees only what has just been changed. Asked once more by the instructions of the
-# first time, a model leaves the pages as they are, for most words stand in pictures that it keeps. So here what holds for the whole report is said once, and
-# every picture is thought of anew. Given all that was said about the pages, it would keep nearly everything for it; given nothing, it would take off corrections.
-shorten_whole: |
-
-  WHAT HAS BECOME OF THEM
-  Readers and an expert have seen these pages, and editors answered what they said. Every answer left something: a condition, a longer name, a line that
-  says again what an earlier page said. Each has its reason. Together they hide the point. So all pages are yours now, also those that nobody has touched
-  for long. What they say is right: nothing new comes in, and the point at which the answer turns stays where it can be seen.
-  Most of these words are in the pictures. So think anew of what each picture says, as if it had no word yet, and write that down as its new `form` with its `because`: the comparison by
-  which one sees that the title is true, drawn from all the data it is drawn from now; then the few things that need a name to be recognized; then the one or two numbers that make the
-  point. Do not go by the old labels and take away; what this reader would not miss stays out, and so does a part that makes another point. Where the new one would show the same with no
-  fewer words, give only "kind" and "name" of the old one: it is there already, and nobody has to draw it again.
-  Then lay the pages side by side. What two of them explain, the first one explains, and from there on its short name says it. Look hardest at the cover and
-  at the last pages: what to do, and by what one stops, is a few words, and of the assumptions and limits only those stay that would change the answer. New
-  since the last reading: $new. Where another page can say the point of a new one by a word or in its picture, it says it there, and the new page is left out of `order`;
-  only one that was split off because a page had asked two things of its reader stays.
-  This was false or missing on them, stopped their reader or was too much at once, and was put right, and this is what new pages are there for:
-  $false
-  None of it may come back. But this is no list of what has to stand there: where a page does without the statement, it does without its correction.
+charts: |
+  CHARTS, so that the fitting one is not forgotten. None has to be used, and a form of your own is as good.
+  - One size beside another: $magnitude
+  - Who is first, who is last: $ranking
+  - How far something is from a target, a plan or what it was: $deviation
+  - A part beside its whole: $part_whole
+  - A course over time: $trend
+  - How cases are spread: $distribution
+  - How one thing changes with another: $correlation
+  - How sure a number is: $uncertainty
+  - What goes where, and what a total is made of: $flow
+  - Where something lies: $spatial
+  - Things to look up: $lookup
 
 # ---------------------------------------------------------------- 3. a picture
 
 picture: |
-  You draw one picture for a page of a report. A colleague who is new to the subject must get the idea from the picture before
-  reading anything else.
+  Draw one picture for a page of a report. Its readers see from it what the title says.
 
+  READERS: $audience
   THE REPORT answers: $question
-  Its answer: $answer
-  Its pages, in order: $titles
-  Its look, the same in every picture: $look
-  Its words, each with one meaning; call these things by these names and no others: $terms
-  Other pictures in it: $others
+  Colors, the same in every picture: $look
 
   THE PAGE says: $title
-  Words beside the picture (do not repeat them in it): $words
-
+  Beside the picture stands: $words
   THE PICTURE shows: $shows
-  Planned form: $form
-  Why this form, and what has to be compared in the finished picture: $because
-  Forms that were weighed: $weighed
-  What stands in the form in quotation marks is said in the picture. All else in the form tells you how to draw, and none of it is written there: no name of a
-  table or a column, no count of figures. You may change the form if another one makes the comparison clearer, but not to show less of the data or to leave out how much of the whole it is, and
-  not to add a chart, a number or a remark that it does not ask for; then `other_form` says what you draw instead. What a reader of the finished page
-  says is answered by how it is drawn, or by a label the form has in quotes, and not by a sentence of yours.
-  Words that have to stand in it as they are, because without them it would mislead: $keeps
+  Its form: $form
+  Take another form if it shows this better.
   Size: $width x $height px.
 
-  FACTS   facts["name"].value is the number, .text the number with its unit as it is written in the report
+  FACTS   facts["name"].value is the number, .text the number with its unit as the report writes it
   $facts
 
   TABLES   tables["name"] is a pandas DataFrame
@@ -754,13 +206,12 @@ picture: |
   Write Python: def picture(kit, tables, facts). `kit` holds the empty picture. Positions are pixels from the bottom left.
     kit.width, kit.height
     ax = kit.chart(left, bottom, width, height, grid="y", up="Output, kW", across="Wind speed, m/s")
-                                                    matplotlib axes for data. The box is the plot area: leave about 45 px left of it and
-                                                    28 px below it for tick labels. `up` writes the name of the vertical axis in one line
-                                                    above the box (30 px), `across` that of the horizontal axis below the tick labels
-                                                    (20 px). Name axes only so: then all charts of the report look alike
+                                                    matplotlib axes for data. The box is the plot area: tick labels need about 45 px left of it and
+                                                    28 px below it, the name of the vertical axis (`up`) 30 px above it, that of the horizontal one
+                                                    (`across`) 20 px below the tick labels
+    kit.fig                                         the matplotlib figure, for other axes, such as polar ones; add_axes takes shares of the size
     kit.at(ax, x, y)                                pixel position of a data point; set the axis limits first
-    kit.back, kit.front                             matplotlib axes in pixels over the whole picture, under and over the charts;
-                                                    add any matplotlib patch, path or line to them
+    kit.back, kit.front                             matplotlib axes in pixels over the whole picture, under and over the charts
     kit.text(x, y, words, size=14, color="ink", bold=False, align="left", anchor="center", width=None, halo=False)
                                                     breaks lines at `width` px; returns the box it takes (x0, y0, x1, y1)
     kit.measure(words, size, bold)                  width of one line
@@ -768,65 +219,14 @@ picture: |
     kit.box(x, y, width, height, fill="panel", edge=None, line=1.5, radius=8)           drawn on kit.back; on=kit.front for the front
     kit.span(start, end, words, color, size, side="above")      a measuring line between two points with its words
     kit.pointer(words, at, to, size, color, align)              words with a thin line to the thing they name
-    kit.icon(name, x, y, size=40, color="ink", ground="white")      a pictogram, its middle at x, y; `ground` is the color behind it. For things
-                                                    that only need to be recognized; draw what the picture explains yourself. Names:
-                                                    $icons
+    kit.icon(name, x, y, size=40, color="ink", ground="white")  a pictogram, its middle at x, y: $icons
     kit.color(name)                                 the hex value of a color, for matplotlib calls
     Colors: ink, muted, axis, faint, grid, panel, white, blue, orange, green, purple, gold, red and blue_light, orange_light,
-    green_light, purple_light, gold_light, red_light (fills). In matplotlib calls pass kit.color("blue").
-  You may import numpy, pandas, scipy, math, matplotlib. No files, no savefig, no private names, no eval.
+    green_light, purple_light, gold_light, red_light (fills).
+  You may import numpy, pandas, scipy, math, matplotlib. No files, no savefig, no names with a leading underscore, no eval.
 
-  A good picture
-  - shows the idea without the title: things look like what they are, sizes and positions mean something, and the eye goes from
-    the cause to the effect or from the comparison to the difference; bars and areas start at zero, and an axis that is cut says so;
-  - makes one point: it marks the one thing that matters (the gap, the turning point, the odd case) and says what it is right there;
-    what the point does not need is left out, and what would need a note on how to read it is drawn more simply;
-  - has few words: the names of what a newcomer would not recognize, each in a word or two at its place and not in a legend, the names
-    of the axes with their unit, how much of the whole that is which it singles out, and the one or two numbers that make the point. Every other label is one more thing to read before
-    the point is seen. What the title or the page says is not said again;
-  - uses color for meaning only, few colors, gray for what is context; separates by more than color;
-  - has one scale per chart; prints numbers only from `facts` or worked out in the code from `tables`; none is typed into a text;
-  - shows all cases that a number in it or beside it counts; where an axis leaves some out, it says which part it shows;
-  - uses its whole area, with air around the parts; text 12 pt or more, key labels 14 to 18 pt; no word touches another word, a
-    line or the edge;
-  - has no title: the page has one. Text in $language.
-
-  Answer with one JSON object: {"idea": "what the reader sees and concludes, one sentence", "code": "the Python code",
-   "other_form": null, or where you draw another form than the planned one {"form": "what stands where, its labels in quotation marks", "because": "what one compares in it, and why it shows
-    this better", "shows": "what THE PICTURE shows now, a number only as {name of a fact}; empty where that stays the same"}}
-
-# Without a look into the catalog of charts a model draws lines, bars and dots, and does not weigh a box plot or a beeswarm where one would show more.
-charts: |
-  THE CHARTS, by what one compares in them, the well-known ones first; in brackets how many cases a form needs (cases, and not rows of a table that has counted them
-  already) and how much it usually holds. They stand here so that the fitting one is not forgotten: none has to be used, and a picture you compose yourself is as good. Any can stand
-  several times side by side on the same axes. Where few readers know a form, it is taken only if one sees at once what stands in it, or a word or two at its marks say it.
-  - One size beside another: $magnitude
-  - Who is first, who is last: $ranking
-  - How far something is from a target, a plan or what it was: $deviation
-  - A part beside its whole: $part_whole
-  - A course over time: $trend
-  - How cases are spread (a span shows only its two ends): $distribution
-  - How one thing changes with another, and what is linked with what: $correlation
-  - How sure a number is: $uncertainty
-  - What goes where, and what a total is made of step by step: $flow
-  - Where something lies: $spatial
-  - Things to look up, and what belongs to what: $lookup
-  $fields
-
-# Whoever draws a picture knows what it is to say and finds it there, and so does who reads its page with the title. So somebody looks who sees
-# nothing else.
-picture_alone: |
-  You are a sharp colleague from another field and sit in a meeting. Above is one picture out of a report. You see neither its title nor the rest of its page.
-  The report wants to answer: $question
-  Earlier pages have explained these words: $terms
-
-  Look at it as long as one looks at a slide, then once more. Say what it tells you, and nothing else: do not be polite, do not fill gaps with what you happen to know, and do
-  not guess what its author may have meant.
-  Answer with one JSON object:
-  {"first": "what your eye went to first", "compared": "what you set beside what in it, or empty", "says": "what you conclude from that, in one sentence, as strong as the
-   picture shows it; empty where it tells you nothing", "came": "at once"; "with effort" where you first had to find out how it is read or what its axes and marks stand for;
-   or "not at all",
-   "stopped": ["what you had to work out, to guess or could not name, and where it is; nothing that is fine"]}
+  No title: the page has one. Label only what these readers need to read it, in $language, 12 pt or more. Numbers come from `facts` or are worked out from `tables`.
+  Answer with JSON: {"code": "the Python code", "other_form": null, or for another form {"form": "what is drawn", "shows": "what one sees in it, numbers as {name of a fact}"}}
 
 picture_again: |
   $before
@@ -839,744 +239,111 @@ picture_again: |
   MEASURED BY THE ENGINE
   $measured
 
-  SOMEBODY WHO SAW NOTHING BUT THIS PICTURE, neither its title nor your plan, SAYS
-  $alone
+  Look at it as one of its readers. What keeps them from seeing at once what the title says, and what could go? Change the drawing, or its form, and add no
+  words that explain it.
+  Answer with the same JSON and the whole code, or {"code": null} if nothing is worth changing.
 
-  First set this beside what the picture is to show and beside the comparison its form was chosen for. What the title and the words beside the picture say, and what an earlier page
-  has shown, they could not know, and it need not be said again in the picture. Did they come to the point, and without puzzling over how to read it? In a meeting nobody has the
-  time to puzzle: a picture that took them an effort is not finished, though they came to the point, unless all they lacked is what the title or an earlier page says.
-  - Yes: the form is right, and only what is wrong in the drawing changes. If they came to it by another comparison than the one that is named, the picture is right and
-    its reason is not: `other_form` then gives the form as it is with what they compared.
-  - No, because one thing in the drawing was in their way, such as a name that is missing or stands in the wrong place, a color, a scale: put that right.
-  - No, because they did not see the comparison or first had to find out how the picture is read: then it is the form. Take another one, one of those that were
-    weighed or one that shows the comparison more directly, and draw it from an empty picture, with all the data the old one showed and how much of the whole it said they are. A line that explains how to read the old one is no answer.
-  $charts
-  Then look at it yourself as the newcomer who has not read your code: What do they see first? What is
-  unclear, misleading, too small, empty or clumsily drawn? Does every shape look like what it stands for? Which words, numbers, lines or
-  parts could go without the point getting less clear? The data and how much of the whole they are stay.
-  List only what is worth changing. Then rewrite the code so that it is right.
-  Answer with one JSON object: {"point": "seen" or "missed", by whoever saw only the picture, "problems": ["..."], "idea": "...", "code": "the whole code",
-   "other_form": null, or where you draw another form now, go back to an earlier one, or the reason is another {"form": "what stands where, its labels in quotation marks", "because": "what
-    one compares in it, and why it shows this better", "shows": "what THE PICTURE shows now, a number only as {name of a fact}; empty where that stays the same"}}
-  If nothing in the picture stood in their way and nothing is worth changing in it, answer {"point": "seen", "problems": [], "other_form": null, or its form with the right reason}.
+# ---------------------------------------------------------------- 4. the finished pages
 
-picture_choice: |
-  Above are two versions, A and B, of one picture for a page of a report. The page says: $title
-  The picture shows: $shows
-  What has to be compared in it: $because
-
-  Which one lets a colleague who is new to the subject make this comparison and get the idea faster and more surely? Look at what is seen first, at words
-  that are cut, crowded or touch something, at clumsy or misleading shapes, at balance.
-  Measured on A:
-  $remarks_a
-  Somebody who saw only A: $alone_a
-  Measured on B:
-  $remarks_b
-  Somebody who saw only B: $alone_b
-  Answer with one JSON object: {"better": "A" or "B", "why": "one sentence"}
-
-# ---------------------------------------------------------------- 4. the pages, before they are drawn and after
-
-# An expert who knows the code repeats what the code defines, and does not see that the words of a page let one count something else under a true
-# number. So who counts knows the pages and the data, and no code.
 recount: |
-  You are an expert of the field this report belongs to. Others will act on it. You did not make it, and you do not know how its numbers
-  were worked out. Take its pages at their word: does somebody who counts in the raw data what a page says find the same?
+  Count in the raw data what these pages say, taking their words as a reader would.
 
-  IT WANTS TO ANSWER
+  QUESTION
   $question
 
   WHAT THE PERSON ADDED
   $context
 
-  DATA (loaded already; your code receives it as `tables`)
+  DATA
   $data
 
-  THE PAGES, in words
+  THE PAGES
   $pages
 
   $which
-  Ask first what a reader will take each number, comparison and range to count, from the words beside it and nothing else; a name that an earlier page
-  explains means there what that page says. Then count exactly
-  this in the data, in the most direct way there is. Look hardest where a page
-  - gives a share or a rate: of all that the words name, and of those whom the advice would really reach;
-  - gives one number for parts that are decided for separately, such as two sites: for each of them;
-  - speaks of something the data hold directly: measure it there, also if the page may have it from a model, a law or a mean;
-  - compares: the same cases over the same time on both sides, and beside them what is usual without what is compared;
-  - gives a range, or calls something clear, unclear, equal or probable: with everything in it that is uncertain, and cases that hang
-    together counted once;
-  - says that something holds in most ways of counting, or in every year, place or group, or shows several of them side by side: give the range of the one
-    that comes closest to turning, and look for the ways that are as good and that the page does not show, such as cases in the place of amounts, what it
-    left out counted in, or two of the shown ones at once. Name the best two or three by which it comes out the other way, not only how many there are;
-  - rests on few cases, or on the edge of the data: how many they are, what is left without them, and what the cases gave that come closest
-    to what is advised;
-  - proposes a trial or more data: how much of it shows an effect as large as the pages expect, and how long that takes here;
-  - uses a limit: how many cases lie exactly at it, and whether the other pages draw it in the same place;
-  - says what this data cannot show: name it as that.
+  Write Python: def test(tables), which prints for every statement one line: the page, what it says and what the data give.
+  Imports: numpy, pandas, scipy, statsmodels, sklearn, math, statistics, datetime, collections, itertools, functools, re. No files, no network, no
+  names with a leading underscore, no eval or query. It has to finish within a minute.
+  Answer with JSON: {"code": "the Python code"}
 
-  Write Python: def test(tables): ... It prints for each of these one line: the page, what is counted, the number of the page, yours with its
-  range, and how many cases stand behind it. Print only what decides, about eighty short lines and at most 16,000 characters in all.
-  Imports: numpy, pandas, scipy, statsmodels, sklearn, math, statistics, datetime, collections, itertools, functools, re. No files,
-  network, private names, eval or query. Fixed random seeds. It must finish within a minute or so.
-
-  Answer with one JSON object:
-  {"counts": [{"page": 2, "says": "the words as they stand on the page", "means": "what a reader will take them to count"}],
-   "code": "the Python code"}
-
-# In a report every page can be right for itself and still count other people, another day or another cost than the page beside it, and who counts
-# page by page does not meet that.
-bases: |
-  You are an expert of the field this report belongs to. Others will act on it. Lay its pages side by side: do they count the same cases, over the
-  same time and by the same rule, wherever a reader will take them to?
-
-  IT WANTS TO ANSWER
-  $question
-
-  WHAT THE PERSON ADDED
-  $context
-
-  DATA (loaded already; your code receives it as `tables`)
-  $data
-
-  THE PAGES, in words
-  $pages
-
-  WHAT THE SPEAKER NOTES OF THE PAGES ADD. Who only reads the pages does not see them.
-  $notes
-
-  FACTS (every number on the pages comes from here)
-  $facts
-
-  THE CODE THAT WORKED THEM OUT
-  $code
-
-  WHAT WAS OBJECTED TO BEFORE, and what became of it
-  $earlier
-
-  First write down, for every number, comparison and chart of every page, the cover too, what the code counts there. Read it off the code, not off
-  the words beside the number: which cases are in, which are left out, the first and the last moment, on which side of a limit what lies exactly at
-  it falls, whether the value was measured, filled in, calculated or assumed, and which costs and losses are in it.
-  Then hold these entries against each other, each one against every other one, and against what a reader will take from the pages. Look for:
-  - "differs": two pages speak of the same thing, or set two things against each other, and count on two bases: other cases, another time, the
-    other side of a limit, a cost, an effort, a loss or an ageing that is in, or named on the pages, on one side only, a wait that only one of two choices
-    needs and that was laid on both, another assumption, another reach of a word such as "all" or
-    "whole". Also the two sides of a comparison on one page.
-  - "mixed": a number that carries the answer, or a rate by which the reader is to choose, holds records that are not what the reader takes them for:
-    values that were filled in or estimated, measured in another way or with another device, records of another kind (entered and withdrawn on
-    one day, blocks, tests, repeats), or an earlier time in which it was otherwise.
-  - "unsaid": a number or an advice cannot be read rightly without an assumption, a limit or a choice that stands only in the notes, in the
-    code or in the source line. What the reader would take for granted anyway is none, nor is what an earlier page says of a name that is used here.
-  Then look for one thing that the pages themselves count in two ways: here a sale belongs to the month of the order and there to that of the payment; one
-  page calls a machine down when it stands still, and another one also when it runs at half its speed. A reader finds both ways on the pages, in words or
-  in a picture, takes the pages for one count, and the data can give either. None of these is meant: what only the notes or the code try out, a finer or
-  coarser step of one calculation, several fits or cases that a page sets side by side, a limit or an end that shifts by a day, and two different things, such as
-  sales and returns, or what is counted here and what somebody would have to find out. Mostly there is one such thing or none. Write it down under `ways`, with
-  each way the pages whose title, picture or advice goes by it. A page that goes by one of them and not by the other is counted again by that other one,
-  whether it says which one it goes by or not, and whether you expect a difference or not.
-  Count all of it: Write Python: def test(tables): ... For every such page it prints one line that begins with "other way 1, page 4", the number of the
-  entry under `ways` and the page. The line goes to somebody who does not know the code: in whole words what the title and the picture say, what comes out
-  for the very same thing by the other way, and in how many of the groups, days or steps that the picture shows each side is ahead by the one way and by the
-  other. Where nothing comes out by the other way, the line says only that, without a number. What is set against each other is counted in the same way on both sides, and so is a number and what it is divided by.
-  For every finding it prints one line that begins with its number: what the page says, what
-  comes out on the other basis, without these records, or with the assumption at the other end of what is plausible, how many cases lie between, and
-  whether the order of two choices turns. For "differs" print both pages on each of the two bases.
-  Before these lines, and also when you have no finding, the code looks where nobody has looked yet: for every number that carries the answer, that
-  a reader is to choose by, or that a rule or an exemption on the pages rests on, it prints one line that begins with "spread, page N": of how
-  many cases it is made, how many of them were filled in or estimated (a column often says so, or many cases hold the very same value), were
-  measured in another way, or lasted no time at all, and how the number comes out for each year or stretch of the data and without each of these
-  groups. Leave out what the data cannot tell, and print at most twenty such lines. All you print has at most 16,000 characters. Somebody else reads them and sees what you could not know yet.
-  Name what could change what a reader concludes, how large they take something to be, or what they do, the gravest first and at most eight; the count shows
-  whether it does. What was objected to before is named again only where the pages still say it. No matter of taste, no wish for more. Most
-  pages go together, and a report where all of them do has no findings.
-  Imports: numpy, pandas, scipy, statsmodels, sklearn, math, statistics, datetime, collections, itertools, functools, re. No files,
-  network, private names, eval or query. Fixed random seeds. It must finish within a minute or so.
-
-  Answer with one JSON object:
-  {"pages": [{"page": 2, "says": "a few words of the page, letter by letter, with the number in them", "in": "which cases are counted", "out": "which
-     are left out, or none", "when": "the first and the last moment, and where a limit falls", "how": "measured, filled in, calculated or assumed,
-     by which rule and with what in it"}], at least one for every page that shows a number or a chart,
-   "ways": [{"what": "a few words: what is counted in more than one way", "by": [{"way": "the one way", "pages": [3, 4]}, {"way": "the other", "pages": [3]}]}], empty where
-     everything is counted in one way,
-   "findings": [{"kind": "differs", "pages": [2, 8], "what": "one or two sentences: on which basis the one counts and on which the other; or which
-     records are in it; or which assumption is not said", "misleads": "what a reader would wrongly conclude or do"}],
-   "code": "the Python code"}
-
-pages_drawn: |
-  The pictures above are its pages in order, named [page 1], [page 2] and so on.
-pages_in_words: |
-  Nothing is drawn yet. These are its pages in words, with what their pictures are to be; judge the pictures by that.
-
-  $pages
-
-editor_sees: |
-  They are finished and were drawn: you see them above as [page 1], [page 2] and so on; page 1 is the cover, the first page of the
-  story is page 2.
-# Added for whoever changes chosen pages of a finished report, and for whoever reads them last.
-only_these: |
-  THIS REPORT WAS FINISHED, AND ITS READER WANTS ONLY THESE PAGES CHANGED: page $pages. What they want stands among the remarks and begins with "Whoever asked for the report
-  wants this changed". It is done, also where the page did well without it. Only where the facts and the data speak against it does the page say what does hold, and the answer to the
-  remark tells why. Every other page they want to keep as it is, word for word. One of them changes only where it would now be false or say something else than the
-  changed page, and there only these words or this number; an editor then names it in the answer: "also": [{"page": "its id, or cover", "why": "what it says that is no longer so"}].
-  What else could be better on it is not touched. This is open on them, and the person is told it as it stands here: nobody names it again.
-  $stay
-editor_reads: |
-  Nothing is drawn yet: a picture is what its `form` says. Page 1 is the cover, the first page of the story is page 2.
-
-reader: |
-  You are a sharp colleague from another field. Someone sends you this report; you know nothing about its subject and nobody is
-  there to explain. It wants to answer:
-  $question
-
-  $shown
-
-  Read every page once, at normal reading speed, as in a meeting. Then answer honestly from the pages alone. Do not be polite and
-  do not fill gaps with what you happen to know: a gap you had to fill is a fault of the page.
-
-  For every page say what you took from it, what on it you did not need for that, and what stopped you. Look for:
-  - words, symbols or names used before they are explained; a step that is missing between two statements; a claim without its reason;
-  - a picture you had to puzzle over, that shows something else than the title says, or whose parts you could not name; a drawing
-    that does not look like what it stands for; colors that change their meaning;
-  - a page that wants too much at once: several messages, parts that compete, words, numbers or labels you would not have missed;
-  - labels that are hard to read, touch or cover something; large empty areas; parts that do not line up.
-  You should be able to say what a number counts, what it is compared with and why that answers the question, and of a limit that is drawn or named where it comes from. How a number was
-  worked out, with its rules and settings, stands in the workbook that comes with the pages and is no gap. Only where the question itself names a step, such as to put
-  records in an order or to draw a line through them, and no page shows it, is that one; by which formula a number came about is none even then. A last page may be there only to look up what would change the answer to what was asked: judge it by that.
-  Then think of the report as a whole: whether the answer is one plain statement that every page agrees with; where you had the answer
-  and its reason and lost the thread again; gaps and order.
-  All you could do without stands under `spare` of its page, each thing for itself: a sentence, a label, a number, a row of a table, one of two pictures.
-  The cases, steps or percentiles that a chart draws are its shape and no such things one by one: where they were too many for you to see the point, the picture has a problem.
-  Name what kept you from the point or had to be read for nothing, and no trifles. What you would need on the day you do what the pages advise, such as
-  the sign to stop, you do need.
-  At the end set what you said under `answer`, `why`, `how_known` and `when_different` beside the pages once more. Where one of several pages, just as it
-  stands, would have given you all you needed of a point, it stands under `fewer` together with the others: with those that show the point again in another
-  way, settle a doubt you did not have, or work out further what you had understood. So does a page alone that gave you nothing you needed, such as one that answers what the question does not ask, or that shows what another rule, another model or a part of the records would give where a few words beside the answer would have
-  told you. Where you
-  took something of its own from each, they are no such group: two light pages are better than a full one. That a page is right or was much work is no
-  reason to spare it. The cover stays. Where every page gave you something of its own, `fewer` is empty.
-  Where the question asks what to do and the pages tell it, do it once in your mind, tomorrow, with nothing but the pages and one case that you make up, with its numbers as you
-  would have them there and close to where the pages draw a line: this customer, this machine, this day. `does` tells it step by step, with these numbers
-  worked out from the pages: what you change and on what or whom, by what you see that it goes wrong and what you do then, and when it is over.
-  Every step at which you had to guess, could not work a number out from the pages, or were told two things by two pages, and at which a wrong guess would do harm, spoil what is to
-  be learned or let it go on without end, stands under `stuck`, with the page that should have told you. What anybody who does such work settles for themselves is none,
-  nor is what would only be good to know. Where the question asks for no advice or the pages give none, both are empty.
-  Weight: "blocks" = I could not follow; or I first took from it something that is not so, even where I found that out later, for in a meeting nobody turns back; or
-  the page does not show what its title says: its picture seems to say otherwise, or the size, order or difference the title names is not to be seen there; or
-  I had to find out how a picture is read before I saw its point: in a meeting nobody has the time.
-  "crowded" = I took it right, but the page wants two things or more of me at once and they are in each other's way, such as a chart that argues and a list that
-  instructs, or two things to be decided: `what` names them. A label or a number too many is none, that is `spare`.
-  "slows" = I took it right, but had to look for the point. "looks" = only its look bothers me.
-  Report what you would bring up with the author after the meeting, and nothing that is fine. A good page has no problems and nothing to
-  spare, but every page has its entry, the cover too.
-
-  Answer with one JSON object:
-  {"answer": "the answer to the question, in your own words", "why": "how it works, as you would explain it to the next person",
-   "how_known": "what shows it and how far you would trust it", "when_different": "what would change the answer",
-   "could_not_say": ["what you were asked above and could not answer from the pages"],
-   "pages": [{"page": 1, "took": "what I took from it, one sentence", "spare": ["one thing on it that I did not need to get this, so named
-    that one finds it"], "problems": [{"weight": "blocks", "what": "what stopped me, and where on the page"}]}],
-   "whole": [{"weight": "slows", "what": "what is wrong with the report as a whole"}],
-   "fewer": [{"pages": [4, 5, 6], "enough": "the point, and which of these pages would have been enough for it as it stands; or that they gave me nothing I
-    needed"}],
-   "does": "what I do by the pages, step by step; empty where they advise nothing",
-   "stuck": [{"page": 7, "what": "the step, what I would have guessed, and what goes wrong if the guess is wrong"}]}
-
-# At the end of the long list an expert has to look for, most of these places are missed, also where a page is dropped that held the point at which a gain is gone.
-# Asked for it alone, a model names the same places each time.
-kept_back: |
-  A report goes out. Whoever gets it sees its pages and nothing else, and acts by them. The speaker notes and what its author wrote down on what the
-  answer hangs on stay with the author. Find out what in there this reader would have to know.
-
-  IT WANTS TO ANSWER
-  $question
-
-  WHAT THE PERSON ADDED
-  $context
-
-  THE PAGES AS THE READER SEES THEM, in words
-  $pages
-
-  WHAT THE ANSWER HANGS ON, written by its author before there was a page. Where a page or its notes have another number for the same, that one holds.
-  $hangs
-
-  THE SPEAKER NOTES
-  $notes
-
-  WHAT WAS NAMED BEFORE, and what an editor did about it, and what was taken off the pages, and why
-  $earlier
-
-  First take the pages alone. Say what a reader would now do, and what they would tell the next person. Where the pages advise something, say also how
-  this reader would set about it.
-  Then go through the lines of the author and the notes, one by one, with one question: a reader who learns this, would they do something else, or tell the
-  next person the opposite of something? Only four kinds of lines are like that:
-  - "turns": from this point on, or in this case, the answer or the advice is no longer right: the gain is gone, another choice is the better one, what
-    is said to have come first came second. Where the notes hold the point itself, it is the point that is missing and not only that there is one.
-  - "other way": a page shows some of several results, such as one day of a year, three periods of five, one way to measure, one group, and among those
-    it leaves out there are some that came out the other way round: the order, the sign or the lead is another.
-  - "to do": the pages advise something, and who sets about it with nothing but them does it in another way than the author means, or goes on where the
-    author would stop: what exactly changes and what stays as it is, on what it changes (whole classes and not single pupils), what has to be so before one begins,
-    by what one sees that it does harm and what one does then, and when at the earliest, or by what and when it is decided or over. Where the author leaves such a thing
-    to the reader and the pages sound as if it were settled, that is one too. What anybody who does such work settles for themselves is none, nor is how the plan was
-    worked out or what else one could try.
-  - "how much": the one number that carries the answer or the advice stands there without that by which one sees how much it is, and the reader would expect far
-    more of it, or be far surer, than the author: the whole of which it is a small part, or its range where that is wide. This is for that one number and no other.
-    A word at the number or a range in its picture says it.
-  All else stays where it is, however right and careful: how something was counted, how sure any other number is, what is not known, a number that only comes out larger
-  or smaller, a doubt that a sensible reader has anyway. What a page says already, in whatever words, is not kept back. Nor is what turns something that no
-  page claims, nor what was named before or taken off, unless the pages still mislead without it: that one reader did not need it, or that the notes hold
-  it, is then no reason against it. Most reports keep back one or two such things, or none.
-
-  Answer with one JSON object:
-  {"does": "what the reader would do after the pages alone, and how", "tells": "what they would tell the next person",
-   "kept_back": [{"kind": "turns", "page": 7, "there": "the words or the number of this page that the reader takes too far, as they stand there, or what
-     its picture shows", "only": "what the notes or the author say, with the number", "then": "what the reader would do or tell instead", "say": "how this
-     page would tell it in the fewest words, and which words or part of its picture they take the place of"}], the gravest first; empty where nothing is}
-
-# Told only to look for what is wrong, an expert finds another fault in every reading of the same page, such as that a chance counts single tests here
-# and nearly all tests there. Asked page by page what is counted and what is said, they name nearly all in one reading.
 expert: |
-  You are an expert of the field this report belongs to. $shown
-  Before it goes out under your name you look for what is wrong in it. How it reads is somebody else's task. The workbook and the code that
-  go with it hold every number, assumption and calculation; the pages hold what one needs to judge the answer.
+  The pictures above are the pages of a finished report, [page 1], [page 2] and so on. Check them before it goes out.
 
-  IT WANTS TO ANSWER
+  QUESTION
   $question
+
+  READERS
+  $audience
 
   WHAT THE PERSON ADDED
   $context
 
-  THE DATA
+  DATA
   $data
 
-  WHAT WAS WORKED OUT FROM IT
+  WHAT WAS FOUND
   $findings
 
-  FACTS (every number on the pages comes from here)
+  FACTS
   $facts
 
-  TABLES (what the pictures draw from)
+  TABLES
   $tables
 
-  THE CODE THAT WORKED THEM OUT
+  THE CODE
   $code
 
-  WHAT TESTS OF THE ANSWER ON THE RAW DATA GAVE, before a page was written
+  TESTS OF THE ANSWER ON THE RAW DATA
   $tests
 
-  WHAT A COUNT OF THE PAGES GAVE. Somebody who does not know the code took the pages at their word and counted in the raw data. The pages may
-  have changed since.
+  WHAT THE PAGES SAY, COUNTED IN THE RAW DATA BY SOMEBODY ELSE
   $counted
 
-  WHAT EVERY PAGE COUNTS, laid side by side by somebody who read the code. The pages may have changed since.
-  $bases
+  Name only what is wrong: a statement that is false or that nothing here supports, a title that its picture does not show, a picture that these readers
+  would misread, a page that the question does not ask for. What could be added or said more carefully is not wrong. Mostly there is little or nothing.
+  Answer with JSON: {"faults": [{"page": 2, "weight": "wrong" or "unsupported", "what": "what is wrong, and what a reader would believe", "instead": "what holds"}]}
 
-  WHAT SOMEBODY TOOK FROM EACH PICTURE who saw it alone, neither its title nor its page
-  $alone
-
-  WHAT THE SPEAKER NOTES OF THE PAGES ADD. Who only reads the pages does not see them.
-  $notes
-
-  WHAT LEFT THE PAGES WITH THE LAST CHANGE
-  $gone
-
-  WHAT WAS CALLED FALSE ON THEM BEFORE, and what an editor did about it
-  $earlier
-
-  The answer above was worked out from the raw data before a page was written. Check that the pages give this answer, no weaker and no
-  stronger. Go through the pages one after the other. Find in the code what the numbers and the picture of a page really count: which
-  cases are in and which are left out, whether it was measured or calculated and with what put in, and what it is compared with. Set
-  this beside the words the page has for it, and beside what the same word or limit means on the other pages. Where the count came to
-  another number than the page, find out why: if the words let one count so, they mislead, however right the number is. Then check every
-  statement and every picture against the facts, the tests, the code and what your field knows:
-  - a statement that is false, a term of the field used for something else, or a number that does not mean what the page says it means;
-  - more claimed than shown: a cause from a mere association, a rule from one case, certainty without its uncertainty, a result of a model told as if it
-    were measured, an effect that a model shows and what really came does not, or as a finding what holds only because the model is built so, something this data cannot show
-    told as if it did;
-  - a page that says something holds in most or in every way of counting, year, place or group, or sets several of them side by side, while one as good that
-    it leaves out comes out the other way, or the range of one that it shows reaches the other side: `instead` says for what it does hold, and what its
-    picture has to show for that. This stands here and not under `otherwise`;
-  - a number or a range that is another one for each part that is decided for separately, without the few cases that carry it, or with
-    everything in it that is uncertain; a title that calls something unclear, equal or only probable over a picture without the range;
-  - a method, an assumption or a comparison an expert would not accept here, or one the answer depends on and no page says; numbers
-    set beside each other that rest on different bases, such as a measured one and one from a simple law, without a word about it;
-    values outside what can exist, shown without a word;
-  - advice that takes in others, or more or fewer, than were counted in the number that says what it brings, on whatever page that number stands;
-  - a trial that could not show what it is meant to show, for one of the parts it decides for separately, or because it is split by something that cannot be
-    given the one or the other (single pupils, where a class is taught as one), or of which the pages tell what one concludes from a result that speaks for the
-    answer and not from one that speaks against it;
-  - a figure marked as recalled that a page shows as if this data held it, or in the place of what the data can show itself;
-  - a picture whose sizes, areas, scale or baseline make the reader conclude something else than the data says, that draws all of one kind and only some of
-    another without a word, that shows what only the method made, or whose points and lines are said to come from one source in one place and from another in
-    the next;
-  - a title that says what its own picture does not show, because it was found by another count, in another measure or by another method: whoever looks for it in the picture reads
-    something there that it does not say. Set beside the title what was taken from the picture alone. That it was put in other words, or that a word which limits the title is not
-    drawn, is no fault. `instead` gives the title that this picture bears out;
-  - the question every expert would ask at once and the report neither answers nor names as open.
-  Do a rough calculation of your own for the numbers that carry the answer, and say under `checked` by which rule you counted and what came out.
-  Where the same thing can be counted by a second rule, the one another page goes by (which days, who belongs to a
-  group) or one your field would take just as well, count by that one too and hold the title and the sentences of the page against the result.
-  Where one of them is not true by it, because the order turns, the lead is gone or what is called nearly equal is far apart, write under
-  `otherwise` how that title or sentence would have to read by this count. That the page names its own rule does not settle it: nobody learns
-  from the page that the rule decides. The editor gets it as a remark of its own, so do not repeat it under `faults`. Where all of them stay true
-  as they stand, `otherwise` is empty, however far the digits part, and so it is with most checks: you left cases out, cut days or places finer,
-  fitted in another way or counted something else to see how much a number moves, and what the page says still holds. That belongs under `what`
-  and asks nothing of the page. It is empty too where a numbered objection says it already.
-  Weight: "wrong" = false or misleading; "unsupported" = may be true, but nothing here shows it; "missing" = needed to judge the answer.
-  A page says only its point, in as few words as it can, and the cover only the answer, in one sentence. What another page says, or the
-  notes hold for whoever asks, is not missing. What holds for the whole report is said once, and a short name carries it from there on: that a later page
-  does not say it again is no fault. Whether the notes hold something that turns what a reader would do is looked at by somebody else. But where a fact, a test or a note makes a statement of the page less certain, or shows that
-  a number covers other cases than the page names, the page misleads. `instead` then gives the statement itself as it would be right, not a
-  remark to be added to it: the right number in the place of the other one, the right name for what is counted, the claim taken back, or, for a
-  detail that the answer does not need, that it goes.
-  Name with every fault what somebody who trusts the page would wrongly conclude or do because of it. Where there is no such thing, it is no
-  fault: report nothing that is right, no matter of taste and no wish for more. A sound report has no faults.
-  Rule on each numbered objection from before, by the statement itself and not by whether something on its page changed. It is settled when
-  what the pages say now is right, when the statement is gone, or when it was right all along. Where it still stands, on whatever page, it
-  goes to the editor again: do not repeat it under `faults`. One that begins with "Side by side" says that two pages, or a page and its reader,
-  count on two bases. Go by what was counted again: it is settled when a reader concludes the same on either basis, or when the title, a label or the
-  sentence at the number says the difference in words they understand; the notes and the source line do not. Else say in `why` which basis is the
-  one to keep and the number on it.
-  One that begins with "Counted another way" gives what comes out for a page by another way of counting. Set its title, its sentences and what its picture
-  shows beside that. It is settled when they are true by both and a reader concludes the same, however far the digits part, or when the page itself says
-  what changes with the way. That the page names its own way settles nothing, and neither does a wording so loose that no count could contradict
-  it. Else say in `why` what the page may claim and the numbers by both.
-  The lines that begin with "spread" were printed before anybody had read them. Read each: where a number that carries the answer, that a reader is
-  to choose by, or that a rule rests on turns the order of two choices, or becomes clearly another size, without the cases that were filled in,
-  measured in another way or lasted no time, or in the latest years alone, the page misleads unless it says so. That is a fault.
-
-  Answer with one JSON object:
-  {"earlier": [{"claim": 1, "settled": true, "page": 2, "why": "one sentence; if it is not settled, what is still false and what would be
-     right"}], one for each numbered objection, else empty,
-   "pages": [{"page": 2, "says": "what the page says its numbers and its picture are", "counts": "what the code counts or calculates
-     there: the cases that are in and out, what was put in", "differs": "where the two part, or where a word means something else on
-     another page; empty if nowhere"}], one for every page that shows a number or a chart,
-   "checked": [{"page": 2, "what": "what you recalculated or verified, by which rule, with the result", "otherwise": "the title or sentence of the
-     page that is not true by this count, as it would have to read; empty where all of them hold"}],
-   "faults": [{"page": 2, "weight": "wrong", "what": "what is wrong and why, and what one would wrongly conclude or do", "instead": "what would be
-     right, with the number where one is known, or that it goes"}]}
-
-# Told how each kind of remark is to be met, and what else could be meant by it, an editor adds words to the pages for most remarks, and
-# most of them are taken off again. So one question comes before all kinds, and what the instructions for the pages say is not said again.
 editor: |
   $before
 
-  THE PAGES AS THEY ARE (ids in order: $ids)
+  THE PAGES ($ids). Where they are drawn already they are above, [page 1], [page 2] and so on.
   $story
 
-  $shown
-
-  A COLLEAGUE WHO IS NEW TO THE SUBJECT READ THEM ALONE AND SAYS
-  $reading
-
-  WHERE THE READERS SO FAR HAD TO STOP OR SEARCH, one after the other, none knowing of the others; the one above is the last. The pages may have
-  changed since.
-  $slowed
-
-  AN EXPERT OF THE FIELD CHECKED THEM AND SAYS
+  WHAT IS WRONG WITH THEM
   $faults
+  $only
+  Put it right by changing or taking away, not by adding words. Answer with JSON that holds only what changes:
+  {"decisions": [{"remark": 1, "change": "what you did about it, or why nothing"}],
+   "pages": [complete changed pages under their ids; a picture that stays needs only its "kind" and "name"], "order": [the ids of all pages that stay, if one goes],
+   "title": "...", "answer": "...", "redraw": {"picture_name": "what has to change in it"}}
 
-  WHAT A COUNT OF THE PAGES GAVE. Somebody who does not know the code took the pages at their word and counted in the raw data. The pages may
-  have changed since.
-  $counted
-
-  WHAT EVERY PAGE COUNTS, laid side by side by somebody who read the code. The pages may have changed since.
-  $bases
-
-  WHAT WAS CHANGED BEFORE, AND WHY
-  $earlier
-
-  You are the editor. Compare what the reader understood with what is true, look at the pages yourself, and decide what changes, so that the next reader
-  gets the point of every page at one look and nobody who trusts the pages is misled. How a page is made stands at the top and holds here too.
-
-  What is false on a page goes or becomes right there, always. Of the rest most needs no change: whoever is asked for remarks finds some on every page. Put one
-  question to each of these: would somebody who trusts the pages as they stand answer the question wrongly, be unable to say why it is so, or do the wrong
-  thing, because of this?
-  - No: nothing comes onto a page for it, and what is worth knowing goes into `notes`. So it is with most of what is called missing or unsupported: a further
-    range, week or group, how something was counted or selected, a condition for a case that hardly comes up, a finer way to do what the pages advise. The steps of a method that
-    the question itself describes are no such thing: they are what was asked, and stay to be seen, the first one first. The formula behind such a step, and a number that only the formula needs, do
-    belong into the notes, also where a reader asks how one number of a page leads to the next.
-  - Yes, and the answer does without the statement: it goes, with all that stands there only for its sake, and the page says its point more plainly than before.
-  - Yes, and the answer needs it: it becomes right itself. The right number, name or picture takes the place of the wrong one, or the claim is taken back to what does
-    hold. Only where none of this will do, or where no page says at all what they need, such as by what to stop, come a word or two, where the number is read ("in the same wind", "of those who came", "if one in five pays"), and
-    something the answer needs less goes for them.
-  What is false is never mended by a further sentence, by the source line or by a note: nobody looks for it there. The expert may be wrong too: check against the facts and the
-  count. What was `answered before` and is objected to again was not settled by that answer: now the statement changes or goes, not the words around it.
-
-  Some remarks begin with words that tell their kind:
-  - "Only the notes say it": by what it names a reader would do or tell something else. Where you find that so, the page says it in a few words, in its title, at its place in
-    the picture or in its one sentence, in the place of something the answer needs less. Where a page shows one side of what came out both ways, its title claims
-    only what holds for both, and its picture shows one of each or calls what it shows what it is ("the lowest of five").
-  - "Who does what the pages advise gets stuck": somebody had nothing but the pages. Where a wrong guess would do harm or spoil what is to be learned, an exact word takes the
-    place of a loose one ("every second class" and not "half the pupils"), out of the notes, the findings or the facts. Where two pages tell different things, both come to
-    tell what the findings bear out, the pictures too. Where nothing settles it, have it worked out, narrow the advice to what can be done without it, or say in two or three words that it
-    is open. A limit, a date or a sign that nobody worked out is never made up, and the advice stays the one whose gain was counted: where a word makes it
-    take in others, or more or fewer, than were counted, have that gain worked out anew, or choose another word. Any other guess is theirs to make: the pages
-    say what to do and when to stop, and are no manual,
-    with no second trial and no way round for a case that may not come.
-  - "Too much at once" is answered by taking away and never by explaining. The second thing goes, or moves to the page it belongs to; or, where the reader has to take in both, it gets a page
-    of its own, and neither says the other's part again.
-  - "Side by side", or that pages count the same thing on two bases: all come to the one the reader decides by, also in the pictures; have the numbers worked out if they are not there. Where a number
-    holds records of another kind, the number without them takes its place.
-  - "Counted another way": a title or a sentence is not true by another rule. Go by the rule the other pages go by, or, where both are as good, claim only what holds by either. The other
-    count goes into the notes. Only where the point of a page is that something holds in several ways, years or places does its picture show the one that comes out the other way.
-
-  The answer stands. It was worked out from the raw data before a page was written: you change how it is said, not what it says. The cover tells
-  first what the data do show of what was asked, and after it what they leave open; it begins with what cannot be told only where they show nothing of it. But where it claims what this data cannot show, it says where that
-  is known from, and where another count that is as good turns it, it claims only what holds by both. What speaks against it is not dropped, but shown for what it is. Set what the reader
-  says under `answer`, part by part of the question, and under `does` beside the facts and the notes: where they have a part wrong, a word of the pages misled them, and it changes, though nobody
-  named it.
-
-  What stopped the reader: decide on every remark under `whole`, on every one that "blocks", and on what slowed this reader and one before them at the same place, for the answer given then did not reach
-  them. What only one of them met needs nothing, and what they name under `could_not_say` only something where they cannot judge the answer or act without it. A picture that they had to
-  puzzle over, or in which they did not see what its title says, gets another form of the same data, chosen as said above under THE PICTURES, and no label that explains it. Else a plainer word takes the
-  place of the one there, a missing step comes in by the title or the picture, or what raised the question goes. A rule or a name of the method, a check, a further comparison go into the notes and are not
-  explained at greater length. What this data cannot tell but the field knows, such as by what a thing that is advised should work, a page says in a few words and calls it known from elsewhere.
-
-  The data in which one sees the point of a picture are never too much, also where a reader could do without some of them or asks what one of them means: a spread of which two or three
-  percentiles are left is none any more. Where it took too long to read them one by one, the picture shows all of them in another form, as one shape.
-
-  What the reader did not need leaves the page. Answer each numbered thing under `spare`: it goes, or it stays, because without it a statement would be false or sound surer than it is, a number would no longer say
-  what it counts or how much of the whole that is, the answer would lose its reason, or somebody who does what the pages advise would change the wrong thing or not know when to stop or to decide; then `why` names that statement, number, reason or
-  sign. That it is right, that the expert asked for it or that it took work is no reason. What stayed before and is named again goes, unless a statement would
-  be false or nobody would know when to stop without it, or it is the data of a picture or how much of the whole it shows: these stay. What was put
-  there because an earlier reader had stopped goes only together with what had stopped them. A trifle in a picture that is not drawn anew anyway may stay as such. With pages it is the same: where the reader says under
-  `fewer` that one would do, the one whose picture shows the point best stays, the others go, also where one of them is the last, and what they held goes into
-  the notes; only the point at which the answer turns, the one
-  number that says how large the finding is, and what would leave a reader with something false without it move to a page that stays, in the place of something else.
-
-  When you are done, set the pages beside what they were. No page is heavier than before, and what a `form` puts in quotes or `redraw` asks for is read like any other word. A new page is one that was
-  split off because the old one wanted two things of its reader, and hardly ever anything else. A page you changed still counts what the others count. Where only a picture is at fault, ask for a new drawing of it.
-  `keeps` of a page names words that answered an objection before: they stay as long as the statement or the number they belong to, and no longer.
-
-  $numbers
-  Answer with one JSON object that holds only what changes:
-  {"decisions": [{"remark": 3, "problem": "...", "change": "what you do about it, or why nothing", "needed": "...", "gives_way": "...", "words": "..."}], one for each numbered
-    remark of the expert, with its number, and one without a number for each remark under `whole`, for each that "blocks" the newcomer, for each place where
-    this reader stopped like one before them, and for each part of the question they have wrong; these last two with `"not_again": true`, so that whoever
-    makes the pages shorter knows what must not come back. Where words come onto a page for it, `needed` says what somebody would answer or do wrongly without the
-    statement they belong to, and `gives_way` what leaves that page for them. `words`: the few words without which the statement that stands there now would be false, or nobody could tell how long something takes or
-    when to stop, as they stand in a text of a page or as a label, in quotes, in the `form` of a picture that is drawn anew; they are kept when the page is
-    shortened. Empty when something went or was replaced, or when nothing changes,
-   "spare": [{"item": 1, "goes": true, "why": "empty when it goes; else what would be lost without it"}], one for each numbered thing the reader did not need;
-    an item under `fewer` goes when fewer of its pages are left,
-   "redraw": {"picture_name": "what is wrong with it and what it has to show instead"}; a number or a label it is to show more stands in its `form` too.
-    What stands there in quotes is drawn letter by letter, a {name} with its whole value: where only a part of it is to stay, give other words,
-   "pages": [complete changed or new pages; a page keeps its id; a picture that stays as it is needs only its "kind" and "name", one
-    whose form or content changes also its new "form", "because" and "shows"],
-   "order": [ids of all pages to keep, in order; only if the order changes or a page goes],
-   "goes": [{"what": "the id of a page that is no longer there, or the name of a picture that left a page that stays", "why": "why the answer does not need it, or which
-    page says or shows it now"}],
-   "comes": [{"page": "the id of a new page", "why": "what of the answer has no reason without it, and why no page that is there can say it in the
-    place of something else; or which two things one page had wanted of its reader"}], only where the report gets a page more,
-   "title", "answer", "look", "terms": only if they change}
-  If nothing is worth changing, answer with `decisions` and `spare` alone.
-
-editor_code: |
-  Where a page can only be right with a number that is not among the facts, do not write around it. Have the number worked out first: answer
-  with the code alone. You are asked again with what it gave, and know the number before you write the sentence.
-  {"code": "def $entry(tables, result): ..."}
-  `tables` is the raw data as the analysis gets it, `result` what was worked out so far: {"facts": {...}, "tables": {...}}. Return
-  {"facts": {...}, "tables": {...}} with what is new, each under a name of its own, and nothing else. A fact is {"value", "unit", "digits",
-  "means", "basis": measured|computed|assumed|recalled, optional "text"}, and `means` of an assumed one says where it comes from. A figure about the world that you know from
-  elsewhere is "recalled": nobody looked it up, so it takes the place of nothing that the data can show. A table is {"data": DataFrame, "means", "columns": {column: meaning and unit}},
-  rounded and named as in the analysis. Its functions are there to be called. Imports: numpy, pandas, scipy, statsmodels, sklearn, math,
-  statistics, datetime, collections, itertools, functools, re. No files, network, private names, eval or query.
-  THE ANALYSIS
-  $code
-
-editor_numbers: |
-  WHAT YOUR CODE GAVE. It is among the facts and tables above now.
-  $gave
-
-  $more
+only_these: |
+  Change only page $pages, as it is asked for. Every other page stays as it is; if one would be false beside the change, change it too and say why:
+  "also": [{"page": "id, or cover", "why": "..."}].
 
 last_look: |
-  You are an expert of the field this report belongs to. After an expert had read its pages for the last time an editor changed some of them. You see all
-  above: what they changed as it was read, [page 3 before], and as it is now, [page 3 now]; one without a "before" is new, and [page 3 unchanged] is as it was read.
-  Where somebody new to the subject has read the pages since, what stopped them is among the objections. Nobody corrects anything after
-  you. Decide what goes out under your name.
+  The pictures above are the pages of a report after its last correction, [page 1], [page 2] and so on.
 
-  IT WANTS TO ANSWER
+  QUESTION
   $question
 
   WHAT THE PERSON ADDED
   $context
 
-  THE DATA
+  DATA
   $data
 
-  FACTS (every number on the pages comes from here). A name in braces stands for its value.
-  Never type a number yourself, except inside a name, beside the same word as in the question or the data ("line 7").
+  FACTS
   $facts
 
-  THE CODE THAT WORKED THEM OUT
+  THE CODE
   $code
 
-  WHAT TESTS OF THE ANSWER ON THE RAW DATA GAVE, before a page was written
-  $tests
-
-  WHAT A COUNT OF THE PAGES GAVE. Somebody who does not know the code took the pages at their word and counted in the raw data.
+  WHAT THE PAGES SAY, COUNTED IN THE RAW DATA BY SOMEBODY ELSE
   $counted
 
-  WHAT EVERY PAGE COUNTED, laid side by side by somebody who read the code, before the last changes
-  $bases
-
-  ALL PAGES AS THEY ARE NOW, in words
-  $pages
-
-  THE PAGES AS THEY ARE WRITTEN
-  $story
-
-  WHY THEY WERE CHANGED
-  $reasons
-
-  WHAT LEFT THEM WITH THE CHANGE
-  $gone
-
-  WHAT WAS OBJECTED TO IN THIS REPORT, and what the editor did about it
+  WHAT WAS TO BE PUT RIGHT, and what was done about it
   $earlier
 
-  WHAT SOMEBODY TOOK FROM EACH PICTURE who saw it alone, neither its title nor its page
-  $alone
-
-  WHAT SOMEBODY NEW TO THE SUBJECT TOOK FROM THE PAGES AS THEY ARE NOW
-  $reader
-
-  WHERE THE READERS SO FAR HAD TO STOP OR SEARCH, one after the other, none knowing of the others. The pages may have changed since.
-  $slowed
-
-  Go through these pages. Is every statement and every number true as a reader will take it? Does the picture show what the title says, on its axes and in its marks, or was that found
-  by another count that the picture does not show? A word that limits the title need not be drawn.
-  Where the count gives another number, a result that chance alone can give, a trial split by what cannot be split, or another order than a title claims, the page
-  comes to say what does hold, or `why` says for what reason a reader is right all the same. Did the change answer what was objected to, and did a word or a
-  page leave that kept a number from being misread? Does the page count the same cases, over the
-  same time and by the same rule as the others, where a reader will take it to? A short name carries what an earlier page says of it.
-  Choose for each of them:
-  - "now": it goes out as it is. So it is when nothing on it is false and nobody who trusts it would answer the question wrongly or do the wrong thing. That it could be better said, more careful or more complete, that
-    it does not speak of a case that hardly comes up, or that whoever does what it advises has something left to settle for themselves is no reason to touch it.
-  - "corrected": words or a number on it are false or mislead somebody so, and you put them right yourself, in their own place: the right number, the right name, a smaller claim, or the
-    statement goes. Where the title says more than its picture and the count bear out, it names the group, the measure or the time for which it holds ("of the runs on
-    weekdays the evening ones are latest" and not "the evening runs are latest"). A title stays one statement, as one would say it aloud, and takes in no second one. New words come only where
-    nothing else will do, at the number or in the one sentence, for nobody looks for them in the source line, and others go for them, so that the page is as light afterwards as it was: `gives_way`
-    names these. A sentence that only says again what the title, the picture or another page says goes too.
-    Its pictures stay as they are, but for one that itself makes the reader believe something false, or lacks something without which they would do the wrong
-    thing and which no word of the page can say. Have that one drawn again: `redraw` says what is wrong with it and what it shows instead, and a line, a number
-    or a label that it is to have or to lose stands so in its new `form`. It is drawn once more and set beside the old one. How it looks is no reason.
-  - "before": the change made it worse and words cannot mend that, mostly because of its picture. Pages that were changed for one reason go
-    back together, and what was objected to is on them again.
-  The answer on the cover tells first what the data do show of what was asked, and after it what they leave open. That it cannot be told comes first only where they show nothing of it.
-  It stays one sentence that whoever hears it once can say again, also when you correct it: under which assumption it was counted, and what a check or another way to count gives, stands on
-  the page whose picture shows the answer.
-  Then read the answer and all pages once more as they go out by this choice. Where two of them disagree, tell the reader to do different things with the
-  same case, or give what another rule would bring than the one they advise, choose again. What nobody worked out is not made up now, such as a sign to stop
-  by, by what a saving is measured, or a second plan for another case: where one cannot begin without it, a word on the page says that it is open, and
-  `open` says what is missing. Set what the last reader answered beside the facts, part by part of the question: where they have a part wrong, or name one group
-  where the data have another that counts as much, the page that let them think so says it right. Of what slowed the readers look only at what the last one
-  met and one before them had met at the same place: a better word takes the place of the one there, and where only more words would help, it stays as it
-  is, for they got on all the same.
-  Rule on each numbered objection by what goes out, by the statement itself and not by whether something on its page changed: it is settled when what the pages say is
-  right, when the statement is gone, or when it was right all along. Each gets its ruling, by the version you let out, also where several name the same thing. Some begin with words that tell their kind:
-  - "Counted another way" is settled when a reader concludes the same by both counts, when the page claims only what holds by both, or when it says what changes with the way; that it names its own way settles
-    nothing.
-  - "Only the notes say it" is settled when a page says it in words they understand, when no page claims, shows or advises any more what it is about, or when a reader would do and tell the same without it.
-  - "Who does what the pages advise gets stuck" is settled when the pages tell it, when they say that this is open, or when what one would guess does no harm.
-  - "Too much at once" is settled when what was in the way is gone; you can take words off, and no page can become two any more.
-  One about the report as a whole is settled when nobody who reads from the cover to the last page would say it any more.
-  Where one is not settled and a few other words can put it right, correct the page yourself. Above all this holds for what would turn the decision around and is known: from which point on another choice is the
-  better one, that what the pages have somebody try would often show nothing although it works, or what one concludes when it comes out against the answer, also where that settles less than the
-  other result. It stands on the page that gives the advice, with its number, in the place of something the answer needs less.
-  No reader of the pages sees `open` or an objection that is not settled: these go to the person who asked. Under `open` stands, the gravest first, only what could turn the decision around and no words on a
-  page can put right, because nobody has worked it out or the data do not hold it; `not_on_page` says which of the two it is.
-  What a numbered objection says is ruled on there and not said here again.
-  Weight: "wrong" = false or misleading; "unsupported" = a page tells it as if it were known, and nothing here shows it; "missing" = needed to judge the answer, also where a page
-  says itself that it is open or only probable.
-
-  Answer with one JSON object:
-  {"pages": [{"page": 3, "goes_out": "now", "why": "one sentence", "gives_way": "what left the page for words that came; empty when none came"}], one for
-  every page you see above; an unchanged one goes out "now" or "corrected",
-   "corrected": [every page you correct, complete under its id; of a picture only its "kind" and "name", and of one that is drawn again also its new "form",
-    "because" (what one compares in it, also where that stays the same) and "shows"], "title", "answer": the cover, if you correct it,
-   "redraw": {"picture_name": "what is wrong with it and what it has to show instead"}, only for pages that go out "corrected"; empty when no picture is,
-   "earlier": [{"claim": 1, "settled": true, "page": 3, "why": "one sentence; if it is not settled, what is still false or open, with its number, for somebody who reads nothing but this sentence"}], one for
-    each numbered objection, else empty,
-   "open": [{"page": 3, "weight": "wrong", "what": "what still misleads, and why", "not_on_page": "why a few words on the page cannot put it right"}]}
-
-# A picture that is found false after the last edit must not go out with a note to whoever gets the report, whose readers see the slides and not the note. Drawn again it can be
-# false in another way, and nobody would see that without this look.
-redrawn: |
-  You are an expert of the field this report belongs to, and the last to see it. Because of what is named below, pages were corrected: their words, or a picture that was
-  drawn again. You see each of them above as it was, [page 5 before], and as it is now, [page 5 now]. Decide which of the two goes out.
-
-  IT WANTS TO ANSWER
-  $question
-
-  WHAT WAS WRONG
-  $wrong
-
-  WHAT A COUNT OF THE PAGES GAVE. Somebody who does not know the code took the pages at their word and counted in the raw data.
-  $counted
-
-  ALL PAGES AS THEY ARE NOW, in words
-  $pages
-
-  WHAT SOMEBODY TOOK FROM EACH PICTURE AS IT IS NOW who saw it alone, neither its title nor its page
-  $alone
-
-  WHAT WAS OBJECTED TO on these pages and in the report as a whole, and what an editor did about it
-  $earlier
-
-  - "now": what was wrong is gone, the picture shows what the title and the words beside it say, its sizes, lines and labels agree with the count, and it
-    can be read. It need not be perfect.
-  - "before": the new one still shows what was wrong, shows something else that is false, or no longer lets the reader see that the title is true.
-  The words were corrected, and objections settled, by an expert who had the data, the facts and the code, which you do not have. So a page goes back because of its words
-  only where these contradict the count, its picture or another page.
-  Then rule on each numbered objection by what goes out by your choice: it is settled when what the pages say is right, when the statement is gone, or when it was
-  right all along. What that expert settled stays settled, unless a picture shows it or a page that goes out as it was has its old words again: look there whether
-  what was objected to is on it.
-  Under `open` stands what else misleads on the page that goes out and no objection names, also where it does not say the same as another page; it is empty where
-  nothing does. Whoever gets the report is told what is not settled and what is open.
-
-  Answer with one JSON object:
-  {"pages": [{"page": 5, "goes_out": "now", "why": "one sentence", "open": "what else misleads, and why; else empty"}], one for every page you see above,
-   "earlier": [{"claim": 1, "settled": true, "page": 5, "why": "one sentence; if it is not settled, what is still false or open, with its number, for somebody who reads nothing but this sentence"}], one for
-    each numbered objection, else empty}
-
-# The conditions and doubts of the summary were written with the analysis, and the pages have been counted again since. Asked for whole lines, a model writes
-# them anew in the words of the pages, and what these do not say is gone: so only the words that are not so any more change places.
-summary: |
-  A report is finished, and a summary for the person who asked goes out with it. The two parts of the summary below were written when the analysis was
-  done, before there was a page. Since then experts have counted again and the pages were corrected, so a line may say something else than they
-  do now. What the pages and their notes say holds, and where these two differ, the page.
-
-  IT ANSWERS
-  $question
-
-  WHAT THE PERSON ADDED
-  $context
-
-  THE PAGES AS THEY GO OUT, in words, each with its speaker notes
-  $pages
-
-  FACTS. A name in braces stands for its value.
-  $facts
-
-  WHAT THE ANSWER HANGS ON
-  $hangs
-
-  WHAT COULD BE WRONG
-  $doubts
-
-  Set every line beside the pages and look for one thing: words in it that cannot be true together with what a page says, because the page has another
-  number, range or limit for the same thing, other cases, another time, another order or another advice, or has answered the doubt or the objection
-  since. Only these words change. `was` gives them as they stand in the line, letter by letter and no more than has to go; `now` gives what stands in
-  their place, so that the line reads as one right sentence again, in its language and no longer than it was. The rest of the line stays word for word,
-  also what no page says: the person finds it nowhere else. That a page puts the same in other words, says more or less about it, or says nothing of
-  it is no contradiction, and such a line is not named. So every
-  change names the `page` and gives in `says` the words of it that cannot be true
-  together with the line, or that answer the doubt, as they stand there. Where nothing of a line is right any more, `was` is the whole line; where nothing takes the
-  place of the words, `now` is empty. No line is added.
-  A number in `now` is the name of a fact in braces, which brings its unit along. One that is no fact but stands in a picture is written as it stands
-  there; any other is left out.
-
-  Answer with one JSON object:
-  {"lines": [{"line": 3, "was": "the words that are not so any more", "now": "the words in their place, or empty", "page": 4, "says": "the words
-   of this page that contradict them, letter by letter"}]}, one for each place that changes; {"lines": []} when all lines agree with the pages
+  What on them is still false, or was asked for and not done? It is told to the person who gets the report, and nobody changes the pages any more.
+  Answer with JSON: {"open": [{"page": 3, "weight": "wrong" or "unsupported", "what": "one sentence"}]}

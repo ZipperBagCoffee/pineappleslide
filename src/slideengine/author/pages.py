@@ -328,8 +328,8 @@ def _placed(page: Page, evidence: Evidence, language: str, number: int, look: li
     title, high = placer.text("title", placer.in_lines(page.title, WIDTH, SIZES["title"]), LEFT, WIDTH, SIZES["title"], "text_primary", bold=True, height=config.slot("evidence", "title").height, name="title")
     kicker, _ = placer.text("kicker", page.kicker, LEFT, WIDTH, SIZES["kicker"], "accent", bold=True, height=config.slot("evidence", "kicker").height, name="kicker")
     head, section = config.slot("evidence", "title"), config.slot("evidence", "kicker")
-    step = head.y - section.y
-    section.y = max(0, (RULE - 1 - step - high) // 2)       # both in the middle above the line. A title of three lines goes back to its writer
+    step = head.y - section.y if page.kicker else 0
+    section.y = max(0, (RULE - 1 - step - high) // 2)       # in the middle above the line. A title of three lines goes back to its writer
     title.box, kicker.box = Box(x=head.x, y=section.y + step, width=head.width, height=high), section
     corner, _ = placer.text("page_number", str(number), 1152, 80, SIZES["page_number"], "text_secondary", align="right", height=20, name="page_number")
     corner.box, foot = Box(x=1152, y=660, width=80, height=20), [corner]
@@ -337,7 +337,7 @@ def _placed(page: Page, evidence: Evidence, language: str, number: int, look: li
         source, _ = placer.text("source", page.source, LEFT, 1040, SIZES["source"], "text_secondary", height=SOURCE.height, name="source")
         source.box, foot = SOURCE, [source, corner]
     placed = placer.place()
-    placed.elements = [title, kicker, _rule("header_rule", RULE), ShapeElement(id="header_accent", box=Box(x=LEFT, y=RULE - 1, width=48, height=3), fill=config.color("accent")),
+    placed.elements = [title, *([kicker] if page.kicker else []), _rule("header_rule", RULE), ShapeElement(id="header_accent", box=Box(x=LEFT, y=RULE - 1, width=48, height=3), fill=config.color("accent")),
                        *placed.elements, _rule("footer_rule", 652), *foot]
     return placed
 

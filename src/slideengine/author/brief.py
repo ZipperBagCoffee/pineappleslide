@@ -144,8 +144,7 @@ def _settle(model: Model, brief: Brief, source: Source, known: Unsettled) -> Non
             raise Unusable(f"line {titles} has fewer cells than the records below it: say in 'untitled' whether the first or the last column is the one without a title")
         return Layout(titles - 1 if titles else None, data - 1, fewer and untitled == "first"), why
     lines = "\n".join(f"{number}: " + " | ".join(str(cell).strip() or "(empty)" for cell in row) for number, row in enumerate(shown, start=1))
-    layout, why = model.ask("titles", prompt("titles", question=brief.question, context=brief.words()["context"], file=source.file, lines=lines,
-                                             read="\n".join(f"- {guess}" for guess in known.guesses)), read)
+    layout, why = model.ask("titles", prompt("titles", question=brief.question, context=brief.words()["context"], file=source.file, lines=lines), read)
     above = layout.data if layout.titles is None else layout.titles
     told = ("No line holds titles; the columns are numbered. " if layout.titles is None else f"The titles were taken from line {layout.titles + 1}"
             + (", and the first column has none. " if layout.first_untitled else ". ")) + why.strip()

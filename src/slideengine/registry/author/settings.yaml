@@ -14,16 +14,9 @@ parallel: 8                     # pictures worked on at once; each is one proces
 rounds:                         # how often the model may look at its own work and change it
   answer: 3                     # one answer sent back because the engine cannot use it
   analysis: 4                   # runs of the analysis code
-  expert: 2                     # looks of an expert at the finished analysis: with tests and objections, then at what became of them
-  objections: 2                 # runs left at least to answer what the expert objects to
   story: 6                      # corrections of the pages before anything is drawn; each costs a minute, giving up costs the report
-  picture: 3                    # drawings of one picture; most need two or three
+  picture: 2                    # drawings of one picture: whoever drew it looks at it once
   repair: 2                     # more runs or drawings when the last one failed or still has a fault the engine measured
-  # Readings of the finished pages, each followed by an edit: the first of all remarks, the others of what is false, missing, too much at
-  # once or cannot be followed, and of what the reader did not need. A fourth mostly finds what was answered before and shortened away again: so who
-  # shortens is told of it (`keeps`), and the last edit is read on its own, by somebody new too.
-  review: 3
-  numbers: 2                    # times an editor may have numbers worked out for one edit that are not among the facts
 
 sandbox:                        # one run of code the model wrote
   seconds: 120
@@ -31,14 +24,7 @@ sandbox:                        # one run of code the model wrote
   memory_mb: 3000
 
 pages:
-  least: 2
-  most: 14
-  alike: 0.5                    # largest share of pages with one arrangement: habit, not content, makes more of them alike
   picture_least: {width: 260, height: 180}      # slide pixels; below this a picture with 12 pt words holds nothing
-  needed:                       # what every report must hold, whatever its order
-    evidence: "the answer must be shown in the data, not only said"
-    trust: "say how far the data and the calculation can be trusted, where the result stands that rests on them"
-    limits: "say what would change the answer and what was not shown"
 
 # Colors of the pictures. Blue is the accent of the theme. All five carry text on white and on the panel (contrast 4.5:1
 # or more) and stay apart for color-blind readers (checked with a palette validator).

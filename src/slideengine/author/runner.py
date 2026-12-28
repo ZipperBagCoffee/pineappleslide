@@ -28,8 +28,6 @@ INKED = 60                              # opacity (of 255) from which a pixel be
 HALO_PX = 2                             # what the light rim of a text adds to its letters on each side
 BUSY_SHARE = 0.05                       # share of a label's area that may differ from its background
 BUSY_LEVEL = 60                         # summed red, green and blue distance that counts as another color
-TIGHT_PX, TIGHT_SHARE = 3, 0.5          # a line or edge this close beside a label, along this share of its height, touches it
-MARGIN_SHARE = 0.25                     # an empty edge wider than this share of the picture is reported; at a tenth, pictures are drawn anew for a bar a little wider
 EDGE_PX = 2                             # a shape that reaches further than this over the edge of the picture is cut
 GROUND_SHARE = 0.9                      # a shape along this share of a side is a ground of the picture and may run out of it
 BLOCKED_EVENTS = ("socket.", "subprocess.", "ctypes.", "winreg.", "urllib.", "http.", "ftplib.", "smtplib.", "imaplib.",
@@ -315,11 +313,11 @@ def cut_shapes(fig, width, height):
 
 
 def inspect_picture(fig, width, height, ticks_of):
-    """Words that collide, leave the picture, are too small or lie over drawn marks, shapes cut at the edge, and edges left empty."""
+    """Words that collide, leave the picture, are too small or lie over drawn marks, and shapes cut at the edge."""
     import numpy as np
     fig.canvas.draw()
     items = text_items(fig, *ticks_of(fig))
-    found = {"outside": [], "overlap": [], "small": [], "over_marks": [], "tight": [], "empty_edges": {}, "cut": cut_shapes(fig, width, height)}
+    found = {"outside": [], "overlap": [], "small": [], "over_marks": [], "cut": cut_shapes(fig, width, height)}
     for index, item in enumerate(items):
         if item["cut"]:
             found["outside"].append(item["text"])
@@ -345,21 +343,9 @@ def inspect_picture(fig, width, height, ticks_of):
         if len(crop):
             colors, counts = np.unique(crop, axis=0, return_counts=True)
             ground = colors[counts.argmax()]
-
-            def other(pixels):
-                return np.abs(pixels - ground).sum(axis=-1) > BUSY_LEVEL
-            beside = np.hstack([other(bare[rows, max(0, left - TIGHT_PX):left]), other(bare[rows, right:right + TIGHT_PX])])
-            if other(crop).mean() > BUSY_SHARE:
+            if (np.abs(crop - ground).sum(axis=-1) > BUSY_LEVEL).mean() > BUSY_SHARE:
                 found["over_marks"].append(item["text"])
-            elif beside.size and beside.mean(axis=0).max() > TIGHT_SHARE:
-                found["tight"].append(item["text"])
-    ink = np.abs(full - full[0, 0]).sum(axis=2) > 24
-    rows, columns = np.flatnonzero(ink.any(axis=1)), np.flatnonzero(ink.any(axis=0))
-    if len(rows):
-        edges = {"left": columns[0], "right": width - 1 - columns[-1], "top": rows[0], "bottom": height - 1 - rows[-1]}
-        found["empty_edges"] = {side: int(room) for side, room in edges.items()
-                                if room > MARGIN_SHARE * (width if side in ("left", "right") else height)}
-    found["blank"] = not len(rows)
+    found["blank"] = not (np.abs(full - full[0, 0]).sum(axis=2) > 24).any()
     found["texts"] = [{key: item[key] for key in ("text", "box", "size", "tick")} for item in items]
     return found
 

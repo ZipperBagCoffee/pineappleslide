@@ -23,7 +23,7 @@ from .standalone import chosen_digits, fact_text, number_text, printed, said_of,
 # As they are told: a design value in a file was read, not measured, and what a model knows of the world was looked up by nobody. Told apart, so that
 # no page sets a recalled figure beside one of the data as if both came from it.
 BASES = {"measured": "read from the data", "computed": "worked out from the data", "assumed": "assumed", "recalled": "not in the data: recalled from elsewhere and not looked up"}
-FACTS_MAX, TABLES_MAX, ROWS_MAX, COLUMNS_MAX = 90, 25, 6000, 30          # what the analysis is asked to stay within
+ROWS_MAX = 20_000                       # of one table: a picture draws no more
 SLACK = 4 / 3                           # it goes back only beyond this: writing it anew for a few facts too many helps no reader
 SHEET_NAME_MAX = 31                     # Excel's limit; every table becomes a sheet
 EXACT_MAX = 2 ** 53                     # up to here a decimal number holds every whole number
@@ -113,8 +113,8 @@ def read_evidence(result: dict[str, Any]) -> tuple[Evidence, list[str]]:
                          f"is not one of {', '.join(RESERVED)}")
         if frame.empty:
             wrong.append(f"{where}: it has no rows")
-        if len(frame) > ROWS_MAX * SLACK or len(frame.columns) > COLUMNS_MAX * SLACK:
-            wrong.append(f"{where}: {len(frame):,} rows and {len(frame.columns)} columns; at most {ROWS_MAX:,} and {COLUMNS_MAX}: keep what a picture draws")
+        if len(frame) > ROWS_MAX * SLACK:
+            wrong.append(f"{where}: {len(frame):,} rows, at most {ROWS_MAX:,}: keep what a picture draws")
         about = given.get("about") or {}
         means = printed(str(about.get("means") or "").strip())
         if not means:
@@ -122,13 +122,6 @@ def read_evidence(result: dict[str, Any]) -> tuple[Evidence, list[str]]:
         columns = about.get("columns") if isinstance(about.get("columns"), dict) else {}
         evidence.tables[name] = Table(name, frame, means, {str(key): printed(str(value)) for key, value in columns.items() if str(key) in frame.columns})
     return evidence, wrong
-
-
-def crowded(evidence: Evidence) -> list[str]:
-    """Whether an analysis holds more than anybody can explain. It is asked once, of the analysis itself: what a page turns out to need
-    later is added however much is there, and a finished report does not fail for it."""
-    counted = [(len(evidence.facts), FACTS_MAX, "facts", ": keep the ones the explanation needs, put series into tables"), (len(evidence.tables), TABLES_MAX, "tables", "")]
-    return [f"{number} {what} are too many (at most {most}){then}" for number, most, what, then in counted if number > most * SLACK]
 
 
 def _listed(value: Any) -> list:
@@ -148,7 +141,7 @@ def _fact(name: str, entry: dict[str, Any]) -> tuple[Fact | None, list[str]]:
     if isinstance(value, int) and abs(value) > EXACT_MAX:
         return None, [*faults, f"{value} has more digits than a number holds; if it names something, give it as 'text'"]
     if not means:
-        faults.append("say in 'means' what the number is, in words a newcomer understands")
+        faults.append("say in 'means' what the number is, in words the readers understand")
     if basis and basis not in BASES:
         faults.append(f"basis must be one of {', '.join(BASES)}")
     if value is None:
@@ -319,9 +312,10 @@ class Known:
         return cls(**{name: frozenset(held) for name, held in lists.items()})
 
 
-# The digits of a formula: "(diameter / 2)²", "0.5 × density", "ratio^(1/3)", "× 1,000". They stand beside a sign and are small or a power of ten.
+# The digits of a formula: "(diameter / 2)²", "0.5 × density", "ratio^(1/3)", "a × 1,000". They are small or a power of ten and stand beside a sign that has something on
+# its other side too: "+5 days" and "fell by −100" are numbers.
 _OPERATOR, _OPERAND = r"[×*/^+−·÷√]", r"(?:0\.5|\d|10|100|1,?000(?:,?000)?)"
-_IN_FORMULA = re.compile(rf"(?:(?<={_OPERATOR})|(?<={_OPERATOR}\s)){_OPERAND}(?![.,]?\d|\s?%)|(?<![\d.,]){_OPERAND}(?=\s?{_OPERATOR})")
+_IN_FORMULA = re.compile(rf"(?:(?<=√)|(?<=[\w)}}²³]{_OPERATOR})|(?<=[\w)}}²³]\s{_OPERATOR}\s)){_OPERAND}(?![.,]?\d|\s?%)|(?<![\d.,]){_OPERAND}(?=\s?{_OPERATOR})")
 
 
 # What stands behind a fact and tells whether the words there say its unit once more.
@@ -355,9 +349,8 @@ def fill(text: str, evidence: Evidence, known: Known | None = None, *, formulas:
     """The text with every `{fact}` replaced by its value. `{fact:number}` leaves the unit out, and so does `{fact}` where the text says the unit itself.
     With `known`, digits typed into the text are judged too; those of `formulas` may stay."""
     out, spans, wrong, last = "", [], [], 0
-    bare = _SLOT.sub(lambda match: " " * len(match.group()), text)
-    if formulas:
-        bare = _IN_FORMULA.sub(lambda match: " " * len(match.group()), bare)
+    bare = _IN_FORMULA.sub(lambda match: " " * len(match.group()), text) if formulas else text
+    bare = _SLOT.sub(lambda match: " " * len(match.group()), bare)
     for match in _SLOT.finditer(text):
         out += printed(text[last:match.start()])
         name, _, part = match.group(1).strip().partition(":")

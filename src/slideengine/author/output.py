@@ -71,7 +71,7 @@ _DESCRIPTION = ".//{http://purl.org/dc/elements/1.1/}description"        # of an
 
 COVER_NAME, WHOLE = "cover", "the report as a whole"        # the first page by its name, and what stands for the page of what is said about all of them
 EXPERT, READER = ("wrong", "unsupported", "missing"), ("blocks", "crowded", "slows", "looks")          # what an objection weighs, the gravest first
-FALSE = {"wrong", "unsupported"}
+FALSE = {"wrong", "unsupported"}                             # what somebody objects to now; the other weights stand in reports of earlier versions
 
 
 @dataclass(frozen=True)
@@ -130,7 +130,7 @@ def save_bundle(report: Report, folder: Path) -> Path:
     data = {"bundle_version": BUNDLE_VERSION, "question": report.question, "language": report.language, "sources": report.sources,
             "story": report.story.model_dump(exclude_none=True), "facts": [asdict(fact) for fact in report.evidence.facts.values()],
             "notes": report.evidence.notes, "tables": tables, "known": report.known.as_lists(), "analysis": report.analysis, "left": report.left, "open": [asdict(one) for one in report.open],
-            "pictures": [{"name": picture.name, "size": list(picture.size), "idea": picture.idea, "code": picture.code} for picture in report.pictures.values()]}
+            "pictures": [{"name": picture.name, "size": list(picture.size), "code": picture.code} for picture in report.pictures.values()]}
     path = folder / BUNDLE_FILE
     path.write_text(json.dumps(data, ensure_ascii=False, indent=1, allow_nan=False), encoding="utf-8")
     return path
@@ -146,12 +146,12 @@ def load_bundle(folder: Path) -> Report:
             raise SpecError(f"{path}: bundle version {data['bundle_version']} is not {BUNDLE_VERSION}")
         evidence, wrong = read_evidence({"facts": {fact["name"]: fact for fact in data["facts"]}, "notes": data["notes"], "tables": {
             name: {**table, "about": {"means": table["means"], "columns": table["about"]}} for name, table in data["tables"].items()}})
-        pictures = {item["name"]: Picture(item["name"], item["code"], tuple(item["size"]), item["idea"]) for item in data["pictures"]}
+        pictures = {item["name"]: Picture(item["name"], item["code"], tuple(item["size"])) for item in data["pictures"]}
         report = Report(data["question"], data["language"], read_story(data["story"]), evidence, pictures, data["sources"], data["analysis"],
                         Known.from_lists(data["known"]), *_left_open(data))
     except (OSError, ValueError, KeyError, TypeError, Unusable) as error:
         raise SpecError(f"{path}: not a report this engine wrote ({type(error).__name__}: {error})") from None
-    wrong += story_problems(report.story, evidence, report.known, whole=False)
+    wrong += story_problems(report.story, evidence, report.known)
     wrong += [f"there is no drawing of picture {picture.name}" for _, picture in report.story.pictures() if picture.name not in pictures]
     if wrong:
         raise SpecError(f"{path}: " + "; ".join(wrong))
@@ -185,7 +185,7 @@ def _drawn_again(report: Report) -> dict[str, Picture]:
 
 def _drawn(report: Report, folder: Path, pictures: list[Picture]) -> list[Picture]:
     with ThreadPoolExecutor(settings()["parallel"]) as pool:
-        return list(pool.map(lambda picture: measured(picture.name, picture.code, picture.idea, picture.size, report.evidence, report.known, report.language,
+        return list(pool.map(lambda picture: measured(picture.name, picture.code, picture.size, report.evidence, report.known, report.language,
                                                       folder / f"{picture.name}.png"), pictures))
 
 
@@ -252,12 +252,12 @@ if __name__ == "__main__":
 
 
 def build_script(report: Report) -> str:
-    homes = {picture.name: page for page, picture in report.story.pictures()}
+    homes = {picture.name: (page, picture) for page, picture in report.story.pictures()}
     parts, listed = [], []
     for name in homes:
         picture = report.pictures[name]
-        title = " ".join(fill(homes[name].title, report.evidence).text.split())
-        parts.append(f"# {title}\n" + wrapped(f"picture_{name}", picture.code, " ".join(picture.idea.split()).replace("\\", "/").replace('"', "'")))
+        title, shows = (" ".join(fill(text, report.evidence).text.split()) for text in (homes[name][0].title, homes[name][1].shows))
+        parts.append(f"# {title}\n" + wrapped(f"picture_{name}", picture.code, shows.replace("\\", "/").replace('"', "'")))
         listed.append(f"    ({name!r}, picture_{name}, ({picture.size[0]}, {picture.size[1]})),")
     packages = sorted({"scipy"} & {part for name in homes for part in _top_modules(report.pictures[name].code)})
     header = _header(["numpy", "pandas", "matplotlib", "openpyxl", *packages], [
@@ -294,9 +294,9 @@ def _indented(code: str) -> str:
     for token in tokenize.generate_tokens(io.StringIO(code).readline):
         if token.type == tokenize.STRING:
             inside.update(range(token.start[0] + 1, token.end[0] + 1))
-        elif token.type == tokenize.FSTRING_START:
+        elif token.type == getattr(tokenize, "FSTRING_START", None):        # up to Python 3.11 such a text is one STRING
             opened.append(token.start[0])
-        elif token.type == tokenize.FSTRING_END:
+        elif token.type == getattr(tokenize, "FSTRING_END", None):
             inside.update(range(opened.pop() + 1, token.end[0] + 1))
     return "\n".join(line if number in inside or not line.strip() else "    " + line for number, line in enumerate(code.strip("\n").splitlines(), start=1 + len(code) - len(code.lstrip("\n"))))
 
@@ -337,10 +337,9 @@ def write_workbook(report: Report, path: Path) -> None:
             elif isinstance(block, PictureBlock):
                 picture = report.pictures[block.name]
                 drawn.append({"picture": block.name, **where, "what it shows": fill(block.shows, evidence).text, "tables": ", ".join(picture.used["tables"]), "facts": ", ".join(picture.used["facts"]),
-                              "forms that were weighed at first": "\n".join(f"{fill(option.form, evidence).text}: {fill(option.why, evidence).text}" for option in block.options),
-                              "drawn in the end": fill(block.form, evidence).text, "because": fill(block.because, evidence).text,
+                              "form": fill(block.form, evidence).text,
                               "numbers worked out while drawing": "; ".join(picture.unbacked)})
-    pictures = pd.DataFrame(drawn, columns=["picture", "slide", "slide title", "what it shows", "tables", "facts", "forms that were weighed at first", "drawn in the end", "because", "numbers worked out while drawing"])
+    pictures = pd.DataFrame(drawn, columns=["picture", "slide", "slide title", "what it shows", "tables", "facts", "form", "numbers worked out while drawing"])
     meanings = pd.DataFrame([{"sheet": table.name, "column": column, "holds": table.columns.get(column, ""), "sheet means": table.means if first == 0 else ""}
                              for table in evidence.tables.values() for first, column in enumerate(table.frame.columns)], columns=["sheet", "column", "holds", "sheet means"])
     facts = pd.DataFrame([{"name": fact.name, "value": fact.value, "unit": fact.unit, "written": fact.text, "number": fact.number, "means": fact.means,

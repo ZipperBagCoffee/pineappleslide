@@ -18,10 +18,9 @@ description: >-
 A question and data files go in. A report comes out that a colleague who is
 new to the subject can follow alone: what the answer is, why it is so, how we
 know it, and when it would be different. Nobody writes slides or code by hand:
-the engine works out the answer, has an expert test it on the raw data, writes
-the pages, has what they say counted again in the raw data, draws the pictures,
-reads its own pages as a newcomer and as an expert of the field, and corrects
-them. A page is a title and a picture with
+the engine works out the answer, has it counted a second time in the raw data, writes
+the pages, draws the pictures, has what the finished pages say counted again in
+the raw data, and corrects what is wrong. A page is a title and a picture with
 few words; details are in the speaker notes, the workbook and the record.
 
 | It writes | What it is for |
@@ -29,8 +28,8 @@ few words; details are in the speaker notes, the workbook and the record.
 | `deck.html`, `deck.pdf`, `deck.pptx` | The same pages in three formats. In PowerPoint titles, texts and tables can be edited; in the html the speaker notes open below each slide |
 | `deck_data.xlsx` | The table behind every picture, and the sheet `Facts` with every number, what it means, which slides use it by name, which show the same number from a table, and whether it was read from the data, worked out from it, assumed, or recalled by the model from elsewhere |
 | `make_charts.py` | Draws every picture again from `deck_data.xlsx` |
-| `record/summary.md` | What the report rests on: the answer, what the engine's own readers still object to, what the answer hangs on, assumptions, doubts, checks, time and cost. Read this first |
-| `record/author/tests.py`, `tests.txt` | How an expert tested the answer on the raw data, and what came out |
+| `record/summary.md` | What the report rests on: the answer, what the engine's own expert still objects to, what the answer hangs on, assumptions, doubts, checks, time and cost. Read this first |
+| `record/author/tests.py`, `tests.txt` | How the numbers of the answer were counted a second time in the raw data, by somebody who did not work them out, and what came out |
 | `record/analysis/analysis.py` | Works out every number again from the data kept beside it |
 
 ## Start it
@@ -108,7 +107,7 @@ pineappleslide run \
 | `--question` | What the report has to answer, in the user's own words |
 | `--data` | `.csv`, `.tsv`, `.txt`, `.dat`, `.xlsx` or `.json`; repeat it for every file |
 | `--context` | What the data do not say. A long one can be a text file: `--context notes.md` |
-| `--audience` | Who reads it. Default: sharp colleagues who are new to the subject |
+| `--audience` | Who reads it and what they know. The pages are written and drawn for them. Default: sharp colleagues who are new to the subject |
 | `--lang` | `en` (default) or `ko` |
 | `--llm` | `claude`, `codex` or `agy`: the tool that calls the model. Default: the first of them that is installed. Take the one the user works with |
 | `--model`, `--effort` | Another model of that tool, and how hard it thinks, both in the words of the tool |
@@ -116,10 +115,9 @@ pineappleslide run \
 | `--change` | What is to be otherwise in that plan, in words or as a text file |
 | `--strict` | Exit code 1 when a check of the finished files fails, or when the engine's own expert still calls something on a slide wrong or not shown |
 
-A report took 137 to 176 minutes and 109 to 142 calls to the model, as
-measured with drafts of 0.2.8 on four questions, two or three at a time ($46 to
-$71 at list prices with Claude; Codex and agy do not tell a cost). With Codex a
-question on two small tables took 53 minutes and 124 calls. Say so before you start, run it in the background, and pass on its progress: it prints one
+A report on two small tables took Claude 16 minutes and 18 calls to the model,
+about $5 at list prices; other questions, larger data and other models take more
+or less, and Codex and agy do not tell a cost. Say so before you start, run it in the background, and pass on its progress: it prints one
 line per step. In the first minutes it may name `records that are not in the data and would
 settle or show more`. If you can get them, or the user has them, stop and start
 again with them in a new folder; else let it go on. If it stops (a usage limit, the network, sleep), start the
@@ -143,8 +141,8 @@ keeps them in `record/plan.md`. Show the user the answer, the assumptions and th
   and need not be said again.
 - Another question, context or data file begins anew.
 
-The plan is not a promise: the pages are still read and corrected after it, so a title may
-change and a page may come or go. Leave `--plan` out when nobody can be asked or the user
+The plan is not a promise: the finished pages are still checked and corrected, so a title may
+change or a page may go. Leave `--plan` out when nobody can be asked or the user
 wants the report at once.
 
 Do not write slides, numbers or pictures yourself, and do not repair the files

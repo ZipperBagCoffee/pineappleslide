@@ -1,22 +1,19 @@
 """What stands on the pages of a report, for whoever has to compare them.
 
-An answer of the model says what it changes, not what gets lost by it. So the engine looks: what a reader sees of every page, what was objected to
-and is not settled yet, and what is no longer there.
+An answer of the model says what it changes. So the engine looks: what a reader sees of every page, and which pages are others now.
 """
 
 from __future__ import annotations
 
-import re
 from collections.abc import Collection
-from dataclasses import dataclass, replace
-from typing import Any
+from dataclasses import dataclass
 
 import pandas as pd
 
 from .evidence import Evidence, fill
 from .output import COVER_NAME, Report
 from .pages import cells_of
-from .story import BulletsBlock, NumberBlock, PictureBlock, TableBlock, TextBlock, bare, seen_texts
+from .story import BulletsBlock, NumberBlock, PictureBlock, TableBlock, TextBlock, seen_texts
 
 
 @dataclass(frozen=True)
@@ -33,9 +30,6 @@ class Sheet:
         """Whether a reader would see the same. Before anything is drawn a picture is what it is to be."""
         pictures = self.planned == other.planned if None in (self.drawn, other.drawn) else (self.drawn, self.labels) == (other.drawn, other.labels)
         return (self.texts, self.arranged) == (other.texts, other.arranged) and pictures
-
-    def numbers(self) -> list[str]:
-        return sorted(re.findall(r"\d[\d.,]*", " ".join((*self.texts, *self.labels))))
 
 
 def sheets(report: Report) -> dict[str, Sheet]:
@@ -61,56 +55,6 @@ def changed_pages(before: Report, after: Report) -> list[str]:
     return [name for name, sheet in sheets(after).items() if not any(sheet.same(one) for one in old)]
 
 
-@dataclass(frozen=True)
-class Claim:
-    """Something that was objected to. It is open until an expert who has the pages before them says that it is settled, and again when its page changes
-    after that, or one on which it stood in between: whoever changes a page has answered it, and may have answered it badly."""
-
-    page: str                                   # its name: the cover's, or the id of a page
-    problem: dict[str, Any]                     # page, weight, what
-    answer: str = ""                            # what an editor did about it, or why nothing
-    settled: bool = False
-    why: str = ""                               # what the last expert said who ruled on it
-    moved: tuple[str, ...] = ()                 # the pages it is about or has stood on, and the one on which it was put right
-    again: bool = False                         # it was settled, one of these has changed since, and nobody has ruled on it after that
-    late: bool = False                          # it was named after the last edit: no editor has seen it
-
-    def ruled(self, settled: bool, why: str, page: str) -> Claim:
-        """The claim after somebody ruled on it who names this page."""
-        return replace(self, page=self.page if settled else page, settled=settled, why=why, moved=tuple(dict.fromkeys([*self.moved, self.page, page])), again=False)
-
-    def after(self, renamed: dict[str, str], touched: Collection[str]) -> Claim:
-        """The claim after an edit: under the new names of its pages, and open again when one of them was touched."""
-        here, there = renamed.get(self.page, self.page), tuple(renamed.get(name, name) for name in self.moved)
-        back = self.settled and not {here, *there}.isdisjoint(touched)
-        return replace(self, page=here, moved=there, settled=self.settled and not back, again=self.again or back)
-
-
-def new_names(before: Report, after: Report) -> dict[str, str]:
-    """The pages that have another name now, by their old one. Such a page reads the same; or it is a new one under the old title or with most of the old words, for an
-    edit changes a page together with its name."""
-    old, new, names = sheets(before), sheets(after), {}
-    for name in [name for name in old if name not in new]:
-        words = set(old[name].texts)
-        fresh = {other: len(words & set(sheet.texts)) + len(words) * (sheet.texts[0] == old[name].texts[0]) for other, sheet in new.items() if other not in old}
-        same = next((other for other, sheet in new.items() if sheet.same(old[name])), max(fresh, key=fresh.get, default=None))
-        if same is not None and (same not in fresh or 2 * fresh[same] >= len(words)):
-            names[name] = same
-    return names
-
-
-def taken_off(before: Report, after: Report) -> list[str]:
-    """Statements and labels that stood on a page before a change and stand on none now. Who changes a page tells what is new on it, seldom
-    what went, and a word that kept a number from being misread is easily among it."""
-    now = " | ".join(bare(text) for sheet in sheets(after).values() for text in (*sheet.texts, *sheet.labels))
-    lines = []
-    for number, sheet in enumerate(sheets(before).values(), start=1):
-        parts = [part for text in (*sheet.texts, *sheet.labels) for part in re.split(r"(?<=[.!?;:])\s+|\n", text)]
-        gone = [part for part in dict.fromkeys(parts) if bare(part).strip() and bare(part) not in now]
-        lines += [f"page {number}: " + "; ".join(repr(part) for part in gone)] if gone else []
-    return lines
-
-
 def in_words(report: Report) -> str:
     """The pages as somebody would read them out who cannot show the pictures. The notes are left out: the reader does not see them."""
     return "\n\n".join(page_words(report))
@@ -124,7 +68,7 @@ def page_words(report: Report) -> list[str]:
         return " ".join(fill(text, evidence).text.split())
     parts = [f"[page 1] the cover\n  {said(story.title)}\n  {said(story.answer)}"]
     for number, page in enumerate(story.pages, start=2):
-        lines = [f"[page {number}] {said(page.title)}", f"above the title: {said(page.kicker)}"]
+        lines = [f"[page {number}] {said(page.title)}"]
         for block in page.blocks():
             if isinstance(block, PictureBlock):
                 drawn = report.pictures.get(block.name)

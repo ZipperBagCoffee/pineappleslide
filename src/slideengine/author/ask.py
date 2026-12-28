@@ -21,20 +21,7 @@ T = TypeVar("T")
 
 
 class Unusable(Exception):
-    """An answer the engine cannot use. The text says what is wrong, for the model to correct. `value`: what the engine takes all the same when no better answer
-    comes, where the whole answer would be lost for something that does no harm."""
-
-    def __init__(self, message: str, value: Any = None) -> None:
-        super().__init__(message)
-        self.value = value
-
-
-class Doubtful(Unusable):
-    """An answer the engine can use, with something in it that looks like an oversight. It goes back once; what the model says then is meant so. Refused
-    like an answer the engine cannot use, it could cost a whole edit."""
-
-    def __init__(self, message: str, value: Any) -> None:
-        super().__init__(message, value)
+    """An answer the engine cannot use. The text says what is wrong, for the model to correct."""
 
 
 @lru_cache(maxsize=None)
@@ -91,15 +78,13 @@ class Model:
             raise
 
     def ask(self, task: str, words: str, read: Callable[[dict[str, Any]], T], images: Images = (), tries: int | None = None) -> T:
-        """What `read` makes of the answer. `read` raises Unusable to send the answer back with the reasons, and Doubtful to do so only once."""
+        """What `read` makes of the answer. `read` raises Unusable to send the answer back with the reasons."""
         with self.step():
             return self._asked(task, words, read, images, tries)
 
     def _asked(self, task: str, words: str, read: Callable[[dict[str, Any]], T], images: Images, tries: int | None) -> T:
-        tries, said, problem, doubted, at_last = tries or int(settings()["rounds"]["answer"]), None, "", [], []
-        left = tries
-        while left:
-            left -= 1
+        tries, said, problem = tries or int(settings()["rounds"]["answer"]), None, ""
+        for _ in range(tries):
             again = "" if not problem else (
                 f"\n\nYour last answer could not be used.\n{problem}\n"
                 + (f"Your last answer was:\n{json.dumps(said, ensure_ascii=False)}\n" if said is not None else "")
@@ -112,18 +97,12 @@ class Model:
                 continue
             try:
                 return read(deepcopy(said))                 # who reads it may change it, and it goes back as it came
-            except Doubtful as doubt:
-                if doubted:
-                    return doubt.value
-                problem, doubted, left = str(doubt), [doubt.value], max(left, 1)        # it is told of the doubt also in its last try
             except Unusable as error:
-                problem, at_last = str(error), at_last if error.value is None else [error.value]
+                problem = str(error)
             except SpecError:                               # a ValueError too, but not one of the answer
                 raise
             except (TypeError, KeyError, AttributeError, ValueError) as error:        # a field of another kind than was asked for, or one nobody can read
                 problem = f"It does not have the form that was asked for ({type(error).__name__}: {error})."
-        if doubted or at_last:                              # it could be used, and nothing better came
-            return (doubted or at_last)[0]
         raise GaveUp(f"the model gave no usable answer to {task!r} in {tries} tries. Last problem:\n{problem}")
 
     def _answer(self, task: str, words: str, images: Images) -> dict[str, Any]:

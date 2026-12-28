@@ -7,7 +7,7 @@ height their words need and pictures share the rest, so nothing has to be measur
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterator
 from dataclasses import replace
 from typing import Annotated, Any, Literal, Union
 
@@ -17,12 +17,11 @@ from ..specs import Spec
 from .ask import Unusable, settings
 from .evidence import YEARS, Evidence, Known, fill
 
-Part = Literal["answer", "background", "mechanism", "evidence", "comparison", "trust", "limits", "next", "method"]
-NEEDED: tuple[str, ...] = ("evidence", "trust", "limits")        # the answer stands on the cover
 NAME = r"^[a-z][a-z0-9_]{1,39}$"        # of a page or a picture
-_LABEL = re.compile(r"\"([^\"]+)\"|“([^”]+)”|‘([^’]+)’|「([^」]+)」|«([^»]+)»|(?<!\w)'((?:[^']|(?<=\w)'(?=\w))+)'(?!\w)")        # in quotation marks; an apostrophe is none
 GRID = 12
 Said = Annotated[str, StringConstraints(strip_whitespace=True)]         # blanks are no words, however many there are
+
+
 def _no_yes(value: Any) -> Any:
     """To Python `true` is 1: a table with `"rows": true` would lose all but its first row."""
     if isinstance(value, bool):
@@ -31,12 +30,7 @@ def _no_yes(value: Any) -> Any:
 
 
 Count = Annotated[int, BeforeValidator(_no_yes)]
-Share = Annotated[float, BeforeValidator(lambda share: 1 if share == 0 else share), Field(gt=0, le=10)]       # writers put 0 where nothing is to be shared
-
-
-class Form(Spec):
-    form: str
-    why: str
+Share = Annotated[float, BeforeValidator(lambda share: 1 if share == 0 else share), Field(gt=0)]       # writers put 0 where nothing is to be shared
 
 
 class PictureBlock(Spec):
@@ -44,10 +38,8 @@ class PictureBlock(Spec):
 
     kind: Literal["picture"]
     name: str = Field(pattern=NAME)
-    shows: str = Field(min_length=20)           # what the reader sees and concludes, one or two sentences
-    options: list[Form] = Field(min_length=1, max_length=4)     # forms that were weighed. Were two asked for, one would often stand there only to be turned down
-    form: str = Field(min_length=10)            # the one that was chosen, described so that it can be drawn
-    because: str = ""                           # what the reader compares in it, and why this form shows it best. Whoever gives another form gives another reason
+    shows: str = Field(min_length=1)            # what the reader sees and concludes
+    form: str = Field(min_length=1)             # what is drawn and how
     tables: list[str] = Field(default_factory=list)
     facts: list[str] = Field(default_factory=list)
     share: Share = 1                            # its part of the height left in the column
@@ -62,14 +54,14 @@ class TextBlock(Spec):
 
 class BulletsBlock(Spec):
     kind: Literal["bullets"]
-    items: list[str] = Field(min_length=2)
+    items: list[str] = Field(min_length=1)
     heading: str | None = None
 
 
 class NumberBlock(Spec):
     kind: Literal["number"]
     value: str                                  # one fact, "{name}"
-    label: str = Field(min_length=3)
+    label: str = Field(min_length=1)
     of: str | None = None                       # the thing of `look` it belongs to: the number takes its color
 
 
@@ -83,9 +75,9 @@ class TableColumn(Spec):
 class TableBlock(Spec):
     kind: Literal["table"]
     table: str | None = None                    # the cells come from this table of the data
-    cells: list[list[str]] | None = Field(default=None, min_length=1, max_length=12)     # or they are written, row by row, with facts as {name}
-    columns: list[TableColumn] = Field(min_length=2, max_length=7)
-    rows: Annotated[Count, Field(ge=1, le=12)] = 8
+    cells: list[list[str]] | None = Field(default=None, min_length=1)     # or they are written, row by row, with facts as {name}
+    columns: list[TableColumn] = Field(min_length=1)
+    rows: Annotated[Count, Field(ge=1)] = 8
     strong: str | None = None                   # rows whose first shown column holds this value are set bold
     heading: str | None = None
 
@@ -103,39 +95,27 @@ Block = Annotated[Union[PictureBlock, TextBlock, BulletsBlock, NumberBlock, Tabl
 
 class Column(Spec):
     width: int = Field(ge=2, le=GRID)
-    blocks: list[Block] = Field(min_length=1, max_length=6)
+    blocks: list[Block] = Field(min_length=1)
     panel: bool = False                         # a light ground that holds the column together
     middle: bool = False                        # center the blocks on the height of the band. Such columns of words side by side begin at one height
 
 
 class Band(Spec):
-    columns: list[Column] = Field(min_length=1, max_length=5)
+    columns: list[Column] = Field(min_length=1)
     share: Share = 1                            # its part of the height left on the page, for a band with pictures
 
 
-class Kept(Spec):
-    """Words without which a statement of a page would be false, or claim more than is shown: an objection was answered with them. Whoever makes
-    the page shorter may say them in another way, or take the whole statement off, but should not leave it there without them."""
-
-    words: str = Field(min_length=1)
-    because: str = ""
-    instead_of: str = Field(default="", exclude=True)       # the words on the list for which these stand now: whoever makes the page shorter says so. It is read once and kept nowhere
-
-
-UNSEEN = {"id": True, "asks": True, "part": True, "notes": True, "keeps": True,                # of a page: what no reader finds on it
-          "bands": {"__all__": {"columns": {"__all__": {"blocks": {"__all__": {"shows", "options", "form", "because", "tables", "facts"}}}}}}}
+UNSEEN = {"id": True, "part": True, "notes": True, "bands": {"__all__": {"columns": {"__all__": {"blocks": {"__all__": {"shows", "form", "tables", "facts"}}}}}}}      # of a page: what no reader finds on it
 
 
 class Page(Spec):
     id: str = Field(pattern=NAME)
-    asks: str = Field(min_length=5)             # the reader's question this page settles
-    part: list[Part] = Field(min_length=1)
-    kicker: Said = Field(min_length=2, max_length=48)
-    title: Said = Field(min_length=10)
-    bands: list[Band] = Field(min_length=1, max_length=4)
-    source: str = ""                            # where it comes from, and what is a general principle or an assumption
+    title: Said = Field(min_length=1)
+    bands: list[Band] = Field(min_length=1)
+    source: str = ""                            # where it comes from
     notes: str = ""                             # what to say while showing the page
-    keeps: list[Kept] = Field(default_factory=list)
+    kicker: Said = ""                           # words above the title, and what kind of page it is: only reports of earlier versions have these two
+    part: list[str] = Field(default_factory=list)
 
     def blocks(self) -> Iterator[Any]:
         for band in self.bands:
@@ -149,13 +129,6 @@ class Page(Spec):
         """The page as far as a reader sees it, its pictures by their names."""
         return self.model_dump_json(exclude=UNSEEN)
 
-    def arrangement(self) -> str:
-        """What stands beside and below what. A picture with words beside it is one arrangement, whatever the widths and the side."""
-        def holds(column: Column) -> str:
-            drawn = [isinstance(block, PictureBlock) for block in column.blocks]
-            return "picture" if all(drawn) else "picture and words" if any(drawn) else "words"
-        return ", below it ".join(" beside ".join(sorted(map(holds, band.columns))) for band in self.bands)
-
 
 class Entity(Spec):
     name: str
@@ -163,21 +136,14 @@ class Entity(Spec):
     drawn_as: str = ""
 
 
-class Term(Spec):
-    term: str = Field(min_length=2)
-    means: str = Field(min_length=5)
-
-
 COVER = ("title", "answer")
-FORMER = ("subtitle", "question", "numbers")    # stood on the cover once, too much for one look; a kept report may still hold them
+FORMER = {"subtitle", "question", "numbers", "keeps", "asks", "options", "because", "terms"}      # what a kept report of an earlier version may still hold
 
 
 class Story(Spec):
-    title: Said = Field(min_length=5)           # the question in a few words; with the answer it makes the cover
-    answer: Said = Field(min_length=20)
-    look: list[Entity] = Field(default_factory=list, max_length=12)     # the same thing has the same color and shape everywhere
-    terms: list[Term] = Field(default_factory=list)                     # ... and a word has the same meaning on every page and in every picture
-    keeps: list[Kept] = Field(default_factory=list)                     # of the cover
+    title: Said = Field(min_length=1)           # the question in a few words; with the answer it makes the cover
+    answer: Said = Field(min_length=1)
+    look: list[Entity] = Field(default_factory=list)     # the same thing has the same color and shape everywhere
     pages: list[Page]
 
     def cover(self) -> dict[str, Any]:
@@ -189,10 +155,16 @@ class Story(Spec):
 
 def read_story(answer: dict[str, Any]) -> Story:
     try:
-        return Story.model_validate({key: value for key, value in answer.items() if key not in FORMER})
+        return Story.model_validate(_without_former(answer))
     except ValidationError as error:
         lines = [f"- {'.'.join(str(step) for step in item['loc'])}: {item['msg']} (got {str(item.get('input'))[:80]!r})" for item in error.errors()[:20]]
         raise Unusable("These fields are wrong:\n" + "\n".join(lines)) from None
+
+
+def _without_former(part: Any) -> Any:
+    if isinstance(part, list):
+        return [_without_former(item) for item in part]
+    return {key: _without_former(value) for key, value in part.items() if key not in FORMER} if isinstance(part, dict) else part
 
 
 def written_texts(page: Page) -> list[tuple[str, str]]:
@@ -218,78 +190,9 @@ def seen_texts(page: Page) -> list[str]:
     return [text for where, text in written_texts(page) if where not in ("notes", "what the picture shows")]
 
 
-def bare(text: str) -> str:
-    """The words and digits of a text without the signs, breaks and capitals between them, to look for one text in another."""
-    return " " + " ".join(re.findall(r"[^\W\d_]+|\d+|[%°]", text.casefold())) + " "
-
-
-def labels(form: str) -> list[str]:
-    """What a picture is to say: the words in quotation marks. The rest of its form tells how it is drawn, and is no label."""
-    return [next(filter(None, found)) for found in _LABEL.findall(form)]
-
-
-def says(texts: Iterable[str], words: str) -> bool:
-    """Whether these words stand in one of the texts."""
-    wanted = bare(words)
-    return bool(wanted.strip()) and any(wanted in bare(text) for text in texts)
-
-
-def as_said(words: str, texts: Iterable[str], evidence: Evidence) -> str:
-    """These words with their numbers, as they stand in one of the texts; empty where none of them says them. Behind a fact its unit is left out where the text
-    says it itself ("{fits} tested fits"), and words that end right there do not show that."""
-    texts, without = list(texts), re.sub(r"\{([^{}:]*)\}(?=[^{}]*\Z)", r"{\1:number}", words)
-    return next((said for each in (words, without) if says(texts, said := fill(each, evidence).text)), "")
-
-
-def told_on(story: Story, evidence: Evidence) -> dict[str, list[str]]:
-    """What the cover and every page say, their pictures included, with the numbers in it."""
-    places = {"cover": [story.title, story.answer]}
-    places |= {page.id: [*seen_texts(page), *(label for picture in page.pictures() for label in labels(picture.form))] for page in story.pages}
-    return {name: [fill(text, evidence).text for text in texts] for name, texts in places.items()}
-
-
-def kept_on(story: Story) -> dict[str, list[Kept]]:
-    """The words that answered an objection, by the cover and the pages."""
-    return {"cover": story.keeps, **{page.id: page.keeps for page in story.pages}}
-
-
-def lost_words(story: Story, evidence: Evidence) -> dict[str, list[Kept]]:
-    """Words that answered an objection and that their page no longer says, by the page."""
-    told = told_on(story, evidence)
-    lost = {name: [kept for kept in kepts if not as_said(kept.words, told[name], evidence)] for name, kepts in kept_on(story).items()}
-    return {name: kepts for name, kepts in lost.items() if kepts}
-
-
-def without_lost(story: Story, evidence: Evidence) -> Story:
-    """The story with no words noted that are not there any more: what they answered went with them, or an expert will say that it did not."""
-    lost = lost_words(story, evidence)
-    pages = [page.model_copy(update={"keeps": [kept for kept in page.keeps if kept not in lost[page.id]]}) if page.id in lost else page for page in story.pages]
-    return story.model_copy(update={"keeps": [kept for kept in story.keeps if kept not in lost.get("cover", [])], "pages": pages})
-
-
-def words_for(page: Page, picture: PictureBlock, evidence: Evidence) -> list[str]:
-    """Words that answered an objection and that this picture has to carry: they are a label in its form and stand in no text of the page."""
-    texts, drawn = ([fill(text, evidence).text for text in found] for found in (seen_texts(page), labels(picture.form)))
-    return [said for kept in page.keeps if not as_said(kept.words, texts, evidence) and (said := as_said(kept.words, drawn, evidence))]
-
-
-def alike(story: Story) -> list[str]:
-    """A remark when most pages are arranged in one way. Worth asking for once; no reason to stop a report. A page that is one picture
-    is arranged by its picture: a wish to vary these would only bring words back to them."""
-    kinds = [page.arrangement() for page in story.pages]
-    usual = max((kind for kind in kinds if kind != "picture"), key=kinds.count, default="")
-    if kinds.count(usual) <= max(settings()["pages"]["alike"] * len(kinds), 3):
-        return []
-    return [f"{kinds.count(usual)} of {len(kinds)} pages have one arrangement ({usual}): "
-            f"{', '.join(page.id for page, kind in zip(story.pages, kinds) if kind == usual)}. At most half should be alike. Find the pages whose content "
-            "reads better otherwise: a sequence or a long series over the full width with its words below, two things compared side by side, "
-            "key numbers in a row above the picture, one picture that says it all"]
-
-
-def story_problems(story: Story, evidence: Evidence, known: Known | None = None, *, whole: bool = True) -> list[str]:
-    """What the engine cannot accept in these pages. With `known`, typed numbers are judged too; `whole` also judges what the
-    pages must hold together."""
-    limits, wrong = settings()["pages"], []
+def story_problems(story: Story, evidence: Evidence, known: Known | None = None) -> list[str]:
+    """What the engine cannot accept in these pages. With `known`, typed numbers are judged too."""
+    wrong: list[str] = []
     in_source = known and replace(known, alone=known.alone.union(map(str, YEARS)))         # when a book came out stands in no data
     things = [entity.name for entity in story.look]
 
@@ -304,17 +207,13 @@ def story_problems(story: Story, evidence: Evidence, known: Known | None = None,
     wrong += [f"page id {name!r} is used twice" for name in sorted({name for name in names if names.count(name) > 1})]
     drawn = [picture.name for _, picture in story.pictures()]
     wrong += [f"picture name {name!r} is used twice; every picture is drawn once" for name in sorted({name for name in drawn if drawn.count(name) > 1})]
-    said = [("title", story.title), ("answer", story.answer), *((f"term {term.term!r}", term.means) for term in story.terms)]
+    said = [("title", story.title), ("answer", story.answer), ]
     wrong += [f"report {where}: {problem}" for where, text in said for problem in fill(text, evidence, known).wrong]
-    if whole:
-        if not limits["least"] <= len(story.pages) <= limits["most"]:
-            wrong.append(f"{len(story.pages)} pages: write between {limits['least']} and {limits['most']}")
-        held = {part for page in story.pages for part in page.part}
-        wrong += [f"no page has the part {part!r}: {limits['needed'][part]}" for part in NEEDED if part not in held]
     for page in story.pages:
         where = f"page {page.id}"
         for place, text in written_texts(page):
-            wrong += [f"{where}, {place} {text[:50]!r}: {problem}" for problem in fill(text, evidence, in_source if place == "source" else known, formulas=not {"trust", "limits", "method"}.isdisjoint(page.part)).wrong]
+            wrong += [f"{where}, {place} {text[:50]!r}: {problem}"
+                      for problem in fill(text, evidence, in_source if place == "source" else known, formulas=True).wrong]
         for band in page.bands:
             total = sum(column.width for column in band.columns)
             if total != GRID:
@@ -330,6 +229,4 @@ def story_problems(story: Story, evidence: Evidence, known: Known | None = None,
             if isinstance(block, TableBlock) and block.table in evidence.tables:
                 wrong += [f"{where}: table {block.table} has no column {column.column!r}" for column in block.columns
                           if column.column not in evidence.tables[block.table].frame.columns]
-        if not page.pictures() and not any(isinstance(block, TableBlock) for block in page.blocks()) and not set(page.part) & {"trust", "limits", "next", "method"}:
-            wrong.append(f"{where}: it has no picture and no table; only a page about trust, limits, next steps or the method may do without one")
     return list(dict.fromkeys(wrong))
