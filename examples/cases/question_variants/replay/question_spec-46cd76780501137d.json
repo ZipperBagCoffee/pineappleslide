@@ -1,6 +1,6 @@
 {
   "task": "question_spec",
-  "prompt_sha256": "11b7a8d35235f19c4c4d0c0c0b10fd47cbdd334a61fe8c7e06e9975648fef4b3",
+  "prompt_sha256": "46cd76780501137dad37504542ab72df5cbd4d1237675d7e49f8151ff124b3ae",
   "response": {
     "question_type": "W1",
     "intent": "TREND",

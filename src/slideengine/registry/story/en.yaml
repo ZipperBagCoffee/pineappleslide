@@ -595,9 +595,14 @@ templates:
   partly_means: '{method} supports the direction of the difference between the means, not its size or certainty'
   subgroup_count: '{value} subgroups matched the overall direction'
   subgroup_count_uncertain: '{value} subgroups matched overall, some uncertain'
-  subgroup_count_unclear: '{value} subgroups matched overall, with {unclear} uncertain'
+  subgroup_count_unclear: 'The difference in {label} was not clear in {unclear}'
+  subgroup_count_clear: 'The difference in {label} was clear in {clear}'
+  subgroup_count_clear_brief: 'The difference was clear in every subgroup'
+  subgroup_count_split: 'The difference in {label} was clear in {clear}, but not in {unclear}'
+  subgroup_count_split_brief: 'The difference was clear except in {unclear}'
+  subgroup_count_split_short: '{value} subgroups matched overall, some uncertain'
   subgroups_named: 'Uncertain in {unclear}'
-  subgroup_count_unclear_brief: '{value} subgroups matched overall, some uncertain'
+  subgroup_count_unclear_brief: 'The difference was uncertain in every subgroup'
   subgroup_count_against: '{value} subgroups matched overall, except {against}'
   subgroup_count_against_brief: '{value} subgroups matched overall, with exceptions'
   subgroup_count_mixed: '{value} subgroups matched overall, with {against} opposite and {unclear} uncertain'
@@ -665,7 +670,12 @@ templates:
   goal_gap_unclear_short: '{subject} was not clearly different from the {goal} ({value})'
   level_points: 'The number of lasting level shifts found in {label} was {value}'
   level_points_brief: 'The number of lasting level shifts was {value}'
-  adjusted_tests: 'After adjustment, {value} tests showed subgroup differences'
+  adjusted_tests: 'The difference in {label} clearly varies by {varies}, but not by {alike}'
+  adjusted_tests_brief: 'The difference clearly varies by {varies}'
+  adjusted_tests_all: 'The difference in {label} clearly varies by {varies}'
+  adjusted_tests_all_brief: 'The difference clearly varies by {varies}'
+  adjusted_tests_none: 'The difference in {label} does not clearly vary by {alike}'
+  adjusted_tests_none_brief: 'The difference does not clearly vary by {alike}'
   subgroup_ratio: 'The hazard ratio was {value} in the {segment} group'
   subgroup_gap: 'In {segment}, {label} differed by {value} ({minus})'
   subgroup_gap_brief: 'The {segment} gap was {value} ({minus})'
@@ -830,6 +840,8 @@ templates:
   split_unclear: ', unclear in {unclear}'
   split_alike: ', with no clear difference between these groups'
   action_unclear: 'Collect more data in {unclear} before reading a difference there'
+  action_varies: 'Decide separately for each {varies}'
+  action_alike: 'Take one decision for the groups compared: the difference does not clearly vary by {alike}'
   action_level_points: 'Watch the next periods for a lasting level shift ({value} found so far)'
   action_trend_uncertain: 'Do not plan on a trend yet: the change of {value} per {per} could still be zero'
   action_missing: 'Fill in the {value} missing results for {label}, then repeat the comparison'
@@ -1429,10 +1441,15 @@ cards:
   star_profiles: {name: 'Distance of the closest profiles', context: '{subject}'}
   subgroup_count: {name: 'Subgroups matching the overall direction', context: ''}
   subgroup_count_uncertain: {name: 'Subgroups matching the overall direction', context: 'some uncertain'}
-  subgroup_count_unclear: {name: 'Subgroups matching the overall direction', context: '{unclear} uncertain'}
+  subgroup_count_unclear: {name: 'Subgroups with a clear difference', context: 'not clear in {unclear}'}
+  subgroup_count_clear: {name: 'Subgroups with a clear difference', context: ''}
+  subgroup_count_split: {name: 'Subgroups with a clear difference', context: 'not clear in {unclear}'}
   subgroup_count_against: {name: 'Subgroups matching the overall direction', context: 'except {against}'}
   subgroup_count_mixed: {name: 'Subgroups matching the overall direction', context: '{against} opposite, {unclear} uncertain'}
   subgroup_count_few: {name: 'Subgroups matching the overall direction', context: 'clear only in {clear}'}
+  adjusted_tests: {name: 'Breakdowns by which the difference varies', context: '{varies}'}
+  adjusted_tests_all: {name: 'Breakdowns by which the difference varies', context: '{varies}'}
+  adjusted_tests_none: {name: 'Breakdowns by which the difference varies', context: 'tested by {alike}'}
   subgroup_gap: {name: '{label} gap in {segment}', context: '{minus}'}
   correlation: {name: 'Correlation with {x_name}', context: '{label}'}
   correlation_uncertain: {name: 'Correlation with {x_name}', context: '{label}, no clear link'}

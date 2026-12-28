@@ -1,6 +1,6 @@
 {
   "task": "question_spec",
-  "prompt_sha256": "e83f3fe778d219911279c4d43479dd8d7bc42d47b9c23745b4579ec01b150f40",
+  "prompt_sha256": "5dac1d283110bfa6a663e4f24fd642cd27d4b05fabe2a52b1bab5b64d395c0b5",
   "response": {
     "question_type": "W1",
     "intent": "PART_WHOLE",

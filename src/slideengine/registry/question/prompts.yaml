@@ -52,6 +52,7 @@ question_spec: |
   9. requested_chart is the chart type only if the question asks for one by name; otherwise null.
   10. "pairs" is for a table that holds two readings of the same thing side by side, one column per moment (before and after, October and November, visit 1 and visit 2), when the question asks how the units changed between them. Give the earlier column as "before", the later one as "after", and as "unit" the column that names the units (null when there is none). A plan and its actual, two different quantities, or readings that stand in rows of their own under one date column are no pair: use [].
   11. diagnostic_charts lists only the specific diagnostics directly asked about. Use the diagnostic chart name (for example "Normal Q-Q plot") or its registry ID if supplied. Use [] for routine checks and general analysis questions.
+  12. The order of "breakdowns" says what is compared. First comes the column that holds the sides the question compares with each other (the old and the new price, treated and untreated plots, one machine and the other). When the question also asks how that comparison comes out by another column (in each region, for every crop), that column comes after it. "In which regions did the new price sell more?" compares the new price with the old one, so the price column comes first and the region after it. A column the question does not ask about is no breakdown.
 
   STANDARD SUB-QUESTIONS (added by the engine)
   $standard_sub_questions

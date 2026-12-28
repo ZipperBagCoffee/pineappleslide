@@ -1179,6 +1179,7 @@ def subgroup_effects(task: MethodTask) -> MethodOutput:
         params={"subgroups": int(len(parts)), "agreeing": agreeing, "exceptions": exceptions, "uncertain": uncertain,
                 "uncertain_opposite": leaning_away, "interaction_p": interaction, "overall_estimate": overall["estimate"]}, **counted)]
     rows_of = {d: {level_text(value): count for value, count in data.frame[d].value_counts().items()} for d in interaction}
+    named = parts["subgroup"].value_counts()            # "Yes" in two columns: a reader needs the column too
     for row in parts.to_dict("records"):
         every = int(rows_of[row["dimension"]][row["subgroup"]])         # its rows without an outcome included
         facts.append(FactDraft(
@@ -1192,7 +1193,8 @@ def subgroup_effects(task: MethodTask) -> MethodOutput:
             params={"scale": row["scale"], "p_value": row["p_value"],
                     "interaction_p": row["interaction_p"], "exploratory": True,
                     "n_baseline": int(row["n_baseline"]), "n_other": int(row["n_other"]),
-                    "rows": every, "missing": every - int(row["n"])},
+                    "rows": every, "missing": every - int(row["n"]),
+                    **({"shared_name": True} if named[row["subgroup"]] > 1 else {})},
             compares_groups=False))
     facts.append(FactDraft(
         key="same_direction", number=float(along.sum()),

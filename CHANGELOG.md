@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.15 (2026-12-27)
+
+### Fixed
+
+- `quick` and `compose` compare what a question compares. "Did the new page help mobile visitors as much as desktop visitors?" was at times read as mobile against desktop instead of the new page against the old one, and the report said that the data could not answer it. The engine compares the values of the column that is named first, and the model that reads the question had not been told so.
+- The first page of such a report says the answer: whether the difference clearly varies by device, the difference in each group, and a next step that follows from it. It gave a count of statistical tests ("0 tests showed subgroup differences") and advised to check whether the measure stays near 0.
+- Where a difference is clear in some groups only, or in none, the title names the groups instead of counting "subgroups that matched". Two groups with the same difference are both shown, and a value that two columns share ("Yes") is told with its column.
+
+### Changed
+
+- The instructions for reading a question are longer by one rule, so answers recorded with an earlier version (`--llm replay`) no longer fit and have to be recorded again. The stored answers of the examples are renewed.
+
 ## 0.2.14 (2026-12-27)
 
 ### Changed

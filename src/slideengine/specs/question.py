@@ -113,7 +113,7 @@ class QuestionSpec(Spec):
     read_mode: ReadMode = "summary"
     task_chain: list[str] = Field(default_factory=list)
     measures: list[Measure] = Field(min_length=1)
-    breakdowns: list[FieldRef] = Field(default_factory=list)
+    breakdowns: list[FieldRef] = Field(default_factory=list)    # first the column whose values are compared with each other
     filters: list[Filter] = Field(default_factory=list)
     time: TimeSpec | None = None
     comparison: Comparison = Field(default_factory=Comparison)

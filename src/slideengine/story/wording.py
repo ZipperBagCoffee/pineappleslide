@@ -477,14 +477,17 @@ def _from_to(before, after, decimals, unit, language):
 
 
 def _subgroups(fact, param, language):
-    """The subgroups a count lists ("district = East") as a reader names them: "East, Card reader and Power"."""
-    names = []
+    """The subgroups a count lists ("district = East") as a reader names them: "East, Card reader and Power". A value that two
+    columns share ("Yes") is told with its column."""
+    names, labels = [], {label for key in ("agreeing", "exceptions", "uncertain") for label in fact.params.get(key) or ()}
+    levels = [label.partition(" = ")[2] for label in labels]
     for label in dict.fromkeys(fact.params.get(param) or ()):
         if param == "exceptions" and label in (fact.params.get("uncertain") or ()):
             continue                            # an interval that includes no difference shows no opposite direction
         field, _, value = label.partition(" = ")
         name = (value or field).replace("_", " ")
-        names.append(local_label(name, language) if re.search(r"[^\W\d_]", name) else f"{local_label(field.replace('_', ' '), language)} {name}")
+        alone = re.search(r"[^\W\d_]", name) and levels.count(value) < 2
+        names.append(local_label(name, language) if alone else f"{local_label(field.replace('_', ' '), language)} {name}")
     return listed(names, language)
 
 
@@ -548,7 +551,7 @@ def fact_context(fact, language):
     if fact.subspace and "interaction_p" in p and p.get("scale"):
         field = fact.subspace[0]
         name = field.value.replace("_", " ")
-        if name.isnumeric():
+        if name.isnumeric() or p.get("shared_name"):
             name = field.field.replace("_", " ") + " " + name
         context["segment"] = local_label(name, language)
     # The names a pair or a move was declared with ("Month 6", "Grade 1"), and the column the number was computed from.
@@ -586,6 +589,8 @@ def fact_context(fact, language):
     if claim_kind(fact) == "subgroup_count":
         context.update({key: named for key, param in (("against", "exceptions"), ("unclear", "uncertain"), ("clear", "agreeing"))
                         if (named := _subgroups(fact, param, language))})
+    if claim_kind(fact) == "adjusted_tests":
+        context.update({key: named for key, named in tested_columns(fact, language).items() if named})
     if isinstance(p.get("x"), str):
         context["x_name"] = p["x"].replace("_", " ")
         context["x_label"] = str(p.get("x_label") or context["x_name"])
@@ -696,7 +701,10 @@ def wording_kind(fact):
         against, unclear = (_subgroups(fact, param, "en") for param in ("exceptions", "uncertain"))
         clear, p = _subgroups(fact, "agreeing", "en"), fact.params
         few = clear and not against and len(p["agreeing"]) < len(p.get("uncertain") or ())
-        kind += ("_few" if few else "_mixed" if against and unclear else "_against" if against else "_unclear" if unclear else "")
+        kind += ("_few" if few else "_mixed" if against and unclear else "_against" if against else
+                 "_split" if clear and unclear else "_unclear" if unclear else "_clear" if clear else "")
+    elif kind == "adjusted_tests":              # a count of tests tells nobody whether the groups differ, and by what
+        kind += "_none" if not fact.value.number else "_all" if fact.value.number == len(fact.params["adjusted_interaction_p"]) else ""
     return kind
 
 
@@ -758,6 +766,14 @@ def _whole_trend(fact, label, language, question):
         field = field[:1].lower() + field[1:] if field[1:2].islower() else field
         label = label[:1].lower() + label[1:] if label[1:2].islower() else label
     return phrase(language, "whole_trend_plain" if foreign(field, language) else "whole_trend", label=label, field=field)
+
+
+def tested_columns(fact, language):
+    """{"varies": the columns by which a difference clearly varies, "alike": the others that were tested}. The number of the
+    fact says how many tests held after the correction: those with the smallest p-values."""
+    tested, held = fact.params["adjusted_interaction_p"], int(fact.value.number)
+    names = [local_label(column.replace("_", " "), language) for column in sorted(tested, key=tested.get)]
+    return {"varies": listed(names[:held], language), "alike": listed(names[held:], language)}
 
 
 def _claim_words(fact, language, question, kind):

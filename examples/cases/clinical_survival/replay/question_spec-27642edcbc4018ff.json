@@ -1,31 +1,41 @@
 {
   "task": "question_spec",
-  "prompt_sha256": "0b85629061222c65c1812cce8c06ca1ed042ce82146984277c66cfba1a535060",
+  "prompt_sha256": "27642edcbc4018ff2a5bea6bc9ebf0f7393b913cfa8599f80ac15d57d1e0e35b",
   "response": {
-    "question_type": "W1",
+    "question_type": "W3",
     "intent": "DEVIATION",
     "read_mode": "summary",
     "task_chain": [
-      "COMPUTE_DERIVED_VALUE",
-      "FIND_ANOMALIES"
+      "COMPUTE_DERIVED_VALUE"
     ],
     "measures": [
       {
-        "field": "diameter_mm",
-        "aggregation": "mean",
+        "field": "time_months",
+        "aggregation": "median",
         "match_type": "implicit",
-        "evidence_span": "shaft diameter",
+        "evidence_span": "progression-free survival",
         "alternatives": []
       }
     ],
-    "breakdowns": [],
+    "breakdowns": [
+      {
+        "field": "arm",
+        "match_type": "implicit",
+        "evidence_span": "the new treatment"
+      }
+    ],
     "filters": [],
     "time": null,
     "comparison": {
-      "basis": "spec",
+      "basis": "control",
       "cardinality": "1:1"
     },
-    "focus": [],
+    "focus": [
+      {
+        "field": "arm",
+        "value": "treatment"
+      }
+    ],
     "requested_chart": null,
     "interpretations": [],
     "chosen_interpretation_reason": null,

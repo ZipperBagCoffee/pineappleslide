@@ -1,9 +1,9 @@
 {
   "task": "question_spec",
-  "prompt_sha256": "fc30ada4ef1bcf460cd78aba2d9195f35c0da27fcbdce85ce8a99acf8be7c4f8",
+  "prompt_sha256": "64d3ad8d195b8a3bfef94f71297b1969bb09fceceb201323dc3f35e09a8225ed",
   "response": {
-    "question_type": "W2",
-    "intent": "DEVIATION",
+    "question_type": "W1",
+    "intent": "RANKING",
     "read_mode": "summary",
     "task_chain": [
       "COMPUTE_DERIVED_VALUE",
@@ -11,37 +11,44 @@
     ],
     "measures": [
       {
-        "field": "actual_usd",
+        "field": "revenue_usd",
         "aggregation": "sum",
         "match_type": "implicit",
-        "evidence_span": "operating costs",
+        "evidence_span": "revenue",
         "alternatives": []
       }
     ],
     "breakdowns": [
       {
-        "field": "cost_category",
+        "field": "region",
         "match_type": "explicit",
-        "evidence_span": "cost categories"
+        "evidence_span": "regions"
       }
     ],
     "filters": [],
     "time": {
       "field": "month",
-      "start": "2025-01",
-      "end": "2025-12",
+      "start": "2024-12",
+      "end": "2026-11",
       "grain": "month",
       "complete_periods_only": true
     },
     "comparison": {
-      "basis": "plan",
-      "cardinality": "1:1"
+      "basis": "none",
+      "cardinality": "n"
     },
     "focus": [],
     "requested_chart": null,
     "interpretations": [],
     "chosen_interpretation_reason": null,
-    "assumption_log": [],
+    "assumption_log": [
+      {
+        "slot": "comparison.basis",
+        "chosen": "prev_period",
+        "rule_id": "D4",
+        "alternatives": []
+      }
+    ],
     "diagnostic_charts": []
   },
   "origin": "Synthetic replay fixture from the example specification, process fixture and fact templates. No live model."

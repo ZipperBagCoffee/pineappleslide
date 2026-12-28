@@ -1055,7 +1055,7 @@ def _start_action(fact, question, profile, language):
 
 
 # Claims whose value is no level to return to ("stays near 4 subgroups"): `_grounded_actions` says what follows from them.
-OWN_ACTIONS = ("subgroup_count", "goal_gap", "level_points", *STRETCHES)
+OWN_ACTIONS = ("subgroup_count", "adjusted_tests", "goal_gap", "level_points", *STRETCHES)
 SPLIT_PARTS = ("mix_part", "within_part", "category_change")       # what a change between two periods is made of
 
 
@@ -1079,10 +1079,12 @@ def _grounded_actions(answer, ledger, profile, language, question):
                                every=pack(language).get("every", {}).get(per, "")), fact.id))
         elif kind == "level_points" and fact is answer:
             actions.append((tr("action_level_points", value=number(fact, language)), fact.id))
+        elif kind == "adjusted_tests" and fact is answer and fact.value.number:
+            actions.append((tr("action_varies", varies=context["varies"]), fact.id))
     if against := [f for f in ledger.facts if claim_kind(f) == "unit_change" and f.measure == answer.measure]:
         names = listed([local_label(f.focus[0].value, language) for f in against], language)
         actions.append((tr("action_against", names=names), against[0].id))
-    counts = [f for f in same if claim_kind(f) == "subgroup_count"]
+    counts, opposite = [f for f in same if claim_kind(f) == "subgroup_count"], False
     if counts:
         count, overall = counts[0].params, counts[0].params.get("overall_estimate")
         effects = {f"{f.subspace[0].field} = {f.subspace[0].value}": f for f in same if f.subspace and "interaction_p" in f.params}
@@ -1090,7 +1092,7 @@ def _grounded_actions(answer, ledger, profile, language, question):
                                     for key in ("exceptions", "uncertain_opposite", "agreeing"))
         # Unclear by itself, and yet its interval leaves out the result of the whole: that result does not hold here.
         departs = [f for f in leaning if overall is not None and not f.value.ci_low <= overall <= f.value.ci_high]
-        few = agreeing if wording_kind(counts[0]).endswith("_few") else []
+        few, opposite = agreeing if wording_kind(counts[0]).endswith("_few") else [], bool(clear or departs)
         for key, found in (("exception", clear), ("departs", departs), ("clear", few)):
             if found:
                 fact = max(found, key=lambda f: abs(f.value.number))
@@ -1098,6 +1100,8 @@ def _grounded_actions(answer, ledger, profile, language, question):
                 break
         if not clear and counts[0] is answer and (unclear := fact_context(answer, language).get("unclear")):
             actions.append((tr("action_unclear", unclear=unclear), answer.id))
+    if claim_kind(answer) == "adjusted_tests" and not answer.value.number and not opposite:
+        actions.insert(0, (tr("action_alike", alike=fact_context(answer, language)["alike"]), answer.id))
     if missing := _missing_outcomes(answer, ledger, profile):
         rows = missing[0]
         if rows.value.number >= rules()["semantic"]["missing_share"] * min(_group_sizes(same) or [profile.n_rows]):
@@ -1184,16 +1188,19 @@ def _supporting(answer, story, claims, question, language, *, notes=False):
     found = [(None, fid) for fid in story.support_ids] + found
     if notes:
         found += [(f"note/{f.spec.id}/{fid}", fid) for f in plan.body() for fid in note_fact_ids(f, plan)]
-    seen, kept = {(answer.measure, number(answer, language))}, []
+
+    def identity(fact):                 # the same change in two groups is two findings
+        return fact.measure, number(fact, language), *((part.field, part.value) for part in fact.subspace)
+
+    seen, kept = {identity(answer)}, []
     for key, fid in found:
         fact = plan.ledger.get(fid)
-        identity = fact.measure, number(fact, language)
-        if identity in seen or match_rule("definitions", fact.definition) == "logrank" or notes and only_counts(fact, answer):
+        if identity(fact) in seen or match_rule("definitions", fact.definition) == "logrank" or notes and only_counts(fact, answer):
             continue
         claim = claims.get(key) or template(fact, language, question)
         if notes and is_generic(claim, fact, language):
             continue
-        seen.add(identity)
+        seen.add(identity(fact))
         kept.append((claim, fact))
     return kept
 
@@ -1379,6 +1386,10 @@ def _has_exceptions(fact):
     return claim_kind(fact) == "subgroup_count" and bool(fact.params.get("exceptions"))
 
 
+def _counts_tests(fact):
+    return claim_kind(fact) == "adjusted_tests"
+
+
 def _unnamed(claim, fact, language):
     """Which subgroups are uncertain, for a claim that had no room to say it, or None."""
     unclear = fact_context(fact, language).get("unclear") if claim_kind(fact) == "subgroup_count" else None
@@ -1415,10 +1426,12 @@ def _executive(answer, story, claims, question, profile, language, limits, actio
     others = [*twins, *(item for item in others if item not in twins)]
     apart = _why_apart(answer, story.figures, question, language)
     evidence = _capability(answer, ledger, language) or apart
-    if evidence is None and len(others) > len(twins):
+    # How many tests held is no number to read an answer from: the title says what it means, and the differences get the cards.
+    counts_tests = _counts_tests(answer) and len(others) > 1
+    if evidence is None and len(others) > (2 if counts_tests else len(twins)):
         # Two cards stand beside the answer. The row holds a lasting shift when there is one, else the groups that do not
-        # follow the whole, else the next fact.
-        shift = next((i for told in (is_level_shift, _has_exceptions) for i, (_, fact) in enumerate(others) if told(fact)),
+        # follow the whole, else by what the difference varies, else the next fact.
+        shift = next((i for told in (is_level_shift, _has_exceptions, _counts_tests) for i, (_, fact) in enumerate(others) if told(fact)),
                      min(2, len(others) - 1))
         claim, fact = others.pop(shift)
         evidence = " · ".join(filter(None, (with_interval(claim, fact, language, question), _unnamed(claim, fact, language)))), fact.id
@@ -1431,7 +1444,7 @@ def _executive(answer, story, claims, question, profile, language, limits, actio
     if evidence is None and (units := _unit_line(answer, ledger, language)):
         evidence = units[0], *units[1][:2]
     metrics = [_metric(claim, fact, question, language, cautions(fact, ledger, profile, (), language), ledger=ledger)
-               for claim, fact in [(claims["conclusion"], answer), *others[:2]]]
+               for claim, fact in [*([] if counts_tests else [(claims["conclusion"], answer)]), *others[:2]]]
     if len(metrics) == 1:
         used, received = ledger.get("@rows_analysed"), ledger.get("@rows_in_file")
         metrics.append(slides.Metric(word("rows_label"), number(used), [word("rows_context", n=number(received))],

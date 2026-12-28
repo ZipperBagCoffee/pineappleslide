@@ -593,9 +593,14 @@ templates:
   partly_means: '평균의 차이는 {method} 결과와 방향이 같지만 크기나 확실성이 다릅니다'
   subgroup_count: '전체와 방향이 같은 하위 집단은 {value}개입니다'
   subgroup_count_uncertain: '전체와 방향이 같은 하위 집단은 {value}개이나 일부는 불확실합니다'
-  subgroup_count_unclear: '전체와 방향이 같은 하위 집단은 {value}개이나 {unclear}의 차이는 불확실합니다'
+  subgroup_count_unclear: '{label} 차이는 {unclear}에서 뚜렷하지 않습니다'
+  subgroup_count_clear: '{label} 차이는 {clear}에서 뚜렷합니다'
+  subgroup_count_clear_brief: '모든 하위 집단에서 차이가 뚜렷합니다'
+  subgroup_count_split: '{label} 차이는 {clear}에서 뚜렷하고 {unclear}에서는 뚜렷하지 않습니다'
+  subgroup_count_split_brief: '차이는 {unclear}에서만 뚜렷하지 않습니다'
+  subgroup_count_split_short: '전체와 방향이 같은 하위 집단은 {value}개이나 일부는 불확실합니다'
   subgroups_named: '{unclear} 차이는 불확실'
-  subgroup_count_unclear_brief: '전체와 방향이 같은 하위 집단은 {value}개이나 일부는 불확실합니다'
+  subgroup_count_unclear_brief: '모든 하위 집단에서 차이가 불확실합니다'
   subgroup_count_against: '전체와 방향이 같은 하위 집단은 {value}개이고 {against}은 반대입니다'
   subgroup_count_against_brief: '전체와 방향이 같은 하위 집단은 {value}개이고 예외가 있습니다'
   subgroup_count_mixed: '전체와 방향이 같은 하위 집단은 {value}개이며 {against}은 반대, {unclear}은 불확실합니다'
@@ -663,7 +668,12 @@ templates:
   goal_gap_unclear_short: '{subject} 값은 {goal}와의 차이가 뚜렷하지 않습니다 ({value})'
   level_points: '{label}에서 확인된 지속적인 수준 변화는 {value}건입니다'
   level_points_brief: '확인된 지속적인 수준 변화는 {value}건입니다'
-  adjusted_tests: '보정 후 하위 집단 간 차이가 확인된 검정은 {value}건입니다'
+  adjusted_tests: '{label} 차이는 {varies}별로 뚜렷하게 다르고 {alike}별로는 그렇지 않습니다'
+  adjusted_tests_brief: '차이는 {varies}별로 뚜렷하게 다릅니다'
+  adjusted_tests_all: '{label} 차이는 {varies}별로 뚜렷하게 다릅니다'
+  adjusted_tests_all_brief: '차이는 {varies}별로 뚜렷하게 다릅니다'
+  adjusted_tests_none: '{label} 차이는 {alike}별로 뚜렷하게 다르지 않습니다'
+  adjusted_tests_none_brief: '차이는 {alike}별로 뚜렷하게 다르지 않습니다'
   subgroup_ratio: '{segment} 집단의 위험비는 {value}입니다'
   subgroup_gap: '{segment}의 {label} 차이는 {value}입니다 ({minus})'
   subgroup_gap_brief: '{segment}의 차이는 {value}입니다 ({minus})'
@@ -833,6 +843,8 @@ templates:
   split_unclear: ', {unclear}은 불확실'
   split_alike: ', 집단끼리의 차이는 뚜렷하지 않음'
   action_unclear: '{unclear}은 자료를 더 모은 뒤 차이를 판단하세요'
+  action_varies: '{varies}별로 따로 판단하세요'
+  action_alike: '비교한 집단에는 같은 결정을 적용하세요. 차이가 {alike}에 따라 달라진다는 뚜렷한 근거가 없습니다'
   action_level_points: '지속적인 수준 변화가 생기는지 다음 기간을 확인하세요 (현재 {value}건)'
   action_trend_uncertain: '{every} 변화량 {value}는 0일 수도 있으므로 아직 추세로 보고 계획하지 마세요'
   action_missing: '{label} 결과가 없는 {value}행을 채운 뒤 다시 비교하세요'
@@ -1422,10 +1434,15 @@ cards:
   run: {name: '중심선 한쪽의 최대 연속 집단 수', context: ''}
   star_profiles: {name: '가장 가까운 쌍의 거리', context: '{subject}'}
   subgroup_count_uncertain: {name: '전체와 방향이 같은 하위 집단', context: '일부 불확실'}
-  subgroup_count_unclear: {name: '전체와 방향이 같은 하위 집단', context: '{unclear} 불확실'}
+  subgroup_count_unclear: {name: '차이가 뚜렷한 하위 집단', context: '{unclear} 불확실'}
+  subgroup_count_clear: {name: '차이가 뚜렷한 하위 집단', context: ''}
+  subgroup_count_split: {name: '차이가 뚜렷한 하위 집단', context: '{unclear} 불확실'}
   subgroup_count_against: {name: '전체와 방향이 같은 하위 집단', context: '{against} 반대'}
   subgroup_count_mixed: {name: '전체와 방향이 같은 하위 집단', context: '{against} 반대, {unclear} 불확실'}
   subgroup_count_few: {name: '전체와 방향이 같은 하위 집단', context: '{clear}만 뚜렷함'}
+  adjusted_tests: {name: '차이가 달라지는 구분', context: '{varies}'}
+  adjusted_tests_all: {name: '차이가 달라지는 구분', context: '{varies}'}
+  adjusted_tests_none: {name: '차이가 달라지는 구분', context: '{alike}별로 확인'}
   subgroup_gap: {name: '{segment}의 {label} 차이', context: '{minus}'}
   correlation: {name: '{x_name} 상관계수', context: '{label}'}
   correlation_uncertain: {name: '{x_name} 상관계수', context: '{label}, 뚜렷하지 않음'}

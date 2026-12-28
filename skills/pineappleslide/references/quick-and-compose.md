@@ -19,6 +19,9 @@ command line tool, `claude`, `codex` or `agy`; one of them must be installed and
 on `PATH`. No tool is needed with a ready question spec (`--question-spec`, or
 `question_spec_path` in a section) or with recorded answers (`--llm replay
 --replay-dir DIR`, or `llm: replay` and `replay_dir` in a section).
+In a question spec, `breakdowns` begins with the column whose values are compared
+(the old and the new page), before the columns to repeat that comparison in (each
+device).
 
 ### Did it answer the question?
 
