@@ -14,7 +14,7 @@ from pydantic import ValidationError
 from .. import config
 from ..draw.icons import ICONS
 from . import sandbox
-from .ask import GaveUp, Model, Unusable, lines, need, prompt, settings, together
+from .ask import Doubtful, GaveUp, Model, Unusable, lines, need, prompt, settings, together
 from .brief import Brief
 from .evidence import Evidence, Known, describe_facts, describe_tables, fill, known_numbers, unbacked
 from .forms import charts
@@ -51,11 +51,26 @@ class Picture:
     because: str = ""                   # ... what one compares in it ...
     shows: str = ""                     # ... and what it shows
     missed: bool = False                # they did not take from it what it is to say
-    old: bool = False                   # a new one was asked for, and none could be drawn: it is still what it was before
+    old: bool = False                   # a new one was asked for, and none as good could be drawn: it is still what it was before
 
     @property
-    def rank(self) -> tuple[bool, int]:
+    def flaws(self) -> tuple[bool, int]:
+        """How far it is from a sound drawing, whatever it shows."""
         return bool(self.error), len(self.faults)
+
+    @property
+    def rank(self) -> tuple[bool, int, int]:
+        """The same, and then how somebody came to what it says who saw nothing else: at once; with effort, or nobody has seen it; not at all."""
+        return *self.flaws, 0 if self.at_once else 2 if self.alone.startswith(NOT_SEEN) else 1
+
+    @property
+    def at_once(self) -> bool:
+        return self.alone.removeprefix(BEFORE_THAT).startswith(AT_ONCE)
+
+    @property
+    def puzzled(self) -> bool:
+        """Somebody saw it alone and did not come to what it says at once."""
+        return bool(self.alone) and not self.at_once
 
 
 class Drawing(NamedTuple):
@@ -157,7 +172,8 @@ class _Drawer:
 
     def _drawn(self, before: Picture | None, complaint: str, number: int) -> Picture:
         """The soundest version after the model has looked at its own drawing as often as it may, and has heard what somebody took from it who saw nothing else. A version
-        a reader objected to, or whose point they missed, is replaced by the first that answers them, however sound it was drawn: it showed the wrong thing."""
+        a reader objected to, or whose point they missed, is replaced by the first that answers them, however sound it was drawn: it showed the wrong thing. One that is to show
+        something else now is replaced by one that is drawn as well, though that takes an effort to read: under the new words of its page the old one would show the wrong thing."""
         rounds = settings()["rounds"]
         if before is None:
             latest = self._run(self.model.ask("picture", self.task, self._read_code), number)
@@ -170,33 +186,39 @@ class _Drawer:
             if complaint:
                 latest.remarks.insert(0, complaint if complaint.startswith(OTHER_FORM) else f"A reader of the finished page says: {complaint}")
         best, earlier, first, asked, sound, missed, again = latest, latest, latest.drawings, "", complaint.startswith(OTHER_FORM), False, ()
-        while latest.drawings - first + 1 < rounds["picture"] + (rounds["repair"] if best.error or best.faults or missed else 0):
+        past = latest if sound and before.shows != self.block.shows else None       # nobody objected to it, but its page says something else now
+        while latest.drawings - first + 1 < rounds["picture"] + (rounds["repair"] if best.error or best.faults or missed or best is past else 0):
             try:
                 again = self.model.ask("picture", self._look_prompt(latest), lambda answer: self._read_again(answer, latest, "" if sound else complaint),
                                        [("your picture", latest.path)] if latest.path else ())
             except GaveUp:                                  # what is drawn stays; one that could not be drawn is begun anew
                 self._unseen(best)
                 break
-            if again is None:
+            if not again.code:                              # nothing is worth changing in it, but it may have been said to show something else
+                if again.form:
+                    latest.form, latest.because, latest.shows = again.form, again.because, again.shows
+                again = None
                 break
             latest.missed = again.missed
             earlier, latest = latest, self._run(again if again.form else again._replace(form=latest.form, because=latest.because, shows=latest.shows), latest.drawings + 1)
             latest.idea = latest.idea or earlier.idea
-            if again.missed or again.form or complaint or not (seen := earlier.alone.removeprefix(BEFORE_THAT)).startswith(AT_ONCE):
+            if again.missed or again.form or complaint or not earlier.at_once:
                 self._show(latest)
             else:                                           # what could not be drawn takes nothing over, so that somebody sees the one after it
-                latest.alone = "" if latest.error else BEFORE_THAT + seen
-            missed = missed or again.missed                 # until there is a drawing that can take the place of the one whose point was missed
+                latest.alone = "" if latest.error else BEFORE_THAT + earlier.alone.removeprefix(BEFORE_THAT)
+            missed = missed or again.missed and earlier is best     # until there is a drawing that can take the place of the one whose point was missed
             nothing = bool(latest.error) or EMPTY in latest.faults
-            if complaint and not sound or missed and not nothing or latest.rank <= best.rank:       # of two equally sound versions the later one, which answers the criticism
+            as_good = latest.flaws <= best.flaws if best is past else latest.rank <= best.rank      # of two equally good versions the later one, which answers the criticism
+            if complaint and not sound or missed and not nothing or as_good:
                 best, missed = latest, missed and nothing
             asked, complaint = complaint.removeprefix(OTHER_FORM) or asked, ""       # answered by a new drawing, which is judged like any other
             if asked:
                 latest.remarks.insert(0, f"It was drawn to answer this, and must still do so: {asked}")
         else:                                               # the last drawing has not been looked at yet
-            if best is latest and not (earlier.error or earlier.faults or again and again.missed or earlier.drawings == first and asked):
+            if best is latest and earlier.rank == latest.rank and not (earlier.error or earlier.faults or again and again.missed or earlier.drawings == first and asked):
                 best = self._better(earlier, latest)
-        best.drawings, best.old = latest.drawings, before is not None and again is not None and best.code == before.code
+        best.drawings = latest.drawings                     # that the old one shows what is asked for now, somebody says of that one alone
+        best.old = before is not None and best.code == before.code and (again is not None or best is not latest)
         return best
 
     def _better(self, earlier: Picture, latest: Picture) -> Picture:
@@ -278,7 +300,8 @@ class _Drawer:
             form += " It says " + ", ".join(f'"{words}"' for words in missing) + "."
         return form, because, shows
 
-    def _read_again(self, answer: dict[str, Any], latest: Picture, complaint: str) -> Drawing | None:
+    def _read_again(self, answer: dict[str, Any], latest: Picture, complaint: str) -> Drawing:
+        """What is drawn next; without code where nothing is worth changing."""
         if answer.get("point", "" if latest.alone.startswith(NOT_SEEN) else "seen") not in ("seen", "missed"):
             raise Unusable("'point' must be 'seen' or 'missed', by whoever saw only the picture")
         if answer.get("code"):
@@ -289,17 +312,18 @@ class _Drawer:
             raise Unusable("Whoever saw only the picture missed its point, as you say, so it must be changed: answer with the whole code, of another form where it is the form.")
         if latest.error or latest.faults or complaint:
             raise Unusable("The picture must be changed: " + "; ".join([*filter(None, [latest.error, complaint]), *latest.faults]) + ". Answer with the whole corrected code.")
-        if any(told := self._other_form(answer, latest.shows)):           # the picture is right, and was said to show something else
-            latest.form, latest.because, latest.shows = told
-        return None                                         # a new `form` that the old picture fulfils too: asking for another picture would bring only a paler grey or slimmer bars
+        stays = Drawing("", "", *self._other_form(answer, latest.shows))
+        if latest.puzzled:                                  # asked back once: what stopped them may be nothing that another drawing could spare them
+            raise Doubtful("Whoever saw only the picture did not come to its point at once, so it is not finished. Answer with the whole code: of another form where they first had to find "
+                           "out how it is read, else with what stopped them put right. Only where nothing in a picture could have spared them that, answer the same again.", stays)
+        return stays                                        # a new `form` that the old picture fulfils too: asking for another picture would bring only a paler grey or slimmer bars
 
     def _look_prompt(self, latest: Picture) -> str:
         seen = f"IT DID NOT RUN\n{latest.error}" if latest.error else "The picture it drew is above, under the name [your picture], at twice its size on the page."
         seen += (f"\nIt has another form than the planned one: {self._said(latest.form)}\nWhat has to be compared in it: {self._said(latest.because)}\nWhat it shows: {self._said(latest.shows)}"
                  if latest.form else "")
         measured = "\n".join([*(f"- Must be corrected: {fault}" for fault in latest.faults), *(f"- {remark}" for remark in latest.remarks)])
-        puzzled = latest.alone and not latest.alone.removeprefix(BEFORE_THAT).startswith(AT_ONCE)
-        return prompt("picture_again", before=self.task, code=latest.code, seen=seen, measured=measured or "- nothing", alone=latest.alone or NOBODY, charts=charts() if puzzled else "")
+        return prompt("picture_again", before=self.task, code=latest.code, seen=seen, measured=measured or "- nothing", alone=latest.alone or NOBODY, charts=charts() if latest.puzzled else "")
 
 
 def lacking(picture: Picture, words: list[str]) -> list[str]:

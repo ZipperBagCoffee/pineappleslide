@@ -321,6 +321,11 @@ class Review:
                        for number, page in self.bases.uncounted()] + ["Nobody could tell for sure what the report counts in more than one way: no usable answer came"] * self.bases.unread
         self.model.say(f"  the pages side by side: {len(problems) or 'nothing'} to look at")
 
+    def _seen_alone(self) -> str:
+        """What somebody took from each picture who saw neither its title nor its page. Whoever reads the title first finds in the picture what it says."""
+        pictures = [(number, self.report.pictures.get(block.name)) for number, page in enumerate(self.report.story.pages, start=2) for block in page.pictures()]
+        return "\n".join(f"- page {number}, {picture.name}: {picture.alone}" for number, picture in pictures if picture and picture.alone) or "(nobody saw one alone)"
+
     def _notes(self) -> str:
         pages = enumerate(self.report.story.pages, start=2)
         return "\n".join(f"[page {number}] {fill(page.notes, self.findings.evidence).text}" for number, page in pages if page.notes.strip()) or "(nothing)"
@@ -338,7 +343,8 @@ class Review:
         shown = prompt("pages_drawn") if pages else prompt("pages_in_words", pages=in_words(self.report))
         words = prompt("expert", shown=shown.strip(), question=self.brief.question, context=self.words["context"], data=self.data, findings=findings.in_words(),
                        facts=describe_facts(findings.evidence), tables=describe_tables(findings.evidence), code=findings.code, tests=findings.tested,
-                       counted=self._counts(), bases=self._side_by_side(), notes=self._notes(), gone=self.gone, earlier=self._numbered(asked))
+                       counted=self._counts(), bases=self._side_by_side(), alone=self._seen_alone() if pages else "(no picture is drawn yet)", notes=self._notes(), gone=self.gone,
+                       earlier=self._numbered(asked))
         return self.model.ask("expert", words, lambda answer: _read_expert(answer, len(story.pages) + 1, len(asked)), _named(pages))
 
     def _kept_back(self, folder: Path) -> list[dict[str, Any]] | None:
@@ -597,8 +603,9 @@ class Review:
                     wanted[name] = "; ".join(filter(None, [*why, off and f"Its reader did not need this on the page, and where the picture still has it, it goes: {'; '.join(off)}"]))
         if before.pictures and wanted:
             self.model.say(f"  {len(wanted)} pictures are drawn again")
-        drawn = draw_all(self.model, self.brief, after, evidence, sizes, self.record / "pictures", wanted, before.pictures)
-        self.model.told += [f"The picture {name} was to be another one, but none could be drawn: the old one stays" for name, picture in drawn.items()
+        shown = {name: replace(before.pictures[name], shows=block.shows) for name, block in blocks.items()}
+        drawn = draw_all(self.model, self.brief, after, evidence, sizes, self.record / "pictures", wanted, shown)
+        self.model.told += [f"The picture {name} was to be another one, but none as good could be drawn: the old one stays" for name, picture in drawn.items()
                             if picture.old and _drawing(blocks[name]) != next(_drawing(block) for _, block in after.pictures() if block.name == name)]
         return replace(before, story=_as_drawn(after, drawn, blocks), pictures={name: drawn.get(name) or before.pictures[name] for name in sizes})
 
@@ -630,7 +637,7 @@ class Review:
         evidence, came = self.findings.evidence, self.report
         words = prompt("last_look", question=self.brief.question, context=self.words["context"], data=self.data, facts=describe_facts(evidence), code=self.findings.code,
                        tests=self.findings.tested, counted=self._counts(), bases=self._side_by_side(), pages=in_words(self.report), story=as_json(self.report.story), reasons="\n".join(f"- {line}" for line in self.decided),
-                       gone=self.gone, earlier=self._numbered(asked), reader=_taken(newcomer[0]) if newcomer else UNREAD, slowed=self._stopped())
+                       gone=self.gone, earlier=self._numbered(asked), alone=self._seen_alone(), reader=_taken(newcomer[0]) if newcomer else UNREAD, slowed=self._stopped())
         try:
             chosen, after, redraw, said = self.model.ask("last_look", words, lambda answer: self._chosen(answer, before, seen, changed, len(asked)), images)
         except GaveUp:
@@ -702,7 +709,8 @@ class Review:
         seen = {names.index(name) + 1: name for name in wrong}
         images = [(f"page {number} {when}", paths[number - 1]) for number in seen for when, paths in (("before", shown), ("now", now))]
         asked = [claim for claim in ruled if claim.page == WHOLE or not {claim.page, *claim.moved}.isdisjoint(seen.values())]
-        words = prompt("redrawn", question=self.brief.question, wrong="\n".join(f"- page {number}: {wrong[name]}" for number, name in seen.items()), counted=self._counts(), pages=in_words(self.report), earlier=self._numbered(asked))
+        words = prompt("redrawn", question=self.brief.question, wrong="\n".join(f"- page {number}: {wrong[name]}" for number, name in seen.items()), counted=self._counts(), pages=in_words(self.report), earlier=self._numbered(asked),
+                       alone=self._seen_alone())
         answer = _heard(lambda: self.model.ask("redrawn", words, lambda answer: _read_compared(answer, seen, len(asked), len(names)), images))
         if answer is None:
             self.told.append(f"Nobody looked at what was corrected last, on slide {', '.join(map(str, seen))}: no usable answer came")

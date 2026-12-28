@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.16 (2026-12-27)
+
+### Fixed
+
+- Where a question describes a method in steps, the report of `run` shows these steps in their order and begins with the first one, on real cases out of the data. A question that asked to put readings in order of time and to draw a line through them got a chart of slopes against errors, and nobody saw what one of its dots was made of: how something is worked out counted as a detail for the speaker notes, also where the question had asked for it.
+- The title of a page says what its own picture shows. It could give the result of another count, laid over a picture with other axes. The expert who reads the pages now hears what somebody took from each picture without its title.
+- A page that the question does not ask for, and without which a reader can still say why the answer is so, is no page any more. What a stricter rule, another model, another setting or a part of the records would give had a page each; now a few words beside the answer say it where the answer turns with it, and the rest goes into the notes. At most one check has a page of its own. A limit that a picture draws says where it comes from.
+- A picture that somebody could only read with an effort is drawn again. That had been noted, and had no consequence when whoever drew the picture found nothing to change. Of two sound versions that show the same the one that was understood at once stays, and `record/summary.md` names every picture that still takes an effort.
+- The answer on the cover stays one sentence to the end. The last correction before a report goes out could turn it into four or five, with the assumptions and checks behind the number; these stand on the page whose picture shows the answer.
+
+### Changed
+
+- The instructions no longer recommend a curve through all percentiles for showing how cases are spread; every case, or how many fall into each step, needs no explanation. The chart is still there for whoever wants it.
+- `change` drops the remark that a picture was hard to read once the picture has been drawn and read anew.
+
 ## 0.2.15 (2026-12-27)
 
 ### Fixed

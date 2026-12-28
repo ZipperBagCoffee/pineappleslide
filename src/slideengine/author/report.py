@@ -31,6 +31,7 @@ from .turns import alone
 from .writing import settle, story_task, write_story
 
 LATER = "After reading the plan of the report the person said: "
+SAW_ONLY = "Somebody who saw only the picture "
 
 
 def make_report(question: str, data: list[Path], out_dir: Path, *, language: str = "en", audience: str = "", context: str = "",
@@ -191,9 +192,12 @@ def _finished(model: Model, brief: Brief, review: Review, place: Path) -> tuple[
     (place / FOUND_NAME).write_text(json.dumps({"hangs on": findings.conditions, "could be wrong": findings.thought("doubts"), "understanding": findings.understanding, "steps": findings.steps,
                                                 "answer": findings.answer, "tested": findings.tested, "runs": findings.runs, "notes of the files": {source.name: source.notes for source in brief.sources}},
                                                ensure_ascii=False, indent=1), encoding="utf-8")
-    hard = [f"Somebody who saw only the picture {name} did not come to what it says, and it goes out so: look whether its page tells it" for name, picture in review.report.pictures.items()
-            if picture.missed or picture.alone.startswith(NOT_SEEN)]
-    return findings, replace(review.report, left=[*review.report.left, *left, *hard])
+    pictures = review.report.pictures
+    hard = [f"{SAW_ONLY}{name} {'did not come to what it says' if picture.missed or picture.alone.startswith(NOT_SEEN) else 'had to work out how to read it'}, and it goes out so: look whether its page tells it"
+            for name, picture in pictures.items() if picture.missed or picture.puzzled]
+    # of a finished report whose pages are changed: what was said of a picture holds until somebody sees it anew
+    before = [line for line in review.report.left if not line.startswith(SAW_ONLY) or (name := line.removeprefix(SAW_ONLY).split()[0]) in pictures and not pictures[name].alone]
+    return findings, replace(review.report, left=[*before, *left, *hard])
 
 
 def agreeing(model: Model, brief: Brief, findings: Findings, report: Report) -> tuple[Findings, list[str]]:
