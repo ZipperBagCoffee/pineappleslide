@@ -25,8 +25,6 @@ PRINTED_MAX = 24000                     # characters of printed output handed ba
 LOOK_DPI = 192                          # the picture that is looked at: two pixels per slide pixel
 SMALL_TEXT_PT = 11.9                    # a hair under the 12 pt the picture rules ask for
 INKED = 60                              # opacity (of 255) from which a pixel belongs to a letter
-HALO_PX = 2                             # what the light rim of a text adds to its letters on each side
-BUSY_SHARE = 0.05                       # share of a label's area that may differ from its background
 BUSY_LEVEL = 60                         # summed red, green and blue distance that counts as another color
 EDGE_PX = 2                             # a shape that reaches further than this over the edge of the picture is cut
 GROUND_SHARE = 0.9                      # a shape along this share of a side is a ground of the picture and may run out of it
@@ -244,19 +242,21 @@ TASKS = {"analysis": run_analysis, "tests": run_tests, "picture": run_picture}
 
 # ---------------------------------------------------------------- what can be measured about a picture
 
-def letters_box(item, box, pen, height):
-    """The box of the letters as they are drawn, found by drawing this text alone. Matplotlib's box of a text is as high as
-    its lines are set, so a number and the name close below it would count as touching."""
+def letters_of(item, box, pen, height):
+    """The letters as they are drawn, found by drawing this text alone and without a light rim: their box, and which pixels they ink, with the place of the first from the top left.
+    Matplotlib's box of a text is as high as its lines are set, so a number and the name close below it would count as touching."""
     import numpy as np
     pen.clear()
+    rim = item.get_path_effects()
+    item.set_path_effects([])
     item.draw(pen)
+    item.set_path_effects(rim)
     left, top = max(0, int(box.x0) - 3), max(0, int(height - box.y1) - 3)
     inked = np.asarray(pen.buffer_rgba())[top:max(0, int(height - box.y0) + 4), left:max(0, int(box.x1) + 4), 3] > INKED
     rows, columns = np.flatnonzero(inked.any(axis=1)), np.flatnonzero(inked.any(axis=0))
     if not len(rows):
-        return box.x0, box.y0, box.x1, box.y1
-    halo = HALO_PX if item.get_path_effects() else 0
-    return (left + columns[0] + halo, height - top - rows[-1] - 1 + halo, left + columns[-1] + 1 - halo, height - top - rows[0] - halo)
+        return (box.x0, box.y0, box.x1, box.y1), inked, (top, left)
+    return (left + columns[0], height - top - rows[-1] - 1, left + columns[-1] + 1, height - top - rows[0]), inked, (top, left)
 
 
 def text_items(fig, ticks, drawn):
@@ -274,11 +274,12 @@ def text_items(fig, ticks, drawn):
             continue
         box = item.get_window_extent(renderer)
         if box.width >= 0.5 and box.height >= 0.5:
-            letters = letters_box(item, box, pen, height)
-            cut = box.x0 < -1 or box.x1 > width + 1 or (box.y0 < 0 and letters[1] <= 0) or (box.y1 > height and letters[3] >= height)
+            letters, inked, place = letters_of(item, box, pen, height)
+            cut = (box.x0 < -1 or box.x1 > width + 1 or (box.x0 < 0 and letters[0] <= 0) or (box.x1 > width and letters[2] >= width)
+                   or (box.y0 < 0 and letters[1] <= 0) or (box.y1 > height and letters[3] >= height))
             items.append({"text": words, "box": [round(float(v), 1) for v in letters], "cut": bool(cut),
                           "size": float(item.get_fontsize()), "tick": id(item) in ticks,
-                          "turned": float(item.get_rotation()) % 90 != 0, "artist": item})
+                          "turned": float(item.get_rotation()) % 90 != 0, "artist": item, "inked": inked, "place": place})
     return items
 
 
@@ -312,6 +313,26 @@ def cut_shapes(fig, width, height):
     return cut
 
 
+def lines_of(letters, gap):
+    """The letters with the gaps between them that are no wider than this: a line between two letters runs through the word, one between two words may set them apart."""
+    left, right = letters.copy(), letters.copy()
+    for step in range(1, gap + 1):
+        left[:, step:] |= letters[:, :-step]
+        right[:, :-step] |= letters[:, step:]
+    return left & right
+
+
+def edges(ground):
+    """Where the color changes from one pixel to the next but one: at a line, a dot or the edge of a shape, and not in a ground that slowly turns into another color."""
+    import numpy as np
+    found = np.zeros(ground.shape[:2], bool)
+    if ground.shape[0] > 2:
+        found[1:-1] |= np.abs(ground[2:] - ground[:-2]).sum(axis=-1) > BUSY_LEVEL
+    if ground.shape[1] > 2:
+        found[:, 1:-1] |= np.abs(ground[:, 2:] - ground[:, :-2]).sum(axis=-1) > BUSY_LEVEL
+    return found
+
+
 def inspect_picture(fig, width, height, ticks_of):
     """Words that collide, leave the picture, are too small or lie over drawn marks, and shapes cut at the edge."""
     import numpy as np
@@ -335,16 +356,12 @@ def inspect_picture(fig, width, height, ticks_of):
     bare = np.asarray(fig.canvas.buffer_rgba())[..., :3].astype(int)
     for item in items:
         item["artist"].set_visible(True)
-        if item["tick"] or item["turned"] or item["artist"].get_bbox_patch() is not None or item["artist"].get_path_effects():
+        if item["tick"] or item["turned"] or item["artist"].get_bbox_patch() is not None or not item["inked"].size:
             continue
-        x0, y0, x1, y1 = item["box"]
-        rows, left, right = slice(max(0, int(height - y1)), int(height - y0) + 1), max(0, int(x0)), int(x1) + 1
-        crop = bare[rows, left:right].reshape(-1, 3)
-        if len(crop):
-            colors, counts = np.unique(crop, axis=0, return_counts=True)
-            ground = colors[counts.argmax()]
-            if (np.abs(crop - ground).sum(axis=-1) > BUSY_LEVEL).mean() > BUSY_SHARE:
-                found["over_marks"].append(item["text"])
+        (top, left), (high, wide) = item["place"], item["inked"].shape
+        under = bare[top:top + high, left:left + wide]
+        if (edges(under) & lines_of(item["inked"], round(item["size"] / 4))).any():
+            found["over_marks"].append(item["text"])
     found["blank"] = not (np.abs(full - full[0, 0]).sum(axis=2) > 24).any()
     found["texts"] = [{key: item[key] for key in ("text", "box", "size", "tick")} for item in items]
     return found

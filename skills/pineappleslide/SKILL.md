@@ -20,13 +20,15 @@ new to the subject can follow alone: what the answer is, why it is so, how we
 know it, and when it would be different. Nobody writes slides or code by hand:
 the engine works out the answer, has it counted a second time in the raw data, writes
 the pages, draws the pictures, has what the finished pages say counted again in
-the raw data, and corrects what is wrong. A page is a title and a picture with
-few words; details are in the speaker notes, the workbook and the record.
+the raw data, and corrects what is wrong. The cover holds the title and the date.
+A page is a title and a picture with few words; the answer in one or two
+sentences is in the speaker notes of the cover, and details are in the notes,
+the workbook and the record.
 
 | It writes | What it is for |
 | --- | --- |
 | `deck.html`, `deck.pdf`, `deck.pptx` | The same pages in three formats. In PowerPoint titles, texts and tables can be edited; in the html the speaker notes open below each slide |
-| `deck_data.xlsx` | The table behind every picture, and the sheet `Facts` with every number, what it means, which slides use it by name, which show the same number from a table, and whether it was read from the data, worked out from it, assumed, or recalled by the model from elsewhere |
+| `deck_data.xlsx` | The table behind every picture, and the sheet `Facts` with every number, what it means, which slides use it by name, which show the same number from a table, and whether it was read from the data, worked out from it, told by the person who asked, assumed, or recalled by the model from elsewhere |
 | `make_charts.py` | Draws every picture again from `deck_data.xlsx` |
 | `record/summary.md` | What the report rests on: the answer, what the engine's own expert still objects to, what the answer hangs on, assumptions, doubts, checks, time and cost. Read this first |
 | `record/author/tests.py`, `tests.txt` | How the numbers of the answer were counted a second time in the raw data, by somebody who did not work them out, and what came out |
@@ -107,7 +109,7 @@ pineappleslide run \
 | `--question` | What the report has to answer, in the user's own words |
 | `--data` | `.csv`, `.tsv`, `.txt`, `.dat`, `.xlsx` or `.json`; repeat it for every file |
 | `--context` | What the data do not say. A long one can be a text file: `--context notes.md` |
-| `--audience` | Who reads it and what they know. The pages are written and drawn for them. Default: sharp colleagues who are new to the subject |
+| `--audience` | Who reads it and what they know. The pages are written and drawn for them. Default: colleagues who work with data and technology and are new to this analysis |
 | `--lang` | `en` (default) or `ko` |
 | `--llm` | `claude`, `codex` or `agy`: the tool that calls the model. Default: the first of them that is installed. Take the one the user works with |
 | `--model`, `--effort` | Another model of that tool, and how hard it thinks, both in the words of the tool |
@@ -115,8 +117,8 @@ pineappleslide run \
 | `--change` | What is to be otherwise in that plan, in words or as a text file |
 | `--strict` | Exit code 1 when a check of the finished files fails, or when the engine's own expert still calls something on a slide wrong or not shown |
 
-A report on two small tables took Claude 16 minutes and 18 calls to the model,
-about $5 at list prices; other questions, larger data and other models take more
+Reports on four questions, with data files of 6 to 58 MB, took Claude 30 to 58 minutes and 33 to 45 calls to the
+model each, about $9 to $16 at list prices; other questions, larger data and other models take more
 or less, and Codex and agy do not tell a cost. Say so before you start, run it in the background, and pass on its progress: it prints one
 line per step. In the first minutes it may name `records that are not in the data and would
 settle or show more`. If you can get them, or the user has them, stop and start
@@ -204,12 +206,12 @@ titles and tables are real tables there.
 
 ## What the engine makes sure of
 
-- Every number on a page is a result of the stored calculation or a stated
-  assumption. A typed number is sent back.
+- Every number on a page is kept with its origin: worked out from the data, told
+  with the question, assumed, or general knowledge. A typed number is sent back.
 - The code the model writes for calculations and pictures runs in a separate
   process without files, network or other programs, with a limit on time and,
   except on macOS, on memory.
-- Words are measured, so nothing overlaps or runs out of its place, and the
+- Words are measured so that they do not overlap or run out of their place, and the
   three formats are compared page by page.
 - The scripts are run again in an empty folder and must give the same numbers
   and the same pictures.

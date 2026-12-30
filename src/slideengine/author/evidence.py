@@ -22,7 +22,8 @@ from .standalone import chosen_digits, fact_text, number_text, printed, said_of,
 
 # As they are told: a design value in a file was read, not measured, and what a model knows of the world was looked up by nobody. Told apart, so that
 # no page sets a recalled figure beside one of the data as if both came from it.
-BASES = {"measured": "read from the data", "computed": "worked out from the data", "assumed": "assumed", "recalled": "not in the data: recalled from elsewhere and not looked up"}
+BASES = {"measured": "read from the data", "computed": "worked out from the data", "given": "told by the person who asked", "assumed": "assumed",
+         "recalled": "not in the data: general knowledge"}
 ROWS_MAX = 20_000                       # of one table: a picture draws no more
 SLACK = 4 / 3                           # it goes back only beyond this: writing it anew for a few rows too many helps no reader
 SHEET_NAME_MAX = 31                     # Excel's limit; every table becomes a sheet
@@ -150,6 +151,8 @@ def _fact(name: str, entry: dict[str, Any]) -> tuple[Fact | None, list[str]]:
     if text and not _says(text, value, unit):
         faults.append(f"'text' says {text!r} but the value is {value}{f' {unit}' if unit else ''}: leave 'text' out, or leave 'value' out if it is a date, a time or a name")
     digits = chosen_digits(value, entry.get("digits"))
+    if value.is_integer() and (basis in ("given", "assumed") or (value, unit) == (100, "%")):       # nobody says "within 1.0 years" or "100.0% of them"
+        digits = 0
     return Fact(name, value, unit, digits, means, basis, written(value, unit, digits, text)), faults
 
 

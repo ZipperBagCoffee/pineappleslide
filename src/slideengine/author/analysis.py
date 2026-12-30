@@ -34,7 +34,7 @@ class Findings:
     tested: str = NO_TESTS                                  # what somebody else got from the raw data
 
     def in_words(self) -> str:
-        parts = [("Answer", [self.answer]), ("Found", self.steps), ("What the answer hangs on", self.conditions), ("What could be wrong", self.doubts), ("Notes of the analysis", self.evidence.notes)]
+        parts = [("Answer", [self.answer]), ("Found", self.steps), ("What the answer depends on, and what would change it", self.conditions), ("What could be wrong", self.doubts), ("Notes of the analysis", self.evidence.notes)]
         return "\n".join(f"{name}:\n" + "\n".join(f"- {line}" for line in said) for name, said in parts if said)
 
 

@@ -66,7 +66,7 @@ def page_words(report: Report) -> list[str]:
 
     def said(text: str) -> str:
         return " ".join(fill(text, evidence).text.split())
-    parts = [f"[page 1] the cover\n  {said(story.title)}\n  {said(story.answer)}"]
+    parts = [f"[page 1] the cover\n  {said(story.title)}\n  the speaker says: {said(story.answer)}"]
     for number, page in enumerate(story.pages, start=2):
         lines = [f"[page {number}] {said(page.title)}"]
         for block in page.blocks():

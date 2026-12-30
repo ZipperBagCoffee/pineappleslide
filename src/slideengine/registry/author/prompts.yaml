@@ -17,7 +17,7 @@ titles: |
    "untitled": "first", "last" or "none": the column without a title, "why": "one short sentence for the person who gave the file"}
 
 analysis: |
-  Find the answer to this question in the data. A report for the readers below will be drawn from what you compute.
+  You are a senior data scientist. You have been asked this question and will present the answer to the people below. Find it in the data first.
 
   QUESTION
   $question
@@ -31,6 +31,11 @@ analysis: |
   DATA
   $data
 
+  Work it out as an expert of this field would, with its methods, its measures and its names for things. Of two ways that settle a thing take the one these
+  readers can follow, and judge like things by one rule all through. Compute also what they need to accept the answer: whether a first look at the data
+  misleads, what else could explain the result and what speaks against that, how sure the answer is, whether it holds in every part of the data and in
+  the latest, and what would change it.
+
   $rules
 
   Answer with JSON: {"code": "the Python code"}
@@ -38,7 +43,8 @@ analysis: |
 analysis_code: |
   Write Python: def analyse(tables), which gets the data by name and returns {"facts": {...}, "tables": {...}, "notes": [...]}.
   facts: every number the report may state: {"small_letter_name": {"value": 12.3, "unit": "%", "digits": 1, "means": "what it is and for which cases",
-    "basis": "measured", "computed", "assumed" or "recalled" (known from elsewhere)}}. The engine rounds it and writes the unit: choose both as one would say the number.
+    "basis": "measured", "computed", "given" (by the person who asked), "assumed" or "recalled" (general knowledge; name no source for it)}}. The engine rounds it and writes
+    the unit: choose both as one would say the number in a talk, no finer than the data carry it.
     A date, a time or a name has "text" instead of "value"; a year has both.
   tables: what the pictures will draw, the cases themselves and not only their sums; for steps that the question describes, what each step does to real
     cases: {"short_name": {"data": a DataFrame of at most $rows_most rows, "means": "what one row is", "columns": {"column": "what it holds, unit"}}}.
@@ -65,9 +71,10 @@ analysis_again: |
   THE SAME, GOT FROM THE RAW DATA BY SOMEBODY ELSE
   $counted
 
-  Are these results right, and do they answer the question? Then answer with JSON, every number as {name of a fact}:
-  {"done": true, "answer": "one plain sentence, as you would say it aloud", "findings": ["what shows that this is the answer, one sentence each"],
-   "conditions": ["what the answer hangs on"], "lacks": ["records that are not here and would change the answer"]}
+  Are these results right, do they answer the question, and would you stand up for them before experts of this field? Then answer with JSON, every
+  number as {name of a fact}:
+  {"done": true, "answer": "a short sentence or two, as you would say it aloud", "findings": ["how one gets from the question to this answer, one step in each sentence"],
+   "conditions": ["what the answer depends on, and what would change it"], "lacks": ["records that are not here and would change the answer"]}
   Else correct the code: {"done": false, "code": "the whole code"}
 
   $rules
@@ -102,8 +109,8 @@ corrected: |
 # ---------------------------------------------------------------- 2. the pages
 
 story: |
-  Write the pages of a report that answers this question. One of its readers reads it alone and has to understand the answer.
-  The pictures explain, not the words.
+  You are a senior data scientist and have answered this question. Make the slides with which you present the answer to these readers. The charts explain
+  it, also to somebody who missed the talk.
 
   QUESTION
   $question
@@ -128,30 +135,33 @@ story: |
   TABLES the pictures can draw from
   $tables
 
-  - The cover is the question in a few words and the answer in one plain sentence.
-  - The pages after it answer the question and nothing else. What else was found goes into `notes`.
+  - The cover holds the title of the talk, a few words and no question, and the date, which the engine adds. The answer, no surer than it is, stands in the
+    title of the page that settles it, and says what to do where that was asked; the speaker says it while the cover is shown.
+  - The pages after it lead from the question to the answer, on the shortest way that an expert accepts and a newcomer can follow. How the answer was
+    got, how sure it is and what would change it belong there as far as one needs them to accept it. All else that was found, and every check that left
+    the answer as it was, goes into `notes`, for the speaker. That somebody counted it a second time is no matter for a page: say what holds.
   - Where the question describes steps, the first page shows the first step on real cases.
-  - A page is a title and a picture. The title says in plain words what its own picture shows. Words stand beside it only where a reader would
-    otherwise get the answer wrong.
-  - Choose or compose the form in which these readers see it best, drawn from the cases themselves and not only from their sums.
-  - How something was measured, worked out or checked goes into `notes`, for a speaker.
+  - A page makes one point. Its title says it in one sentence, as one would say it aloud and understood without the page before, and one chart or drawing,
+    over the whole page, shows it. Two stand on a page only where one has to see them beside each other. No page says anything that another one denies.
+  - Show it with the chart and in the terms that this field uses for it, methods by their own names, and use one name for one thing on all pages.
+  - A page is a title and a picture. What you would add while you show it goes into `notes`. One short line stands under the picture where these readers would
+    have to ask: why this shows what the title says, which rule or assumption it rests on, what a thing is that they cannot know. It says nothing that the
+    title, the picture or an earlier page says already.
+  - Choose the kind of chart, and leave to whoever draws it how it is done.
+  - A workbook with all the tables above goes out with the slides. What one looks up, such as which cases belong to a group, is found there: such a page
+    shows what the list comes to and says that the workbook has it.
 
   THE LAYOUT. A page is a stack of bands, a band a row of columns whose widths add up to 12, a column a stack of blocks. Words take the height they
-  need, pictures all that is left; `share` divides it. `panel`: true puts a light ground under a column, `middle`: true centers its words beside a
-  tall picture. `look` gives a thing that comes back one color (blue, orange, green, purple, gold, red, muted, ink).
-
-  $charts
+  need, pictures all that is left; `share` divides it. `look` gives a thing that comes back one color (blue, orange, green, purple, gold, red, muted, ink).
 
   Answer with JSON:
-  {"title": "the question in a few words", "answer": "the answer in one plain sentence",
+  {"title": "the title of the talk", "answer": "the answer, a short sentence or two, for the speaker",
    "look": [{"name": "a thing", "color": "blue", "drawn_as": "how it looks in every picture"}],
-   "pages": [{"id": "short_name", "title": "...", "bands": [{"share": 1, "columns": [{"width": 12, "panel": false, "middle": false, "blocks": [...]}]}],
-    "source": "where the numbers come from", "notes": "..."}]}
+   "pages": [{"id": "short_name", "title": "...", "bands": [{"share": 1, "columns": [{"width": 12, "blocks": [...]}]}],
+    "source": "the data, as short as under a chart in a newspaper", "notes": "what the speaker says beside it"}]}
   The blocks:
-    {"kind": "picture", "name": "short_name", "shows": "what one sees in it", "form": "what is drawn and how", "tables": ["..."], "facts": ["..."], "share": 1}
-    {"kind": "text", "text": "...", "tone": "key" or "plain"}
-    {"kind": "number", "value": "{name}", "label": "...", "of": "optional: a thing of `look`"}
-    {"kind": "bullets", "items": ["...", "..."], "heading": "optional"}
+    {"kind": "picture", "name": "short_name", "shows": "what one compares in it, in a few words", "form": "the kind of chart or drawing, in a few words", "tables": ["..."], "facts": ["a number that has to be written in it"], "share": 1}
+    {"kind": "text", "text": "one short line, where they would have to ask", "tone": "small"}
     {"kind": "table", "table": "...", "columns": [{"column": "...", "title": "...", "unit": "", "digits": 1}], "rows": 6, "strong": null}
     {"kind": "table", "columns": [{"title": "..."}, {"title": "..."}], "cells": [["...", "{name}"], ["...", "..."]], "strong": "the first cell of the row that matters, or null"}
 
@@ -167,24 +177,10 @@ story_fix: |
   Answer with JSON that holds only what changes: {"pages": [complete changed pages under their ids], "order": [the ids of all pages that stay, if one goes],
    "title": "...", "answer": "...", "look": [...]}
 
-charts: |
-  CHARTS, so that the fitting one is not forgotten. None has to be used, and a form of your own is as good.
-  - One size beside another: $magnitude
-  - Who is first, who is last: $ranking
-  - How far something is from a target, a plan or what it was: $deviation
-  - A part beside its whole: $part_whole
-  - A course over time: $trend
-  - How cases are spread: $distribution
-  - How one thing changes with another: $correlation
-  - How sure a number is: $uncertainty
-  - What goes where, and what a total is made of: $flow
-  - Where something lies: $spatial
-  - Things to look up: $lookup
-
 # ---------------------------------------------------------------- 3. a picture
 
 picture: |
-  Draw one picture for a page of a report. Its readers see from it what the title says.
+  Draw one picture for the slides with which a senior data scientist presents an answer to these readers. They see from it what the title says.
 
   READERS: $audience
   THE REPORT answers: $question
@@ -225,7 +221,8 @@ picture: |
     green_light, purple_light, gold_light, red_light (fills).
   You may import numpy, pandas, scipy, math, matplotlib. No files, no savefig, no names with a leading underscore, no eval.
 
-  No title: the page has one. Label only what these readers need to read it, in $language, 12 pt or more. Numbers come from `facts` or are worked out from `tables`.
+  No title: the page has one, and what it says is not written again. Draw and label only what these readers need to see this, the way a good figure of this
+  field does, in $language, 12 pt or more. What they could not know gets a few words at its place. Numbers come from `facts` or are worked out from `tables`.
   Answer with JSON: {"code": "the Python code", "other_form": null, or for another form {"form": "what is drawn", "shows": "what one sees in it, numbers as {name of a fact}"}}
 
 picture_again: |
@@ -239,9 +236,10 @@ picture_again: |
   MEASURED BY THE ENGINE
   $measured
 
-  Look at it as one of its readers. What keeps them from seeing at once what the title says, and what could go? Change the drawing, or its form, and add no
-  words that explain it.
-  Answer with the same JSON and the whole code, or {"code": null} if nothing is worth changing.
+  Look at it as one of its readers. What keeps them from seeing at once what the title says? What lies on something else, or so close that one looks
+  twice? Name first what can go: what is said twice, and what one needs neither to read the chart nor to believe the title. Then draw it again without
+  that, or in another form, and add no words that explain it.
+  Answer with the same JSON, "goes": ["what went"] before the whole code, or {"code": null} if nothing is worth changing.
 
 # ---------------------------------------------------------------- 4. the finished pages
 
@@ -300,7 +298,7 @@ expert: |
   $counted
 
   Name only what is wrong: a statement that is false or that nothing here supports, a title that its picture does not show, a picture that these readers
-  would misread, a page that the question does not ask for. What could be added or said more carefully is not wrong. Mostly there is little or nothing.
+  would misread, two pages that do not agree, a page that the answer does not need. What could be added or said more carefully is not wrong. Mostly there is little or nothing.
   Answer with JSON: {"faults": [{"page": 2, "weight": "wrong" or "unsupported", "what": "what is wrong, and what a reader would believe", "instead": "what holds"}]}
 
 editor: |
@@ -312,7 +310,8 @@ editor: |
   WHAT IS WRONG WITH THEM
   $faults
   $only
-  Put it right by changing or taking away, not by adding words. Answer with JSON that holds only what changes:
+  Put it right by changing or taking away, not by adding words. The readers know nothing of these checks: a page says what holds, not that it was counted
+  again. Answer with JSON that holds only what changes:
   {"decisions": [{"remark": 1, "change": "what you did about it, or why nothing"}],
    "pages": [complete changed pages under their ids; a picture that stays needs only its "kind" and "name"], "order": [the ids of all pages that stay, if one goes],
    "title": "...", "answer": "...", "redraw": {"picture_name": "what has to change in it"}}

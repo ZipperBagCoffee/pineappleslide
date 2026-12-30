@@ -32,7 +32,7 @@ KEY_BAR, KEY_INDENT = 5, 20
 ROW_HEIGHT, CELL_PAD = 34, 28
 SIZES = {"plain": 18, "key": 20, "small": 14, "heading": 18, "bullets": 18, "value": 42, "label": 16, "head_cell": 14, "cell": 15,
          "kicker": 16, "title": 25, "source": 11, "page_number": 11,     # 25 pt: two lines of a title fit their place
-         "cover_title": 40, "cover_answer": 24}
+         "cover_title": 40, "cover_date": 20}
 VALUE_LEAST = 26                        # a large number is no larger than its place allows, and no smaller than this
 GROWTH, GROWS = (1.2, 1.1, 1.0), ("plain", "key", "small", "heading", "bullets", "head_cell", "cell")      # type of a page without a picture, still below its title
 KIND_OF_PART = {"answer": "conclusion", "trust": "checks", "limits": "limits", "next": "next_steps", "method": "appendix"}
@@ -342,24 +342,28 @@ def _placed(page: Page, evidence: Evidence, language: str, number: int, look: li
     return placed
 
 
-def place_cover(story: Story, evidence: Evidence, language: str) -> PlacedPage:
-    """The first page: the question in a few words, and the answer in one sentence."""
+def place_cover(story: Story, evidence: Evidence, language: str, made: str = "") -> PlacedPage:
+    """The first page: the title, and the day the report was `made`, where that is known. The answer is for the pages, and for whoever presents them."""
     placer = _Placer(Page.model_construct(id="cover"), evidence, language, story.look)
     title, high = placer.text("cover_title", placer.in_lines(story.title, COVER, SIZES["cover_title"]), LEFT, COVER, SIZES["cover_title"], "#FFFFFF", bold=True, name="title")
-    answer, below = placer.text("cover_subtitle", story.answer, LEFT, COVER, SIZES["cover_answer"], "#D9E2EC", name="answer")
-    needs, room = 28 + high + 52 + below, 720 - 2 * COVER_TOP          # the bar and its gap, the title, a line between two gaps, the answer
+    said = [(title, high, 28)]
+    if made:
+        date, below = placer.text("cover_subtitle", made, LEFT, COVER, SIZES["cover_date"], "#D9E2EC", literal=True, name="date")
+        said.append((date, below, 52))
+    needs, room = sum(height + gap for _element, height, gap in said), 720 - 2 * COVER_TOP      # the bar and its gap, the title, a line between two gaps, the date
     if needs > room:
-        placer.wrong.append(f"the words need {needs} px of height but have {room}, about {placer.lines(needs - room)} lines too many: shorten the title or the answer")
+        placer.wrong.append(f"the words need {needs} px of height but have {room}, about {placer.lines(needs - room)} lines too many: shorten the title")
     y = top = max(COVER_TOP, (720 - needs) // 2)
     elements: list[Any] = [ShapeElement(id="ground", box=Box(x=0, y=0, width=1280, height=720), fill=config.color("cover_bg")),
                            ShapeElement(id="edge", box=Box(x=0, y=0, width=12, height=720), fill=config.color("cover_accent")),
                            ShapeElement(id="title_bar", box=Box(x=LEFT, y=top, width=72, height=4), fill=config.color("cover_accent"))]
-    for element, height, gap in ((title, high, 28), (answer, below, 52)):
+    for element, height, gap in said:
         y = min(700, y + gap)
         element.box = Box(x=LEFT, y=y, width=COVER, height=max(1, min(height, 720 - y)))
         elements.append(element)
         y += height
-    elements.append(ShapeElement(id="title_rule", shape="line", box=Box(x=LEFT, y=min(719, top + 28 + high + 26), width=WIDTH, height=1), line="#2B4A66"))
+    if made:
+        elements.append(ShapeElement(id="title_rule", shape="line", box=Box(x=LEFT, y=min(719, top + 28 + high + 26), width=WIDTH, height=1), line="#2B4A66"))
     return PlacedPage(elements, {}, placer.wrong)
 
 
@@ -367,10 +371,10 @@ def _rule(name: str, y: float) -> ShapeElement:
     return ShapeElement(id=name, shape="line", box=Box(x=LEFT, y=y, width=WIDTH, height=1), line=config.color("border"))
 
 
-def build_deck(story: Story, evidence: Evidence, language: str) -> tuple[DeckSpec, dict[str, tuple[int, int]], dict[str, list[str]]]:
+def build_deck(story: Story, evidence: Evidence, language: str, made: str = "") -> tuple[DeckSpec, dict[str, tuple[int, int]], dict[str, list[str]]]:
     """The deck, the size of every picture, and what does not fit, per page id."""
-    cover = place_cover(story, evidence, language)
-    slides = [Slide(id="S01", kind="cover", layout="authored", elements=cover.elements, fact_ids=_named(cover))]
+    cover, answer = place_cover(story, evidence, language, made), fill(story.answer, evidence)
+    slides = [Slide(id="S01", kind="cover", layout="authored", elements=cover.elements, notes=answer.text, fact_ids=list(dict.fromkeys([*_named(cover), *(name for _, _, name in answer.spans)])))]
     sizes, wrong = {}, {"cover": cover.wrong} if cover.wrong else {}
     for number, page in enumerate(story.pages, start=2):
         placed, notes = place_page(page, evidence, language, number, story.look), fill(page.notes, evidence)

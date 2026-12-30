@@ -9,7 +9,6 @@ from .analysis import Findings
 from .ask import GaveUp, Model, Unusable, prompt, settings
 from .brief import Brief, describe
 from .evidence import Evidence, Known, describe_facts, describe_tables, known_numbers
-from .forms import charts
 from .pages import build_deck
 from .story import COVER, Story, read_story, story_problems
 
@@ -40,7 +39,7 @@ def faults_in(story: Story, brief: Brief, evidence: Evidence, known: Known, befo
 def story_task(brief: Brief, findings: Findings) -> str:
     """Everything the writer of the pages has to know. The editor of the finished pages gets the same."""
     evidence = findings.evidence
-    return prompt("story", sources=describe(brief.sources), findings=findings.in_words(), facts=describe_facts(evidence), tables=describe_tables(evidence), charts=charts(), **brief.words())
+    return prompt("story", sources=describe(brief.sources), findings=findings.in_words(), facts=describe_facts(evidence), tables=describe_tables(evidence), **brief.words())
 
 
 def settle(model: Model, story: Story, brief: Brief, findings: Findings, task: str, before: Story | None = None) -> Story:

@@ -7,6 +7,7 @@ import shutil
 import time
 from collections import Counter
 from collections.abc import Callable
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -166,7 +167,7 @@ def _made(model: Model, brief: Brief, place: Path, tell: Callable[[str], None], 
     sources = [{"file": source.file, "table": source.name, "rows": len(source.table), "columns": len(source.table.columns), "sha256": source.sha256, READ_AS: " ".join(source.guessed)}
                for source in brief.sources]
     review = Review(model, brief, findings, Report(brief.question, brief.language, story, findings.evidence, {}, sources, findings.code,
-                                                   known_numbers(brief.question, brief.context, brief.sources, findings.evidence)), place / "author")
+                                                   known_numbers(brief.question, brief.context, brief.sources, findings.evidence), made=date.today().isoformat()), place / "author")
     for said in changes:
         tell(f"  changing it for what was said to the plan: {' '.join(said.split())[:100]}")
         brief.context = f"{brief.context}\n\n{LATER}{said}".strip()

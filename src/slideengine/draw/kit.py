@@ -160,7 +160,7 @@ class Kit:
         box = self.text((x0 + x1) / 2 + place[0], (y0 + y1) / 2 + place[1], words, size, color, bold, place[2], place[3])
         if side == "on":
             self.front.add_patch(patches.Rectangle((box.x0 - 4, box.y0 - 2), box.width + 8, box.height + 4, facecolor=self.color("white"),
-                                                   edgecolor="none", zorder=1.9))
+                                                   edgecolor="none", zorder=2.1))        # over the line, under the words
         return box
 
     def pointer(self, words, at, to, size=14, color="ink", bold=False, align="left", width=None, line=1.2):
@@ -240,6 +240,7 @@ def picture_defaults(style):
         "lines.linewidth": 2.6, "lines.solid_capstyle": "round", "lines.solid_joinstyle": "round", "legend.frameon": False,
         "legend.fontsize": 12, "figure.facecolor": colors["white"], "axes.facecolor": "none", "savefig.facecolor": colors["white"],
         "svg.fonttype": "path", "svg.hashsalt": "slideengine",
+        "text.hinting": "none",             # words are as wide in the finished picture as they are measured; fitted to whole pixels they grow by 3%
     })
 
 

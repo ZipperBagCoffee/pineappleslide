@@ -65,7 +65,7 @@ def build_parser() -> argparse.ArgumentParser:
                            "repeat it for several files")
     make.add_argument("--out", required=True, type=Path, help="folder to write the report into")
     make.add_argument("--lang", default="en", help=f"report language (default: en; available: {', '.join(config.available_languages())})")
-    make.add_argument("--audience", default="", metavar="TEXT", help="who reads it and what they know (default: sharp colleagues new to the subject)")
+    make.add_argument("--audience", default="", metavar="TEXT", help="who reads it and what they know (default: colleagues who work with data and technology and are new to this analysis)")
     make.add_argument("--context", default="", metavar="TEXT",
                       help="what the data do not say: what one row is, how it was measured, what has to be decided; words, or a .md or .txt file")
     make.add_argument("--plan", action="store_true",

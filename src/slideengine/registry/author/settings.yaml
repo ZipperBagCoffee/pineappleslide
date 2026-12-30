@@ -1,6 +1,6 @@
 # Settings of the report author. A value without a named source is an engine default.
 
-audience: "Colleagues who are sharp but new to this subject. They read the report alone and decide or explain further with it."
+audience: "Colleagues who work with data and technology themselves and are new to this analysis. They judge or go on with what they are shown, and also read the slides alone."
 languages: {en: English, ko: Korean}        # as the prompts name them; a language also needs registry/text/<code>.yaml
 
 model:                          # what differs from registry/question/llm.yaml
@@ -15,7 +15,7 @@ rounds:                         # how often the model may look at its own work a
   answer: 3                     # one answer sent back because the engine cannot use it
   analysis: 4                   # runs of the analysis code
   story: 6                      # corrections of the pages; each costs a minute, giving up costs the report
-  picture: 2                    # drawings of one picture: whoever drew it looks at it once
+  picture: 3                    # drawings of one picture: whoever drew it looks at it twice, for what is drawn anew may lie on something else
   repair: 2                     # more runs or drawings when the last one failed or still has a fault the engine measured
 
 sandbox:                        # one run of code the model wrote

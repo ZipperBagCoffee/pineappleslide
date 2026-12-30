@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.2.19 (2026-12-29)
+
+`run` now knows who speaks to whom: a senior data scientist presents the answer to a technical question to colleagues who are new to the analysis. It was tried on eight questions from eight fields.
+
+### Changed
+
+- The analysis is worked out the way an expert of the field would. It also computes what colleagues need to accept the answer: whether a first look at the data misleads, what else could explain the result, how sure the answer is, whether it holds in every part of the data and in the latest, and what would change it.
+- The cover holds the title and the date, nothing else. The answer is the title of the page that settles the question, and says what to do where that was asked. In one or two sentences it is also in the speaker notes of the cover.
+- A page makes one point, with one chart or drawing over the whole page, and with two only where one has to see them beside each other. Under it stands at most a short line, where a reader would have to ask. Lists that one looks up are in the workbook and not on a page.
+- Whoever writes the pages picks the kind of chart that the field uses, and no longer from a short list of general charts.
+- Whoever draws a picture looks at it twice and first says what can go. What was asked for by the check of the finished pages is not taken out again.
+- A report takes somewhat longer: 30 to 58 minutes on four questions with data files of 6 to 58 MB, where the version before took 24 to 51.
+- A plan made with an earlier version is worked out anew when the report is finished with this one, because the instructions have changed. Finished reports of earlier versions can still be changed and exported; they then have the new cover, without a date.
+
+### Fixed
+
+- Words in a picture with a line, a dot or an edge running through them are found, and the picture is drawn again. It was only a remark that nobody had to follow. Tilted words and the numbers of the axes are not measured for this.
+- Words cut off at the left or right edge of a picture are found.
+- Words in a picture are as wide in the finished file as they were measured. They could come out 3% wider and touch what stood beside them.
+- A number that came with the question is marked as told by the person who asked. It was marked as recalled from elsewhere.
+- Numbers that were given or assumed as whole numbers are written without decimals.
+- A number from general knowledge no longer names a source that nobody looked up.
+
 ## 0.2.18 (2026-12-28)
 
 ### Fixed

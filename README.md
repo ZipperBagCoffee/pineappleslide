@@ -5,7 +5,7 @@ Give PineappleSlide a question and data files. It writes a report that a colleag
 | File | What it is |
 | --- | --- |
 | `deck.html`, `deck.pdf`, `deck.pptx` | The same pages in three formats. In PowerPoint titles, texts and tables can be edited |
-| `deck_data.xlsx` | The table behind every picture, and the sheet `Facts` with every number: what it means, which slides use it by name, which show the same number from a table, and whether it was read from the data, worked out from it, assumed, or recalled by the model from elsewhere |
+| `deck_data.xlsx` | The table behind every picture, and the sheet `Facts` with every number: what it means, which slides use it by name, which show the same number from a table, and whether it was read from the data, worked out from it, told by the person who asked, assumed, or recalled by the model from elsewhere |
 | `make_charts.py` | Draws every picture again from `deck_data.xlsx` |
 | `record/summary.md` | What the report rests on: the answer, what the engine's own expert still objects to, what the answer hangs on, assumptions, doubts, checks, time and cost |
 | `record/author/tests.py`, `tests.txt` | How the numbers of the answer were counted a second time in the raw data, by somebody who did not work them out, and what came out |
@@ -15,12 +15,12 @@ Give PineappleSlide a question and data files. It writes a report that a colleag
 
 1. **The answer.** A language model reads the question and the data and writes the calculation. The engine runs it in a closed process and keeps every number with its meaning and origin.
 2. **The second count.** Somebody who did not do the calculation gets the numbers from the raw data in a way of their own. Where the two do not agree, the calculation is corrected.
-3. **The pages.** A page is a title and a picture, with words beside it only where a reader would otherwise get the answer wrong. The title says what its own picture shows. Where the question describes steps, the first page shows the first one on real cases. How something was worked out goes into the speaker notes. A number can only be named, never typed: the engine puts in the value.
-4. **The pictures.** Charts and drawings made for each page, in the form that shows the point best. The engine measures words that touch or run out, and whoever drew the picture looks at it and draws it again where that makes it clearer.
+3. **The pages.** The pages are the talk with which a senior data scientist would present the answer to colleagues. The cover holds the title and the date. A page after it makes one point: its title says it, a chart or drawing of the kind the field uses shows it, and a short line stands under it only where a reader would have to ask. Where the question describes steps, the first page after the cover shows the first one on real cases. What the speaker adds, and the checks that changed nothing, go into the speaker notes. A number can only be named, never typed: the engine puts in the value.
+4. **The pictures.** Charts and drawings made for each page, in the form that shows the point best. The engine measures words that touch, run out or have a line or a dot through them, and whoever drew the picture looks at it twice and draws it again where that makes it clearer.
 5. **The check.** Somebody who does not know the calculation takes the finished pages at their word and counts in the raw data. An expert names what is wrong on them, and it is corrected or taken off. What is still open is told in `record/summary.md`.
 6. **The files.** Three formats that are compared page by page, and scripts that are run again in an empty folder and must give the same numbers and pictures.
 
-A report on two small tables took Claude 16 minutes and 18 calls to the model, about $5 at list prices, as measured on one question. Two pages of a finished report were changed in 5 minutes for $0.74. Other questions, larger data and other models take more or less; Codex and agy do not tell a cost. A run that meets the usage limit of your account stops and goes on with the same command.
+Reports on four questions, with data files of 6 to 58 MB, took Claude 30 to 58 minutes and 33 to 45 calls to the model each, about $9 to $16 at list prices. Two pages of a finished report were changed in 5 minutes for $0.74. Other questions, larger data and other models take more or less; Codex and agy do not tell a cost. A run that meets the usage limit of your account stops and goes on with the same command.
 
 ## Plugin & Skill Installation (Zero Manual `pip install`)
 

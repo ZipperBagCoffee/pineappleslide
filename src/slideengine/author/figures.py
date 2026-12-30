@@ -92,13 +92,12 @@ def measured(name: str, code: str, size: tuple[int, int], evidence: Evidence, kn
     picture.used, picture.words, picture.labels = found["used"], found["words"], texts
     picture.used["tables"] = [table for table in found["used"]["tables"] if table in evidence.tables]          # and none the code put there itself: the story names them
     for words, items in (("These words touch each other", [" / ".join(pair) for pair in found["overlap"]]), ("These words leave the picture", found["outside"]),
+                         ("A line, a dot or an edge runs through these words", found["over_marks"]),
                          ("These words are smaller than 12 pt", found["small"]), ("No font has these signs; write them another way", found["missing"])):
         if items:
             picture.faults.append(f"{words}: {_some(items)}")
     if found["blank"]:
         picture.faults.append("The picture is empty")
-    if found["over_marks"]:
-        picture.remarks.append(f"These words lie over drawn marks; move them where they are hard to read: {_some(found['over_marks'])}")
     if found["cut"]:
         places = [f"{side} edge, {'x' if side in ('top', 'bottom') else 'y'} {start} to {end}" for side, stretches in found["cut"].items() for start, end in stretches]
         picture.remarks.append(f"Shapes are cut off by the edge of the picture or lie beyond it; bring them in unless it is meant so: {_some(places)}")
@@ -131,7 +130,7 @@ class _Drawer:
     def _drawn(self, before: Picture | None, complaint: str, number: int) -> Picture:
         """The soundest version after the model has looked at its own drawing as often as it may, or finds nothing worth changing in it. With a `complaint` the one from `before` is
         replaced by the first that can be drawn, however sound it was: it showed the wrong thing."""
-        rounds = settings()["rounds"]
+        rounds, asked = settings()["rounds"], complaint
         if before is None:
             latest = self._run(self.model.ask("picture", self.task, self._read_code), number)
         else:                                               # the finished page was read, or its picture has another size now
@@ -142,8 +141,9 @@ class _Drawer:
                 latest.remarks.insert(0, f"It has to change: {complaint}")
         best, first = latest, latest.drawings
         while latest.drawings - first + 1 < rounds["picture"] + (rounds["repair"] if best.error or best.faults or complaint and latest.error else 0):
+            stays = asked if not complaint else ""                              # who looks at it now did not hear why it was drawn anew, and would take that away
             try:
-                again = self.model.ask("picture", self._look_prompt(latest), lambda answer: self._read_again(answer, latest, complaint), [("your picture", latest.path)] if latest.path else ())
+                again = self.model.ask("picture", self._look_prompt(latest, stays), lambda answer: self._read_again(answer, latest, complaint), [("your picture", latest.path)] if latest.path else ())
             except GaveUp:                                  # what is drawn stays; one that could not be drawn is begun anew
                 break
             if not again.code:
@@ -185,9 +185,10 @@ class _Drawer:
             raise Unusable("The picture must be changed: " + "; ".join([*filter(None, [latest.error, complaint]), *latest.faults]) + ". Answer with the whole corrected code.")
         return Drawing("")
 
-    def _look_prompt(self, latest: Picture) -> str:
+    def _look_prompt(self, latest: Picture, stays: str = "") -> str:
         seen = f"IT DID NOT RUN\n{latest.error}" if latest.error else "The picture it drew is above, under the name [your picture], at twice its size on the page."
-        measured = "\n".join([*(f"- Must be corrected: {fault}" for fault in latest.faults), *(f"- {remark}" for remark in latest.remarks)])
+        measured = "\n".join([*(f"- Must be corrected: {fault}" for fault in latest.faults), *(f"- {remark}" for remark in latest.remarks),
+                              *([f"- It was drawn anew for this, which has to stay: {stays}"] if stays else [])])
         return prompt("picture_again", before=self.task, code=latest.code, seen=seen, measured=measured or "- nothing")
 
 

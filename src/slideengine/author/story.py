@@ -141,8 +141,8 @@ FORMER = {"subtitle", "question", "numbers", "keeps", "asks", "options", "becaus
 
 
 class Story(Spec):
-    title: Said = Field(min_length=1)           # the question in a few words; with the answer it makes the cover
-    answer: Said = Field(min_length=1)
+    title: Said = Field(min_length=1)           # of the talk; with the date it makes the cover
+    answer: Said = Field(min_length=1)          # for the summary, and for whoever shows the cover
     look: list[Entity] = Field(default_factory=list)     # the same thing has the same color and shape everywhere
     pages: list[Page]
 

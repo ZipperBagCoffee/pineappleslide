@@ -97,6 +97,7 @@ class Report:
     known: Known = field(default_factory=Known)                     # digits its texts may repeat, because they name something
     left: list[str] = field(default_factory=list)                   # what else the person has to know of how it was made and read
     open: list[Objection] = field(default_factory=list)             # what the last readers of the pages still objected to
+    made: str = ""                                                  # the day it was made, for its cover; a report of an earlier version does not say
 
     def names(self) -> list[str]:
         """The pages in their order, the cover first."""
@@ -114,7 +115,7 @@ class Report:
         return [next((f"slide {number}{line.removeprefix(page)}" for number, name in enumerate(self.names(), start=1) if line.startswith(page := f"page {name}") and line[len(page)] in ",:"), line) for line in said]
 
     def deck(self) -> DeckSpec:
-        deck, sizes, wrong = build_deck(self.story, self.evidence, self.language)
+        deck, sizes, wrong = build_deck(self.story, self.evidence, self.language, self.made)
         if wrong:
             raise SpecError("the pages do not fit: " + "; ".join(f"{page}: {line}" for page, lines in wrong.items() for line in lines))
         if changed := [name for name, size in sizes.items() if tuple(self.pictures[name].size) != size]:
@@ -132,7 +133,7 @@ def save_bundle(report: Report, folder: Path) -> Path:
         rows = [[None if pd.isna(value) else value.isoformat() if hasattr(value, "isoformat") else value for value in row]
                 for row in frame.astype(object).itertuples(index=False, name=None)]
         tables[table.name] = {"means": table.means, "about": table.columns, "columns": list(frame.columns), "kinds": kinds_of(frame), "rows": rows}
-    data = {"bundle_version": BUNDLE_VERSION, "question": report.question, "language": report.language, "sources": report.sources,
+    data = {"bundle_version": BUNDLE_VERSION, "question": report.question, "language": report.language, "made": report.made, "sources": report.sources,
             "story": report.story.model_dump(exclude_none=True), "facts": [asdict(fact) for fact in report.evidence.facts.values()],
             "notes": report.evidence.notes, "tables": tables, "known": report.known.as_lists(), "analysis": report.analysis, "left": report.left, "open": [asdict(one) for one in report.open],
             "pictures": [{"name": picture.name, "size": list(picture.size), "code": picture.code} for picture in report.pictures.values()]}
@@ -154,7 +155,7 @@ def load_bundle(folder: Path) -> Report:
             name: {**table, "about": {"means": table["means"], "columns": table["about"]}} for name, table in data["tables"].items()}})
         pictures = {item["name"]: Picture(item["name"], item["code"], tuple(item["size"])) for item in data["pictures"]}
         report = Report(data["question"], data["language"], read_story(data["story"]), evidence, pictures, data["sources"], data["analysis"],
-                        Known.from_lists(data["known"]), *_left_open(data))
+                        Known.from_lists(data["known"]), *_left_open(data), made=str(data.get("made") or ""))
     except (OSError, ValueError, KeyError, TypeError, Unusable) as error:
         raise SpecError(f"{path}: not a report this engine wrote ({type(error).__name__}: {error})") from None
     wrong += story_problems(report.story, evidence)
@@ -653,7 +654,7 @@ def plan_of(report: Report, told: dict[str, list[str]], changes: list[str]) -> s
     parts = {
         "Answer": [fill(story.answer, evidence).text],
         **({"What you wanted otherwise": [f"- {' '.join(said.split())}" for said in changes]} if changes else {}),
-        "Pages": [f"1. {fill(story.title, evidence).text} (the cover, with the answer)",
+        "Pages": [f"1. {fill(story.title, evidence).text} (the cover)",
                   *(f"{number}. {' '.join(fill(page.title, evidence).text.split())}" for number, page in enumerate(story.pages, start=2))],
         "Assumed, not measured": _by_basis(evidence, "assumed") or ["Nothing."],                 # few lines, and what the person knows better most often
         RECALLED: _by_basis(evidence, "recalled") or ["Nothing."],
