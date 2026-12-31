@@ -37,6 +37,9 @@ analysis: |
   seldom more than one. A choice that leaves the answer as it is gets a line among the notes and no table: of ways that agree take the one these readers
   can follow. Compute also what they need to accept the answer: whether a first look at the data misleads, what else could explain the result and what
   speaks against that, how sure the answer is, whether it holds in every part of the data, at its ends and in the latest, and what would change it.
+  A record can be wrong as well as a choice, the one that is measured and also those it is corrected or compared with. Where the answer would turn if one of
+  them were off, such as a gauge that drifted or a rule of counting that changed on the way, compute what it would be then, and whether the data speak for
+  or against that.
 
   $rules
 
@@ -47,7 +50,8 @@ analysis_code: |
   facts: every number the report may state: {"small_letter_name": {"value": 12.3, "unit": "%", "digits": 1, "means": "what it is and for which cases",
     "basis": "measured", "computed", "given" (by the person who asked), "assumed" or "recalled" (general knowledge; name no source for it)}}. The engine rounds it and writes
     the unit: choose both as one would say the number in a talk, no finer than the data carry it.
-    A date, a time or a name has "text" instead of "value"; a year has both.
+    A date, a time or a name has "text" instead of "value"; a year has both. Among them is what the data hold in all and how much of it the answer uses,
+    in the units that the answer counts, such as patients, tests or readings.
   tables: what the pictures will draw, the cases themselves and not only their sums; for steps that the question describes, what each step does to real
     cases: {"short_name": {"data": a DataFrame of at most $rows_most rows, "means": "what one row is", "columns": {"column": "what it holds, unit"}}}.
   notes: what else has to be known about the numbers.
@@ -150,41 +154,57 @@ story: |
   TABLES the pictures can draw from
   $tables
 
-  - The cover holds the title of the talk, a few words and no question, and the date, which the engine adds. The answer, no surer than it is, stands in the
-    title of the page that settles it, and says what to do where that was asked; the speaker says it while the cover is shown.
-  - The pages after it lead from the question to the answer, each resting only on those before it, on the shortest way that an expert accepts and a
+  - The cover holds the title of the talk, a few words and no question, and the date, which the engine adds.
+  - Every other page begins with two lines. `title` says its one point, and `context`, right under it, the one thing that somebody who has just opened the page
+    has to know to read it, such as what was measured, where and over which years, or what is set against what. Each is one line, at most 70 letters for a
+    title and 115 for a context (40 and 65 in Korean, Chinese or Japanese). It takes a second one only where the page would say something false without it.
+  - The page after the cover is the summary, for somebody who reads no further. Its title is the answer, understood without the question and no surer than it
+    is, with what to do where that was asked. Under it stand, as `bullets` and without a picture, up to three things that they need to pass it on, such as
+    why it comes out so, how sure it is, and where or when it would be another, each on one line in a few words, as in a headline, that they know before
+    any other page is shown. How it was worked out comes later.
+  - The page after the summary shows what the answer rests on, and holds nothing but one picture with `counts`: the whole sample in up to three numbers,
+    in the units that the later pages count, such as patients, tests or readings, each with a pictogram and none that follows from another. Where fewer were
+    used than there are, one of them says so.
+  - The pages after that lead from the question to the answer, each resting only on those before it, on the shortest way that an expert accepts and a
     newcomer can follow and tell in their own words. How the answer was got, why it comes out so, as far as that is known, how sure it is and what would
     change it belong there as far as one needs them for that. All else that was found, and every check that left the answer as it was, goes into `notes`,
     for the speaker. That somebody counted it a second time is no matter for a page: say what holds.
-  - The page that settles the question shows the answer itself, as the first thing one sees, and says what would change it. Where another sound way to work
-    it out gives another answer, it shows both, each named by the assumption that sets it apart, and its title claims no more than holds for both. Of ways
-    that agree one is enough, and the speaker can say that there are others.
-  - Where the question describes steps, the first page shows the first step on real cases.
-  - A page makes one point. Its title says it in one sentence, as one would say it aloud and understood without the page before, and one chart or drawing,
-    over the whole page, shows it and answers one question, instead of packing several comparisons into one picture. A further question that the answer needs
-    gets its own page, the simpler one first. Two pictures stand on a page only where one has to see them beside each other. No page says anything that
-    another one denies, and a page that weakens an earlier one says so.
+  - The page that settles the question shows the answer itself, as the first thing one sees, and says what would change it, a record that it leans on and
+    that may be wrong included. Where another sound way to work it out gives another answer, it shows both, each named by the assumption that sets it apart,
+    and its title claims no more than holds for both. Of ways that agree one is enough, and the speaker can say that there are others.
+  - Where the question describes steps, the first page after the sample shows the first step on real cases.
+  - A page makes one point. Its title says it in one sentence, as one would say it aloud and understood without the page before, and one chart or drawing
+    shows it and answers one question, instead of packing several comparisons into one picture. A further question that the answer needs gets its own page,
+    the simpler one first. Two pictures stand on a page only where one has to see them beside each other. No page says anything that another one denies,
+    and a page that weakens an earlier one says so.
   - Show it with the chart and in the terms that this field uses for it, methods by their own names, columns of the data by what they hold. Use one name for
-    one thing on all pages, and count one quantity in one direction: a loss on one page is not the share that is left on another.
-  - A page is a title and a picture, and is read once, from the top left to the bottom right. Where these readers would still have to ask, choose the one
-    thing they would ask first and answer it in one short line, at the place where they need it: over the picture if they cannot read the picture without
-    it (what is counted, which rule decides, what a term means), else under it (why this is so, where it stops holding). All else that you would say while
-    you show the page goes into `notes`. The line says nothing that the title, the picture or an earlier page says already.
+    one thing on all pages, name two answers in one order, and count one quantity in one direction: a loss on one page is not the share that is left on
+    another.
+  - A page is read once, from the top left to the bottom right: the title, the context, the picture on the left, and on its right only what the page cannot do
+    without. That is the legend, where colors tell things apart, and what these readers would get wrong if it did not stand there: mostly one point, written
+    as on a slide and not as one speaks, in a few words, with at most a few more under it. No remark says what the title, the picture or an earlier page says
+    already: where nothing else is left to say, there is none. A picture that needs the width, such as a long run of days or a chain of steps, has the whole
+    page, and the legend and such a remark stand under it, beside each other. How a number, an interval or a model was worked out, why it is so and everything else that you would say goes
+    into `notes`.
   - Choose the kind of chart, and leave to whoever draws it how it is done.
   - A workbook with all the tables above goes out with the slides. What one looks up, such as which cases belong to a group, is found there: such a page
     shows what the list comes to and says that the workbook has it.
 
   THE LAYOUT. A page is a stack of bands, a band a row of columns whose widths add up to 12, a column a stack of blocks, from the top down. Words
-  take the height they need, pictures all that is left; `share` divides it. `look` gives a thing that comes back one color (blue, orange, green, purple, gold, red, muted, ink).
+  take the height they need, pictures all that is left; `share` divides it. A picture with words on its right has about 8 of the 12. `look` gives a thing
+  that comes back one color (blue, orange, green, purple, gold, red, muted, ink).
 
   Answer with JSON:
   {"title": "the title of the talk", "answer": "the answer, a short sentence or two, for the speaker",
    "look": [{"name": "a thing", "color": "blue", "drawn_as": "how it looks in every picture"}],
-   "pages": [{"id": "short_name", "title": "...", "bands": [{"share": 1, "columns": [{"width": 12, "blocks": [...]}]}],
+   "pages": [{"id": "short_name", "title": "...", "context": "...", "bands": [{"share": 1, "columns": [{"width": 12, "blocks": [...]}]}],
     "source": "the data, as short as under a chart in a newspaper", "notes": "what the speaker says beside it"}]}
   The blocks:
     {"kind": "picture", "name": "short_name", "shows": "what one compares in it, in a few words", "form": "the kind of chart or drawing, in a few words", "tables": ["..."], "facts": ["a number that has to be written in it"], "share": 1}
-    {"kind": "text", "text": "the one thing they would ask first, in a short line", "tone": "small"}
+    {"kind": "picture", "name": "short_name", "counts": [{"icon": "one of: $icons", "says": "{name} patients, at most 22 letters, which is one line", "note": "a few words, where it is not understood without them, or null"}]}
+    {"kind": "bullets", "items": ["a point of the summary in a few words"]}
+    {"kind": "legend", "things": ["a name out of `look`, for each color that the picture beside it uses to tell things apart"]}
+    {"kind": "text", "heading": "the point in a few words", "text": "a few words more on this point", "tone": "plain" beside a picture, "small" under one}
     {"kind": "table", "table": "...", "columns": [{"column": "...", "title": "...", "unit": "", "digits": 1}], "rows": 6, "strong": null}
     {"kind": "table", "columns": [{"title": "..."}, {"title": "..."}], "cells": [["...", "{name}"], ["...", "..."]], "strong": "the first cell of the row that matters, or null"}
 
@@ -239,7 +259,8 @@ picture: |
     kit.box(x, y, width, height, fill="panel", edge=None, line=1.5, radius=8)           drawn on kit.back; on=kit.front for the front
     kit.span(start, end, words, color, size, side="above")      a measuring line between two points with its words
     kit.pointer(words, at, to, size, color, align)              words with a thin line to the thing they name
-    kit.icon(name, x, y, size=40, color="ink", ground="white")  a pictogram, its middle at x, y: $icons
+    kit.icon(name, x, y, size=40, color="ink", ground="white", anchor="center")  a pictogram, its middle at x, y, or with anchor="bottom" the middle of
+      its foot, so that several of them line up: $icons
     kit.color(name)                                 the hex value of a color, for matplotlib calls
     Colors: ink, muted, axis, faint, grid, panel, white, blue, orange, green, purple, gold, red and blue_light, orange_light,
     green_light, purple_light, gold_light, red_light (fills).
@@ -248,12 +269,12 @@ picture: |
   The page is read once, from the top left to the bottom right, and what is strongest is seen first. Let that be the part of the data that the title is
   about, its line, gap or bars, seen against the rest, which stays but quieter. Of the words, let the phrase stand out that says at this place what one sees
   there and what it means for the title. A number is part of that phrase and no larger, read with what it counts and what it is compared with; all other
-  words are quieter. A name stands at the thing it names, where the eye meets it first. Parts stand in the order in which the title names them; a natural
-  order, such as time, steps or size, stays.
-  The chart explains, not words in it: where it would have to say how it is read, draw a simpler one, and leave remarks to the speaker. No title: the page
-  has one, and what the page says around the picture is not written again. Draw and label only what these readers need to see this, the way a good figure
-  of this field does, in $language, 12 pt or more. What they could not know gets a few words at its place. Numbers come from `facts` or are worked out
-  from `tables`.
+  words are quieter. A name stands at the thing it names, where the eye meets it first; what the legend of the page names has the same full
+  color here and is not named again. Parts stand in the order in which the title names them; a natural order, such as time, steps or size, stays.
+  The chart explains, not words in it: where it would have to say how it is read, draw a simpler one, and leave remarks to the page and the speaker. No
+  title: the page has one, and what the page says around the picture is not written again. Draw and label only what these readers need to see this, the way
+  a good figure of this field does, in $language, 12 pt or more. What they could not know gets a few words at its place. Numbers come from `facts` or are
+  worked out from `tables`.
   Answer with JSON: {"code": "the Python code", "other_form": null, or for another form {"form": "what is drawn", "shows": "what one sees in it, numbers as {name of a fact}"}}
 
 picture_again: |
@@ -354,7 +375,7 @@ editor: |
   say so in your decision. The readers know nothing of these checks: a page says what holds, not that it was counted again. Answer with JSON that holds only what changes:
   {"decisions": [{"remark": 1, "change": "what you did about it, or why nothing"}],
    "pages": [complete changed pages under their ids; a picture that stays needs only its "kind" and "name"], "order": [the ids of all pages that stay, if one goes],
-   "title": "...", "answer": "...", "redraw": {"picture_name": "what has to change in it"}}
+   "title": "...", "answer": "...", "redraw": {"picture_name": "what has to change in it; one with `counts` is changed in them instead"}}
 
 needed: |
   SOMEBODY WHO READ THE FINISHED PAGES AND COUNTED IN THE RAW DATA SAYS OF THIS CALCULATION

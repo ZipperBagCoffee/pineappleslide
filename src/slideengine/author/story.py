@@ -13,6 +13,7 @@ from typing import Annotated, Any, Literal, Union
 
 from pydantic import BeforeValidator, Field, StringConstraints, ValidationError, model_validator
 
+from ..draw.icons import ICONS
 from ..specs import Spec
 from .ask import Unusable, settings
 from .evidence import YEARS, Evidence, Known, fill
@@ -40,8 +41,16 @@ Count = Annotated[int, BeforeValidator(_no_yes)]
 Share = Annotated[float, BeforeValidator(lambda share: 1 if share == 0 else share), Field(gt=0)]       # writers put 0 where nothing is to be shared
 
 
+class Counted(Spec):
+    """How many of one thing there are, with the pictogram that stands for it."""
+
+    icon: str
+    says: str = Field(min_length=1)             # the number and what it counts, "{name} patients"
+    note: str | None = None                     # which ones they are, or how many of them were used
+
+
 class PictureBlock(Spec):
-    """A picture: a chart, a drawing of a thing or a process, or both in one."""
+    """A picture: a chart, a drawing of a thing or a process, or both in one. One with `counts` is drawn by the engine, every other by the model."""
 
     kind: Literal["picture"]
     name: str = Field(pattern=NAME)
@@ -50,6 +59,17 @@ class PictureBlock(Spec):
     tables: list[str] = Field(default_factory=list)
     facts: Annotated[list[str], BeforeValidator(_bare)] = Field(default_factory=list)
     share: Share = 1                            # its part of the height left in the column
+    counts: list[Counted] = Field(default_factory=list, max_length=3)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _said_by_its_counts(cls, given: Any) -> Any:
+        """What a picture of counts shows and looks like stands in the counts, so it cannot say anything else."""
+        counts = given.get("counts") if isinstance(given, dict) else None
+        if not counts or not isinstance(counts, list) or not all(isinstance(one, dict) for one in counts):
+            return given
+        return {**given, "shows": "; ".join(": ".join(filter(None, [str(one.get("says") or ""), str(one.get("note") or "")])) for one in counts),
+                "form": f"numbers with pictograms: {', '.join(str(one.get('icon')) for one in counts)}"}
 
 
 class TextBlock(Spec):
@@ -97,7 +117,14 @@ class TableBlock(Spec):
         return self
 
 
-Block = Annotated[Union[PictureBlock, TextBlock, BulletsBlock, NumberBlock, TableBlock], Field(discriminator="kind")]
+class LegendBlock(Spec):
+    """What the colors of the picture beside it stand for. Names and colors are those of `look`, so it cannot differ from the pictures."""
+
+    kind: Literal["legend"]
+    things: list[str] = Field(min_length=1)
+
+
+Block = Annotated[Union[PictureBlock, TextBlock, BulletsBlock, NumberBlock, TableBlock, LegendBlock], Field(discriminator="kind")]
 
 
 class Column(Spec):
@@ -118,6 +145,7 @@ UNSEEN = {"id": True, "part": True, "notes": True, "bands": {"__all__": {"column
 class Page(Spec):
     id: str = Field(pattern=NAME)
     title: Said = Field(min_length=1)
+    context: Said = ""                          # the line under the title: what one has to know to read the page
     bands: list[Band] = Field(min_length=1)
     source: str = ""                            # where it comes from
     notes: str = ""                             # what to say while showing the page
@@ -176,7 +204,7 @@ def _without_former(part: Any) -> Any:
 
 def written_texts(page: Page) -> list[tuple[str, str]]:
     """(where, text) of every text that reaches the files outside the pictures, the speaker's notes included."""
-    found = [("title", page.title), ("kicker", page.kicker), ("source", page.source), ("notes", page.notes)]
+    found = [("title", page.title), ("context", page.context), ("kicker", page.kicker), ("source", page.source), ("notes", page.notes)]
     found += [("what the picture shows", picture.shows) for picture in page.pictures()]
     for block in page.blocks():
         if isinstance(block, TextBlock):
@@ -189,6 +217,8 @@ def written_texts(page: Page) -> list[tuple[str, str]]:
             found += [("column title", text) for column in block.columns for text in (column.title, column.unit)]
             found += [("cell", text) for row in block.cells or [] for text in row]
             found += [("heading", block.heading)] if block.heading else []
+        elif isinstance(block, LegendBlock):
+            found += [("legend", thing) for thing in block.things]
     return found
 
 
@@ -229,8 +259,11 @@ def story_problems(story: Story, evidence: Evidence, known: Known | None = None)
             wrong += number_faults(where, block) if isinstance(block, NumberBlock) else []
             tables = block.tables if isinstance(block, PictureBlock) else [block.table] if isinstance(block, TableBlock) and block.table else []
             wrong += [f"{where}: there is no table {name!r} (tables: {', '.join(evidence.tables)})" for name in tables if name not in evidence.tables]
+            if isinstance(block, LegendBlock):
+                wrong += [f"{where}: the legend names {thing!r}, but `look` names only: {', '.join(things) or 'nothing'}" for thing in block.things if thing not in things]
             if isinstance(block, PictureBlock):
                 wrong += [f"{where}, picture {block.name}: there is no fact {name!r}" for name in block.facts if name not in evidence.facts]
+                wrong += [f"{where}, picture {block.name}: there is no pictogram {one.icon!r}; choose one of {', '.join(sorted(ICONS))}" for one in block.counts if one.icon not in ICONS]
             if isinstance(block, TableBlock):
                 wrong += [f"{where}: the unit {column.unit!r} of a table column is plain words, not a fact" for column in block.columns if "{" in column.unit]
             if isinstance(block, TableBlock) and block.table in evidence.tables:

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from typing import Any, Callable
 
+from ..draw.icons import ICONS
 from .analysis import Findings
 from .ask import GaveUp, Model, Unusable, prompt, settings
 from .brief import Brief, describe
@@ -39,7 +40,8 @@ def faults_in(story: Story, brief: Brief, evidence: Evidence, known: Known, befo
 def story_task(brief: Brief, findings: Findings) -> str:
     """Everything the writer of the pages has to know. The editor of the finished pages gets the same."""
     evidence = findings.evidence
-    return prompt("story", sources=describe(brief.sources), findings=findings.in_words(), facts=describe_facts(evidence), tables=describe_tables(evidence), **brief.words())
+    return prompt("story", sources=describe(brief.sources), findings=findings.in_words(), facts=describe_facts(evidence), tables=describe_tables(evidence),
+                  icons=", ".join(sorted(ICONS)), **brief.words())
 
 
 def settle(model: Model, story: Story, brief: Brief, findings: Findings, task: str, before: Story | None = None) -> Story:
@@ -81,7 +83,7 @@ def merged(story: Story, answer: dict[str, Any]) -> Story:
         if page["id"] not in pages:
             place.insert(place.index(before) + 1 if before in place else len(place), page["id"])
         old = pages.get(page["id"], {})
-        pages[page["id"]] = {**page, **{key: old[key] for key in ("notes", "part", "kicker") if page.get(key) is None and key in old}}
+        pages[page["id"]] = {**page, **{key: old[key] for key in ("context", "notes", "part", "kicker") if page.get(key) is None and key in old}}
         before = page["id"]
     if order := answer.get("order"):
         if not isinstance(order, list) or not all(isinstance(name, str) for name in order) or not set(order) <= set(pages) or len(set(order)) != len(order):
@@ -96,5 +98,8 @@ def _with_pictures(part: Any, known: dict[str, dict[str, Any]]) -> Any:
     if not isinstance(part, dict):
         return part
     if part.get("kind") == "picture":
-        return {**known.get(str(part.get("name")), {}), **part}
+        old = known.get(str(part.get("name")), {})
+        if old.get("counts") and "counts" not in part and (part.get("shows") or part.get("form")):          # another picture under its name
+            old = {}
+        return {**old, **part}
     return {key: _with_pictures(value, known) for key, value in part.items()}

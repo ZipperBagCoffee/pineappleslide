@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.21 (2026-12-31)
+
+### Changed
+
+- The calculation doubts the records as well as its own choices: where the answer leans on one that may be off, such as a gauge that drifted, it works out what the answer would be then and whether the data speak for or against it, and the page that settles the question says so.
+- The page after the cover is a summary: its title is the answer, and under it stand up to three points of one line each, such as why it comes out so, how sure it is and when it would be another. The answer first showed up on the page that settles it, near the end.
+- The page after the summary shows what the answer rests on: the whole sample in up to three numbers with pictograms, such as patients, tests and readings, and how much of it was used. The pictograms have one height, stand on one line and have their words centered under them, all of it in the middle of the page.
+- The picture of a page stands on the left. On its right stand the legend, with the colors that the report uses for these things on every page, and what a reader would otherwise get wrong, in a few words. A picture that needs the width, such as a long time series, has the whole page.
+- One line under the title says what one has to know to read the page, such as what was measured, where and over which years. The title and this line take one line each and two at the most; what takes more goes back to whoever writes the pages. How something was worked out goes into the speaker notes.
+
 ## 0.2.20 (2026-12-30)
 
 `run` settles what the answer hangs on before the report goes out, and its pages are made to be read once, from the top left to the bottom right.

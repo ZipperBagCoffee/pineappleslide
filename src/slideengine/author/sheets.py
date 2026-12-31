@@ -13,7 +13,7 @@ import pandas as pd
 from .evidence import Evidence, fill
 from .output import COVER_NAME, Report
 from .pages import cells_of
-from .story import BulletsBlock, NumberBlock, PictureBlock, TableBlock, TextBlock, seen_texts
+from .story import BulletsBlock, LegendBlock, NumberBlock, PictureBlock, TableBlock, TextBlock, seen_texts
 
 
 @dataclass(frozen=True)
@@ -23,7 +23,7 @@ class Sheet:
     texts: tuple[str, ...]
     arranged: str = ""
     planned: tuple[str, ...] = ()               # what its pictures are to be
-    drawn: tuple[str, ...] | None = ()          # what they are, by their code, and the colors of its large numbers; None before they are drawn
+    drawn: tuple[str, ...] | None = ()          # what they are, by their code, and the colors of its large numbers and its legend; None before they are drawn
     labels: tuple[str, ...] = ()                # the words in them
 
     def same(self, other: Sheet) -> bool:
@@ -41,7 +41,7 @@ def sheets(report: Report) -> dict[str, Sheet]:
     found = {COVER_NAME: Sheet(filled([story.title, story.answer]))}
     for page in story.pages:
         pictures = [report.pictures.get(block.name) for block in page.pictures()]
-        painted = [colors.get(block.of or "", "") for block in page.blocks() if isinstance(block, NumberBlock)]
+        painted = [colors.get(name or "", "") for block in page.blocks() for name in ([block.of] if isinstance(block, NumberBlock) else block.things if isinstance(block, LegendBlock) else [])]
         drawn = None if None in pictures else (*(picture.code for picture in pictures if picture), *painted)
         labels = tuple(line for picture in pictures if picture for line in picture.words.splitlines())
         tables = ["\n".join(_rows(block, evidence)) for block in page.blocks() if isinstance(block, TableBlock) and block.table]        # a reader sees their cells too, not only the titles
@@ -62,19 +62,21 @@ def in_words(report: Report) -> str:
 
 def page_words(report: Report) -> list[str]:
     """Every page in words, the cover first."""
-    story, evidence = report.story, report.evidence
+    story, evidence, colors = report.story, report.evidence, {entity.name: entity.color for entity in report.story.look}
 
     def said(text: str) -> str:
         return " ".join(fill(text, evidence).text.split())
     parts = [f"[page 1] the cover\n  {said(story.title)}\n  the speaker says: {said(story.answer)}"]
     for number, page in enumerate(story.pages, start=2):
-        lines = [f"[page {number}] {said(page.title)}"]
+        lines = [f"[page {number}] {said(page.title)}", *([said(page.context)] if page.context else [])]
         for block in page.blocks():
             if isinstance(block, PictureBlock):
                 drawn = report.pictures.get(block.name)
                 lines.append(f"picture, {f'with the words: {_joined(drawn.words)}' if drawn else f'to be drawn so: {said(block.form)}'} It shows: {said(block.shows)}")
             elif isinstance(block, NumberBlock):
                 lines.append(f"{said(block.value)} {said(block.label)}")
+            elif isinstance(block, LegendBlock):
+                lines.append("legend: " + ", ".join(f"{said(thing)} ({colors.get(thing, '')})" for thing in block.things))
             elif isinstance(block, TableBlock):
                 lines += [*([said(block.heading)] if block.heading else []), "\n    ".join(["table:", *_rows(block, evidence)])]
             elif isinstance(block, (TextBlock, BulletsBlock)):

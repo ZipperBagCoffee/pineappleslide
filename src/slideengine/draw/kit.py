@@ -89,7 +89,13 @@ class Kit:
         if halo:
             from matplotlib import patheffects
             item.set_path_effects([patheffects.withStroke(linewidth=3.5, foreground=self.color("white"))])
-        box = item.get_window_extent(self.fig.canvas.get_renderer())
+        box, up = item.get_window_extent(self.fig.canvas.get_renderer()), {"top": 1, "bottom": -1}.get(anchor, 0)
+        if up and len(lines) > 1 and on is None:        # matplotlib puts some air above and below several lines and none at a single one: beside each other they would not line up
+            single = ax.text(x, y, lines[0], fontsize=size, fontweight=weight)
+            up *= (box.height / len(lines) - single.get_window_extent(self.fig.canvas.get_renderer()).height) / 2
+            single.remove()
+            item.set_y(y + up)
+            box = item.get_window_extent(self.fig.canvas.get_renderer())
         return TextBox(float(box.x0), float(box.y0), float(box.x1), float(box.y1))
 
     def measure(self, words, size=14, bold=False):
@@ -172,20 +178,21 @@ class Kit:
         return box
 
 
-    def icon(self, name, x, y, size=40, color="ink", ground="white", on=None):
-        """A pictogram with its middle at x, y. `ground` is the color behind it, for the parts that are cut out."""
+    def icon(self, name, x, y, size=40, color="ink", ground="white", on=None, anchor="center"):
+        """A pictogram with its middle at x, y. `ground` is the color behind it, for the parts that are cut out.
+        With anchor="bottom" what one sees of it has its middle over x, stands on y and is as high as `size`, a wide one lower: so several of them line up."""
         if name not in self.style["icons"]:
             raise KeyError("there is no pictogram %r; there are: %s" % (name, ", ".join(sorted(self.style["icons"]))))
         ax, left, top = on or self.front, x - size / 2, y + size / 2
+        if anchor == "bottom":
+            x0, y0, x1, y1 = self._seen(self.style["icons"][name])
+            size = min(size / (y1 - y0), 1.25 * size / (x1 - x0))
+            left, top = x - (x0 + x1) / 2 * size, y + y1 * size
         for kind, inked, *numbers in self.style["icons"][name]:
             paint, layer = self.color(color if inked else ground), 3
-            if kind == "arc":
-                thick, cx, cy, rx, ry, start, end = numbers
-                angles = [math.radians(start + (end - start) * step / 48) for step in range(49)]
-                numbers = [thick] + [value for a in angles for value in (cx + rx * math.cos(a), cy + ry * math.sin(a))]
             if kind in ("line", "arc"):
-                xs, ys = [left + v * size for v in numbers[1::2]], [top - v * size for v in numbers[2::2]]
-                ax.plot(xs, ys, color=paint, linewidth=numbers[0] * size * 72 / PICTURE_DPI, solid_capstyle="butt", solid_joinstyle="miter", zorder=layer)
+                thick, points = self._stroke(kind, numbers)
+                ax.plot([left + a * size for a, _ in points], [top - b * size for _, b in points], color=paint, linewidth=thick * size * 72 / PICTURE_DPI, solid_capstyle="butt", solid_joinstyle="miter", zorder=layer)
             elif kind == "shape":
                 points = [(left + a * size, top - b * size) for a, b in zip(numbers[::2], numbers[1::2])]
                 ax.add_patch(patches.Polygon(points, closed=True, facecolor=paint, edgecolor="none", zorder=layer))
@@ -196,6 +203,38 @@ class Kit:
                 bx, by, wide, tall, corner = numbers
                 ax.add_patch(patches.FancyBboxPatch((left + bx * size, top - (by + tall) * size), wide * size, tall * size, facecolor=paint, edgecolor="none",
                                                     boxstyle="round,pad=0,rounding_size=%g" % (corner * size), zorder=layer))
+
+    @staticmethod
+    def _stroke(kind, numbers):
+        """How thick a line or an arc of a pictogram is, and the points it runs through."""
+        if kind == "line":
+            return numbers[0], list(zip(numbers[1::2], numbers[2::2]))
+        thick, cx, cy, rx, ry, start, end = numbers
+        angles = [math.radians(start + (end - start) * step / 48) for step in range(49)]
+        return thick, [(cx + rx * math.cos(a), cy + ry * math.sin(a)) for a in angles]
+
+    def _seen(self, parts):
+        """What the ink of a pictogram covers of the unit box: left, top, right, bottom."""
+        spots = []
+        for kind, inked, *numbers in parts:
+            if not inked:
+                continue
+            if kind in ("line", "arc"):
+                thick, points = self._stroke(kind, numbers)
+                sides = [((d - b) / math.hypot(c - a, d - b), (a - c) / math.hypot(c - a, d - b)) for (a, b), (c, d) in zip(points, points[1:])]
+                for spot, (ax, ay), (bx, by) in zip(points, sides[:1] + sides, sides + sides[-1:]):       # at a corner the edges meet farther out
+                    out = thick / 2 / (1 + ax * bx + ay * by)
+                    spots += [(spot[0] + way * out * (ax + bx), spot[1] + way * out * (ay + by)) for way in (1, -1)]
+            elif kind == "shape":
+                spots += zip(numbers[::2], numbers[1::2])
+            elif kind == "disc":
+                cx, cy, rx, ry = numbers
+                spots += [(cx - rx, cy - ry), (cx + rx, cy + ry)]
+            else:
+                bx, by, wide, tall, _corner = numbers
+                spots += [(bx, by), (bx + wide, by + tall)]
+        xs, ys = zip(*spots)
+        return min(xs), min(ys), max(xs), max(ys)
 
 
 class PlainLog(LogFormatterSciNotation):

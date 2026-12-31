@@ -20,10 +20,13 @@ new to the subject can follow alone: what the answer is, why it is so, how we
 know it, and when it would be different. Nobody writes slides or code by hand:
 the engine works out the answer, has it counted a second time in the raw data, writes
 the pages, draws the pictures, has what the finished pages say counted again in
-the raw data, and corrects what is wrong. The cover holds the title and the date.
-A page is a title and a picture with few words; the answer in one or two
-sentences is in the speaker notes of the cover, and details are in the notes,
-the workbook and the record.
+the raw data, and corrects what is wrong. The cover holds the title and the date,
+and the page after it the answer with up to three points of one line each, such as why
+it comes out so, how sure it is and when it would be another. The next one shows the
+whole sample in up to three numbers with pictograms. Every other page
+is a title, one line that says what one has to know to read it, a picture on the
+left, and on its right the legend and what a reader would otherwise get wrong;
+details are in the speaker notes, the workbook and the record.
 
 | It writes | What it is for |
 | --- | --- |

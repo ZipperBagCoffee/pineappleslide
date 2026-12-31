@@ -23,9 +23,28 @@ from .ask import GaveUp, Model, Unusable, need, prompt, settings, together
 from .brief import Brief
 from .evidence import Evidence, Known, describe_facts, describe_tables, fill, known_numbers, unbacked
 from .pages import build_deck
-from .story import BulletsBlock, NumberBlock, Page, PictureBlock, Story, TextBlock
+from .story import BulletsBlock, LegendBlock, NumberBlock, Page, PictureBlock, Story, TextBlock
 
 SHOWN_FAULTS = 8
+COUNTED = """def picture(kit, tables, facts):
+    counts = [
+{counts}
+    ]
+    wide, size = kit.width / len(counts), 100
+    top = kit.height
+    longest = max(kit.measure(says, 26, bold=True) for icon, says, note in counts)
+    large = 26 if longest > 1.2 * (wide - 40) else min(26, 26 * (wide - 40) / longest)       # a little smaller where that saves a second line
+    ends = []
+    for place, (icon, says, note) in enumerate(counts):
+        kit.icon(icon, (place + 0.5) * wide, top - size, size, "ink", anchor="bottom")
+        ends.append(kit.text((place + 0.5) * wide, top - size - 32, says, large, bold=True, align="center", anchor="top", width=wide - 40).y0)
+    lows = [min(ends)]
+    for place, (icon, says, note) in enumerate(counts):
+        if note:
+            lows.append(kit.text((place + 0.5) * wide, lows[0] - 14, note, 17, "muted", align="center", anchor="top", width=wide - 40).y0)
+    down = min(lows) / 2                # all of it stands in the middle of the height
+    kit.front.set_ylim(down, kit.height + down)
+"""
 
 
 @dataclass
@@ -142,6 +161,10 @@ class _Drawer:
         self.task = _task(brief, story, evidence, page, block, size)
 
     def draw(self, before: Picture | None, complaint: str) -> Picture:
+        if self.block.counts:                               # nothing to choose, unless its words do not fit the place they have
+            before = self._run(Drawing(counted(self.block, self.evidence)), 1)
+            if not (complaint := "; ".join(filter(None, [before.error, *before.faults]))):
+                return before
         with self.model.step():
             picture = self._drawn(before, complaint, 1)
             if picture.error:                               # begun anew once: more corrections of the same plan would not help
@@ -217,6 +240,18 @@ class _Drawer:
         return prompt("picture_again", before=self.task, code=latest.code, seen=seen, measured=measured or "- nothing")
 
 
+def counted(block: PictureBlock, evidence: Evidence) -> str:
+    """The code that draws up to three counts side by side, each under its pictogram. The numbers in it are read from the facts, as in every picture."""
+    def words(text: str) -> str:
+        filled, parts, last = fill(text, evidence), [], 0
+        for start, end, name in filled.spans:
+            shown = "text" if filled.text[start:end] == evidence.facts[name].text else "number"
+            parts += [repr(filled.text[last:start]), f"facts[{name!r}].{shown}"]
+            last = end
+        return " + ".join(part for part in [*parts, repr(filled.text[last:])] if part != "''") or "''"
+    return COUNTED.replace("{counts}", "\n".join(f"        ({one.icon!r}, {words(one.says)}, {words(one.note or '')})," for one in block.counts))
+
+
 def _task(brief: Brief, story: Story, evidence: Evidence, page: Page, block: PictureBlock, size: tuple[int, int]) -> str:
     def said(text: str) -> str:
         return fill(text, evidence).text
@@ -236,7 +271,7 @@ def _task(brief: Brief, story: Story, evidence: Evidence, page: Page, block: Pic
 
 def _around(page: Page, block: PictureBlock) -> list[tuple[str, str]]:
     """What a reader of the page meets, in that order: where it stands, and its words. This picture has none here."""
-    around, passed = [("the title", page.title)], False
+    around, passed = [("the title", page.title), *([("the line under the title", page.context)] if page.context else [])], False
     for band in page.bands:
         here = any(one is block for column in band.columns for one in column.blocks)
         for column in band.columns:
@@ -247,6 +282,7 @@ def _around(page: Page, block: PictureBlock) -> list[tuple[str, str]]:
                     passed = True
                     continue
                 words = ([one.text] if isinstance(one, TextBlock) else one.items if isinstance(one, BulletsBlock) else [f"{one.value} {one.label}"] if isinstance(one, NumberBlock)
+                         else [f"the legend, which names {', '.join(one.things)}"] if isinstance(one, LegendBlock)
                          else [f"another picture, which shows: {one.shows}"] if isinstance(one, PictureBlock) else [])
                 around += [("beside it" if aside else "under it" if passed else "over it", line) for line in words]
     return around

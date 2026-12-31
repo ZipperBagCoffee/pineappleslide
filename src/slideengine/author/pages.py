@@ -14,24 +14,27 @@ from typing import Any
 import pandas as pd
 
 from .. import config
+from ..render.style import verify_settings
 from ..render.textfit import fit_text, line_breaks, text_width_px, two_lines
 from ..specs import Box, DeckSpec, FigureElement, ShapeElement, Slide, TextElement
 from ..specs.deck import NumberSpan
 from .ask import settings
 from .evidence import Evidence, Filled, _years, fill, units_once
 from .standalone import number_text, usual_digits, with_unit
-from .story import GRID, BulletsBlock, Column, Entity, NumberBlock, Page, PictureBlock, Story, TableBlock, TextBlock
+from .story import GRID, BulletsBlock, Column, Entity, LegendBlock, NumberBlock, Page, PictureBlock, Story, TableBlock, TextBlock
 
 LEFT, WIDTH, TOP, BOTTOM = 48, 1184, 146, 634           # the body of a page, in slide pixels
-RULE = 130                              # the line under the title
+RULE = 130                              # the line under the title and its context
+CONTEXT_GAP, HEAD_AIR = 6, 8            # between the two, and the least room above and below them
 SOURCE = Box(x=LEFT, y=660, width=1040, height=40)       # two lines of the smallest text
 COLUMN_GAP, BAND_GAP, BLOCK_GAP, HEADING_GAP = 28, 20, 16, 4
 PANEL_PAD = 20
 COVER, COVER_TOP = 1000, 72              # width of the words on the cover, and the least room above and below them
 KEY_BAR, KEY_INDENT = 5, 20
+SWATCH, SWATCH_GAP, LEGEND_GAP = 14, 10, 6              # the colored square of a legend, the space to its name, and that between two names
 ROW_HEIGHT, CELL_PAD = 34, 28
-SIZES = {"plain": 18, "key": 20, "small": 14, "heading": 18, "bullets": 18, "value": 42, "label": 16, "head_cell": 14, "cell": 15,
-         "kicker": 16, "title": 25, "source": 11, "page_number": 11,     # 25 pt: two lines of a title fit their place
+SIZES = {"plain": 18, "beside": 16, "key": 20, "small": 14, "heading": 18, "bullets": 18, "value": 42, "label": 16, "legend": 15, "head_cell": 14, "cell": 15,
+         "kicker": 16, "title": 25, "context": 16, "source": 11, "page_number": 11,     # 25 pt: two lines of a title fit their place
          "cover_title": 40, "cover_date": 20}
 VALUE_LEAST = 26                        # a large number is no larger than its place allows, and no smaller than this
 GROWTH, GROWS = (1.2, 1.1, 1.0), ("plain", "key", "small", "heading", "bullets", "head_cell", "cell")      # type of a page without a picture, still below its title
@@ -99,9 +102,10 @@ class _Placer:
         """No line ends between a number and its unit: the space between them becomes one that does not break."""
         return self.before_unit.sub("\u00a0", words) if self.before_unit else words
 
-    def in_lines(self, words: str, width: float, size: float) -> str:
-        """A title on one line or two, broken where its reader pauses."""
-        return two_lines(self.together(units_once(words, self.evidence)), width, lambda part: text_width_px(fill(part, self.evidence).text, self.fonts, size, True))
+    def in_lines(self, words: str, width: float, size: float, bold: bool = True) -> str:
+        """A title, or the line under it, on one line or two, broken where its reader pauses. A line holds a little less than its place: what is written there is broken so."""
+        holds = width * (1 - verify_settings()["text_placement"]["width_slack_share"])
+        return two_lines(self.together(units_once(words, self.evidence)), holds, lambda part: text_width_px(fill(part, self.evidence).text, self.fonts, size, bold))
 
     def number_size(self, places: list[tuple[str, float]], usual: float, least: float) -> float:
         """One size for the large numbers of a page: the usual one, or the largest at which each number fits the width it has."""
@@ -109,18 +113,19 @@ class _Placer:
 
     # -- blocks
 
-    def piece(self, block: Any, x: float, width: float) -> _Piece:
-        piece = _Piece(block)
+    def piece(self, block: Any, x: float, width: float, beside: bool = False) -> _Piece:
+        """`beside`: it explains the picture of another column, which comes first, so its words are set smaller."""
+        piece, sizes = _Piece(block), {**self.sizes, **dict.fromkeys(("plain", "heading", "bullets"), SIZES["beside"])} if beside else self.sizes
         if isinstance(block, PictureBlock):
             return piece
         if heading := getattr(block, "heading", None):
-            element, height = self.text("label", heading, x, width, self.sizes["heading"], "text_primary", bold=True)
+            element, height = self.text("label", heading, x, width, sizes["heading"], "text_primary", bold=True)
             piece.texts.append((element, 0))
             piece.height = height + HEADING_GAP
         if isinstance(block, TextBlock):
             key, small = block.tone == "key", block.tone == "small"
             indent = KEY_INDENT if key else 0
-            element, height = self.text("body" if key else "annotation", block.text, x + indent, width - indent, self.sizes[block.tone],
+            element, height = self.text("body" if key else "annotation", block.text, x + indent, width - indent, sizes[block.tone],
                                         "text_secondary" if small else "text_primary", bold=key)
             piece.texts.append((element, piece.height))
             if key:
@@ -129,7 +134,7 @@ class _Placer:
                                      piece.height, height))
             piece.height += height
         elif isinstance(block, BulletsBlock):
-            element, height = self.text("bullets", "\n".join(block.items), x, width, self.sizes["bullets"], "text_primary", bullet=True)
+            element, height = self.text("bullets", "\n".join(block.items), x, width, sizes["bullets"], "text_primary", bullet=True)
             piece.texts.append((element, piece.height))
             piece.height += height
         elif isinstance(block, NumberBlock):
@@ -137,6 +142,16 @@ class _Placer:
             label, label_height = self.text("kpi_label", block.label, x, width, SIZES["label"], "text_secondary")
             piece.texts += [(value, piece.height), (label, piece.height + height + 2)]
             piece.height += height + 2 + label_height
+        elif isinstance(block, LegendBlock):
+            indent, line = SWATCH + SWATCH_GAP, self.tall("annotation", SIZES["legend"])
+            for number, thing in enumerate(block.things):
+                name, height = self.text("annotation", thing, x + indent, width - indent, SIZES["legend"], "text_primary")
+                at = piece.height + LEGEND_GAP * bool(number)
+                self.count += 1
+                piece.shapes.append((ShapeElement(id=f"swatch{self.count}", box=Box(x=x, y=0, width=SWATCH, height=SWATCH), fill=self.colors.get(thing, config.color("text_secondary"))),
+                                     at + (line - SWATCH) // 2, SWATCH))          # beside the first line of a long name
+                piece.texts.append((name, at))
+                piece.height = at + height
         elif isinstance(block, TableBlock):
             self.table(block, piece, x, width)
         return piece
@@ -185,7 +200,7 @@ class _Placer:
 
     # -- bands
 
-    def place(self) -> PlacedPage:
+    def place(self, top: float = TOP) -> PlacedPage:
         columns: list[list[tuple[Column, float, float, list[_Piece]]]] = []
         unit = (WIDTH + COLUMN_GAP) / GRID
         large = [(block.value, column.width * unit - COLUMN_GAP - (2 * PANEL_PAD if column.panel else 0))
@@ -193,18 +208,19 @@ class _Placer:
         self.sizes = {**self.sizes, "value": self.number_size(large, self.sizes["value"], VALUE_LEAST)}
         for band in self.page.bands:
             row, start = [], 0
-            for column in band.columns:
+            pictured = [any(isinstance(block, PictureBlock) for block in column.blocks) for column in band.columns]
+            for column, has_picture in zip(band.columns, pictured):
                 x, width = LEFT + start * unit, column.width * unit - COLUMN_GAP
                 pad = PANEL_PAD if column.panel else 0
-                row.append((column, x, width, [self.piece(block, x + pad, width - 2 * pad) for block in column.blocks]))
+                row.append((column, x, width, [self.piece(block, x + pad, width - 2 * pad, any(pictured) and not has_picture) for block in column.blocks]))
                 start += column.width
             columns.append(row)
         needs = [max(self.words_height(column, pieces) for column, _, _, pieces in row) for row in columns]
         flexible = [any(isinstance(piece.block, PictureBlock) for _, _, _, pieces in row for piece in pieces) for row in columns]
-        room = BOTTOM - TOP - BAND_GAP * (len(columns) - 1)
+        room = BOTTOM - top - BAND_GAP * (len(columns) - 1)
         left = room - sum(need for need, flex in zip(needs, flexible) if not flex)
         shares = sum(band.share for band, flex in zip(self.page.bands, flexible) if flex)
-        y = TOP
+        y = top
         if not any(flexible):
             if sum(needs) > room:
                 self.wrong.append(f"the words need {sum(needs):.0f} px of height but the page has {room}: about {self.lines(sum(needs) - room)} lines too many")
@@ -329,15 +345,25 @@ def _placed(page: Page, evidence: Evidence, language: str, said: str, look: list
     kicker, _ = placer.text("kicker", page.kicker, LEFT, WIDTH, SIZES["kicker"], "accent", bold=True, height=config.slot("evidence", "kicker").height, name="kicker")
     head, section = config.slot("evidence", "title"), config.slot("evidence", "kicker")
     step = head.y - section.y if page.kicker else 0
-    section.y = max(0, (RULE - 1 - step - high) // 2)       # in the middle above the line. A title of three lines goes back to its writer
+    context, under = [], 0
+    if page.context:
+        line, tall = placer.text("annotation", placer.in_lines(page.context, WIDTH, SIZES["context"], bold=False), LEFT, WIDTH, SIZES["context"], "text_secondary", name="context")
+        most = placer.tall("annotation", SIZES["context"], "0\n0")
+        if tall > most:
+            placer.wrong.append("the line under the title takes more than two lines: say only what one has to know to read the page")
+        context, under = [line], CONTEXT_GAP + min(tall, most)
+    rule = max(RULE, round(step + min(high, head.height)) + under + 2 * HEAD_AIR)       # lower where the title takes two lines and something stands under it
+    section.y = max(0, (rule - 1 - step - high - under) // 2)       # in the middle above the line. A title of three lines goes back to its writer
     title.box, kicker.box = Box(x=head.x, y=section.y + step, width=head.width, height=high), section
+    for line in context:
+        line.box = Box(x=LEFT, y=title.box.y + high + CONTEXT_GAP, width=WIDTH, height=under - CONTEXT_GAP)
     corner, _ = placer.text("page_number", str(said), 1152, 80, SIZES["page_number"], "text_secondary", align="right", height=20, name="page_number")
     corner.box, foot = Box(x=1152, y=660, width=80, height=20), [corner]
     if page.source.strip():
         source, _ = placer.text("source", page.source, LEFT, 1040, SIZES["source"], "text_secondary", height=SOURCE.height, name="source")
         source.box, foot = SOURCE, [source, corner]
-    placed = placer.place()
-    placed.elements = [title, *([kicker] if page.kicker else []), _rule("header_rule", RULE), ShapeElement(id="header_accent", box=Box(x=LEFT, y=RULE - 1, width=48, height=3), fill=config.color("accent")),
+    placed = placer.place(TOP + rule - RULE)
+    placed.elements = [title, *([kicker] if page.kicker else []), *context, _rule("header_rule", rule), ShapeElement(id="header_accent", box=Box(x=LEFT, y=rule - 1, width=48, height=3), fill=config.color("accent")),
                        *placed.elements, _rule("footer_rule", 652), *foot]
     return placed
 
