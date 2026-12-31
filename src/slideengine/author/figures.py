@@ -1,20 +1,28 @@
-"""Has every picture drawn. The model writes the code, the engine draws it and measures it, and the model looks at what came
-out and draws it again where something is worth changing. Pictures are independent, so several are drawn at the same time.
+"""Has every picture drawn. The model writes the code, the engine draws it and measures it, and the model reads the page with
+the picture in it and draws it again where something is worth changing. Pictures are independent, so several are drawn at the same time.
 """
 
 from __future__ import annotations
 
+import shutil
 from dataclasses import dataclass, field
 from functools import partial
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any, NamedTuple
+
+from PIL import Image
 
 from .. import config
 from ..draw.icons import ICONS
+from ..render import html, textfit
+from ..specs import CANVAS_HEIGHT, CANVAS_WIDTH, DeckSpec, FigureElement
+from ..verify import shots
 from . import sandbox
 from .ask import GaveUp, Model, Unusable, need, prompt, settings, together
 from .brief import Brief
 from .evidence import Evidence, Known, describe_facts, describe_tables, fill, known_numbers, unbacked
+from .pages import build_deck
 from .story import BulletsBlock, NumberBlock, Page, PictureBlock, Story, TextBlock
 
 SHOWN_FAULTS = 8
@@ -65,10 +73,12 @@ def draw_all(model: Model, brief: Brief, story: Story, evidence: Evidence, sizes
     each; `before` holds their earlier versions."""
     jobs = [(page, block) for page, block in story.pictures() if wanted is None or block.name in wanted]
     known = known_numbers(brief.question, brief.context, brief.sources, evidence)
+    deck = build_deck(story, evidence, brief.language)[0]
+    placed = {page.id: deck.model_copy(update={"slides": [slide]}) for page, slide in zip(story.pages, deck.slides[1:])}        # the first is the cover
 
     def work(job: tuple[Page, PictureBlock]) -> Picture:
         page, block = job
-        picture = _Drawer(model, brief, story, evidence, known, page, block, sizes[block.name], record).draw(
+        picture = _Drawer(model, brief, story, evidence, known, page, block, sizes[block.name], placed[page.id], record).draw(
             (before or {}).get(block.name), (wanted or {}).get(block.name, ""))
         model.say(f"  picture {block.name}: {picture.drawings} drawings" + (f", still {len(picture.faults)} faults" if picture.faults else ""))
         return picture
@@ -110,10 +120,25 @@ def measured(name: str, code: str, size: tuple[int, int], evidence: Evidence, kn
     return picture
 
 
+def on_its_page(page: DeckSpec, picture: Picture) -> Path:
+    """The page with this drawing in it, as its readers will see it, at twice its size. The place of another picture stays empty: that one is being drawn."""
+    path = picture.path.with_name(f"{picture.path.stem}_page.png")
+    with TemporaryDirectory(prefix="slideengine_page_") as name:
+        folder, figures = Path(name), [element.figure_id for element in page.slides[0].elements if isinstance(element, FigureElement)]
+        for figure in figures:
+            if figure == picture.name:
+                shutil.copyfile(picture.path, folder / f"{figure}.png")
+            else:
+                Image.new("RGB", (1, 1), "white").save(folder / f"{figure}.png")
+        html.write_html(textfit.fit_deck(page, "present", frozenset(figures))[0], folder, folder / "page.html")
+        shutil.copyfile(shots.screenshot_slides(folder / "page.html", folder, 1, CANVAS_WIDTH, CANVAS_HEIGHT, scale=2)[0], path)
+    return path
+
+
 class _Drawer:
     def __init__(self, model: Model, brief: Brief, story: Story, evidence: Evidence, known: Known, page: Page, block: PictureBlock,
-                 size: tuple[int, int], record: Path) -> None:
-        self.model, self.brief, self.evidence, self.known, self.block, self.size, self.record = model, brief, evidence, known, block, size, record
+                 size: tuple[int, int], placed: DeckSpec, record: Path) -> None:
+        self.model, self.brief, self.evidence, self.known, self.block, self.size, self.placed, self.record = model, brief, evidence, known, block, size, placed, record
         self.task = _task(brief, story, evidence, page, block, size)
 
     def draw(self, before: Picture | None, complaint: str) -> Picture:
@@ -143,7 +168,7 @@ class _Drawer:
         while latest.drawings - first + 1 < rounds["picture"] + (rounds["repair"] if best.error or best.faults or complaint and latest.error else 0):
             stays = asked if not complaint else ""                              # who looks at it now did not hear why it was drawn anew, and would take that away
             try:
-                again = self.model.ask("picture", self._look_prompt(latest, stays), lambda answer: self._read_again(answer, latest, complaint), [("your picture", latest.path)] if latest.path else ())
+                again = self.model.ask("picture", self._look_prompt(latest, stays), lambda answer: self._read_again(answer, latest, complaint), [("the page", on_its_page(self.placed, latest))] if latest.path else ())
             except GaveUp:                                  # what is drawn stays; one that could not be drawn is begun anew
                 break
             if not again.code:
@@ -186,7 +211,7 @@ class _Drawer:
         return Drawing("")
 
     def _look_prompt(self, latest: Picture, stays: str = "") -> str:
-        seen = f"IT DID NOT RUN\n{latest.error}" if latest.error else "The picture it drew is above, under the name [your picture], at twice its size on the page."
+        seen = f"IT DID NOT RUN\n{latest.error}" if latest.error else "The page with the picture it drew is above, under the name [the page], at twice its size."
         measured = "\n".join([*(f"- Must be corrected: {fault}" for fault in latest.faults), *(f"- {remark}" for remark in latest.remarks),
                               *([f"- It was drawn anew for this, which has to stay: {stays}"] if stays else [])])
         return prompt("picture_again", before=self.task, code=latest.code, seen=seen, measured=measured or "- nothing")
@@ -196,21 +221,35 @@ def _task(brief: Brief, story: Story, evidence: Evidence, page: Page, block: Pic
     def said(text: str) -> str:
         return fill(text, evidence).text
 
-    words = []
-    for other in page.blocks():
-        words += ([other.text] if isinstance(other, TextBlock) else other.items if isinstance(other, BulletsBlock)
-                  else [f"{other.value} {other.label}"] if isinstance(other, NumberBlock)
-                  else [f"another picture, which shows: {other.shows}"] if isinstance(other, PictureBlock) and other.name != block.name else [])
-    named = [fact for text in [page.title, *words, block.shows, block.form] for _, _, fact in fill(text, evidence).spans]
+    around = _around(page, block)
+    named = [fact for text in [*(words for _, words in around), block.shows, block.form] for _, _, fact in fill(text, evidence).spans]
     chosen = list(dict.fromkeys([*block.facts, *named]))
     more = "\n".join(f'"{table.name}": {table.means} Columns: {", ".join(map(str, table.frame.columns))}' for table in evidence.tables.values() if table.name not in block.tables)
     rest = [name for name, fact in evidence.facts.items() if name not in chosen and fact.basis != "recalled"]        # a bare name does not say that nobody looked it up
     asked = {key: said for key, said in brief.words().items() if key != "context"}
     return prompt("picture", **asked, look="\n".join(f"- {entity.name}: {entity.color}. {entity.drawn_as}" for entity in story.look) or "(free)",
-                  title=said(page.title), words=" | ".join(map(said, words)) or "(nothing)",
+                  page="\n".join(f"- {place}: {said(words)}" if words else f"- {place}" for place, words in around),
                   shows=said(block.shows), form=said(block.form), width=size[0], height=size[1], icons=", ".join(sorted(ICONS)),
                   facts=describe_facts(evidence, chosen) + (f"\nAlso there, if needed: {', '.join(rest)}" if rest else ""),
                   tables=describe_tables(evidence, block.tables) + (f"\nAlso there, if another form needs them:\n{more}" if more else ""))
+
+
+def _around(page: Page, block: PictureBlock) -> list[tuple[str, str]]:
+    """What a reader of the page meets, in that order: where it stands, and its words. This picture has none here."""
+    around, passed = [("the title", page.title)], False
+    for band in page.bands:
+        here = any(one is block for column in band.columns for one in column.blocks)
+        for column in band.columns:
+            aside = here and not any(one is block for one in column.blocks)
+            for one in column.blocks:
+                if one is block:
+                    around.append(("your picture", ""))
+                    passed = True
+                    continue
+                words = ([one.text] if isinstance(one, TextBlock) else one.items if isinstance(one, BulletsBlock) else [f"{one.value} {one.label}"] if isinstance(one, NumberBlock)
+                         else [f"another picture, which shows: {one.shows}"] if isinstance(one, PictureBlock) else [])
+                around += [("beside it" if aside else "under it" if passed else "over it", line) for line in words]
+    return around
 
 
 def _some(items: list[str]) -> str:

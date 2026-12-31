@@ -103,6 +103,10 @@ class Face:
             self._advance[char] = self._font.getlength(char) / self.units_per_em
         return self._advance[char]
 
+    def leans_out_em(self, char: str) -> float:
+        """How far a letter such as a j reaches to the left of where it begins."""
+        return max(0.0, -self._font.getbbox(char)[0] / self.units_per_em)
+
 
 @lru_cache(maxsize=None)
 def faces(fonts: tuple[str, ...], bold: bool) -> tuple[Face, ...]:
@@ -131,6 +135,13 @@ def _face_for(char: str, fallback: tuple[Face, ...]) -> Face | None:
         if face.has(char):
             return face
     return None
+
+
+def leans_out_px(text: str, fonts: tuple[str, ...], font_size_pt: float, bold: bool) -> float:
+    """How far the first letters of its lines reach out of a box that they stand at the left edge of."""
+    firsts = {line[0] for line in text.splitlines() if line.strip()}
+    known = faces(fonts, bold)
+    return max(((_face_for(char, known) or known[0]).leans_out_em(char) for char in firsts), default=0.0) * font_size_pt / PT_PER_PX
 
 
 def text_width_px(text: str, fonts: tuple[str, ...], font_size_pt: float, bold: bool = False) -> float:

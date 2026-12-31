@@ -29,6 +29,13 @@ def _no_yes(value: Any) -> Any:
     return value
 
 
+def _bare(names: Any) -> Any:
+    """In the texts of a page a number is written {name}, and writers often put it so where its bare name is wanted. It is clear which one they mean."""
+    if not isinstance(names, list) or not all(isinstance(name, str) for name in names):
+        return names
+    return [one for name in names for one in ([slot.partition(":")[0].strip() for slot in re.findall(r"\{([^{}]*)\}", name)] or [name])]
+
+
 Count = Annotated[int, BeforeValidator(_no_yes)]
 Share = Annotated[float, BeforeValidator(lambda share: 1 if share == 0 else share), Field(gt=0)]       # writers put 0 where nothing is to be shared
 
@@ -41,7 +48,7 @@ class PictureBlock(Spec):
     shows: str = Field(min_length=1)            # what the reader sees and concludes
     form: str = Field(min_length=1)             # what is drawn and how
     tables: list[str] = Field(default_factory=list)
-    facts: list[str] = Field(default_factory=list)
+    facts: Annotated[list[str], BeforeValidator(_bare)] = Field(default_factory=list)
     share: Share = 1                            # its part of the height left in the column
 
 

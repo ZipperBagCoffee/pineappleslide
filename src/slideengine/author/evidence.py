@@ -23,8 +23,9 @@ from .standalone import chosen_digits, fact_text, number_text, printed, said_of,
 # As they are told: a design value in a file was read, not measured, and what a model knows of the world was looked up by nobody. Told apart, so that
 # no page sets a recalled figure beside one of the data as if both came from it.
 BASES = {"measured": "read from the data", "computed": "worked out from the data", "given": "told by the person who asked", "assumed": "assumed",
-         "recalled": "not in the data: general knowledge"}
+         "recalled": "a usual value, not from these data"}
 ROWS_MAX = 20_000                       # of one table: a picture draws no more
+WHOLE = 40                              # rows up to which a table is shown whole: in 8 reports results took up to 40 rows, records some hundred and more
 SLACK = 4 / 3                           # it goes back only beyond this: writing it anew for a few rows too many helps no reader
 SHEET_NAME_MAX = 31                     # Excel's limit; every table becomes a sheet
 EXACT_MAX = 2 ** 53                     # up to here a decimal number holds every whole number
@@ -263,6 +264,7 @@ def describe_facts(evidence: Evidence, names: list[str] | None = None) -> str:
 
 
 def describe_tables(evidence: Evidence, names: list[str] | None = None, rows: int = 3) -> str:
+    """The tables in words. One that holds results is shown whole: by its first rows alone nobody saw the group in which the answer was another one."""
     parts = []
     for table in evidence.tables.values():
         if names is not None and table.name not in names:
@@ -271,7 +273,7 @@ def describe_tables(evidence: Evidence, names: list[str] | None = None, rows: in
         lines = [f'"{table.name}": {table.means} ({len(frame):,} rows)']
         for column in frame.columns:
             lines.append(f"  - {column!r}: {_short(frame[column])}" + (f"   {table.columns[column]}" if column in table.columns else ""))
-        shown = frame if len(frame) <= max(rows, 12 if names is not None else rows) else frame.head(rows)
+        shown = frame if len(frame) <= WHOLE else frame.head(rows)
         lines += ["  " + ("all rows:" if len(shown) == len(frame) else "first rows:"),
                   *("    " + row for row in shown.to_csv(index=False, float_format="%.6g").splitlines())]
         parts.append("\n".join(lines))

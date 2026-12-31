@@ -117,8 +117,8 @@ pineappleslide run \
 | `--change` | What is to be otherwise in that plan, in words or as a text file |
 | `--strict` | Exit code 1 when a check of the finished files fails, or when the engine's own expert still calls something on a slide wrong or not shown |
 
-Reports on four questions, with data files of 6 to 58 MB, took Claude 30 to 58 minutes and 33 to 45 calls to the
-model each, about $9 to $16 at list prices; other questions, larger data and other models take more
+Reports on four questions, with data files of 6 to 58 MB, took Claude 40 to 95 minutes and 32 to 55 calls to the
+model each, about $10 to $25 at list prices; several in a row can use up the weekly limit of an account; other questions, larger data and other models take more
 or less, and Codex and agy do not tell a cost. Say so before you start, run it in the background, and pass on its progress: it prints one
 line per step. In the first minutes it may name `records that are not in the data and would
 settle or show more`. If you can get them, or the user has them, stop and start
@@ -152,8 +152,11 @@ by hand: let the engine change them (step 4), and the numbers can still be trace
 
 ### 3. Look at it before you hand it over
 
-1. Read `record/summary.md`. `Still open` stands right after the answer where there is
-   something: a line such as "slide 4, wrong: ..." is what the engine's own expert still
+1. Read `record/summary.md`. If it begins with `This is a draft`, the answer hangs on
+   something that the engine could not settle, every page says `Draft` in its corner, and
+   the command said so first. Tell the user before anything else, in their words: what the
+   answer hangs on, and what would settle it. Do not hand a draft over as a finished report.
+   `Still open` stands right after the answer where there is something: a line such as "slide 4, wrong: ..." is what the engine's own expert still
    objects to on that slide, with the editor's answer where there is one. Then what the
    answer hangs on, what was assumed or recalled from elsewhere without being looked up,
    what could be wrong, and which records would settle or show more. `To look at` holds what

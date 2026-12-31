@@ -61,8 +61,8 @@ MOVES, MOVED = "slideengine_moves.txt", "slideengine_moved.txt"     # inside tha
 OURS = "What slideengine has moved in the folder above this one. It is needed to put things back when a run was stopped."      # their first line: whose folder it is one sees by it
 RECALLED = "Not from this data, recalled and not looked up"
 MORE_DATA = "Records that would settle or show more"
-OPEN, CHANGED = "Still open, the gravest first", "What was changed"
-SUMMARY = ("Answer", CHANGED, OPEN, "What the answer hangs on", "Data", "Assumed, not measured", RECALLED, "Where a number comes from", "Numbers worked out while drawing", "What could be wrong", MORE_DATA,
+OPEN, CHANGED, DRAFT = "Still open, the gravest first", "What was changed", "This is a draft: the answer is not settled"
+SUMMARY = (DRAFT, "Answer", CHANGED, OPEN, "What the answer hangs on", "Data", "Assumed, not measured", RECALLED, "Where a number comes from", "Numbers worked out while drawing", "What could be wrong", MORE_DATA,
            "To look at", "How it was made")               # the parts of the summary, in their order
 BUNDLE_VERSION = 1
 READ_AS = "how it was read"                 # of a source, where the file itself does not tell which way is right
@@ -81,6 +81,8 @@ class Objection:
     page: str                                                       # its name, not its number: a page may be another one by then
     weight: str
     says: str
+    decides: bool = False                                           # the answer would be another one, or lose its ground, if this is so
+    calculation: bool = False                                       # it lies in the numbers and not only in how the page says them
 
 
 @dataclass
@@ -109,13 +111,17 @@ class Report:
         said = sorted(self.open, key=lambda one: (*EXPERT, *READER).index(one.weight))
         return list(dict.fromkeys(f"{slides.get(one.page, 'a slide that is gone')}, {one.weight}: {one.says}" for one in said if not false or one.weight in FALSE and one.page in slides))
 
+    def unsettled(self) -> list[str]:
+        """What the answer still hangs on. A report that has such a thing is a draft."""
+        return replace(self, open=[one for one in self.open if one.decides]).still_open()
+
     def typed(self) -> list[str]:
         """The numbers typed into its texts that stand for no fact. An earlier version let some of them pass, and somebody may have edited the report."""
         said = [line.partition("; name a fact")[0] for line in story_problems(self.story, self.evidence, self.known)]
         return [next((f"slide {number}{line.removeprefix(page)}" for number, name in enumerate(self.names(), start=1) if line.startswith(page := f"page {name}") and line[len(page)] in ",:"), line) for line in said]
 
     def deck(self) -> DeckSpec:
-        deck, sizes, wrong = build_deck(self.story, self.evidence, self.language, self.made)
+        deck, sizes, wrong = build_deck(self.story, self.evidence, self.language, self.made, draft=bool(self.unsettled()))
         if wrong:
             raise SpecError("the pages do not fit: " + "; ".join(f"{page}: {line}" for page, lines in wrong.items() for line in lines))
         if changed := [name for name, size in sizes.items() if tuple(self.pictures[name].size) != size]:
@@ -675,9 +681,12 @@ def summary_of(report: Report, result: ExportResult, told: dict[str, list[str]],
     evidence = report.evidence
     assumed, recalled = _by_basis(evidence, "assumed"), _by_basis(evidence, "recalled")
     worked = [f"- {picture.name}: {'; '.join(picture.unbacked)}" for picture in report.pictures.values() if picture.unbacked]
+    unsettled = report.unsettled()
+    other = [f"- {line}" for line in report.still_open() if line not in unsettled]
     parts = {
+        **({DRAFT: [f"- {line}" for line in unsettled]} if unsettled else {}),
         "Answer": [fill(report.story.answer, evidence).text],
-        **({OPEN: [f"- {line}" for line in report.still_open()]} if report.open else {}),
+        **({OPEN: other} if other else {}),
         "Data": [f"- {source['file']}: {source['rows']:,} rows, sha256 {source.get('sha256', 'not noted')}" for source in report.sources] or ["Not named."],
         "Assumed, not measured": assumed or ["Nothing."],
         **({RECALLED: recalled} if recalled else {}),
@@ -739,7 +748,7 @@ def _write_all(report: Report, folder: Path, *, verify: bool, checks: dict[str, 
         checks["reading"] = {"failures": false}
     (record / "needs_attention.json").write_text(json.dumps([asdict(item) for item in attention], ensure_ascii=False, indent=2), encoding="utf-8")
     return ExportResult(out_dir=folder, language=report.language, files=files, slide_count=len(fitted.slides), chart_count=len(report.pictures),
-                        needs_attention=attention, checks=checks)
+                        needs_attention=attention, checks=checks, unsettled=report.unsettled())
 
 
 # ---------------------------------------------------------------- one folder, and a report that stands in it already

@@ -1,8 +1,10 @@
 """Checks the finished pages and corrects what is wrong on them.
 
 Somebody who does not know the code takes the pages at their word and counts in the raw data. An expert who has that count, the facts and
-the code looks at the pages as they are drawn and names only what is wrong. An editor corrects it or takes it off, and only what changes is made
-again. What changed is counted and looked at once more, and what is wrong still is told to the person who gets the report.
+the code looks at the pages as they are drawn and names only what is wrong. Where that lies in the calculation it is done anew. An editor corrects the
+pages or takes off what is wrong, and only what changes is made again. What changed is counted and looked at once more. What is wrong still, or what the answer hangs on, is tested in the raw data, corrected where
+they bear it out, and looked at by somebody who did not correct it. What stands then is told to the person who gets the report, and a report whose
+answer hangs on it is a draft.
 
 An answer that cannot be used costs its change and not the report: the pages stay as they were, and the person is told.
 """
@@ -15,10 +17,10 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
-from .analysis import NO_TESTS, PRINTED, Findings, tested
+from .analysis import NO_TESTS, PRINTED, Findings, analyse, keep_tests, tested
 from .ask import GaveUp, Model, Unusable, need, prompt
 from .brief import Brief, describe
-from .evidence import describe_facts, describe_tables, known_numbers
+from .evidence import Evidence, describe_facts, describe_tables, differences, fill, known_numbers
 from .figures import Picture, draw_all
 from .output import COVER_NAME, FALSE, Objection, Report, look_at
 from .pages import build_deck
@@ -37,7 +39,10 @@ class Review:
     def __init__(self, model: Model, brief: Brief, findings: Findings, report: Report, record: Path) -> None:
         self.model, self.brief, self.findings, self.report, self.record = model, brief, findings, report, record
         self.data, self.words = describe(brief.sources), brief.words()
-        self.counted = NO_TESTS                             # what somebody counted of what the pages say
+        self.counted = NO_TESTS                             # what somebody counted last of what the pages say
+        self.counts: list[str] = []                         # and all that was counted of them, each with what it was about
+        self.stale: set[str] = set()                        # the pictures whose numbers were worked out anew and that nobody has drawn again yet
+        self.anew = False                                   # whether the pages still stand on numbers from before that
         self.wanted: set[str] = set()                       # the pages a person wants changed in a finished report; while one is made, none is singled out
         self.because: dict[str, str] = {}                   # what was answered to that, and why another page had to change with them
         self.told = model.told                              # what the person who gets the report has to know about its pages
@@ -73,7 +78,7 @@ class Review:
         self.wanted = {names[number - 1] for number in wishes}
         faults = [{"page": number, "weight": "missing", "what": f"{WANTED}{wish}", "instead": ""} for number, wish in wishes.items()]
         stay = [one for one in before.open if one.page not in self.wanted]
-        faults += [{"page": names.index(one.page) + 1, "weight": one.weight, "what": one.says, "instead": ""} for one in before.open if one.page in self.wanted]       # the wish may be about these
+        faults += [{"page": names.index(one.page) + 1, "weight": one.weight, "what": one.says, "instead": "", "decides": one.decides} for one in before.open if one.page in self.wanted]       # the wish may be about these
         answers = self._put_right(faults, look_at(before, folder), folder, "".join(f"\n- {line} Done: nothing, for this page was not to change; the person is told of it already"
                                                                                    for line in replace(before, open=stay).still_open()))
         self.because.update({names[number - 1]: answers[place] for place, number in enumerate(wishes, start=1)})
@@ -91,6 +96,7 @@ class Review:
             self.model.say("  the count of what the pages say does not run")
             self.counted = NO_TESTS
             self.told.append(f"Nobody counted again in the raw data what {what}: the tests that were to do it did not run")
+        self.counts.append(f"What {what if which else 'the pages said before any correction'}:\n{self.counted.rpartition(PRINTED)[2]}")
 
     def _judge(self, pages: list[Path]) -> list[dict[str, Any]]:
         findings, evidence = self.findings, self.findings.evidence
@@ -98,65 +104,116 @@ class Review:
                        facts=describe_facts(evidence), tables=describe_tables(evidence), code=findings.code, tests=findings.tested, counted=self.counted)
         return self.model.ask("expert", words, lambda answer: self._faults(answer, "faults"), _named(pages))
 
-    def _still_wrong(self, before: Report, faults: list[dict[str, Any]], answers: dict[int, str], others: str) -> list[Objection]:
-        """What is wrong on the pages after they were corrected, by an expert who sees them. Nobody changes them any more."""
-        folder, names = self.record / "pages_last", self.report.names()
+    def _still_wrong(self, before: Report, faults: list[dict[str, Any]], answers: dict[int, str], others: str, where: str = "pages_last") -> tuple[list[Objection], bool]:
+        """What is wrong on the pages after they were corrected, by an expert who sees them and did not correct them, and whether one did look."""
+        folder, names = self.record / where, self.report.names()
         pages = look_at(self.report, folder)
         if changed := [str(names.index(name) + 1) for name in changed_pages(before, self.report)]:
             listed = ", ".join(changed)
             self._count(folder, f"Count only what page {listed} says, which has changed.\n", f"slide {listed} says after the last change")
-        words = prompt("last_look", question=self.brief.question, context=self.words["context"], data=self.data, facts=describe_facts(self.findings.evidence), code=self.findings.code,
-                       counted=self.counted.rpartition(PRINTED)[2],
+        words = prompt("last_look", question=self.brief.question, context=self.words["context"], answer=fill(self.report.story.answer, self.findings.evidence).text, data=self.data, facts=describe_facts(self.findings.evidence), code=self.findings.code,
+                       tests=self.findings.tested.rpartition(PRINTED)[2], counted="\n\n".join(self.counts) or NO_TESTS,
                        earlier=_listed([{**fault, "page": names.index(name) + 1 if (name := before.names()[fault["page"] - 1]) in names else "that is gone"} for fault in faults], answers) + others)
         try:
             found = self.model.ask("last_look", words, lambda answer: self._faults(answer, "open"), _named(pages))
         except GaveUp:
             self.told.append("No expert read the pages after the last change: no usable answer came")
-            return self._open(before, faults, answers)
+            return self._open(before, faults, answers), False
         (folder / "look.json").write_text(json.dumps(found, ensure_ascii=False, indent=1), encoding="utf-8")
-        return [Objection(names[item["page"] - 1], item["weight"], item["what"]) for item in found]
+        return [Objection(names[item["page"] - 1], item["weight"], item["what"], item["decides"], item["calculation"]) for item in found], True
+
+    def _settle(self, found: list[Objection]) -> list[Objection]:
+        """What the last look found wrong, or what the answer hangs on, tested in the raw data and corrected where they bear it out. The last look errs too, so without
+        such a test nothing changes."""
+        before, findings, names = self.report, self.findings, self.report.names()
+        noted = [{"page": names.index(one.page) + 1, "weight": one.weight, "what": one.says, "instead": "", "decides": one.decides, "calculation": one.calculation} for one in found]
+        faults = [one for one in noted if one["weight"] == "wrong" or one["decides"]]
+        if not faults:
+            return found
+        self.model.say(f"  {len(faults)} statements that are still called wrong are tested in the raw data")
+        folder = self.record / "doubted"
+        pages = look_at(before, folder)
+        self._count(folder, prompt("doubted", faults=_listed(faults)), "the statements say that were still called wrong")
+        if self.counted == NO_TESTS:
+            return found
+        try:
+            self._work_out(faults)
+            answers = self._edit(faults, pages)
+        except GaveUp:
+            self._know(findings, before)
+            self.told.append("What was still wrong after the correction was not put right: no usable correction came")
+            return found
+        small = [one for one in noted if one not in faults]
+        return self._still_wrong(before, [*faults, *small], {**answers, **{len(faults) + number: "nothing yet" for number in range(1, len(small) + 1)}}, "", "pages_settled")[0]
 
     def _faults(self, answer: dict[str, Any], key: str) -> list[dict[str, Any]]:
         said, count = need(answer, key, list), len(self.report.names())
         if not all(isinstance(item, dict) and item.get("weight") in FALSE and isinstance(item.get("what"), str) and 0 < _number(item.get("page")) <= count for item in said):
             raise Unusable(f"every entry of {key!r} needs its 'page', 1 to {count}, a 'weight', \"wrong\" or \"unsupported\", and 'what'")
-        return [{"page": _number(item["page"]), "weight": item["weight"], "what": item["what"].strip(), "instead": str(item.get("instead") or "").strip()} for item in said]
+        return [{"page": _number(item["page"]), "weight": item["weight"], "what": item["what"].strip(), "instead": str(item.get("instead") or "").strip(),
+                 "decides": item.get("decides") is True, "calculation": item.get("calculation") is True} for item in said]
 
     @staticmethod
     def _open(report: Report, faults: list[dict[str, Any]], answers: dict[int, str]) -> list[Objection]:
         """These faults as nobody has settled them, each with what the editor answered. `report`: whose pages they number."""
-        return [Objection(report.names()[fault["page"] - 1], fault["weight"], fault["what"] + (f" The editor's answer: {answers[number]}" if number in answers else ""))
+        return [Objection(report.names()[fault["page"] - 1], fault["weight"], fault["what"] + (f" The editor's answer: {answers[number]}" if number in answers else ""), fault.get("decides", False))
                 for number, fault in enumerate(faults, start=1)]
 
     # -- somebody changes them
 
     def _put_right(self, faults: list[dict[str, Any]], pages: list[Path], folder: Path, others: str = "") -> dict[int, str]:
         """The pages without these faults, and what the editor answered to each, by its number. `others`: what is open on pages that were not to change, for whoever looks last."""
-        before, answers, open_ = self.report, {}, []
+        before, findings, answers, open_ = self.report, self.findings, {}, []
         (folder / "faults.json").write_text(json.dumps(faults, ensure_ascii=False, indent=1), encoding="utf-8")
         if faults:
             try:
+                self._work_out(faults)
                 answers = self._edit(faults, pages)
-                open_ = self._still_wrong(before, faults, answers, others)
+                open_, looked = self._still_wrong(before, faults, answers, others)
+                if looked and not self.wanted:                       # a person who wants a page changed asked for that and for nothing after it
+                    open_ = self._settle(open_)
             except GaveUp as error:
                 if self.wanted:                             # pages of before would pass for the answer to what somebody said
                     raise
+                self._know(findings, before)
                 self.model.say(f"  what is wrong on the pages could not be put right ({' '.join(error.problem.split())[:300]})")
                 self.told.append("What an expert found wrong on the finished pages was not put right: no usable correction came, and the pages are as they were read")
                 open_ = self._open(before, faults, {})
         self.report = replace(self.report, open=open_, left=list(dict.fromkeys(self.told)))
         return answers
 
+    def _work_out(self, faults: list[dict[str, Any]]) -> None:
+        """What is wrong with the numbers themselves, or is missing among them, goes back to whoever worked them out: an editor can only write around it."""
+        asked = [fault for fault in faults if fault.get("calculation")]
+        if not asked or self.wanted:                        # who wants a page of a finished report changed has its answer already
+            return
+        self.model.say(f"  {len(asked)} of them lie in the calculation, which is done anew")
+        try:
+            better = analyse(self.model, self.brief, self.record, (self.findings, prompt("needed", faults=_listed(asked), counted=self.counted.rpartition(PRINTED)[2])))
+        except GaveUp:
+            self._know(self.findings, self.report)
+            self.told.append("What was found wrong with the calculation could not be worked out anew: no usable answer came")
+            return
+        self.anew = better.code != self.findings.code
+        changed = _changed(self.findings.evidence, better.evidence)
+        self.stale = {name for name, picture in self.report.pictures.items() if changed & {*picture.used.get("facts", []), *picture.used.get("tables", [])}}
+        self._know(better)
+        became = "was done anew for this: its answer, facts and tables are those above" if self.anew else "was tested for this and stays as it is"
+        for fault in asked:
+            fault["instead"] = f"{fault['instead']} The calculation {became}.".strip()
+
     def _edit(self, faults: list[dict[str, Any]], pages: list[Path] | None) -> dict[int, str]:
         """What is wrong is corrected or taken off, by somebody who knows what the writer of the pages knew. Without `pages` nothing is drawn yet."""
         before, task = self.report, story_task(self.brief, self.findings)
-        words = prompt("editor", before=task, ids=", ".join(page.id for page in before.story.pages), story=as_json(before.story), faults=_listed(faults), only=self._only_these())
+        words = prompt("editor", before=task, ids=", ".join(page.id for page in before.story.pages), story=as_json(before.story), faults=_listed(faults),
+                       counted=self.counted.rpartition(PRINTED)[2], only=self._only_these())
         answers, after, redraw = self.model.ask("editor", words, lambda answer: self._changes(answer, len(faults), drawn=pages is not None), _named(pages or []))
-        after = settle(self.model, after, self.brief, self.findings, task, before.story)
+        after = settle(self.model, after, self.brief, self.findings, task, None if self.anew else before.story)         # with other numbers a page may be wrong that nobody touched
         after = _back(after, before.story, self._unasked(after))        # who made it fit may have changed another page
-        if after != before.story or redraw:
+        if after != before.story or redraw or self.stale:
             self.model.say(f"  the editor changes {sum(page not in before.story.pages for page in after.pages) + (after.cover() != before.story.cover())} pages")
             self.report = self._drawn(before, after, redraw) if pages is not None else replace(before, story=after)
+        self.anew = False
         return answers
 
     def _changes(self, answer: dict[str, Any], asked: int, *, drawn: bool) -> tuple[dict[int, str], Story, dict[str, str]]:
@@ -190,8 +247,15 @@ class Review:
         old, new = ({COVER_NAME: story.cover(), **{page.id: page for page in story.pages}} for story in (self.report.story, after))
         return [name for name in old if name not in self.wanted and not self.because.get(name) and new.get(name, old[name]) != old[name]]
 
-    def _know(self, findings: Findings) -> None:
+    def _know(self, findings: Findings, report: Report | None = None) -> None:
+        """These findings hold from now on. `report`: the one that was made from them, where a better one did not come about."""
         self.findings = findings
+        if report:
+            self.report, self.stale, self.anew = report, set(), False
+            if PRINTED in findings.tested:                  # those of the calculation that is thrown away lie there now
+                code, _, printed = findings.tested.rpartition(PRINTED)
+                keep_tests(self.record / "tests", code, printed)
+            return
         self.report = replace(self.report, evidence=findings.evidence, analysis=findings.code,
                               known=known_numbers(self.brief.question, self.brief.context, self.brief.sources, findings.evidence))
 
@@ -207,7 +271,7 @@ class Review:
             if (name := block.name) not in blocks:
                 wanted[name] = ""
                 continue
-            why = [redraw.get(name), looks and f"The report now shows these things so, in every picture that has them: {looks}",
+            why = [redraw.get(name), "Its numbers were worked out anew" if name in self.stale else "", looks and f"The report now shows these things so, in every picture that has them: {looks}",
                    _drawing(block) != _drawing(blocks[name]) and f"It shows something else now: {block.shows} Form: {block.form}"]
             if any(why) or sizes[name] != tuple(before.pictures[name].size):
                 wanted[name] = "; ".join(filter(None, why))
@@ -215,7 +279,15 @@ class Review:
             self.model.say(f"  {len(wanted)} pictures are drawn again")
         drawn = draw_all(self.model, self.brief, after, evidence, sizes, self.record / "pictures", wanted, before.pictures)
         self.told += [f"The picture {name} was to be another one, and that could not be drawn: the old one stays" for name, picture in drawn.items() if picture.old]
+        self.stale = set()
         return replace(before, story=_as_drawn(after, drawn, blocks), pictures={name: drawn.get(name) or before.pictures[name] for name in sizes})
+
+
+def _changed(before: Evidence, now: Evidence) -> set[str]:
+    """The facts and tables of before that are gone or not what they were."""
+    def one(evidence: Evidence, name: str) -> Evidence:
+        return Evidence({name: evidence.facts[name]} if name in evidence.facts else {}, {name: evidence.tables[name]} if name in evidence.tables else {})
+    return {name for name in {*before.facts, *before.tables} if differences(one(before, name), one(now, name))}
 
 
 def _back(story: Story, before: Story, names: Collection[str]) -> Story:

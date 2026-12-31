@@ -313,17 +313,17 @@ def _cell(value: Any, column: Any, year: bool = False) -> str:
     return value.strftime("%Y-%m-%d") if hasattr(value, "strftime") else str(value)
 
 
-def place_page(page: Page, evidence: Evidence, language: str, number: int, look: list[Entity]) -> PlacedPage:
-    """All elements of a page. `number` is what stands in its corner; `look` holds the colors of the things in the report.
+def place_page(page: Page, evidence: Evidence, language: str, corner: str, look: list[Entity]) -> PlacedPage:
+    """All elements of a page. `corner` is what stands in its corner; `look` holds the colors of the things in the report.
     A page without a picture is set in the largest type that fits."""
     for growth in GROWTH if not page.pictures() else (1.0,):
-        placed = _placed(page, evidence, language, number, look, growth)
+        placed = _placed(page, evidence, language, corner, look, growth)
         if not placed.wrong:
             break
     return placed
 
 
-def _placed(page: Page, evidence: Evidence, language: str, number: int, look: list[Entity], growth: float) -> PlacedPage:
+def _placed(page: Page, evidence: Evidence, language: str, said: str, look: list[Entity], growth: float) -> PlacedPage:
     placer = _Placer(page, evidence, language, look, growth)
     title, high = placer.text("title", placer.in_lines(page.title, WIDTH, SIZES["title"]), LEFT, WIDTH, SIZES["title"], "text_primary", bold=True, height=config.slot("evidence", "title").height, name="title")
     kicker, _ = placer.text("kicker", page.kicker, LEFT, WIDTH, SIZES["kicker"], "accent", bold=True, height=config.slot("evidence", "kicker").height, name="kicker")
@@ -331,7 +331,7 @@ def _placed(page: Page, evidence: Evidence, language: str, number: int, look: li
     step = head.y - section.y if page.kicker else 0
     section.y = max(0, (RULE - 1 - step - high) // 2)       # in the middle above the line. A title of three lines goes back to its writer
     title.box, kicker.box = Box(x=head.x, y=section.y + step, width=head.width, height=high), section
-    corner, _ = placer.text("page_number", str(number), 1152, 80, SIZES["page_number"], "text_secondary", align="right", height=20, name="page_number")
+    corner, _ = placer.text("page_number", str(said), 1152, 80, SIZES["page_number"], "text_secondary", align="right", height=20, name="page_number")
     corner.box, foot = Box(x=1152, y=660, width=80, height=20), [corner]
     if page.source.strip():
         source, _ = placer.text("source", page.source, LEFT, 1040, SIZES["source"], "text_secondary", height=SOURCE.height, name="source")
@@ -371,13 +371,14 @@ def _rule(name: str, y: float) -> ShapeElement:
     return ShapeElement(id=name, shape="line", box=Box(x=LEFT, y=y, width=WIDTH, height=1), line=config.color("border"))
 
 
-def build_deck(story: Story, evidence: Evidence, language: str, made: str = "") -> tuple[DeckSpec, dict[str, tuple[int, int]], dict[str, list[str]]]:
-    """The deck, the size of every picture, and what does not fit, per page id."""
+def build_deck(story: Story, evidence: Evidence, language: str, made: str = "", draft: bool = False) -> tuple[DeckSpec, dict[str, tuple[int, int]], dict[str, list[str]]]:
+    """The deck, the size of every picture, and what does not fit, per page id. A `draft` says so beside the number of every page."""
     cover, answer = place_cover(story, evidence, language, made), fill(story.answer, evidence)
     slides = [Slide(id="S01", kind="cover", layout="authored", elements=cover.elements, notes=answer.text, fact_ids=list(dict.fromkeys([*_named(cover), *(name for _, _, name in answer.spans)])))]
     sizes, wrong = {}, {"cover": cover.wrong} if cover.wrong else {}
     for number, page in enumerate(story.pages, start=2):
-        placed, notes = place_page(page, evidence, language, number, story.look), fill(page.notes, evidence)
+        corner = f"{config.phrase(language, 'deck', 'draft')} · {number}" if draft else str(number)
+        placed, notes = place_page(page, evidence, language, corner, story.look), fill(page.notes, evidence)
         sizes.update(placed.pictures)
         if placed.wrong:
             wrong[page.id] = placed.wrong

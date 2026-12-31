@@ -309,7 +309,8 @@ def check_parity(deck: DeckSpec, fits: list[textfit.Fit], out_dir: Path, record:
                 found = {n: b for n, b in item["ink"].items() if b is not None}
                 if element.text.strip() and len(found) < len(usable):
                     failures.append(f"{spot}: no text ink found in {sorted(set(usable) - set(found))}")
-                item["outside_box_px"] = {n: round(_outside(b, box), 2) for n, b in found.items()}
+                leans = textfit.leans_out_px(element.text, fonts, element.font_size_pt, element.bold)       # a line that begins with a j
+                item["outside_box_px"] = {n: round(max(0, _outside(b, box) - leans), 2) for n, b in found.items()}
                 for name, distance in item["outside_box_px"].items():
                     worst["outside_box_px"] = max(worst["outside_box_px"], distance)
                     if distance > limits["outside_box_px"]:

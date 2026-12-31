@@ -389,18 +389,19 @@ def export_from_args(args: argparse.Namespace) -> int:
 
 def _print_report(result, extra_lines: list[str] | None = None, unanswered: list[str] | None = None) -> None:
     """Say where the report is and what needs a look. `unanswered`: what the person asked and
-    the report does not say. It comes first, and such a report is not called ready."""
-    language = result.language
+    the report does not say. It comes first, and such a report is not called ready. Nor is one whose answer is not settled."""
+    language, unsettled = result.language, result.unsettled
     lines = [
         *_open_lines(unanswered or [], language),
-        config.phrase(language, "cli", "report_open" if unanswered else "report_ready", folder=result.out_dir.as_posix()),
+        *([config.phrase(language, "cli", "not_settled"), *(f"  - {line}" for line in unsettled)] if unsettled else []),
+        config.phrase(language, "cli", "report_draft" if unsettled else "report_open" if unanswered else "report_ready", folder=result.out_dir.as_posix()),
         config.phrase(language, "cli", "deck_files", n=result.slide_count),
         config.phrase(language, "cli", "data_file", n=result.chart_count),
         config.phrase(language, "cli", "script_file"),
     ]
-    if result.needs_attention:
-        lines.append(config.phrase(language, "cli", "needs_your_attention", n=len(result.needs_attention)))
-        lines.extend(f"  - {item.line()}" for item in result.needs_attention)
+    if look := [item for item in result.needs_attention if item.message not in unsettled]:
+        lines.append(config.phrase(language, "cli", "needs_your_attention", n=len(look)))
+        lines.extend(f"  - {item.line()}" for item in look)
     lines.extend(extra_lines or [])
     _write_out("\n".join(lines) + "\n")
 

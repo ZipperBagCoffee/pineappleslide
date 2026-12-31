@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.2.20 (2026-12-30)
+
+`run` settles what the answer hangs on before the report goes out, and its pages are made to be read once, from the top left to the bottom right.
+
+### Changed
+
+- Where another sound way to work out the answer would give another one, both are worked out. The page that settles the question shows both, each named by the assumption that sets it apart, and claims no more than holds for both.
+- The answer is counted a second time by the same definitions, and then with the choice on which it hangs most made in another sound way. A calculation that was changed is counted again.
+- What the check finds wrong in the numbers goes back to the calculation, and the pictures that stand on it are drawn again. What is still called wrong after the correction is tested in the raw data and corrected once more where they bear it out.
+- A report whose answer stays unsettled is a draft. It says so in the first line that the command prints, at the top of the summary and in the corner of every page.
+- The page that settles the question shows the answer first and says what would change it.
+- The pages say why the answer comes out as it does, as far as that is known, and not only how it was got and how sure it is. A page rests only on those before it.
+- What one has to know to read a picture stands over it, and what one would ask after it stands under it, in one short line. A picture answers one question; a further question gets its own page. One quantity is counted in one direction on all pages.
+- Whoever draws a picture knows what stands around it, and looks at the whole page with the picture in it instead of at the picture alone.
+- What stands out in a chart is the part of the data that the title is about, seen against the rest, and the phrase that says what it means. A number stands inside that phrase and not by itself in large type. A chart that would need an explanation is drawn in a simpler form.
+- Measures, groups and methods are named with the standard terms of the field from the calculation on.
+- A report takes longer: 40 to 95 minutes and 32 to 55 calls to the model on four questions with data files of 6 to 58 MB, where the version before took 30 to 58 minutes and 33 to 45 calls.
+- A plan made with an earlier version is worked out anew when the report is finished with this one, because the instructions have changed.
+
+### Fixed
+
+- Tables of results with up to 40 rows are shown whole to those who write and check the pages. They saw only the first rows, and a group in which the answer was another one could be missed.
+- A plan of pages in which the name of a number stands in braces where the bare name is wanted is taken as it is meant. The whole plan was sent back.
+- A line that begins with a letter such as j, which reaches a little to the left, no longer counts as standing outside its box.
+
 ## 0.2.19 (2026-12-29)
 
 `run` now knows who speaks to whom: a senior data scientist presents the answer to a technical question to colleagues who are new to the analysis. It was tried on eight questions from eight fields.

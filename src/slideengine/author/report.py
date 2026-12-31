@@ -17,7 +17,7 @@ from ..render.export import BUNDLE_DIR, RECORD_DIR, ExportResult, check_tools
 from ..specs import SpecError
 from ..verify.same import what_changed
 from .analysis import NO_TESTS, Findings, analyse, check_again
-from .ask import GaveUp, Model, model_client
+from .ask import GaveUp, Model, model_client, prompt
 from .brief import Brief, Source, read_sources, settle_titles
 from .evidence import fill, known_numbers
 from .output import (ANALYSIS_DIR, ASKED_NAME, CHANGED, CHANGES_NAME, FOUND_NAME, MORE_DATA, PLAN_NAME, READ_AS, SPENT_NAME, SUMMARY_NAME, Report, changes_in, keep_given, load_bundle,
@@ -98,6 +98,9 @@ def change_report(finished: Path, wishes: dict[int, str], out_dir: Path, *, clie
 
     def told(result: ExportResult, new: Report) -> dict[str, list[str]]:
         asked_for = {report.names()[number - 1]: because.pop(report.names()[number - 1], "") for number in wishes}
+        if bool(new.unsettled()) != bool(report.unsettled()):
+            for name in {*new.names()[1:]} - {*asked_for}:
+                because.setdefault(name, "Its corner says now that this is a draft" if new.unsettled() else "Its corner no longer says that this is a draft")
         lines[:] = what_changed(finished, result.out_dir, report, new, asked_for, because, lambda folder: write_report(report, folder, verify=False))
         return {CHANGED: [f"- {line}" for line in lines]}
     with alone(out_dir):
@@ -172,7 +175,7 @@ def _made(model: Model, brief: Brief, place: Path, tell: Callable[[str], None], 
         tell(f"  changing it for what was said to the plan: {' '.join(said.split())[:100]}")
         brief.context = f"{brief.context}\n\n{LATER}{said}".strip()
         try:
-            findings = analyse(model, brief, place / "author", (review.findings, said))
+            findings = analyse(model, brief, place / "author", (review.findings, prompt("corrected", said=said)))
             review.take_up(said, findings, settle(model, review.report.story, brief, findings, story_task(brief, findings)))
         except GaveUp as error:
             take_back(place, said)

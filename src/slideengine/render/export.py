@@ -89,6 +89,7 @@ class ExportResult:
     chart_count: int
     needs_attention: list[Attention] = field(default_factory=list)
     checks: dict[str, Any] = field(default_factory=dict)
+    unsettled: list[str] = field(default_factory=list)              # what its answer still hangs on: with such a thing it is a draft
 
 
 def failed_checks(result: ExportResult) -> list[str]:

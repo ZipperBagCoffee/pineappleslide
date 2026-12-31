@@ -6,6 +6,7 @@ line_break_unit: word           # where a line may break: word (at spaces)
 
 deck:
   notes: "Speaker notes"
+  draft: "Draft"
   data_and_checks: "Data and checks"
   passed: "Passed"
   needs_attention: "Needs attention"
@@ -115,6 +116,8 @@ methods_table:
 cli:
   report_ready: "Report ready: {folder}"
   report_open: "The report holds what the data does say: {folder}"
+  not_settled: "Draft, because the answer is not settled:"
+  report_draft: "The draft: {folder}"
   not_answered: "Not answered by this data:"
   deck_files: "  deck.html, deck.pdf, deck.pptx  ({n} slides)"
   data_file: "  deck_data.xlsx  (data for {n} charts)"

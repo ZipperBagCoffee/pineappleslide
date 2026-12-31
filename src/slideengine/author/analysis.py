@@ -50,8 +50,8 @@ class _Run:
 
 
 def analyse(model: Model, brief: Brief, record: Path, told: tuple[Findings, str] | None = None) -> Findings:
-    """Findings that the model itself judged right and sufficient after seeing them. `told`: those of a plan, and what the person who read it says of it. They are
-    answered with better code, or stay as they are."""
+    """Findings that the model itself judged right and sufficient after seeing them. `told`: those of a plan or a report, and what somebody who read it says of them.
+    They are answered with better code, or stay as they are."""
     with model.step():
         return _analysed(model, brief, record, told)
 
@@ -60,10 +60,11 @@ def _analysed(model: Model, brief: Brief, record: Path, told: tuple[Findings, st
     rounds, words, data = settings()["rounds"], brief.words(), describe(brief.sources)
     rules = prompt("analysis_code", rows_most=f"{ROWS_MAX:,}", language=words.pop("language"))
     if told:
-        held, said = told
-        code, number, wish, counted, doubts = held.code, held.runs, prompt("corrected", said=said), held.tested, held.doubts
+        held, wish = told
+        code, number, counted, doubts = held.code, held.runs, held.tested, held.doubts
     else:
         code, number, wish, counted, doubts = model.ask("analysis", prompt("analysis", data=data, rules=rules, **words), _read_code), 0, "", None, []
+    beside = code                                           # the code whose results somebody else counted
     del words["audience"]
     runs = number + rounds["analysis"]
     while number < runs + rounds["repair"]:
@@ -72,12 +73,21 @@ def _analysed(model: Model, brief: Brief, record: Path, told: tuple[Findings, st
         model.say(f"  run {number} of the analysis: " + (f"{len(run.evidence.facts)} facts, {len(run.evidence.tables)} tables" if run.sound else "has errors"))
         if not run.sound and number >= runs + rounds["repair"]:
             break                                           # another correction would not run any more
-        if run.sound and counted is None:
-            counted, doubts = _counted(model, prompt("tests", outcome=run.outcome, data=data, **words), brief, record / "tests")
+        if run.sound and (counted is None or last and beside != code):       # after the last run there is no other to judge it by
+            otherwise = "" if told or counted else prompt("tests_otherwise")        # once: every further count would find one more way to try
+            (counted, doubts), beside = _counted(model, prompt("tests", outcome=run.outcome, data=data, otherwise=otherwise, **words), brief, record / "tests"), code
         end = "This was the last run. Answer with done: true and name what stays open among the conditions." if last and run.sound else ""
         known = known_numbers(brief.question, brief.context, brief.sources, run.evidence)
-        said = model.ask("analysis", prompt("analysis_again", data=data, code=code, outcome="\n\n".join(filter(None, [run.outcome, wish, end])), counted=counted or NO_TESTS, rules=rules, **words),
-                         lambda answer: _read_verdict(answer, run, last and run.sound, known, code, number))        # noqa: B023 - asked before the loop goes on
+
+        def judged() -> Findings | str:
+            before = "(These were counted beside the results of an earlier code.)\n" * (beside != code and counted not in (None, NO_TESTS))        # noqa: B023 - asked before the loop goes on
+            return model.ask("analysis", prompt("analysis_again", data=data, code=code, outcome="\n\n".join(filter(None, [run.outcome, wish, end])),      # noqa: B023
+                                                counted=before + (counted or NO_TESTS), rules=rules, **words),     # noqa: B023
+                             lambda answer: _read_verdict(answer, run, last and run.sound, known, code, number))        # noqa: B023
+        said = judged()
+        if isinstance(said, Findings) and beside != code:   # nobody else has counted what the report would rest on
+            (counted, doubts), beside = _counted(model, prompt("tests", outcome=run.outcome, data=data, otherwise="", **words), brief, record / "tests"), code
+            said = judged() if counted != NO_TESTS else said
         if isinstance(said, Findings):                      # to its author it is right and sufficient
             if said.lacks and not told:                     # told at once: who has these records can still hand them over
                 model.say(f"  records that are not in the data and would settle or show more: {'; '.join(fill(line, run.evidence).text for line in said.lacks)}")
@@ -129,8 +139,18 @@ def _allowed(code: str, entry: str) -> str:
     return code
 
 
-def _read_code(answer: dict[str, Any]) -> str:
-    return _allowed(need(answer, "code", str), "analyse")
+def _read_code(answer: dict[str, Any], before: str = "") -> str:
+    """The code of an answer. One that corrects a code gives only what changes in it: writing all of it anew took longer than everything else."""
+    if not before or "changes" not in answer:
+        return _allowed(need(answer, "code", str), "analyse")
+    changes = need(answer, "changes", list)
+    if not changes or not all(isinstance(one, dict) and isinstance(one.get("old"), str) and one["old"].strip() and isinstance(one.get("new"), str) for one in changes):
+        raise Unusable("'changes' must hold at least one entry, each with 'old', lines of your code as they stand there, and 'new', what takes their place")
+    for number, one in enumerate(changes, start=1):
+        if (times := before.count(one["old"])) != 1:
+            raise Unusable(f"change {number}: its 'old' stands {times} times in your code. Give lines that stand there once, letter by letter, or the whole code as 'code'.\n{one['old'][:400]}")
+        before = before.replace(one["old"], one["new"])
+    return _allowed(before, "analyse")
 
 
 def _read_verdict(answer: dict[str, Any], run: _Run, last: bool, known: Known, code: str, number: int) -> Findings | str:
@@ -138,7 +158,7 @@ def _read_verdict(answer: dict[str, Any], run: _Run, last: bool, known: Known, c
     if not need(answer, "done", bool):
         if last:
             raise Unusable("There are no more runs. Answer with done: true, findings and answer, on the results you have.")
-        return _read_code(answer)
+        return _read_code(answer, code)
     if not run.sound:
         raise Unusable("These results cannot be used yet: correct what is listed under WHAT IT GAVE and answer with done: false and the code.")
     findings, conditions, said = lines(answer, "findings"), lines(answer, "conditions"), need(answer, "answer", str)

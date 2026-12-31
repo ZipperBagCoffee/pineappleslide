@@ -31,10 +31,12 @@ analysis: |
   DATA
   $data
 
-  Work it out as an expert of this field would, with its methods, its measures and its names for things. Of two ways that settle a thing take the one these
-  readers can follow, and judge like things by one rule all through. Compute also what they need to accept the answer: whether a first look at the data
-  misleads, what else could explain the result and what speaks against that, how sure the answer is, whether it holds in every part of the data and in
-  the latest, and what would change it.
+  Work it out as an expert of this field would, with its methods, its measures and its names for things, and judge like things by one rule all through.
+  An answer hangs on choices: which of two columns is right, what counts as a case, what a rule does where the question and the data are silent. Find the
+  one by which another expert would come to another answer, compute the answer both ways, and hand the two over beside each other in one table. There is
+  seldom more than one. A choice that leaves the answer as it is gets a line among the notes and no table: of ways that agree take the one these readers
+  can follow. Compute also what they need to accept the answer: whether a first look at the data misleads, what else could explain the result and what
+  speaks against that, how sure the answer is, whether it holds in every part of the data, at its ends and in the latest, and what would change it.
 
   $rules
 
@@ -49,8 +51,15 @@ analysis_code: |
   tables: what the pictures will draw, the cases themselves and not only their sums; for steps that the question describes, what each step does to real
     cases: {"short_name": {"data": a DataFrame of at most $rows_most rows, "means": "what one row is", "columns": {"column": "what it holds, unit"}}}.
   notes: what else has to be known about the numbers.
+  The names you give to measures, groups and methods in `means`, `columns`, `notes` and in the tables appear on the slides as you write them: use the
+  standard terms of this field.
   Words in $language. Imports: numpy, pandas, scipy, statsmodels, sklearn, math, statistics, datetime, collections, itertools, functools, re.
-  No files, no network, no names with a leading underscore, no eval or query. Fixed random seeds. It has to finish within a minute.
+  No files, no network, no names with a leading underscore, no eval or query. Fixed random seeds. It has to finish within a minute, and what it
+  computes never depends on the clock.
+
+tests_otherwise: |
+  Then make one choice otherwise that the colleague made and did not try otherwise: the sound one with which the answer is most likely to turn. Say whether it
+  does.
 
 analysis_again: |
   QUESTION
@@ -71,16 +80,22 @@ analysis_again: |
   THE SAME, GOT FROM THE RAW DATA BY SOMEBODY ELSE
   $counted
 
-  Are these results right, do they answer the question, and would you stand up for them before experts of this field? Then answer with JSON, every
-  number as {name of a fact}:
+  Are these results right, do they answer the question, and would you stand up for them before experts of this field? Where somebody else got another
+  number, find out in the data why, and correct your code if it is the one that is wrong: it works out every number from the tables and holds none that
+  somebody else counted. Where the data cannot tell, claim only what both numbers bear
+  out: naming the difference among the conditions does not settle it. Where another sound choice gives another answer, your code has to compute that one
+  too, in the same table, so that the slides can show both. Then answer with JSON, every number as {name of a fact}:
   {"done": true, "answer": "a short sentence or two, as you would say it aloud", "findings": ["how one gets from the question to this answer, one step in each sentence"],
    "conditions": ["what the answer depends on, and what would change it"], "lacks": ["records that are not here and would change the answer"]}
-  Else correct the code: {"done": false, "code": "the whole code"}
+  Else correct the code, only where it changes: {"done": false, "changes": [{"old": "lines of YOUR CODE, letter by letter, that stand there once", "new": "what
+  takes their place"}]}
 
   $rules
 
 tests: |
-  A colleague worked out these numbers to answer the question. Get those that decide the answer from the raw data yourself, in a way of your own.
+  A colleague worked out these numbers to answer the question. Get those that decide the answer from the raw data yourself, in a way of your own but by the
+  colleague's definitions, so that the two can be held against each other.
+  $otherwise
 
   QUESTION
   $question
@@ -137,22 +152,30 @@ story: |
 
   - The cover holds the title of the talk, a few words and no question, and the date, which the engine adds. The answer, no surer than it is, stands in the
     title of the page that settles it, and says what to do where that was asked; the speaker says it while the cover is shown.
-  - The pages after it lead from the question to the answer, on the shortest way that an expert accepts and a newcomer can follow. How the answer was
-    got, how sure it is and what would change it belong there as far as one needs them to accept it. All else that was found, and every check that left
-    the answer as it was, goes into `notes`, for the speaker. That somebody counted it a second time is no matter for a page: say what holds.
+  - The pages after it lead from the question to the answer, each resting only on those before it, on the shortest way that an expert accepts and a
+    newcomer can follow and tell in their own words. How the answer was got, why it comes out so, as far as that is known, how sure it is and what would
+    change it belong there as far as one needs them for that. All else that was found, and every check that left the answer as it was, goes into `notes`,
+    for the speaker. That somebody counted it a second time is no matter for a page: say what holds.
+  - The page that settles the question shows the answer itself, as the first thing one sees, and says what would change it. Where another sound way to work
+    it out gives another answer, it shows both, each named by the assumption that sets it apart, and its title claims no more than holds for both. Of ways
+    that agree one is enough, and the speaker can say that there are others.
   - Where the question describes steps, the first page shows the first step on real cases.
   - A page makes one point. Its title says it in one sentence, as one would say it aloud and understood without the page before, and one chart or drawing,
-    over the whole page, shows it. Two stand on a page only where one has to see them beside each other. No page says anything that another one denies.
-  - Show it with the chart and in the terms that this field uses for it, methods by their own names, and use one name for one thing on all pages.
-  - A page is a title and a picture. What you would add while you show it goes into `notes`. One short line stands under the picture where these readers would
-    have to ask: why this shows what the title says, which rule or assumption it rests on, what a thing is that they cannot know. It says nothing that the
-    title, the picture or an earlier page says already.
+    over the whole page, shows it and answers one question, instead of packing several comparisons into one picture. A further question that the answer needs
+    gets its own page, the simpler one first. Two pictures stand on a page only where one has to see them beside each other. No page says anything that
+    another one denies, and a page that weakens an earlier one says so.
+  - Show it with the chart and in the terms that this field uses for it, methods by their own names, columns of the data by what they hold. Use one name for
+    one thing on all pages, and count one quantity in one direction: a loss on one page is not the share that is left on another.
+  - A page is a title and a picture, and is read once, from the top left to the bottom right. Where these readers would still have to ask, choose the one
+    thing they would ask first and answer it in one short line, at the place where they need it: over the picture if they cannot read the picture without
+    it (what is counted, which rule decides, what a term means), else under it (why this is so, where it stops holding). All else that you would say while
+    you show the page goes into `notes`. The line says nothing that the title, the picture or an earlier page says already.
   - Choose the kind of chart, and leave to whoever draws it how it is done.
   - A workbook with all the tables above goes out with the slides. What one looks up, such as which cases belong to a group, is found there: such a page
     shows what the list comes to and says that the workbook has it.
 
-  THE LAYOUT. A page is a stack of bands, a band a row of columns whose widths add up to 12, a column a stack of blocks. Words take the height they
-  need, pictures all that is left; `share` divides it. `look` gives a thing that comes back one color (blue, orange, green, purple, gold, red, muted, ink).
+  THE LAYOUT. A page is a stack of bands, a band a row of columns whose widths add up to 12, a column a stack of blocks, from the top down. Words
+  take the height they need, pictures all that is left; `share` divides it. `look` gives a thing that comes back one color (blue, orange, green, purple, gold, red, muted, ink).
 
   Answer with JSON:
   {"title": "the title of the talk", "answer": "the answer, a short sentence or two, for the speaker",
@@ -161,7 +184,7 @@ story: |
     "source": "the data, as short as under a chart in a newspaper", "notes": "what the speaker says beside it"}]}
   The blocks:
     {"kind": "picture", "name": "short_name", "shows": "what one compares in it, in a few words", "form": "the kind of chart or drawing, in a few words", "tables": ["..."], "facts": ["a number that has to be written in it"], "share": 1}
-    {"kind": "text", "text": "one short line, where they would have to ask", "tone": "small"}
+    {"kind": "text", "text": "the one thing they would ask first, in a short line", "tone": "small"}
     {"kind": "table", "table": "...", "columns": [{"column": "...", "title": "...", "unit": "", "digits": 1}], "rows": 6, "strong": null}
     {"kind": "table", "columns": [{"title": "..."}, {"title": "..."}], "cells": [["...", "{name}"], ["...", "..."]], "strong": "the first cell of the row that matters, or null"}
 
@@ -184,11 +207,12 @@ picture: |
 
   READERS: $audience
   THE REPORT answers: $question
-  Colors, the same in every picture: $look
+  Colors, the same in every picture, and paler where the title is not about the thing: $look
 
-  THE PAGE says: $title
-  Beside the picture stands: $words
-  THE PICTURE shows: $shows
+  THE PAGE, from the top
+  $page
+
+  YOUR PICTURE shows: $shows
   Its form: $form
   Take another form if it shows this better.
   Size: $width x $height px.
@@ -221,8 +245,15 @@ picture: |
     green_light, purple_light, gold_light, red_light (fills).
   You may import numpy, pandas, scipy, math, matplotlib. No files, no savefig, no names with a leading underscore, no eval.
 
-  No title: the page has one, and what it says is not written again. Draw and label only what these readers need to see this, the way a good figure of this
-  field does, in $language, 12 pt or more. What they could not know gets a few words at its place. Numbers come from `facts` or are worked out from `tables`.
+  The page is read once, from the top left to the bottom right, and what is strongest is seen first. Let that be the part of the data that the title is
+  about, its line, gap or bars, seen against the rest, which stays but quieter. Of the words, let the phrase stand out that says at this place what one sees
+  there and what it means for the title. A number is part of that phrase and no larger, read with what it counts and what it is compared with; all other
+  words are quieter. A name stands at the thing it names, where the eye meets it first. Parts stand in the order in which the title names them; a natural
+  order, such as time, steps or size, stays.
+  The chart explains, not words in it: where it would have to say how it is read, draw a simpler one, and leave remarks to the speaker. No title: the page
+  has one, and what the page says around the picture is not written again. Draw and label only what these readers need to see this, the way a good figure
+  of this field does, in $language, 12 pt or more. What they could not know gets a few words at its place. Numbers come from `facts` or are worked out
+  from `tables`.
   Answer with JSON: {"code": "the Python code", "other_form": null, or for another form {"form": "what is drawn", "shows": "what one sees in it, numbers as {name of a fact}"}}
 
 picture_again: |
@@ -236,9 +267,11 @@ picture_again: |
   MEASURED BY THE ENGINE
   $measured
 
-  Look at it as one of its readers. What keeps them from seeing at once what the title says? What lies on something else, or so close that one looks
-  twice? Name first what can go: what is said twice, and what one needs neither to read the chart nor to believe the title. Then draw it again without
-  that, or in another form, and add no words that explain it.
+  Read the page once as one of its readers does, from the title on. Name first what can go: what is said twice, what the speaker can say, and what one needs
+  neither to read the chart nor to judge the title. Does the eye meet first the part of the data that the title is about, seen against the rest, and then
+  the phrase that says what it means, or a number by itself? Where does it have to go back, or search for what a mark or a color means? What lies on
+  something else, or so close that one looks twice? Then draw it again without what can go and with the rest where the eye needs it, or in another form, and
+  add no words that explain it. The data behind the title stay, how sure they are and what limits it.
   Answer with the same JSON, "goes": ["what went"] before the whole code, or {"code": null} if nothing is worth changing.
 
 # ---------------------------------------------------------------- 4. the finished pages
@@ -297,9 +330,12 @@ expert: |
   WHAT THE PAGES SAY, COUNTED IN THE RAW DATA BY SOMEBODY ELSE
   $counted
 
+  Begin with what others counted. Where they got another number, another cause or another answer than the pages, that is a fault, unless you can say from
+  the data why it is none.
   Name only what is wrong: a statement that is false or that nothing here supports, a title that its picture does not show, a picture that these readers
-  would misread, two pages that do not agree, a page that the answer does not need. What could be added or said more carefully is not wrong. Mostly there is little or nothing.
-  Answer with JSON: {"faults": [{"page": 2, "weight": "wrong" or "unsupported", "what": "what is wrong, and what a reader would believe", "instead": "what holds"}]}
+  would misread, two pages that do not agree, a page that the answer does not need. What could be added or said more carefully is not wrong.
+  Answer with JSON: {"faults": [{"page": 2, "weight": "wrong" or "unsupported", "what": "what is wrong, and what a reader would believe", "instead": "what holds",
+   "calculation": true if numbers have to be worked out otherwise, or something more has to be, to put it right, else false}]}
 
 editor: |
   $before
@@ -309,12 +345,32 @@ editor: |
 
   WHAT IS WRONG WITH THEM
   $faults
+
+  COUNTED IN THE RAW DATA BY SOMEBODY ELSE
+  $counted
   $only
-  Put it right by changing or taking away, not by adding words. The readers know nothing of these checks: a page says what holds, not that it was counted
-  again. Answer with JSON that holds only what changes:
+  Put it right by changing or taking away, not by adding words. What was worked out anew for a remark is shown on the page that the remark is about. If
+  the answer is another one now, change "answer" too, and every page that says the old one. A remark that this count speaks against, or was to test and does not bear out, changes nothing:
+  say so in your decision. The readers know nothing of these checks: a page says what holds, not that it was counted again. Answer with JSON that holds only what changes:
   {"decisions": [{"remark": 1, "change": "what you did about it, or why nothing"}],
    "pages": [complete changed pages under their ids; a picture that stays needs only its "kind" and "name"], "order": [the ids of all pages that stay, if one goes],
    "title": "...", "answer": "...", "redraw": {"picture_name": "what has to change in it"}}
+
+needed: |
+  SOMEBODY WHO READ THE FINISHED PAGES AND COUNTED IN THE RAW DATA SAYS OF THIS CALCULATION
+  $faults
+
+  WHAT THEY COUNTED
+  $counted
+
+  Test it in the data. Where it holds, correct the calculation or add what is missing, as facts and tables that the slides can show, and nothing beyond that.
+  What stays what it is keeps its name. If the answer changes with it, give the new answer.
+
+doubted: |
+  Somebody says that these statements are false or that nothing supports them:
+  $faults
+  Test only these, and print for each whether the data bear out the page or the remark. Go by the rule that the page itself names; where the remark is about
+  that rule, or about a choice with which the answer turns, do it both ways and print both.
 
 only_these: |
   Change only page $pages, as it is asked for. Every other page stays as it is; if one would be false beside the change, change it too and say why:
@@ -329,6 +385,9 @@ last_look: |
   WHAT THE PERSON ADDED
   $context
 
+  WHAT THE SPEAKER ANSWERS while the cover is shown
+  $answer
+
   DATA
   $data
 
@@ -338,11 +397,17 @@ last_look: |
   THE CODE
   $code
 
+  TESTS OF THE ANSWER ON THE RAW DATA
+  $tests
+
   WHAT THE PAGES SAY, COUNTED IN THE RAW DATA BY SOMEBODY ELSE
   $counted
 
   WHAT WAS TO BE PUT RIGHT, and what was done about it
   $earlier
 
-  What on them is still false, or was asked for and not done? It is told to the person who gets the report, and nobody changes the pages any more.
-  Answer with JSON: {"open": [{"page": 3, "weight": "wrong" or "unsupported", "what": "one sentence"}]}
+  What on them is still false, or was asked for and not done? A count by another rule than the page's own does not make the page false, unless that rule is
+  the better one or the answer turns with it. It is told to the person who gets the report.
+  Answer with JSON: {"open": [{"page": 3, "weight": "wrong" or "unsupported", "what": "one sentence",
+   "decides": true if the answer would be another one or lose its ground if this is so, else false,
+   "calculation": true if numbers have to be worked out otherwise, or something more has to be, to put it right, else false}]}
