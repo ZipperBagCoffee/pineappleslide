@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.22 (2027-01-01)
+
+### Changed
+
+- The skill begins with the three steps that are skipped most easily: say how long a report takes and how much usage, before it starts and again when it runs; show the plan where the user can be asked; look at every page when it is done and write one line for each into `page_check.md`, what the picture shows and whether the words on the page say the same.
+- The skill and the README also say what reports on a small table took: 21 and 35 minutes, about $7 and $11.
+
 ## 0.2.21 (2026-12-31)
 
 ### Changed

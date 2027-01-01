@@ -37,6 +37,21 @@ details are in the speaker notes, the workbook and the record.
 | `record/author/tests.py`, `tests.txt` | How the numbers of the answer were counted a second time in the raw data, by somebody who did not work them out, and what came out |
 | `record/analysis/analysis.py` | Works out every number again from the data kept beside it |
 
+## Must Do
+
+These steps are skipped most easily. Each leaves something to look at. One that does not
+apply is left out with its reason.
+
+- M1: Before the first `run`, also one with `--plan`, tell the user how long the whole report takes and
+  how much of their usage ([Run it](#2-run-it)), and say both again in the reply that tells them it is
+  running: what stands before a command is easily missed. Leaves: both numbers in that reply
+- M2: Where the user can be asked and does not want the report at once, stop at `--plan` and show them
+  the answer, what it assumes and the titles ([Look at the plan first](#look-at-the-plan-first)). Leaves: `record/plan.md`, and their answer
+- M3: When the report is done, read `record/summary.md` and look at every page of `deck.pdf`: what the
+  picture shows, and whether the words on the page say the same
+  ([Look at it before you hand it over](#3-look-at-it-before-you-hand-it-over)). Leaves: `page_check.md`
+  beside `deck.pdf` with one line for each page, and every open point in your answer to the user
+
 ## Start it
 
 No setup by the user. Call the launcher with Python 3.11 or newer; on first use
@@ -121,8 +136,9 @@ pineappleslide run \
 | `--strict` | Exit code 1 when a check of the finished files fails, or when the engine's own expert still calls something on a slide wrong or not shown |
 
 Reports on four questions, with data files of 6 to 58 MB, took Claude 40 to 95 minutes and 32 to 55 calls to the
-model each, about $10 to $25 at list prices; several in a row can use up the weekly limit of an account; other questions, larger data and other models take more
-or less, and Codex and agy do not tell a cost. Say so before you start, run it in the background, and pass on its progress: it prints one
+model each, about $10 to $25 at list prices; two reports on a table of 2 MB took 21 and 35 minutes, 42 and 53 calls, about $7 and
+$11. Several in a row can use up the weekly limit of an account; other questions, larger data and other models take more
+or less, and Codex and agy do not tell a cost. Say so before the first `run`, also one with `--plan`, and again in the reply that tells the user it is running. Start it in the background, and pass on its progress: it prints one
 line per step. In the first minutes it may name `records that are not in the data and would
 settle or show more`. If you can get them, or the user has them, stop and start
 again with them in a new folder; else let it go on. If it stops (a usage limit, the network, sleep), start the
@@ -165,9 +181,11 @@ by hand: let the engine change them (step 4), and the numbers can still be trace
    what could be wrong, and which records would settle or show more. `To look at` holds what
    else the engine could not settle; "nobody ..." names a check that did not take place.
    Look at all of these yourself.
-2. Look at every page of `deck.pdf` as someone who does not know the subject.
-   Do the titles alone lead from the question to the answer? Does each picture
-   show what its title says?
+2. Look at every page of `deck.pdf` as someone who does not know the subject, and write one line
+   for each into `page_check.md` beside it: first what the picture shows, read from the picture
+   alone, then whether the title, the legend and the words beside it say the same. Do the titles
+   alone lead from the question to the answer? Have what does not agree put right (step 4), or
+   tell the user.
 3. Compare the assumptions with what the user knows. A wrong one is the most
    common reason for a wrong answer.
 
