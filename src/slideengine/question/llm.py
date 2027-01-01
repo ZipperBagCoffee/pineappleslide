@@ -226,7 +226,7 @@ class AgyCliClient(CliClient):
     def __init__(self, settings: dict[str, Any] | None = None) -> None:
         super().__init__(settings)
         self.asking = threading.Lock()
-        self.own_home: bool | None = None           # whether it is still signed in with a home folder that holds nothing
+        self.own_home: bool | None = None           # whether it is still signed in to the same account with a home folder that holds nothing
 
     def prepared(self, executable: str, prompt: str, images: Images, folder: Path) -> tuple[list[str], str, dict[str, str]]:
         (agents := folder / WORK / ".agents" / "agents").mkdir(parents=True)
@@ -249,11 +249,15 @@ class AgyCliClient(CliClient):
         ], "".join(json.dumps({"event": "user", "message": {"role": "user", "content": [{"type": "text", "text": text}]}}) + "\n" for text in messages), {**home, "AGY_CLI_DISABLE_AUTO_UPDATE": "true"}
 
     def _home(self, executable: str, folder: Path) -> dict[str, str]:
-        """The home folder of a call: one that holds nothing. Where the sign-in lies in the person's own, that has to do."""
+        """The home folder of a call: one that holds nothing. Where the sign-in lies in the person's own, that has to do, and also where agy would
+        go on with another account without it: one from an earlier sign-in may still be kept outside the home folder."""
         home = {name: str(folder / "home") for name in ("HOME", "USERPROFILE")}
+
+        def status(place: dict[str, str]) -> subprocess.CompletedProcess[str]:
+            return run_tool([executable, "login", "--status"], "", folder, {**os.environ, **place}, 60)
         with self.asking:
             if self.own_home is None:
-                self.own_home = run_tool([executable, "login", "--status"], "", folder, {**os.environ, **home}, 60).returncode == 0
+                self.own_home = (empty := status(home)).returncode == 0 and status({}).stdout == empty.stdout      # it names the account
         return home if self.own_home else {}
 
     def limits(self) -> str:
@@ -265,7 +269,7 @@ class AgyCliClient(CliClient):
                 empty = self._home(executable, Path(folder))
             except (OSError, subprocess.TimeoutExpired):    # the first call tells it better
                 return ""
-        return "" if empty else ("agy finds its sign-in only in your home folder here. So what you have set up there for agy, such as rules, plugins and memory, goes along with every "
+        return "" if empty else ("agy is signed in to your account only with your own home folder here. So what you have set up there for agy, such as rules, plugins and memory, goes along with every "
                                  "call and may color the report. --llm claude and --llm codex leave such things out")
 
     def answer(self, done: subprocess.CompletedProcess[str], task: str, images: Images, words: str) -> tuple[str, dict[str, Any]]:

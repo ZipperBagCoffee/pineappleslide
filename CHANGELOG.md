@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.23 (2027-01-01)
+
+### Fixed
+
+- `--llm agy` uses the account you are signed in to. The engine starts `agy` with an empty home folder, so that your rules and plugins stay out of the report; on a computer that still keeps an earlier sign-in, `agy` went on with that other account there, and with its usage limit. Where the two are not the same, the engine now takes your own home folder and says that your setup goes along.
+
 ## 0.2.22 (2027-01-01)
 
 ### Changed
