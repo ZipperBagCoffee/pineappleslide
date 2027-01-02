@@ -48,8 +48,10 @@ def read_facts(book):
     """The sheet Facts: single numbers with the way they are written on the slides."""
     rows = pd.read_excel(book, sheet_name="Facts", dtype=object, keep_default_na=False, na_values=[""])
     rows = rows.astype(object).where(rows.notna(), None).to_dict("records")
-    return {row["name"]: types.SimpleNamespace(value=None if row["value"] is None else float(row["value"]), text=row["written"] or "",
-                                               number=row["number"] or "", unit=row["unit"] or "", means=row["means"] or "") for row in rows}
+    def number(held):
+        return None if held is None else float(held)
+    return {row["name"]: types.SimpleNamespace(value=number(row["value"]), text=row["written"] or "", number=row["number"] or "", unit=row["unit"] or "", means=row["means"] or "",
+                                               part=number(row.get("part")), whole=number(row.get("whole"))) for row in rows}
 
 
 def read_given(folder):
@@ -95,16 +97,43 @@ def plain(value):
     return value.isoformat() if hasattr(value, "isoformat") else str(value)
 
 
+def share_of(fact):
+    """(part, whole, what is counted) of a fact that is a share of something, as the analysis hands it over: 90, 200 and "patients". None where it is no such share."""
+    if fact.get("part") is None and fact.get("whole") is None:
+        return None
+    return fact.get("part"), fact.get("whole"), printed(str(fact.get("what") or "").strip())
+
+
 def said_of(fact):
-    """(value, unit, text) of a fact as the analysis hands it over. A date, a clock time or a name is all text and has no value."""
+    """(value, unit, text) of a fact as the analysis hands it over. A date, a clock time or a name is all text and has no value. A share is worked out from its two counts."""
+    if share := share_of(fact):
+        return 100 * share[0] / share[1], "%", ""
     value, unit, text = fact.get("value"), printed(str(fact.get("unit") or "").strip()), printed(str(fact.get("text") or "").strip())
     return (None, unit, text or value.strip()) if isinstance(value, str) else (value, unit, text)
 
 
-def written(value, unit, digits, text):
+def written(value, unit, digits, text, share=None):
     """A fact as a slide writes it. Beside a value its text counts only where it is a year or a code with the same digits: 2011, not 2,011."""
+    if share:
+        return share_text(share, digits)
     names = bool(re.fullmatch(r"\d+", text)) and not unit and value == int(text)
     return text if value is None or names else fact_text(value, unit, chosen_digits(value, digits))
+
+
+def share_text(share, digits=None, named=True):
+    """A share as a slide writes it, never without the two counts it comes from: 90/200 patients (45%). Without `named` what they count is left out."""
+    part, whole, what = share
+    value = 100 * part / whole
+    digits = chosen_digits(value, digits) if 0 < part < whole else 0       # nobody says 100.0% of them
+    while 0 < part < whole and round(value, digits) in (0, 100):        # 35/79,302 are 0.04% and not 0.0%
+        digits += 1
+    for more in range(4):                                                # 120.5/500 USD are 24.1%, but 120/500 are not
+        places = [0 if float(count).is_integer() else usual_digits(count) + more for count in (part, whole)]
+        if round(100 * round(part, places[0]) / (round(whole, places[1]) or whole), digits) == round(value, digits):
+            break
+    counts = "/".join(number_text(count, place) for count, place in zip((part, whole), places))
+    gap = "" if len(what) == 1 and "가" <= what <= "힣" else " "      # 90/200명
+    return f"{counts}{gap + what if named and what else ''} ({fact_text(value, '%', digits)})"
 
 
 def number_text(value, digits):

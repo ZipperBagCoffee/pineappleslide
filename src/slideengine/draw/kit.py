@@ -185,7 +185,7 @@ class Kit:
             raise KeyError("there is no pictogram %r; there are: %s" % (name, ", ".join(sorted(self.style["icons"]))))
         ax, left, top = on or self.front, x - size / 2, y + size / 2
         if anchor == "bottom":
-            x0, y0, x1, y1 = self._seen(self.style["icons"][name])
+            x0, y0, x1, y1 = self.ink_box(self.style["icons"][name])
             size = min(size / (y1 - y0), 1.25 * size / (x1 - x0))
             left, top = x - (x0 + x1) / 2 * size, y + y1 * size
         for kind, inked, *numbers in self.style["icons"][name]:
@@ -213,14 +213,15 @@ class Kit:
         angles = [math.radians(start + (end - start) * step / 48) for step in range(49)]
         return thick, [(cx + rx * math.cos(a), cy + ry * math.sin(a)) for a in angles]
 
-    def _seen(self, parts):
+    @staticmethod
+    def ink_box(parts):
         """What the ink of a pictogram covers of the unit box: left, top, right, bottom."""
         spots = []
         for kind, inked, *numbers in parts:
             if not inked:
                 continue
             if kind in ("line", "arc"):
-                thick, points = self._stroke(kind, numbers)
+                thick, points = Kit._stroke(kind, numbers)
                 sides = [((d - b) / math.hypot(c - a, d - b), (a - c) / math.hypot(c - a, d - b)) for (a, b), (c, d) in zip(points, points[1:])]
                 for spot, (ax, ay), (bx, by) in zip(points, sides[:1] + sides, sides + sides[-1:]):       # at a corner the edges meet farther out
                     out = thick / 2 / (1 + ax * bx + ay * by)

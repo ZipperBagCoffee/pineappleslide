@@ -18,7 +18,7 @@ import numpy as np
 import pandas as pd
 
 from .brief import Source
-from .standalone import chosen_digits, fact_text, number_text, printed, said_of, shaped, written
+from .standalone import chosen_digits, fact_text, number_text, printed, said_of, share_of, share_text, shaped, written
 
 # As they are told: a design value in a file was read, not measured, and what a model knows of the world was looked up by nobody. Told apart, so that
 # no page sets a recalled figure beside one of the data as if both came from it.
@@ -63,10 +63,20 @@ class Fact:
     means: str
     basis: str
     text: str                           # as it is written on a page, unit included
+    part: float | None = None           # of a share: how many they are, ...
+    whole: float | None = None          # ... of how many
+    what: str = ""                      # what these two count
+    of: str = ""                        # of any other percentage: what it is a percentage of
+
+    @property
+    def share(self) -> tuple[float, float, str] | None:
+        return None if self.whole is None else (self.part, self.whole, self.what)
 
     @property
     def number(self) -> str:
-        """As written, without the unit."""
+        """As written, without the unit. A share keeps its two counts and leaves out what they count."""
+        if self.share:
+            return share_text(self.share, self.digits, named=False)
         return self.text if self.value is None or self.text != fact_text(self.value, self.unit, self.digits) else number_text(self.value, self.digits)
 
 
@@ -86,7 +96,7 @@ class Evidence:
 
     def for_code(self) -> dict[str, dict[str, Any]]:
         """Facts as the code of a picture gets them."""
-        return {fact.name: {"value": fact.value, "text": fact.text, "number": fact.number, "unit": fact.unit, "means": fact.means}
+        return {fact.name: {"value": fact.value, "text": fact.text, "number": fact.number, "unit": fact.unit, "means": fact.means, "part": fact.part, "whole": fact.whole}
                 for fact in self.facts.values()}
 
 
@@ -132,8 +142,11 @@ def _listed(value: Any) -> list:
 
 def _fact(name: str, entry: dict[str, Any]) -> tuple[Fact | None, list[str]]:
     """One fact, or None when it holds nothing that can be written, and what is wrong with it."""
-    (value, unit, text), faults = said_of(entry), []
-    means, basis = (printed(str(entry.get(key) or "").strip()) for key in ("means", "basis"))
+    share, faults = share_of(entry), []
+    if share and (fault := _share_fault(entry, share)):
+        return None, [fault]
+    value, unit, text = said_of(entry)
+    means, basis, of = (printed(str(entry.get(key) or "").strip()) for key in ("means", "basis", "of"))
     if not _NAME.match(name):
         faults.append("a name is made of letters, digits and _ and starts with a letter")
     if value is None and not text:
@@ -154,7 +167,31 @@ def _fact(name: str, entry: dict[str, Any]) -> tuple[Fact | None, list[str]]:
     digits = chosen_digits(value, entry.get("digits"))
     if value.is_integer() and (basis in ("given", "assumed") or (value, unit) == (100, "%")):       # nobody says "within 1.0 years" or "100.0% of them"
         digits = 0
-    return Fact(name, value, unit, digits, means, basis, written(value, unit, digits, text)), faults
+    said = written(value, unit, digits, text, share)
+    if share:
+        return Fact(name, value, unit, digits, means, basis, said, float(share[0]), float(share[1]), share[2]), faults
+    return Fact(name, value, unit, digits, means, basis, said, of=of), faults
+
+
+def _share_fault(entry: dict[str, Any], share: tuple[Any, Any, str]) -> str:
+    """Why a share cannot be worked out from its two counts, or "" when it can."""
+    part, whole, what = share
+    if not all(isinstance(count, (int, float)) and not isinstance(count, bool) for count in (part, whole)):
+        return "a share needs 'part' and 'whole', each one number"
+    if not 0 <= part <= whole or not whole:
+        return f"'part' is {part} and 'whole' is {whole}: a part is not below 0 nor above its whole, and the whole is not 0"
+    if not what:
+        return "say in 'what' what 'part' and 'whole' count, such as patients or hours"
+    value, said = 100 * part / whole, entry.get("value")
+    if isinstance(said, (int, float)) and not isinstance(said, bool) and abs(said - value) > 0.5 * 10.0 ** -chosen_digits(value, entry.get("digits")) + 1e-9:
+        return f"'value' says {said}, but 'part' is {value:.6g}% of 'whole': leave 'value' out, or correct the counts"
+    return ""
+
+
+def of_nothing(evidence: Evidence) -> list[str]:
+    """The percentages worked out from the data of which nobody could say what they are a percentage of."""
+    return [f"fact {name}: {fact.text} of what? A share of a whole, whether of patients, tests, hours or money, has 'part', 'whole' and 'what' in the place of 'value' and 'unit'; any other percentage says in 'of' what it is a percentage of"
+            for name, fact in evidence.facts.items() if fact.basis in ("measured", "computed") and _SHARE.search(fact.unit) and not (fact.share or fact.of)]
 
 
 def _says(text: str, value: float, unit: str) -> bool:
@@ -260,7 +297,7 @@ def differences(first: Evidence, second: Evidence, *, exact: bool = False) -> li
 
 def describe_facts(evidence: Evidence, names: list[str] | None = None) -> str:
     chosen = [fact for fact in evidence.facts.values() if names is None or fact.name in names]
-    return "\n".join(f"{{{fact.name}}} = {fact.text}   {fact.means} [{BASES.get(fact.basis, fact.basis)}]" for fact in chosen) or "(none)"     # it is told before it is corrected
+    return "\n".join(f"{{{fact.name}}} = {fact.text}   {fact.means} [{BASES.get(fact.basis, fact.basis)}{f'; in % of {fact.of}' if fact.of else ''}]" for fact in chosen) or "(none)"     # it is told before it is corrected
 
 
 def describe_tables(evidence: Evidence, names: list[str] | None = None, rows: int = 3) -> str:
@@ -331,7 +368,9 @@ _NEXT_WORD = r"[^\S\n]+"                                                     # n
 
 def _says_unit_itself(after: str, fact: Fact) -> bool:
     """Whether the words behind a fact say its unit once more, of the same thing, as in "the {n} undated mapped deaths": it was printed as "the 578 deaths undated mapped deaths".
-    Only words that describe the thing stand between them. "{n} and 12 other deaths" speaks of two things."""
+    Only words that describe the thing stand between them. "{n} and 12 other deaths" speaks of two things. Behind a share it may also be "of the patients"."""
+    if fact.share:
+        return bool(fact.what) and re.match(rf"{_NEXT_WORD}(?:(?:of|all|the|these|those){_NEXT_WORD})*{re.escape(fact.what)}{_ENDS}", after) is not None
     if fact.unit in ("%", "‰", "°"):
         return after.startswith(fact.unit) and fact.text.endswith(fact.unit)
     if not fact.text.endswith(f" {fact.unit}") or len(fact.unit) < 2 or fact.unit in _JOINING:             # "12 A" and "4 in" repeat no word
@@ -457,9 +496,9 @@ _PERCENT_ON = re.compile(rf"(?i) ?{_PERCENT}")              # behind a number
 
 
 def unbacked(texts: list[str], evidence: Evidence, tables: list[str], known: Known) -> list[str]:
-    """Texts of a drawn picture with a number that is neither the value of a fact, nor that of a cell of its tables, nor a known name.
+    """Texts of a drawn picture with a number that is neither the value of a fact or one of its two counts, nor that of a cell of its tables, nor a known name.
     They may be right (a difference worked out in the code), so they are shown to the model and kept in the record."""
-    values = [np.array([fact.value for fact in evidence.facts.values() if fact.value is not None], dtype=float)]
+    values = [np.array([held for fact in evidence.facts.values() for held in (fact.value, fact.part, fact.whole) if held is not None], dtype=float)]
     values = np.concatenate(values + [cells for name in tables if name in evidence.tables for _column, cells in _numbers(evidence.tables[name].frame)])
     said = {_bare(number) for fact in evidence.facts.values() if fact.value is None for number in _NUMBER.findall(fact.text)}
 

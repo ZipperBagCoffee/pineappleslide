@@ -42,8 +42,8 @@ from .ask import Unusable, settings
 from .evidence import BASES, Evidence, Known, Table, differences, fill, read_evidence, told_by_tables
 from .figures import Picture, measured, picture_style
 from .pages import build_deck
-from .standalone import (analysed, chosen_digits, fact_text, kinds_of, number_text, plain, printed, read_facts, read_given, read_table, said_of, shaped, usual_digits,
-                         with_unit, written)
+from .standalone import (analysed, chosen_digits, fact_text, kinds_of, number_text, plain, printed, read_facts, read_given, read_table, said_of, shaped, share_of, share_text,
+                         usual_digits, with_unit, written)
 from .story import NAME, PictureBlock, Story, TableBlock, read_story, story_problems
 from .turns import alone
 
@@ -355,7 +355,7 @@ def write_workbook(report: Report, path: Path) -> None:
     pictures = pd.DataFrame(drawn, columns=["picture", "slide", "slide title", "what it shows", "tables", "facts", "form", "numbers worked out while drawing"])
     meanings = pd.DataFrame([{"sheet": table.name, "column": column, "holds": table.columns.get(column, ""), "sheet means": table.means if first == 0 else ""}
                              for table in evidence.tables.values() for first, column in enumerate(table.frame.columns)], columns=["sheet", "column", "holds", "sheet means"])
-    facts = pd.DataFrame([{"name": fact.name, "value": fact.value, "unit": fact.unit, "written": fact.text, "number": fact.number, "means": fact.means,
+    facts = pd.DataFrame([{"name": fact.name, "value": fact.value, "unit": fact.unit, "part": fact.part, "whole": fact.whole, "of what": fact.what or fact.of, "written": fact.text, "number": fact.number, "means": fact.means,
                            "basis": BASES.get(fact.basis, fact.basis), "used on": ", ".join(used.get(fact.name, [])),
                            "same number from a table on": ", ".join(drawn_from.get(fact.name, [])), "only in the notes of": ", ".join(noted.get(fact.name, []))}
                           for fact in evidence.facts.values()])
@@ -424,7 +424,7 @@ def __run():
     for name, fact in plain(result["facts"]).items():
         fact = fact if isinstance(fact, dict) else {{"value": fact}}
         value, unit, text = said_of(fact)
-        print("%-32s %-18s %s" % (name, written(value, unit, fact.get("digits"), text), printed(fact.get("means") or "")))
+        print("%-32s %-18s %s" % (name, written(value, unit, fact.get("digits"), text, share_of(fact)), printed(fact.get("means") or "")))
 
 
 if __name__ == "__main__":
@@ -451,7 +451,7 @@ def write_analysis(code: str, folder: Path) -> None:
     packages = sorted({names.get(name, name) for name in {"numpy", "pandas", "scipy", "statsmodels", "sklearn"} & (_top_modules(code) | {"numpy", "pandas"})})
     header = _header(packages, ["Works out every number and table of this report from the data in data/.", f"Run:  python {ANALYSIS_NAME}"])
     helpers = "\n\n".join(_indented(inspect.getsource(part).rstrip()) for part in (
-        shaped, read_given, analysed, plain, said_of, written, number_text, printed, with_unit, fact_text, chosen_digits, usual_digits))
+        shaped, read_given, analysed, plain, share_of, said_of, written, share_text, number_text, printed, with_unit, fact_text, chosen_digits, usual_digits))
     folder.mkdir(parents=True, exist_ok=True)
     (folder / ANALYSIS_NAME).write_text(header + code.strip("\n") + _ANALYSIS_MAIN.format(helpers=helpers), encoding="utf-8")
 

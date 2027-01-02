@@ -120,6 +120,8 @@ def measured(name: str, code: str, size: tuple[int, int], evidence: Evidence, kn
     found, texts = done["result"], [item["text"] for item in done["result"]["texts"] if not item["tick"]]
     picture.used, picture.words, picture.labels = found["used"], found["words"], texts
     picture.used["tables"] = [table for table in found["used"]["tables"] if table in evidence.tables]          # and none the code put there itself: the story names them
+    if found["charts"]:
+        picture.faults.append(f"These charts lie on each other, so that one hides the other. Give each a place of its own, or draw both sets of data on one scale: {_some(found['charts'])}")
     for words, items in (("These words touch each other", [" / ".join(pair) for pair in found["overlap"]]), ("These words leave the picture", found["outside"]),
                          ("A line, a dot or an edge runs through these words", found["over_marks"]),
                          ("These words are smaller than 12 pt", found["small"]), ("No font has these signs; write them another way", found["missing"])):
@@ -285,7 +287,7 @@ def _around(page: Page, block: PictureBlock) -> list[tuple[str, str]]:
                          else [f"the legend, which names {', '.join(one.things)}"] if isinstance(one, LegendBlock)
                          else [f"another picture, which shows: {one.shows}"] if isinstance(one, PictureBlock) else [])
                 around += [("beside it" if aside else "under it" if passed else "over it", line) for line in words]
-    return around
+    return around + ([("at the foot of the page, small, beside a pictogram", page.sample.says)] if page.sample else [])
 
 
 def _some(items: list[str]) -> str:

@@ -9,9 +9,9 @@ from ..draw.icons import ICONS
 from .analysis import Findings
 from .ask import GaveUp, Model, Unusable, prompt, settings
 from .brief import Brief, describe
-from .evidence import Evidence, Known, describe_facts, describe_tables, known_numbers
+from .evidence import Evidence, Known, describe_facts, describe_tables, fill, known_numbers
 from .pages import build_deck
-from .story import COVER, Story, read_story, story_problems
+from .story import COVER, Page, Story, read_story, story_problems
 
 
 def write_story(model: Model, brief: Brief, findings: Findings) -> Story:
@@ -33,8 +33,25 @@ def faults_in(story: Story, brief: Brief, evidence: Evidence, known: Known, befo
     def new(faults: Callable[[Story], list[str]]) -> list[str]:
         held = faults(before) if before else []
         return [line for line in faults(story) if line not in held]
-    return new(lambda pages: story_problems(pages, evidence, known)) or new(
+    return new(lambda pages: [*story_problems(pages, evidence, known), *_without_whole(pages, evidence)]) or new(
         lambda pages: [f"page {page}: {line}" for page, lines in build_deck(pages, evidence, brief.language)[2].items() for line in lines])
+
+
+def _without_whole(story: Story, evidence: Evidence) -> list[str]:
+    """Pages that show numbers of the data and do not say at their foot what these are out of the whole. The whole is what the page of the whole sample counts; a share names its own."""
+    def named(text: str) -> dict[str, float]:
+        """The numbers of things in a text; of a share, out of how many it is."""
+        facts = [evidence.facts[name] for _, _, name in fill(text, evidence).spans]
+        return {fact.name: fact.whole if fact.share else fact.value for fact in facts if fact.value is not None}
+    counted = {name: number for page in story.pages for picture in page.pictures() for one in picture.counts or [] for name, number in named(one.says).items()}
+
+    def lacks(page: Page) -> str:
+        if not page.sample:
+            return "it shows numbers of the data and has no `sample`: say what they are out of the whole"
+        if counted and not any(evidence.facts[name].share or number in counted.values() for name, number in named(page.sample.says).items()):
+            return f"its `sample` {page.sample.says!r} does not say out of how many: name the whole too, such as {', '.join(f'{{{name}}}' for name in counted)}"
+        return ""
+    return [f"page {page.id}: {said}" for page in story.pages if page.draws_data() and (said := lacks(page))]
 
 
 def story_task(brief: Brief, findings: Findings) -> str:
@@ -83,7 +100,7 @@ def merged(story: Story, answer: dict[str, Any]) -> Story:
         if page["id"] not in pages:
             place.insert(place.index(before) + 1 if before in place else len(place), page["id"])
         old = pages.get(page["id"], {})
-        pages[page["id"]] = {**page, **{key: old[key] for key in ("context", "notes", "part", "kicker") if page.get(key) is None and key in old}}
+        pages[page["id"]] = {**page, **{key: old[key] for key in ("context", "sample", "notes", "part", "kicker") if key in old and (key not in page if key == "sample" else page.get(key) is None)}}       # a page that no longer shows data gives null for its sample
         before = page["id"]
     if order := answer.get("order"):
         if not isinstance(order, list) or not all(isinstance(name, str) for name in order) or not set(order) <= set(pages) or len(set(order)) != len(order):

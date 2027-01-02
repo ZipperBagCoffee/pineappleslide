@@ -14,19 +14,21 @@ from typing import Any
 import pandas as pd
 
 from .. import config
-from ..render.style import verify_settings
+from ..render import pictogram
+from ..render.style import baseline_offset_px, line_height_px, verify_settings
 from ..render.textfit import fit_text, line_breaks, text_width_px, two_lines
 from ..specs import Box, DeckSpec, FigureElement, ShapeElement, Slide, TextElement
 from ..specs.deck import NumberSpan
 from .ask import settings
 from .evidence import Evidence, Filled, _years, fill, units_once
 from .standalone import number_text, usual_digits, with_unit
-from .story import GRID, BulletsBlock, Column, Entity, LegendBlock, NumberBlock, Page, PictureBlock, Story, TableBlock, TextBlock
+from .story import GRID, BulletsBlock, Column, Entity, LegendBlock, NumberBlock, Page, PictureBlock, Sample, Story, TableBlock, TextBlock
 
 LEFT, WIDTH, TOP, BOTTOM = 48, 1184, 146, 634           # the body of a page, in slide pixels
 RULE = 130                              # the line under the title and its context
 CONTEXT_GAP, HEAD_AIR = 6, 8            # between the two, and the least room above and below them
 SOURCE = Box(x=LEFT, y=660, width=1040, height=40)       # two lines of the smallest text
+MARK, MARK_GAP, FOOT_GAP = 22, 8, 32    # the pictogram at the foot of a page is this high; the space to its words, and that between them and the source
 COLUMN_GAP, BAND_GAP, BLOCK_GAP, HEADING_GAP = 28, 20, 16, 4
 PANEL_PAD = 20
 COVER, COVER_TOP = 1000, 72              # width of the words on the cover, and the least room above and below them
@@ -34,7 +36,7 @@ KEY_BAR, KEY_INDENT = 5, 20
 SWATCH, SWATCH_GAP, LEGEND_GAP = 14, 10, 6              # the colored square of a legend, the space to its name, and that between two names
 ROW_HEIGHT, CELL_PAD = 34, 28
 SIZES = {"plain": 18, "beside": 16, "key": 20, "small": 14, "heading": 18, "bullets": 18, "value": 42, "label": 16, "legend": 15, "head_cell": 14, "cell": 15,
-         "kicker": 16, "title": 25, "context": 16, "source": 11, "page_number": 11,     # 25 pt: two lines of a title fit their place
+         "kicker": 16, "title": 25, "context": 16, "sample": 13, "source": 11, "page_number": 11,     # 25 pt: two lines of a title fit their place
          "cover_title": 40, "cover_date": 20}
 VALUE_LEAST = 26                        # a large number is no larger than its place allows, and no smaller than this
 GROWTH, GROWS = (1.2, 1.1, 1.0), ("plain", "key", "small", "heading", "bullets", "head_cell", "cell")      # type of a page without a picture, still below its title
@@ -63,7 +65,7 @@ class _Placer:
         self.page, self.evidence, self.language = page, evidence, language
         self.sizes = {**SIZES, **{name: round(SIZES[name] * growth, 1) for name in GROWS}}
         self.colors = {entity.name: settings()["colors"][entity.color] for entity in look if entity.color in settings()["colors"]}
-        units = sorted({fact.unit for fact in evidence.facts.values() if fact.unit}, key=len, reverse=True)
+        units = sorted({unit for fact in evidence.facts.values() for unit in (fact.unit, fact.what) if unit}, key=len, reverse=True)
         self.before_unit = re.compile(rf"(?<=\d) (?=(?:{'|'.join(map(re.escape, units))})(?![\w²³]))") if units else None
         self.fonts, self.breaks = tuple(config.fonts_for(language)), line_breaks(language)
         self.elements: list[Any] = []
@@ -79,6 +81,9 @@ class _Placer:
         braces in them name no fact. `color` is a name of the theme or a hex value."""
         filled = Filled(words) if literal else fill(words, self.evidence)
         filled.text = self.together(filled.text)
+        for start, end, fact in filled.spans:               # the percentage stays with the counts it comes from
+            if self.evidence.facts[fact].share:
+                filled.text = filled.text[:start] + filled.text[start:end].replace(" (", "\u00a0(") + filled.text[end:]
         self.count += 1
         element = TextElement(
             id=name or f"t{self.count}", role=role, box=Box(x=x, y=0, width=width, height=height), text=filled.text, font_size_pt=size,
@@ -329,17 +334,34 @@ def _cell(value: Any, column: Any, year: bool = False) -> str:
     return value.strftime("%Y-%m-%d") if hasattr(value, "strftime") else str(value)
 
 
-def place_page(page: Page, evidence: Evidence, language: str, corner: str, look: list[Entity]) -> PlacedPage:
+def place_page(page: Page, evidence: Evidence, language: str, corner: str, look: list[Entity], aside: bool = False) -> PlacedPage:
     """All elements of a page. `corner` is what stands in its corner; `look` holds the colors of the things in the report.
+    `aside`: the source stands on the right, because in this report every page with numbers says on the left what they are out of the whole. Where only a page that was changed
+    later does, the source of the others stays where it was.
     A page without a picture is set in the largest type that fits."""
     for growth in GROWTH if not page.pictures() else (1.0,):
-        placed = _placed(page, evidence, language, corner, look, growth)
+        placed = _placed(page, evidence, language, corner, look, growth, aside)
         if not placed.wrong:
             break
     return placed
 
 
-def _placed(page: Page, evidence: Evidence, language: str, said: str, look: list[Entity], growth: float) -> PlacedPage:
+def _sampled(placer: _Placer, sample: Sample) -> tuple[list[Any], float]:
+    """What the numbers of a page are out of the whole, at its bottom left: a pictogram and its words on the line of the source. And where they end."""
+    wide, high = pictogram.size_of(sample.icon, MARK)
+    start, most = LEFT + wide + MARK_GAP, WIDTH / 2
+    words, tall = placer.text("annotation", sample.says, start, most, SIZES["sample"], "text_primary", name="sample")
+    if tall > placer.tall("annotation", SIZES["sample"]):
+        placer.wrong.append("the words at the foot of the page take more than one line: say only what the numbers on it are out of the whole")
+        tall = placer.tall("annotation", SIZES["sample"])
+    lower, upper = (baseline_offset_px(line_height_px(SIZES[name], "default")) for name in ("source", "sample"))
+    top = round(SOURCE.y + lower - upper)                   # both stand on one line
+    takes = math.ceil(text_width_px(words.text, placer.fonts, SIZES["sample"], False) / (1 - verify_settings()["text_placement"]["width_slack_share"])) + 1
+    words.box = Box(x=start, y=top, width=min(most, takes), height=tall)
+    return [ShapeElement(id="sample_icon", shape="icon", icon=sample.icon, fill=config.color("text_primary"), box=Box(x=LEFT, y=round(top + (tall - high) / 2, 2), width=wide, height=high)), words], start + min(most, takes)
+
+
+def _placed(page: Page, evidence: Evidence, language: str, said: str, look: list[Entity], growth: float, aside: bool) -> PlacedPage:
     placer = _Placer(page, evidence, language, look, growth)
     title, high = placer.text("title", placer.in_lines(page.title, WIDTH, SIZES["title"]), LEFT, WIDTH, SIZES["title"], "text_primary", bold=True, height=config.slot("evidence", "title").height, name="title")
     kicker, _ = placer.text("kicker", page.kicker, LEFT, WIDTH, SIZES["kicker"], "accent", bold=True, height=config.slot("evidence", "kicker").height, name="kicker")
@@ -359,9 +381,13 @@ def _placed(page: Page, evidence: Evidence, language: str, said: str, look: list
         line.box = Box(x=LEFT, y=title.box.y + high + CONTEXT_GAP, width=WIDTH, height=under - CONTEXT_GAP)
     corner, _ = placer.text("page_number", str(said), 1152, 80, SIZES["page_number"], "text_secondary", align="right", height=20, name="page_number")
     corner.box, foot = Box(x=1152, y=660, width=80, height=20), [corner]
+    place = SOURCE
+    if page.sample:
+        mark, ends = _sampled(placer, page.sample)
+        place, foot = Box(x=ends + FOOT_GAP, y=SOURCE.y, width=SOURCE.x + SOURCE.width - ends - FOOT_GAP, height=SOURCE.height), [*mark, corner]
     if page.source.strip():
-        source, _ = placer.text("source", page.source, LEFT, 1040, SIZES["source"], "text_secondary", height=SOURCE.height, name="source")
-        source.box, foot = SOURCE, [source, corner]
+        source, _ = placer.text("source", page.source, place.x, place.width, SIZES["source"], "text_secondary", height=place.height, align="right" if aside else "left", name="source")
+        source.box, foot = place, [*foot[:-1], source, corner]
     placed = placer.place(TOP + rule - RULE)
     placed.elements = [title, *([kicker] if page.kicker else []), *context, _rule("header_rule", rule), ShapeElement(id="header_accent", box=Box(x=LEFT, y=rule - 1, width=48, height=3), fill=config.color("accent")),
                        *placed.elements, _rule("footer_rule", 652), *foot]
@@ -401,10 +427,10 @@ def build_deck(story: Story, evidence: Evidence, language: str, made: str = "", 
     """The deck, the size of every picture, and what does not fit, per page id. A `draft` says so beside the number of every page."""
     cover, answer = place_cover(story, evidence, language, made), fill(story.answer, evidence)
     slides = [Slide(id="S01", kind="cover", layout="authored", elements=cover.elements, notes=answer.text, fact_ids=list(dict.fromkeys([*_named(cover), *(name for _, _, name in answer.spans)])))]
-    sizes, wrong = {}, {"cover": cover.wrong} if cover.wrong else {}
+    sizes, wrong, aside = {}, {"cover": cover.wrong} if cover.wrong else {}, all(page.sample for page in story.pages if page.draws_data()) and any(page.sample for page in story.pages)
     for number, page in enumerate(story.pages, start=2):
         corner = f"{config.phrase(language, 'deck', 'draft')} · {number}" if draft else str(number)
-        placed, notes = place_page(page, evidence, language, corner, story.look), fill(page.notes, evidence)
+        placed, notes = place_page(page, evidence, language, corner, story.look, aside), fill(page.notes, evidence)
         sizes.update(placed.pictures)
         if placed.wrong:
             wrong[page.id] = placed.wrong

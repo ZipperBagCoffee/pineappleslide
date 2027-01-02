@@ -1,8 +1,9 @@
 """Checks the finished pages and corrects what is wrong on them.
 
-Somebody who does not know the code takes the pages at their word and counts in the raw data. An expert who has that count, the facts and
-the code looks at the pages as they are drawn and names only what is wrong. Where that lies in the calculation it is done anew. An editor corrects the
-pages or takes off what is wrong, and only what changes is made again. What changed is counted and looked at once more. What is wrong still, or what the answer hangs on, is tested in the raw data, corrected where
+Somebody who does not know the code takes the pages at their word and counts in the raw data. Somebody who knows nothing of the calculation reads the
+pages as they are drawn and says each in easy words; where that cannot be done the page is wrong. An expert who has that count, those words, the facts and
+the code looks at the pages too and names only what is wrong. Where that lies in the calculation it is done anew. An editor corrects the
+pages or takes off what is wrong, and only what changes is made again. What changed is counted, said in easy words and looked at once more. What is wrong still, or what the answer hangs on, is tested in the raw data, corrected where
 they bear it out, and looked at by somebody who did not correct it. What stands then is told to the person who gets the report, and a report whose
 answer hangs on it is a draft.
 
@@ -29,6 +30,8 @@ from .story import Story
 from .writing import as_json, merged, settle, story_task
 
 WANTED = "Whoever asked for the report wants this changed: "      # how a remark begins that is no judgement but a wish
+UNTOLD = "Somebody who read the page for the first time could not say in easy words "      # and one that says why a page is wrong though nothing on it is false
+NOT_RETOLD, COULD_NOT = "(nobody did)", "could not say it"
 PERSON = "The person who asked for the report read the plan of these pages and says: "
 OLD_NUMBERS = "(Slides by their numbers from before pages were taken out, added or moved.)"
 
@@ -41,6 +44,7 @@ class Review:
         self.data, self.words = describe(brief.sources), brief.words()
         self.counted = NO_TESTS                             # what somebody counted last of what the pages say
         self.counts: list[str] = []                         # and all that was counted of them, each with what it was about
+        self.retold = NOT_RETOLD                            # what the pages last told somebody who read them for the first time
         self.stale: set[str] = set()                        # the pictures whose numbers were worked out anew and that nobody has drawn again yet
         self.anew = False                                   # whether the pages still stand on numbers from before that
         self.wanted: set[str] = set()                       # the pages a person wants changed in a finished report; while one is made, none is singled out
@@ -63,11 +67,13 @@ class Review:
         folder = self.record / "pages_1"
         pages = look_at(self.report, folder)
         self._count(folder, "", "the pages say")
+        untold = self._retell(pages, folder, range(2, len(pages) + 1))
         try:
             faults = self._judge(pages)
         except GaveUp:
             self.told.append("No expert read the finished pages: no usable answer came")
             faults = []
+        faults += untold
         self.model.say(f"  the expert finds {len(faults) or 'nothing'} wrong")
         self._put_right(faults, pages, folder)
 
@@ -98,29 +104,50 @@ class Review:
             self.told.append(f"Nobody counted again in the raw data what {what}: the tests that were to do it did not run")
         self.counts.append(f"What {what if which else 'the pages said before any correction'}:\n{self.counted.rpartition(PRINTED)[2]}")
 
+    def _retell(self, pages: list[Path], folder: Path, numbers: Collection[int]) -> list[dict[str, Any]]:
+        """Somebody who has nothing but the drawn pages says in easy words what the titles of those with these numbers say and what they found. One of which they cannot say it is wrong."""
+        if not numbers:
+            return []
+        try:
+            said = self.model.ask("retell", prompt("retell", audience=self.words["audience"], which=", ".join(map(str, numbers))), lambda answer: _retold(answer, numbers), _named(pages))
+        except GaveUp:
+            self.model.say("  nobody says in easy words what the pages found")
+            self.retold = NOT_RETOLD
+            self.told.append("Nobody who read the pages for the first time said in easy words what they found: no usable answer came")
+            return []
+        (folder / "retold.json").write_text(json.dumps(said, ensure_ascii=False, indent=1), encoding="utf-8")
+        self.retold = "\n".join(f"page {one['page']}, its title: {one['title'] or COULD_NOT}\n  what it found: {one['found'] or COULD_NOT}" + (f"\n  unclear: {one['unclear']}" if one["unclear"] else "") for one in said)
+        untold = [one for one in said if not (one["title"] and one["found"])]
+        self.model.say(f"  a first reader can say in easy words what {len(said) - len(untold)} of {len(said)} pages found")
+        return [{"page": one["page"], "weight": "wrong", "what": f"{UNTOLD}{'what its title says' if one['found'] else 'what it found'}. {one['unclear']}".strip(),
+                 "instead": "the same in words that somebody understands who reads it for the first time", "decides": False, "calculation": False} for one in untold]
+
     def _judge(self, pages: list[Path]) -> list[dict[str, Any]]:
         findings, evidence = self.findings, self.findings.evidence
         words = prompt("expert", question=self.brief.question, audience=self.words["audience"], context=self.words["context"], data=self.data, findings=findings.in_words(),
-                       facts=describe_facts(evidence), tables=describe_tables(evidence), code=findings.code, tests=findings.tested, counted=self.counted)
+                       facts=describe_facts(evidence), tables=describe_tables(evidence), code=findings.code, tests=findings.tested, counted=self.counted, retold=self.retold)
         return self.model.ask("expert", words, lambda answer: self._faults(answer, "faults"), _named(pages))
 
     def _still_wrong(self, before: Report, faults: list[dict[str, Any]], answers: dict[int, str], others: str, where: str = "pages_last") -> tuple[list[Objection], bool]:
         """What is wrong on the pages after they were corrected, by an expert who sees them and did not correct them, and whether one did look."""
         folder, names = self.record / where, self.report.names()
-        pages = look_at(self.report, folder)
-        if changed := [str(names.index(name) + 1) for name in changed_pages(before, self.report)]:
-            listed = ", ".join(changed)
+        pages, untold, self.retold = look_at(self.report, folder), [], NOT_RETOLD
+        if changed := [names.index(name) + 1 for name in changed_pages(before, self.report)]:
+            listed = ", ".join(map(str, changed))
             self._count(folder, f"Count only what page {listed} says, which has changed.\n", f"slide {listed} says after the last change")
+            untold = self._retell(pages, folder, [number for number in changed if number > 1])
+        places = {number: names.index(name) + 1 for number, name in enumerate(before.names(), start=1) if name in names}       # where a page stands now
+        still = [{**fault, "page": places[fault["page"]]} for fault in faults if fault["what"].startswith(UNTOLD) and places.get(fault["page"], 0) not in (0, *changed)]       # nobody changed it
         words = prompt("last_look", question=self.brief.question, context=self.words["context"], answer=fill(self.report.story.answer, self.findings.evidence).text, data=self.data, facts=describe_facts(self.findings.evidence), code=self.findings.code,
-                       tests=self.findings.tested.rpartition(PRINTED)[2], counted="\n\n".join(self.counts) or NO_TESTS,
-                       earlier=_listed([{**fault, "page": names.index(name) + 1 if (name := before.names()[fault["page"] - 1]) in names else "that is gone"} for fault in faults], answers) + others)
+                       tests=self.findings.tested.rpartition(PRINTED)[2], counted="\n\n".join(self.counts) or NO_TESTS, retold=self.retold,
+                       earlier=_listed([{**fault, "page": places.get(fault["page"], "that is gone")} for fault in faults], answers) + others)
         try:
             found = self.model.ask("last_look", words, lambda answer: self._faults(answer, "open"), _named(pages))
         except GaveUp:
             self.told.append("No expert read the pages after the last change: no usable answer came")
-            return self._open(before, faults, answers), False
+            return [*self._open(before, faults, answers), *self._open(self.report, untold, {})], False
         (folder / "look.json").write_text(json.dumps(found, ensure_ascii=False, indent=1), encoding="utf-8")
-        return [Objection(names[item["page"] - 1], item["weight"], item["what"], item["decides"], item["calculation"]) for item in found], True
+        return [Objection(names[item["page"] - 1], item["weight"], item["what"], item["decides"], item["calculation"]) for item in [*found, *untold, *still]], True
 
     def _settle(self, found: list[Objection]) -> list[Objection]:
         """What the last look found wrong, or what the answer hangs on, tested in the raw data and corrected where they bear it out. The last look errs too, so without
@@ -130,12 +157,13 @@ class Review:
         faults = [one for one in noted if one["weight"] == "wrong" or one["decides"]]
         if not faults:
             return found
-        self.model.say(f"  {len(faults)} statements that are still called wrong are tested in the raw data")
         folder = self.record / "doubted"
         pages = look_at(before, folder)
-        self._count(folder, prompt("doubted", faults=_listed(faults)), "the statements say that were still called wrong")
-        if self.counted == NO_TESTS:
-            return found
+        if doubted := [one for one in faults if not one["what"].startswith(UNTOLD)]:         # what nobody could say in easy words is not false
+            self.model.say(f"  {len(doubted)} statements that are still called wrong are tested in the raw data")
+            self._count(folder, prompt("doubted", faults=_listed(doubted)), "the statements say that were still called wrong")
+            if self.counted == NO_TESTS:
+                return found
         try:
             self._work_out(faults)
             answers = self._edit(faults, pages)
@@ -321,6 +349,15 @@ def _named(pages: list[Path]) -> list[tuple[str, Path]]:
 def _listed(faults: list[dict[str, Any]], answers: dict[int, str] | None = None) -> str:
     return "\n".join(f"{number}. page {fault['page']}, {fault['weight']}: {fault['what']}" + (f" Instead: {fault['instead']}" if fault["instead"] else "")
                      + (f"\n   Done: {answers[number]}" if answers else "") for number, fault in enumerate(faults, start=1))
+
+
+def _retold(answer: dict[str, Any], numbers: Collection[int]) -> list[dict[str, Any]]:
+    """What a first reader says of each of these pages and of its title, and what was unclear to them."""
+    given = {_number(one.get("page")): one for one in need(answer, "pages", list) if isinstance(one, dict)}
+    said = [{"page": number, **{key: str(given.get(number, {}).get(key) or "").strip() for key in ("title", "found", "unclear")}} for number in numbers]
+    if silent := [str(one["page"]) for one in said if not (one["unclear"] or one["title"] and one["found"])]:
+        raise Unusable(f"'pages' needs an entry for page {', '.join(silent)} with 'title' and 'found', and where one of them is null, why, under 'unclear'")
+    return said
 
 
 def _number(value: Any) -> int:

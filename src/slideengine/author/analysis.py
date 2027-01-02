@@ -15,7 +15,7 @@ import pandas as pd
 from . import sandbox
 from .ask import GaveUp, Model, Unusable, lines, need, prompt, settings
 from .brief import Brief, describe
-from .evidence import BASES, ROWS_MAX, Evidence, Known, describe_facts, describe_tables, differences, fill, known_numbers, read_evidence
+from .evidence import BASES, ROWS_MAX, Evidence, Known, describe_facts, describe_tables, differences, fill, known_numbers, of_nothing, read_evidence
 
 NO_TESTS = "(none of the tests ran)"
 PRINTED = "\n\nPRINTED\n"               # stands between a code and what it printed
@@ -181,7 +181,7 @@ def _run(code: str, brief: Brief, path: Path) -> _Run:
         evidence, wrong = read_evidence(done["result"])
         notes = "\n".join(f"- {note}" for note in evidence.notes) or "(none)"
         unsaid = [f"fact {name}: say in 'basis' where it comes from: {', '.join(BASES)}" for name, fact in evidence.facts.items() if not fact.basis]
-        faults = "\n".join(f"- {line}" for line in [*wrong, *unsaid])
+        faults = "\n".join(f"- {line}" for line in [*wrong, *unsaid, *of_nothing(evidence)])
         told = "\n\n".join([f"FACTS\n{describe_facts(evidence)}", f"TABLES\n{describe_tables(evidence, rows=5)}", f"NOTES\n{notes}"])
         run = _Run(faults, told + printed + (f"\n\nMUST BE CORRECTED\n{faults}" if faults else ""), evidence)
     path.with_suffix(".txt").write_text(run.outcome, encoding="utf-8")

@@ -50,10 +50,15 @@ analysis_code: |
   facts: every number the report may state: {"small_letter_name": {"value": 12.3, "unit": "%", "digits": 1, "means": "what it is and for which cases",
     "basis": "measured", "computed", "given" (by the person who asked), "assumed" or "recalled" (general knowledge; name no source for it)}}. The engine rounds it and writes
     the unit: choose both as one would say the number in a talk, no finer than the data carry it.
-    A date, a time or a name has "text" instead of "value"; a year has both. Among them is what the data hold in all and how much of it the answer uses,
-    in the units that the answer counts, such as patients, tests or readings.
+    A share of a whole, whether of patients, tests, hours or money, is handed over with its two counts, and the slides never show it without them: {"part": 90,
+    "whole": 200, "what": "patients", "digits": 0, "means": "...", "basis": "..."}, without "value" and "unit", is written "90/200 patients (45%)". Any other
+    percentage, such as a change or a mean of percentages, has its "value" and says in "of" what it is a percentage of, such as "the mean of 2019"; where it is a
+    change, the value before and the value after are facts too.
+    A date, a time or a name has "text" instead of "value"; a year has both. Among them is what the data hold in all, how much of it the answer uses, and
+    for every table how much of the whole it holds, in the units that the answer counts, such as patients, tests or readings.
   tables: what the pictures will draw, the cases themselves and not only their sums; for steps that the question describes, what each step does to real
     cases: {"short_name": {"data": a DataFrame of at most $rows_most rows, "means": "what one row is", "columns": {"column": "what it holds, unit"}}}.
+    Beside a column of shares stand the two columns of counts it comes from.
   notes: what else has to be known about the numbers.
   The names you give to measures, groups and methods in `means`, `columns`, `notes` and in the tables appear on the slides as you write them: use the
   standard terms of this field.
@@ -155,9 +160,19 @@ story: |
   $tables
 
   - The cover holds the title of the talk, a few words and no question, and the date, which the engine adds.
-  - Every other page begins with two lines. `title` says its one point, and `context`, right under it, the one thing that somebody who has just opened the page
-    has to know to read it, such as what was measured, where and over which years, or what is set against what. Each is one line, at most 70 letters for a
-    title and 115 for a context (40 and 65 in Korean, Chinese or Japanese). It takes a second one only where the page would say something false without it.
+  - Every other page begins with two lines. `title` says the conclusion of the page: what one knows now, or should do, because of what it shows, and not the
+    figure that shows it. Somebody who knows neither the data nor the calculation understands it at first reading and could say it again in their own words:
+    it is a whole sentence in everyday words, names things by what they are, and uses no short name that only this analysis has. So it is "Most bus lines
+    that got faster in May were slow again in June" and not "Gain retention was low in the follow-up". `context`, right under it, is the one thing that
+    somebody who has just opened the page has to know to read it, such as what was measured, where and over which years, or what is set against what. Each
+    is one line, at most 70 letters for a title and 115 for a context (40 and 65 in Korean, Chinese or Japanese). It takes a second one only where the
+    page would say something false, or would not be understood, without it.
+  - No percentage stands alone. {name} of a share writes both counts, "90/200 patients (45%)": put it where that reads well, in a context, a remark or the
+    picture, and say it in words in a title, such as "fewer than half of the patients". A change says from what to what it went, "{before} to {after}
+    ({change})", and every other percentage what it is a percentage of.
+  - `sample` stands small at the bottom left of every page that shows numbers of the data, but the page of the whole sample, beside a pictogram: what the numbers in this picture are out of
+    the whole sample, in one line of at most 60 letters, such as "{name of a share}, those with a second visit" or "all {name}". It names the whole on
+    every page, also where the picture shows a part without a share of its own, or a few single cases: "{how many} of {how many in all}, those of one day".
   - The page after the cover is the summary, for somebody who reads no further. Its title is the answer, understood without the question and no surer than it
     is, with what to do where that was asked. Under it stand, as `bullets` and without a picture, up to three things that they need to pass it on, such as
     why it comes out so, how sure it is, and where or when it would be another, each on one line in a few words, as in a headline, that they know before
@@ -198,7 +213,7 @@ story: |
   {"title": "the title of the talk", "answer": "the answer, a short sentence or two, for the speaker",
    "look": [{"name": "a thing", "color": "blue", "drawn_as": "how it looks in every picture"}],
    "pages": [{"id": "short_name", "title": "...", "context": "...", "bands": [{"share": 1, "columns": [{"width": 12, "blocks": [...]}]}],
-    "source": "the data, as short as under a chart in a newspaper", "notes": "what the speaker says beside it"}]}
+    "sample": {"icon": "a pictogram, as for `counts` below", "says": "..."} or null, "source": "the data, as short as under a chart in a newspaper", "notes": "what the speaker says beside it"}]}
   The blocks:
     {"kind": "picture", "name": "short_name", "shows": "what one compares in it, in a few words", "form": "the kind of chart or drawing, in a few words", "tables": ["..."], "facts": ["a number that has to be written in it"], "share": 1}
     {"kind": "picture", "name": "short_name", "counts": [{"icon": "one of: $icons", "says": "{name} patients, at most 22 letters, which is one line", "note": "a few words, where it is not understood without them, or null"}]}
@@ -237,7 +252,8 @@ picture: |
   Take another form if it shows this better.
   Size: $width x $height px.
 
-  FACTS   facts["name"].value is the number, .text the number with its unit as the report writes it
+  FACTS   facts["name"].value is the number, .text the number with its unit as the report writes it. A share holds its two counts as well, .part and .whole,
+  and its .text says them: 90/200 patients (45%)
   $facts
 
   TABLES   tables["name"] is a pandas DataFrame
@@ -269,9 +285,12 @@ picture: |
   The page is read once, from the top left to the bottom right, and what is strongest is seen first. Let that be the part of the data that the title is
   about, its line, gap or bars, seen against the rest, which stays but quieter. Of the words, let the phrase stand out that says at this place what one sees
   there and what it means for the title. A number is part of that phrase and no larger, read with what it counts and what it is compared with; all other
-  words are quieter. A name stands at the thing it names, where the eye meets it first; what the legend of the page names has the same full
+  words are quieter. No percentage stands alone: a share is written with its two counts, as in .text, and where a chart shows many of them each has its
+  counts at its mark or beside its name, such as "90/200"; a change is written with the values before and after it, any other percentage with what it is a
+  percentage of. A name stands at the thing it names, where the eye meets it first; what the legend of the page names has the same full
   color here and is not named again. Parts stand in the order in which the title names them; a natural order, such as time, steps or size, stays.
-  The chart explains, not words in it: where it would have to say how it is read, draw a simpler one, and leave remarks to the page and the speaker. No
+  Nothing hides data: two charts have a place each, and where two sets of data would cover each other, as bars over bars, they stand beside or above each
+  other on one scale. The chart explains, not words in it: where it would have to say how it is read, draw a simpler one, and leave remarks to the page and the speaker. No
   title: the page has one, and what the page says around the picture is not written again. Draw and label only what these readers need to see this, the way
   a good figure of this field does, in $language, 12 pt or more. What they could not know gets a few words at its place. Numbers come from `facts` or are
   worked out from `tables`.
@@ -292,7 +311,7 @@ picture_again: |
   neither to read the chart nor to judge the title. Does the eye meet first the part of the data that the title is about, seen against the rest, and then
   the phrase that says what it means, or a number by itself? Where does it have to go back, or search for what a mark or a color means? What lies on
   something else, or so close that one looks twice? Then draw it again without what can go and with the rest where the eye needs it, or in another form, and
-  add no words that explain it. The data behind the title stay, how sure they are and what limits it.
+  add no words that explain it. The data behind the title stay, how sure they are and what limits it, and so do the two counts of every share.
   Answer with the same JSON, "goes": ["what went"] before the whole code, or {"code": null} if nothing is worth changing.
 
 # ---------------------------------------------------------------- 4. the finished pages
@@ -317,6 +336,21 @@ recount: |
   Imports: numpy, pandas, scipy, statsmodels, sklearn, math, statistics, datetime, collections, itertools, functools, re. No files, no network, no
   names with a leading underscore, no eval or query. It has to finish within a minute.
   Answer with JSON: {"code": "the Python code"}
+
+retell: |
+  The pictures above are the pages of a report, [page 1], [page 2] and so on. You are one of the people it is made for, and you read it for the first time:
+  $audience
+  You have nothing but these pages. Read them in their order.
+
+  Say page $which again, one by one, in easy words of your own, as you would tell it to a friend who has not seen the report. Do not repeat the words of the
+  page, and do not guess.
+  - `title`: what its title says, taken from the title alone, before you look at the rest. null where the title alone does not tell you, because you would
+    have to guess what one of its words or figures stands for here.
+  - `found`: what the page found: what is so, for how many of how many, or against what, and what follows from it. null where you cannot say it, because you
+    would have to guess what words of the page mean, what a percentage is a percentage of, or where the picture shows what the title says.
+  - `unclear`: what you had to guess or could not tell, with the words of the page, and why; null where there is nothing.
+  A term that everybody in this field knows has to be explained to nobody.
+  Answer with JSON: {"pages": [{"page": 2, "title": "..." or null, "found": "..." or null, "unclear": "..." or null}]}
 
 expert: |
   The pictures above are the pages of a finished report, [page 1], [page 2] and so on. Check them before it goes out.
@@ -351,10 +385,15 @@ expert: |
   WHAT THE PAGES SAY, COUNTED IN THE RAW DATA BY SOMEBODY ELSE
   $counted
 
+  WHAT THE PAGES TOLD SOMEBODY WHO READ THEM FOR THE FIRST TIME, in their own words
+  $retold
+
   Begin with what others counted. Where they got another number, another cause or another answer than the pages, that is a fault, unless you can say from
-  the data why it is none.
-  Name only what is wrong: a statement that is false or that nothing here supports, a title that its picture does not show, a picture that these readers
-  would misread, two pages that do not agree, a page that the answer does not need. What could be added or said more carefully is not wrong.
+  the data why it is none. Then take what the first reader understood. Where that is not what was found, the page misleads and is wrong: say which of its words
+  do it. What was unclear to them is wrong only where a reader would believe something false or could not use the page, or where they could not tell from the
+  page what a percentage is a percentage of or how it comes about. A title or page that they could not say at all is noted already.
+  Name only what is wrong: a statement that is false or that nothing here supports, a title that its picture does not show or that names a figure and no
+  conclusion, a percentage that does not say of what, with both counts where it is a share, a picture that these readers would misread, two pages that do not agree, a page that the answer does not need. What could be added or said more carefully is not wrong.
   Answer with JSON: {"faults": [{"page": 2, "weight": "wrong" or "unsupported", "what": "what is wrong, and what a reader would believe", "instead": "what holds",
    "calculation": true if numbers have to be worked out otherwise, or something more has to be, to put it right, else false}]}
 
@@ -424,10 +463,14 @@ last_look: |
   WHAT THE PAGES SAY, COUNTED IN THE RAW DATA BY SOMEBODY ELSE
   $counted
 
+  WHAT THE CHANGED PAGES TOLD SOMEBODY WHO READ THEM FOR THE FIRST TIME, in their own words
+  $retold
+
   WHAT WAS TO BE PUT RIGHT, and what was done about it
   $earlier
 
-  What on them is still false, or was asked for and not done? A count by another rule than the page's own does not make the page false, unless that rule is
+  What on them is still false, or was asked for and not done? A page that told the first reader something else than what was found is wrong, and so is a
+  percentage of which they could not tell what it is a percentage of or how it comes about; a title or page that they could not say at all is noted already. A count by another rule than the page's own does not make the page false, unless that rule is
   the better one or the answer turns with it. It is told to the person who gets the report.
   Answer with JSON: {"open": [{"page": 3, "weight": "wrong" or "unsupported", "what": "one sentence",
    "decides": true if the answer would be another one or lose its ground if this is so, else false,

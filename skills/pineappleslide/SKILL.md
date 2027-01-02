@@ -20,13 +20,16 @@ new to the subject can follow alone: what the answer is, why it is so, how we
 know it, and when it would be different. Nobody writes slides or code by hand:
 the engine works out the answer, has it counted a second time in the raw data, writes
 the pages, draws the pictures, has what the finished pages say counted again in
-the raw data, and corrects what is wrong. The cover holds the title and the date,
+the raw data, has them read by somebody who knows nothing else and says each one again
+in easy words, and corrects what is wrong. The cover holds the title and the date,
 and the page after it the answer with up to three points of one line each, such as why
 it comes out so, how sure it is and when it would be another. The next one shows the
 whole sample in up to three numbers with pictograms. Every other page
-is a title, one line that says what one has to know to read it, a picture on the
-left, and on its right the legend and what a reader would otherwise get wrong;
-details are in the speaker notes, the workbook and the record.
+is a title that says what was found, one line that says what one has to know to read
+it, a picture on the left, and on its right the legend and what a reader would otherwise
+get wrong. At its bottom left stands with a pictogram what its numbers are out of the whole
+sample. A share stands with its two counts, as in `90/200 patients (45%)`. Details are in
+the speaker notes, the workbook and the record.
 
 | It writes | What it is for |
 | --- | --- |
@@ -232,6 +235,8 @@ titles and tables are real tables there.
 
 - Every number on a page is kept with its origin: worked out from the data, told
   with the question, assumed, or general knowledge. A typed number is sent back.
+- A share is kept with what it is a share of: the count, the total and what they count.
+  The engine works the percentage out of them and writes all three.
 - The code the model writes for calculations and pictures runs in a separate
   process without files, network or other programs, with a limit on time and,
   except on macOS, on memory.

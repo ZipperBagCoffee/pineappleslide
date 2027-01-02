@@ -10,6 +10,7 @@ text body is written as XML.
 
 from __future__ import annotations
 
+from io import BytesIO
 from itertools import groupby
 from pathlib import Path
 from unicodedata import east_asian_width
@@ -24,6 +25,7 @@ from pptx.util import Emu
 
 from .. import config
 from ..specs import CANVAS_HEIGHT, CANVAS_WIDTH, DeckSpec, FigureElement, ShapeElement, Slide, SpecError, TextElement
+from . import pictogram
 from .style import EMU_PER_PX, PT_PER_PX, language_setting, line_height_px, text_layout
 from .textfit import bullet_indent_px, faces, paragraph_gap_px
 
@@ -197,8 +199,13 @@ def _add_figure(slide, element: FigureElement, figures_dir: Path) -> None:
 
 
 def _add_shape(slide, element: ShapeElement, theme: str) -> None:
-    """rect: fill and/or outline. line: a rule filling its box, in the line colour (falls back to fill)."""
+    """rect: fill and/or outline. line: a rule filling its box, in the line colour (falls back to fill). icon: a pictogram."""
     box = element.box
+    if element.shape == "icon":
+        picture = slide.shapes.add_picture(BytesIO(pictogram.png(element.icon, box.width, box.height, element.fill, theme)), _emu(box.x), _emu(box.y), _emu(box.width), _emu(box.height))
+        picture.name = element.id
+        picture._element.nvPicPr.cNvPr.set("descr", element.icon)
+        return
     shape = slide.shapes.add_shape(
         MSO_SHAPE.RECTANGLE, _emu(box.x), _emu(box.y), _emu(box.width), _emu(box.height)
     )

@@ -26,6 +26,7 @@ LOOK_DPI = 192                          # the picture that is looked at: two pix
 SMALL_TEXT_PT = 11.9                    # a hair under the 12 pt the picture rules ask for
 INKED = 60                              # opacity (of 255) from which a pixel belongs to a letter
 BUSY_LEVEL = 60                         # summed red, green and blue distance that counts as another color
+LYING_PX = 1                            # the places of two charts that share more than this lie on each other; the two scales of one chart have the same place
 EDGE_PX = 2                             # a shape that reaches further than this over the edge of the picture is cut
 GROUND_SHARE = 0.9                      # a shape along this share of a side is a ground of the picture and may run out of it
 BLOCKED_EVENTS = ("socket.", "subprocess.", "ctypes.", "winreg.", "urllib.", "http.", "ftplib.", "smtplib.", "imaplib.",
@@ -313,6 +314,22 @@ def cut_shapes(fig, width, height):
     return cut
 
 
+def charts_on_charts(fig):
+    """Where the plot areas of two charts share ground, so that the one drawn later hides the other. A second scale of a chart has the very place of the first and shares an axis with it, and the layers
+    under and over the whole picture are no charts."""
+    width, height = fig.canvas.get_width_height()
+    charts = [(ax, ax.get_window_extent().extents) for ax in fig.axes if ax.get_visible() and ax.has_data()]
+    charts = [(ax, place) for ax, place in charts if max(abs(a - b) for a, b in zip(place, (0, 0, width, height))) > LYING_PX]
+    found = []
+    for index, (ax, one) in enumerate(charts):
+        for another, other in charts[index + 1:]:
+            twins = max(abs(a - b) for a, b in zip(one, other)) <= LYING_PX and (ax.get_shared_x_axes().joined(ax, another) or ax.get_shared_y_axes().joined(ax, another))
+            shared = min(min(one[2], other[2]) - max(one[0], other[0]), min(one[3], other[3]) - max(one[1], other[1]))
+            if shared > LYING_PX and not twins:
+                found.append(" and ".join("the chart from %d, %d to %d, %d" % tuple(round(float(edge)) for edge in place) for place in (one, other)))
+    return found
+
+
 def lines_of(letters, gap):
     """The letters with the gaps between them that are no wider than this: a line between two letters runs through the word, one between two words may set them apart."""
     left, right = letters.copy(), letters.copy()
@@ -334,11 +351,11 @@ def edges(ground):
 
 
 def inspect_picture(fig, width, height, ticks_of):
-    """Words that collide, leave the picture, are too small or lie over drawn marks, and shapes cut at the edge."""
+    """Words that collide, leave the picture, are too small or lie over drawn marks, charts that lie on each other, and shapes cut at the edge."""
     import numpy as np
     fig.canvas.draw()
     items = text_items(fig, *ticks_of(fig))
-    found = {"outside": [], "overlap": [], "small": [], "over_marks": [], "cut": cut_shapes(fig, width, height)}
+    found = {"outside": [], "overlap": [], "small": [], "over_marks": [], "charts": charts_on_charts(fig), "cut": cut_shapes(fig, width, height)}
     for index, item in enumerate(items):
         if item["cut"]:
             found["outside"].append(item["text"])

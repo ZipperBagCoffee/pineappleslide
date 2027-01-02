@@ -41,11 +41,16 @@ Count = Annotated[int, BeforeValidator(_no_yes)]
 Share = Annotated[float, BeforeValidator(lambda share: 1 if share == 0 else share), Field(gt=0)]       # writers put 0 where nothing is to be shared
 
 
-class Counted(Spec):
+class Sample(Spec):
     """How many of one thing there are, with the pictogram that stands for it."""
 
     icon: str
-    says: str = Field(min_length=1)             # the number and what it counts, "{name} patients"
+    says: Said = Field(min_length=1)            # the number and what it counts, "{name} patients"
+
+
+class Counted(Sample):
+    """One of the numbers of the whole sample, on the page that shows nothing else."""
+
     note: str | None = None                     # which ones they are, or how many of them were used
 
 
@@ -147,6 +152,7 @@ class Page(Spec):
     title: Said = Field(min_length=1)
     context: Said = ""                          # the line under the title: what one has to know to read the page
     bands: list[Band] = Field(min_length=1)
+    sample: Sample | None = None                # what the numbers on it are out of the whole, set small at its foot
     source: str = ""                            # where it comes from
     notes: str = ""                             # what to say while showing the page
     kicker: Said = ""                           # words above the title, and what kind of page it is: only reports of earlier versions have these two
@@ -159,6 +165,10 @@ class Page(Spec):
 
     def pictures(self) -> list[PictureBlock]:
         return [block for block in self.blocks() if isinstance(block, PictureBlock)]
+
+    def draws_data(self) -> bool:
+        """Whether numbers of the data are drawn or listed on it. The page of the whole sample says itself how many there are."""
+        return any(isinstance(block, TableBlock) and block.table or isinstance(block, PictureBlock) and not block.counts and (block.tables or block.facts) for block in self.blocks())
 
     def seen(self) -> str:
         """The page as far as a reader sees it, its pictures by their names."""
@@ -205,6 +215,7 @@ def _without_former(part: Any) -> Any:
 def written_texts(page: Page) -> list[tuple[str, str]]:
     """(where, text) of every text that reaches the files outside the pictures, the speaker's notes included."""
     found = [("title", page.title), ("context", page.context), ("kicker", page.kicker), ("source", page.source), ("notes", page.notes)]
+    found += [("sample", page.sample.says)] if page.sample else []
     found += [("what the picture shows", picture.shows) for picture in page.pictures()]
     for block in page.blocks():
         if isinstance(block, TextBlock):
@@ -251,6 +262,8 @@ def story_problems(story: Story, evidence: Evidence, known: Known | None = None)
         for place, text in written_texts(page):
             wrong += [f"{where}, {place} {text[:50]!r}: {problem}"
                       for problem in fill(text, evidence, in_source if place == "source" else known, formulas=True).wrong]
+        if page.sample and page.sample.icon not in ICONS:
+            wrong.append(f"{where}, sample: there is no pictogram {page.sample.icon!r}; choose one of {', '.join(sorted(ICONS))}")
         for band in page.bands:
             total = sum(column.width for column in band.columns)
             if total != GRID:

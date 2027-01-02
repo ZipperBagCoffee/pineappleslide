@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.24 (2027-01-01)
+
+### Changed
+
+- A share stands with what it is a share of: the calculation hands over the count, the total and what they count, whether patients, hours or money, the engine works out the percentage and writes all three, as in `90/200 patients (45%)`. The workbook holds the two counts beside it. A percentage worked out from the data without them, of which nobody says what it is a percentage of, goes back to the calculation.
+- Every page that shows numbers of the data says at its bottom left, with a pictogram, what these numbers are out of the whole sample, such as the patients on the chart out of all patients. The source stands at the right.
+- The title of a page says what was found, in words that somebody new to the subject understands.
+- Somebody who has nothing but the finished pages reads each one and says it again in easy words: what it found, and how many of how many that are. A page where that does not work, or with a percentage of which they cannot tell what it is of, is wrong and is corrected. One more call to the model for it, and another one each time pages were corrected.
+
+### Fixed
+
+- Two charts of one picture that lie on each other, so that one hides the other, go back to whoever drew them. Until now charts were not measured against each other.
+
 ## 0.2.23 (2027-01-01)
 
 ### Fixed

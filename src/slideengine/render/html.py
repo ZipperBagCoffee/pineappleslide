@@ -17,6 +17,7 @@ from pathlib import Path
 
 from .. import config
 from ..specs import CANVAS_HEIGHT, CANVAS_WIDTH, DeckSpec, FigureElement, ShapeElement, SpecError, TextElement
+from . import pictogram
 from .style import PT_PER_PX, baseline_offset_px, line_height_px, text_layout
 from .textfit import bullet_indent_px, line_tops_px
 
@@ -110,7 +111,10 @@ def _figure_html(element: FigureElement, figures_dir: Path) -> str:
 
 
 def _shape_html(element: ShapeElement, theme: str) -> str:
-    """Same reading of rect and line as the pptx writer (render/pptx.py, _add_shape)."""
+    """Same reading of a shape as the pptx writer (render/pptx.py, _add_shape)."""
+    if element.shape == "icon":
+        data = base64.b64encode(pictogram.png(element.icon, element.box.width, element.box.height, element.fill, theme)).decode("ascii")
+        return f'<img data-id="{escape(element.id)}" alt="" style="{_box_style(element.box)}" src="data:image/png;base64,{data}">'
     fill = (element.line or element.fill) if element.shape == "line" else element.fill
     outline = None if element.shape == "line" else element.line
     style = _box_style(element.box)

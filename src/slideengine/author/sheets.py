@@ -81,6 +81,7 @@ def page_words(report: Report) -> list[str]:
                 lines += [*([said(block.heading)] if block.heading else []), "\n    ".join(["table:", *_rows(block, evidence)])]
             elif isinstance(block, (TextBlock, BulletsBlock)):
                 lines += [said(text) for text in [block.heading, *([block.text] if isinstance(block, TextBlock) else block.items)] if text]
+        lines += [f"at its foot, what the numbers on it are out of the whole: {said(page.sample.says)}"] if page.sample else []
         parts.append("\n  ".join(lines + ([f"source: {said(page.source)}"] if page.source.strip() else [])))
     return parts
 

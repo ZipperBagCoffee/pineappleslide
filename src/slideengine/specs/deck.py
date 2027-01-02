@@ -86,11 +86,18 @@ class FigureElement(Spec):
 class ShapeElement(Spec):
     kind: Literal["shape"] = "shape"
     id: str
-    shape: Literal["rect", "line"] = "rect"
+    shape: Literal["rect", "line", "icon"] = "rect"
     box: Box
+    icon: str | None = None                 # the pictogram of an "icon", which fills its box in the color `fill`
     fill: str | None = Field(default=None, pattern=r"^#[0-9A-Fa-f]{6}$")
     line: str | None = Field(default=None, pattern=r"^#[0-9A-Fa-f]{6}$")
     table: str | None = None                # the table whose row it ends (line) or fills (rect)
+
+    @model_validator(mode="after")
+    def _has_its_pictogram(self) -> "ShapeElement":
+        if (self.shape == "icon") != (self.icon is not None) or self.shape == "icon" and not self.fill:
+            raise ValueError("a shape is an \"icon\" exactly when it names one, and then it has a color in `fill`")
+        return self
 
 
 Element = Annotated[Union[TextElement, FigureElement, ShapeElement], Field(discriminator="kind")]
